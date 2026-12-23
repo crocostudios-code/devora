@@ -1,13 +1,13 @@
-// Abertura do estúdio: só na primeira vez que o app abre neste aparelho. Roda antes de tudo, por isso não é módulo.
+// Abertura do estúdio: inteira na primeira vez neste aparelho; no celular, a curta toda vez que o app abre. Roda antes de tudo, por isso não é módulo.
 (() => {
   const tela = document.getElementById('intro'); let pronto, porta, fim, precisa = false, carregada = false;
   // Sem conta neste aparelho, o app fica escondido até a entrada abrir, para o Início não piscar antes dela.
   const raiz = document.documentElement; let conta = null; try { conta = localStorage.getItem('croco-conta'); } catch {} if (!conta) raiz.classList.add('porta');
   const appPronto = new Promise(ok => { pronto = ok; }), portaPronta = new Promise(ok => { porta = p => { precisa = p; ok(); }; }), acabou = new Promise(ok => { fim = ok; });
   setTimeout(() => { if (!precisa) raiz.classList.remove('porta'); }, 8000);
-  function rodar() {
+  function rodar(curta) {
     return new Promise(ok => {
-      tela.hidden = false; tela.classList.remove('sai');
+      tela.hidden = false; if (curta) tela.dataset.curta = '1'; else delete tela.dataset.curta; tela.classList.remove('sai');
       const teclas = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); tela.click(); } };
       addEventListener('keydown', teclas, true);
       addEventListener('introfim', async () => {
@@ -19,5 +19,7 @@
     });
   }
   let viu = false; try { viu = !!JSON.parse(localStorage.getItem('croco-prefs') || '{}').viuIntro; } catch {}
-  window.abertura = { rodar, pronto, porta, fim: acabou, primeira: viu ? null : rodar() };
+  // Celular é tela de toque com o lado menor pequeno. Recarregar a página não é entrar de novo.
+  const celular = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600, recarregou = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  window.abertura = { rodar, inicial: !viu, pronto, porta, fim: acabou, primeira: !viu ? rodar() : celular && !recarregou ? rodar(true) : null };
 })();

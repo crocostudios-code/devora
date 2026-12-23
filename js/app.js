@@ -1049,10 +1049,10 @@ desenhar(); rolou();
 if (contaAberta()) { carregarTop().then(() => { if (aba === 'inicio' && !livro && rolo.scrollTop < 40) desenhar(); }, () => {}); iniciarSocial(meuCodigo).then(() => { if (['gente', 'perfil'].includes(aba) && !painel.open) desenhar(); }, () => {}); }
 if (db.soMemoria) $('onde').textContent = 'Nesta prévia os livros não ficam guardados: eles somem ao fechar a página.';
 await compartilhados();
-const ensinar = () => { if (!prefs.viuTutorial && abertura.primeira && !livro && !painel.open) tutorial(); };
+const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && !painel.open) tutorial(); };
 // Primeira vez: a abertura do estúdio, a entrada e depois o tutorial. Com a conta já aberta, o app abre direto.
 abertura.pronto();
-if (abertura.primeira) mudarPref('viuIntro', true);
+if (abertura.inicial) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
 ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(comoSeChama, 400); });
 passou.then(() => setTimeout(comoSeChama, 1500));

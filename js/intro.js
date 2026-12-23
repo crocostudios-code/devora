@@ -309,5 +309,5 @@ cv.addEventListener('click', () => { if (running) { hush(); finish(); } });   //
 window.introFrame = (t) => { cancelAnimationFrame(raf); draw(t); };
 addEventListener('resize', () => { layout(); if (!running) draw(END); });
 const wait = new Promise((r) => setTimeout(r, 1500));
-Promise.race([document.fonts.load(`700 100px ${FONT}`), wait]).catch(() => {}).then(() => { layout(); play(); });
+Promise.race([document.fonts.load(`700 100px ${FONT}`), wait]).catch(() => {}).then(() => { layout(); play(!!cv.dataset.curta); });
 }
