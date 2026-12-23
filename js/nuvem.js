@@ -10,7 +10,7 @@ export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !=
 export const espaco = async () => (await api('rpc/devora_espaco', { metodo: 'POST', corpo: {} }))[0];
 let app, rodando = null, denovo = false, parado = false, espera, ultima = 0;
 export const retomar = () => { parado = false; return sincronizar(); };
-const eu = () => contaAtual()?.id, estado = () => { const n = diario.nuvem; if (n?.dono === eu()) return n; if (n) Object.assign(diario, { estantes: [], curtidos: [], depois: [], gosta: null, jaLeu: {}, naoQuero: [], viu: {}, cansa: {} }); /* eram de outra pessoa */ return (diario.nuvem = { dono: eu(), ate: '', base: '', apagar: [] }); };
+const eu = () => contaAtual()?.id, estado = () => { const n = diario.nuvem; if (n?.dono === eu()) return n; if (n) Object.assign(diario, { estantes: [], curtidos: [], depois: [], gosta: null, jaLeu: {}, naoQuero: [], viu: {}, cansa: {}, notas: {}, top: [], topVai: 0 }); /* eram de outra pessoa */ return (diario.nuvem = { dono: eu(), ate: '', base: '', apagar: [] }); };
 const caminho = chave => 'devora-livros/' + eu() + '/' + chave.replace(/:/g, '-');
 const meu = l => !l.dono || l.dono === eu();
 const chaveDe = l => l.nuvem || (l.catalogo ? 'c:' + l.catalogo : 'a:' + l.id);

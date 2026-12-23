@@ -20,6 +20,7 @@ import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
 import { gostoDe, escolher, parecidos, motivo, vistoNoDestaque } from './gosto.js';
 import { lerInfo } from './info.js';
+import { chave as chaveObra, minhaNota, darNota, media, trazer as trazerNotas, top, mudarTop, notas } from './notas.js';
 import { caraDaColecao } from './letreiro.js';
 import { abrirPersonalizar } from './personalizar.js';
 import { fraseDoCroc, primeiroNome } from './frases.js';
@@ -205,7 +206,7 @@ function ficha(c) {
   const iguais = parecidos(c, catalogo.filter(x => !naoQuer(x))).slice(0, 10);
   abrirPainel(c.titulo, el('div', { class: 'arte' + (arte ? '' : ' turva'), 'aria-hidden': 'true' }, arte || imagemCatalogo(c)),
     el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCatalogo(c)), el('div', {}, el('p', { class: 'nome-obra' }, c.titulo), el('p', {}, el('b', {}, c.autor)), el('p', { class: 'nota' }, [c.ano, quanto(c), jaTem(c) ? 'já baixado' : peso(c)].join('  ·  ')), el('p', { class: 'marcas' }, ...c.generos.map(g => el('span', {}, g))))),
-    alvo, iconesComNome(c), verColecao(c), porque && el('p', { class: 'nota porque' }, icone('coracao'), `Combina com ${porque.titulo}, que ${porqueDe[porque.porque]}.`), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
+    alvo, iconesComNome(c), blocoNota(c), verColecao(c), porque && el('p', { class: 'nota porque' }, icone('coracao'), `Combina com ${porque.titulo}, que ${porqueDe[porque.porque]}.`), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
     c.trecho && bloco('Como começa', el('blockquote', { class: 'amostra' }, ...c.trecho.split('\n').map(p => el('p', {}, p)))),
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
@@ -222,6 +223,31 @@ const fileiras = [['Para ler com as crianças', deGenero('Infantil')], ['Poesia 
 function fileirasDe(itens, porGosto) { const usados = new Set(), alto = g => g.slice(0, 3).reduce((s, c) => s + itens.indexOf(c), 0) / Math.min(3, g.length); return fileiras.map(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return [nome, g]; }).filter(x => x[1].length).sort((a, b) => porGosto ? alto(a[1]) - alto(b[1]) : b[1].length - a[1].length).flatMap(([nome, g]) => vitrineDe(nome, g)); }
 
 let genero = '';
+/* Estrelas: a nota da pessoa e a média de todo mundo. */
+const estrelas = n => el('span', { class: 'estrelas', style: `--n:${n}`, 'aria-hidden': 'true' }, ...[1, 2, 3, 4, 5].map(i => el('i', { class: n >= i - .25 ? 'cheia' : n >= i - .75 ? 'meia' : '' }, icone('estrelona'))));
+const palavraNota = ['', 'Não gostei', 'Mais ou menos', 'Gostei', 'Muito bom', 'Amei'], virgula = n => n.toLocaleString('pt-BR', { minimumFractionDigits: 1 });
+function blocoNota(x) {
+  if (!chaveObra(x)) return null; const geral = el('div', { class: 'media' }), dica = el('p', { class: 'nota' }), bs = [1, 2, 3, 4, 5].map(i => el('button', { 'aria-label': i === 1 ? '1 estrela' : i + ' estrelas', onclick: () => da(i) }, icone('estrela'), icone('estrelona')));
+  const pinta = () => { const n = minhaNota(x); bs.forEach((b, i) => { b.classList.toggle('cheia', i < n); b.setAttribute('aria-pressed', String(i + 1 === n)); }); dica.textContent = n ? palavraNota[n] : 'Toque para dar sua nota'; };
+  const busca = () => media(x).then(m => { geral.replaceChildren(...(m ? [el('b', {}, virgula(m.media)), el('div', {}, estrelas(m.media), el('small', {}, m.votos === 1 ? '1 nota no Devora' : `${m.votos} notas no Devora`))] : [])); }, () => {});
+  const da = i => { const n = minhaNota(x) === i ? 0 : i; darNota(x, n).then(busca, () => {}); pinta(); };
+  pinta(); busca(); return el('section', { class: 'nota-obra' }, geral, el('div', { class: 'dar' }, el('div', { class: 'bs', role: 'group', 'aria-label': 'Sua nota' }, ...bs), dica));
+}
+/* Top 10 da pessoa. Cada item guarda a chave da obra e o título, para um amigo ver mesmo sem ter o arquivo. */
+const achaTop = i => i.k.startsWith('c:') ? catalogo.find(c => 'c:' + c.id === i.k) : vivos().find(l => chaveObra(l) === i.k);
+const capaTop = i => { const x = achaTop(i); return x ? figura(x) : el('span', { class: 'sem', style: 'background:#24525c' }, i.t); };
+const fileiraTop = itens => correr(el('ul', { class: 'trilho numerado' }, ...itens.map((i, n) => { const x = achaTop(i); return el('li', { class: 'num', style: `--n:"${n + 1}"` }, el('button', { class: 'capa', 'aria-label': `${n + 1}º lugar: ${i.t}`, onclick: () => x ? noCatalogo(x) ? ficha(x) : opcoes(x) : avisar(i.t) }, capaTop(i)), el('h3', {}, i.t)); })));
+const secaoTop = () => el('section', { class: 'vitrine', id: 's-top' }, el('div', { class: 'cab' }, el('h2', {}, top().length > 3 || !top().length ? 'Seu top 10' : 'Seu top 3'), top().length > 0 && el('button', { class: 'mais', onclick: montarTop }, icone('lapis'), 'Mudar')),
+  top().length ? fileiraTop(top()) : el('div', { class: 'top-vazio' }, el('p', { class: 'nota' }, 'Escolha seus preferidos, do primeiro ao décimo. Seus amigos veem no seu perfil.'), el('button', { class: 'forte', onclick: montarTop }, icone('estrela'), 'Montar meu top')));
+function montarTop() {
+  const lista = el('ol', { class: 'top-lista' }), achados = el('ul', { class: 'achados' }), campo = el('input', { class: 'campo', id: 'busca-top', placeholder: 'Procurar título', 'aria-label': 'Procurar título', autocomplete: 'off' });
+  const todos = () => { const vistos = new Set(), xs = [...vivos().filter(l => !l.catalogo), ...catalogo].map(x => ({ k: chaveObra(x), t: x.titulo.slice(0, 200), x })).filter(o => o.k && !vistos.has(o.k) && vistos.add(o.k)), peso = o => (notas()[o.k]?.n || 0) * 10 + (noCatalogo(o.x) ? jaTem(o.x) ? 3 : 0 : 4); return xs.sort((a, b) => peso(b) - peso(a)); };
+  const muda = f => { const t = [...top()]; f(t); mudarTop(t).catch(() => {}); pinta(); }, troca = (i, d) => { muda(t => { [t[i], t[i + d]] = [t[i + d], t[i]]; }); lista.children[i + d]?.querySelector(d < 0 ? '.sobe:not(:disabled),.desce' : '.desce:not(:disabled),.sobe')?.focus(); };
+  const pinta = () => { const t = top(), q = plano(campo.value.trim()), dentro = new Set(t.map(i => i.k));
+    lista.replaceChildren(...t.map((i, n) => el('li', {}, el('b', {}, String(n + 1)), el('span', { class: 'capa' }, capaTop(i)), el('strong', {}, i.t), el('button', { class: 'sobe', 'aria-label': 'Subir ' + i.t, disabled: n === 0 || null, onclick: () => troca(n, -1) }, icone('dir')), el('button', { class: 'desce', 'aria-label': 'Descer ' + i.t, disabled: n === t.length - 1 || null, onclick: () => troca(n, 1) }, icone('dir')), el('button', { 'aria-label': 'Tirar ' + i.t, onclick: () => muda(t => t.splice(n, 1)) }, icone('fechar')))));
+    achados.replaceChildren(...(t.length >= 10 ? [el('li', { class: 'cheio' }, 'Seu top 10 está completo. Tire um para pôr outro.')] : todos().filter(o => !dentro.has(o.k) && (!q || plano(o.t + ' ' + (o.x.autor || '')).includes(q))).slice(0, 12).map(o => linhaDe(figura(o.x), o.t, notas()[o.k]?.n ? `Sua nota: ${notas()[o.k].n}` : o.x.autor || '', () => muda(t => t.push({ k: o.k, t: o.t })), el('button', { class: 'redondo', 'aria-label': 'Pôr ' + o.t + ' no top', onclick: () => muda(t => t.push({ k: o.k, t: o.t })) }, icone('mais')))))); };
+  campo.oninput = pinta; pinta(); abrirPainel('Seu top 10', lista, campo, achados); painel.classList.add('alta');
+}
 const linhaDe = (img, titulo, texto, abrirFicha, ...botoes) => el('li', {}, el('button', { class: 'alvo', onclick: abrirFicha }, el('span', { class: 'capa' }, img), el('span', {}, el('strong', {}, titulo), el('small', {}, texto))), ...botoes);
 // Explorar: sem nada escrito, sugestões pelo gosto da pessoa; escrevendo, resultados.
 const mosaico = itens => el('ul', { class: 'mosaico' }, ...itens.map((c, i) => el('li', { class: i % 9 === 0 && itens.length - i > 4 ? 'grande' : i % 9 === 5 && itens.length - i > 4 ? 'grande dir' : '' }, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)))));
@@ -521,7 +547,7 @@ function desenharPerfil() {
   const r = resumo(), [depois, curtidos] = prontas();
   $('a-perfil').replaceChildren(cartaoPerfil(),
     el('section', { class: 'tracos' }, ...[[tempo(r.s), 'lendo'], [r.p, 'páginas'], [vivos().filter(l => l.progresso >= 1).length, 'terminados'], [r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos']].map(([n, t]) => el('div', {}, el('b', {}, String(n)), t))),
-    secaoLendo(), ...fileiraPerfil(curtidos, 'Você curtiu'), ...fileiraPerfil(depois, 'Ler depois'),
+    secaoTop(), secaoLendo(), ...fileiraPerfil(curtidos, 'Você curtiu'), ...fileiraPerfil(depois, 'Ler depois'),
     el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
 }
 /* Conta por e-mail: código de 6 números, sem senha para esquecer. */
@@ -549,11 +575,12 @@ function adicionarAmigo() {
 }
 let buscouGente = 0;
 const amigoLocal = a => abrirPainel(a.nome, el('div', { class: 'ficha' }, cara(a.nome, a.cor, a.foto), el('div', {}, el('p', { class: 'codigo' }, a.codigo.replace(/(.{4})/, '$1-')), el('p', { class: 'nota' }, social.ligada() ? 'Quando ' + a.nome + ' postar um momento, ele aparece aqui.' : 'O que ' + a.nome + ' está lendo aparece aqui quando a comunidade ligar.'))),
+  social.tops?.get(a.id)?.length ? el('section', {}, el('h3', {}, 'Top de ' + a.nome), fileiraTop(social.tops.get(a.id))) : null,
   el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => {
     if (a.id) { try { await desfazerAmizade(a.id); painel.close(); desenhar(); avisar(`${a.nome} saiu dos seus amigos.`); } catch (e) { avisar(e.message); } return; }
     const i = amigos().indexOf(a); amigos().splice(i, 1); guardar(); painel.close(); desenhar(); avisar(`${a.nome} saiu dos seus amigos.`, 'Desfazer', () => { amigos().splice(i, 0, a); guardar(); desenhar(); }); } }, 'Tirar dos amigos')));
 function desenharGente() {
-  if (social.ligada() && Date.now() - buscouGente > 20000) { buscouGente = Date.now(); atualizarSocial().then(() => { if (aba === 'gente' && !painel.open) desenhar(); }, e => { if (aba === 'gente') avisar(e.message); }); }
+  if (social.ligada() && Date.now() - buscouGente > 20000) { buscouGente = Date.now(); atualizarSocial().then(trazerNotas).then(() => { if (aba === 'gente' && !painel.open) desenhar(); }, e => { if (aba === 'gente') avisar(e.message); }); }
   const meus = meusMomentos(), lista = social.ligada() ? social.amigos : amigos(), de = a => social.momentos.filter(m => m.pessoa === a.id), ordem = [...lista].sort((a, b) => (de(b).length > 0) - (de(a).length > 0));
   const roda = (classe, f, nome, fn, rotulo) => el('li', {}, el('button', { class: classe, 'aria-label': rotulo, onclick: fn }, f, nome));
   const lendo = social.lendo.map(l => ({ l, a: social.amigos.find(a => a.id === l.pessoa) })).filter(x => x.a);
@@ -777,7 +804,7 @@ function fichaMinha(l) {
   const pinta = () => { const i = l.info || {}; autor.textContent = i.escritor || l.autor || ''; topo.textContent = [i.ano, l.total && `${l.total} páginas`, andou(l)].filter(Boolean).join('  ·  ');
     sinopse.replaceChildren(i.sinopse ? el('p', { class: 'sinopse-obra' }, i.sinopse) : el('button', { class: 'mais escrever', onclick: () => editarInfo(l) }, icone('lapis'), 'Este arquivo veio sem sinopse. Escrever')); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
   pinta(); const lendo = emLeitura(l);
-  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra');
+  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), blocoNota(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra');
   if (!l.longe) (async () => { const a = await db.pegarArquivo(l.id); if (!a) return; if (l.infoV !== 1) { l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; await db.salvarLivro(l); if (corpo.isConnected) pinta(); } const e = corpo.isConnected && await espiar(l, a); if (e && corpo.isConnected) espia.replaceChildren(e); })().catch(e => console.warn('Ficha:', e.message));
 }
 function editarInfo(l) {
@@ -1135,7 +1162,7 @@ for (const l of livros) { const c = l.catalogo && catalogo.find(c => c.id === l.
 if (abasIniciais[prefs.abreEm]) aba = prefs.abreEm;
 desenhar(); rolou();
 // O servidor vem depois: o app abre igual sem internet.
-if (contaAberta()) { carregarTop().then(() => { if (aba === 'inicio' && !livro && rolo.scrollTop < 40) desenhar(); }, () => {}); iniciarSocial(meuCodigo).then(() => { if (['gente', 'perfil'].includes(aba) && !painel.open) desenhar(); }, () => {}); }
+if (contaAberta()) { carregarTop().then(() => { if (aba === 'inicio' && !livro && rolo.scrollTop < 40) desenhar(); }, () => {}); iniciarSocial(meuCodigo).then(trazerNotas).then(() => { if (['gente', 'perfil'].includes(aba) && !painel.open) desenhar(); }, () => {}); }
 if (db.soMemoria) $('onde').textContent = 'Nesta prévia os livros não ficam guardados: eles somem ao fechar a página.';
 await compartilhados();
 const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && !painel.open) tutorial(); };
@@ -1143,7 +1170,7 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && 
 abertura.pronto();
 if (abertura.inicial) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
-ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); comoSeChama(); }, 400); });
+ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).then(trazerNotas).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); comoSeChama(); }, 400); });
 passou.then(async () => { if (abertura.inicial) await personalizar(); ensinar(); setTimeout(comoSeChama, 1500); }); passou.then(() => setTimeout(melhorarCapas, 3000));
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});

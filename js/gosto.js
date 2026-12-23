@@ -17,11 +17,13 @@ export function gostoDe({ livros, catalogo, diario }) {
   for (const [lista, n, porque] of [['curtidos', 4, 'curtiu'], ['depois', 1.5, 'guardou'], ['naoQuero', -4]]) for (const id of diario[lista] || []) { const x = achar(id); if (x) conta(x, n, porque); }
   for (const [id, n] of Object.entries(diario.viu || {})) { const x = por.get(id); if (x) conta(x, .4 * Math.min(3, n), 'viu'); }
   for (const [id, n] of Object.entries(diario.jaLeu || {})) { const x = por.get(id); if (x) conta(x, n > 1 ? 4.5 : 2, n > 1 ? 'amou' : 'leu'); }
+  // As estrelas falam mais alto que tudo.
+  for (const [k, o] of Object.entries(diario.notas || {})) { const x = k[0] === 'c' ? por.get(k.slice(2)) : reconhecer(o.t); if (x && o.n) conta(x, [-5, -2.5, 1, 4, 6][o.n - 1], o.n > 3 ? 'amou' : 'nota'); }
   for (const n of diario.gosta || []) { const o = GOSTOS.find(x => x.nome === n); if (!o) continue; for (const x of o.generos) soma(g.genero, x, 3); for (const x of o.temas) soma(g.tema, x, 1.5); g.sinais++; }
   for (const o of peso.values()) {
     for (const [m, xs] of [[g.genero, o.c?.generos || []], [g.tema, o.c?.temas || []]]) for (const x of xs) soma(m, x, o.n * g.raro(x) / Math.sqrt(xs.length));
     soma(g.autor, o.autor, o.n); soma(g.tipo, o.tipo, o.n); if (Math.abs(o.n) >= 1) g.sinais++;
-    if (o.c && o.n > 1 && o.porque !== 'viu') g.fontes.push(o);
+    if (o.c && o.n > 1 && o.porque !== 'viu' && o.porque !== 'nota') g.fontes.push(o);
   }
   g.fontes.sort((a, b) => b.n - a.n); return g;
 }
