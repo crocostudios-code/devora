@@ -69,7 +69,7 @@ export const remover = id => naFila(() => operar(['livros', 'arquivos'], 'readwr
 
 const padrao = {
   tamanho: 20, fonte: 'literata', tema: 'auto', espaco: 1.6, colunas: true,
-  modo: 'pagina', dupla: true, tocarBalao: true, voz: 1, volume: 0.4, dicaLivro2: false, dicaHq3: false, exemplos: false, viuIntro: false, viuTutorial: false,
+  modo: 'pagina', dupla: true, tocarBalao: true, voz: 1, volume: 0.4, dicaLivro2: false, dicaHq3: false, dicaBalao: false, exemplos: false, viuIntro: false, viuTutorial: false,
   modoApp: 'escuro', paleta: 'croc', temaHq: 'igual', brilhoHq: 1, abreEm: 'inicio', esconde: [], tatil: true,
   virada: 'folha', sons: true, somPagina: true, cabecalho: true, justo: true,
   procurar: true, luz: 0, luzAuto: false, dormir: '22:30', acesa: true, esticar: false, relogio: true, bordas: true,
@@ -80,5 +80,3 @@ export function mudarPref(chave, valor) {
   prefs[chave] = valor;
   try { localStorage.setItem('croco-prefs', JSON.stringify(prefs)); } catch {}
 }
-// Aumentar balões está guardado até ficar bom. Para mexer nele: abra o app com ?baloes no endereço.
-export const BALOES = new URLSearchParams(location.search).has('baloes');

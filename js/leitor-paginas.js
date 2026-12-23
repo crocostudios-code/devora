@@ -1,9 +1,9 @@
 // Leitor de quadrinhos e PDF: página inteira, quadro a quadro ou rolagem.
-import { prefs, BALOES } from './db.js';
+import { prefs } from './db.js';
 import { Virada } from './virada.js';
 import { som } from './sons.js';
 import { quadrosDe } from './quadros.js';
-import { procurar, recortar } from './baloes.js';
+import { buscarBaloes, balaoEm, recortar } from './baloes.js';
 
 export class LeitorPaginas {
   constructor(palco, fonte, livro, ao) {
@@ -42,7 +42,7 @@ export class LeitorPaginas {
     }, { passive: false });
   }
   get total() { return this.fonte.total; }
-  get modo() { const m = this.livro.modoHq || (this.livro.tipo === 'hq' ? prefs.modo : 'pagina'); return m === 'baloes' && !BALOES ? 'pagina' : m; }
+  get modo() { const m = this.livro.modoHq || (this.livro.tipo === 'hq' ? prefs.modo : 'pagina'); return m; }
   // O que está à vista, em tamanho bom para recortar: a folha (ou as duas), os quadrinhos dela e a parte ampliada.
   async folhas(x, y) {
     let ps = this.modo === 'rolagem' ? null : this.atuais.map(e => this.pags.find(p => p.el === e)), area = this.tela;
@@ -79,7 +79,7 @@ export class LeitorPaginas {
     }), { root: this.tela, rootMargin: '120% 0px' });
     this.casas.forEach(d => this.vigia.observe(d));
     let q;
-    this.tela.onscroll = () => { this.fecharBalao(); q ??= requestAnimationFrame(() => { q = null; if (this.morto) return;
+    this.tela.onscroll = () => { this.fecharBalao(); clearTimeout(this.busca); this.busca = setTimeout(async () => { if (this.livro.tipo !== 'hq' || !prefs.tocarBalao) return; const p = await this.pegar(this.i).catch(() => null); if (p && !this.morto) this.buscar(p); }, 350); q ??= requestAnimationFrame(() => { q = null; if (this.morto) return;
       const meio = this.tela.scrollTop + this.tela.clientHeight / 2;
       let a = 0, b = this.total - 1; while (a < b) { const m = (a + b + 1) >> 1; this.casas[m].offsetTop <= meio ? a = m : b = m - 1; }
       if (this.tela.scrollTop + this.tela.clientHeight >= this.tela.scrollHeight - 4) a = this.total - 1;
@@ -117,7 +117,7 @@ export class LeitorPaginas {
       this.q = q < 0 ? Math.max(0, qs.length - 1) : Math.min(q, Math.max(0, qs.length - 1));
       this.pintar(!nova && !velha); this.vira.parar(); if (velha) this.vira.virar(velha, virar, !!this.livro.manga); if (virar) som('pagina'); this.ao.mudou(this.estado());
       // Procura os balões logo depois de mostrar a página, sem atrasar a virada.
-      if (BALOES && this.livro.tipo === 'hq') { clearTimeout(this.busca); this.busca = setTimeout(() => this.adiantar(vez), 380); }
+      if (this.livro.tipo === 'hq' && (prefs.tocarBalao || this.modo === 'baloes')) { clearTimeout(this.busca); this.busca = setTimeout(() => this.adiantar(vez), 380); }
       for (const k of this.cache.keys()) if (k < i - 2 || k > i + 3) this.soltar(k);
       for (const k of [i + this.n, i + this.n + (this.podeDupla() ? 1 : 0), i - 1]) if (k >= 0 && k < this.total) this.pegar(k).catch(() => {});
     } catch (e) { if (vez === this.vez) { this.i = i; this.ao.mudou(this.estado()); this.ao.erro('Não consegui mostrar esta página.'); } }
@@ -126,21 +126,25 @@ export class LeitorPaginas {
   // A capa aparece sempre inteira.
   quadrosEm(i, p) { if (!this.quadros.has(i)) this.quadros.set(i, i === 0 && this.total > 1 ? [] : quadrosDe(p, this.livro.manga)); return this.quadros.get(i); }
 
-  // A procura anda aos poucos; se a pessoa tocar antes do fim, termina na hora.
-  baloesEm(p) {
-    let b = this.baloes.get(p.i); if (Array.isArray(b)) return b;
-    b ||= procurar(p, this.livro.manga); let r; do r = b.next(); while (!r.done);
-    this.baloes.set(p.i, r.value); return r.value;
+  // Devolve os balões da página, ou null enquanto ainda procura.
+  baloesEm(p) { const b = this.baloes.get(p.i); if (Array.isArray(b)) return b; this.buscar(p); return null; }
+  buscar(p) {
+    const ja = this.baloes.get(p.i); if (ja) return Promise.resolve(ja);
+    const mapa = this.baloes, b = buscarBaloes(p, this.livro.manga).then(bs => { if (mapa.get(p.i) === b) mapa.set(p.i, bs); return bs; }, () => { this.pags?.includes(p) ? mapa.set(p.i, []) : mapa.delete(p.i); return []; });
+    mapa.set(p.i, b); return b;
   }
-  adiantar(vez) {
-    clearTimeout(this.busca); if (vez !== this.vez || this.morto) return;
-    const p = this.pags.find(p => !Array.isArray(this.baloes.get(p.i))); if (!p) return;
-    if (!this.baloes.has(p.i)) this.baloes.set(p.i, procurar(p, this.livro.manga));
-    const g = this.baloes.get(p.i), ate = performance.now() + 8; let r; do r = g.next(); while (!r.done && performance.now() < ate);
-    if (r.done) this.baloes.set(p.i, r.value); this.busca = setTimeout(() => this.adiantar(vez), 12);
+  // Primeiro a página que está na tela, depois a seguinte.
+  async adiantar(vez) {
+    for (const p of this.pags) { await this.buscar(p); if (vez !== this.vez || this.morto) return; }
+    if (this.i + this.n < this.total) { const p = await this.pegar(this.i + this.n).catch(() => null); if (p && vez === this.vez && !this.morto) this.buscar(p); }
+  }
+  // Se ainda está procurando, espera e depois segue.
+  esperar(ps, segue) {
+    const vez = this.vez, roda = setTimeout(() => this.palco.classList.add('carregando'), 200);
+    Promise.all(ps.map(p => this.buscar(p))).then(() => { clearTimeout(roda); this.palco.classList.remove('carregando'); if (vez === this.vez && !this.morto) segue(); });
   }
   // Todos os balões à vista, na ordem de leitura.
-  falas() { return (this.pags || []).flatMap(p => this.baloesEm(p).map(b => ({ p, b }))); }
+  falas() { return (this.pags || []).flatMap(p => (this.baloesEm(p) || []).map(b => ({ p, b }))); }
   mostrarBalao(k) {
     const f = this.falas()[k]; if (!f) return false;
     this.b = k; this.ampliar(f.p, f.b); return true;
@@ -164,12 +168,13 @@ export class LeitorPaginas {
   // Tocou num balão? Então ele cresce. Devolve se o toque foi usado.
   tocouBalao(e) {
     if (this.balao) { this.fecharBalao(); return true; }
-    if (!BALOES || this.livro.tipo !== 'hq' || !prefs.tocarBalao) return false;
+    if (this.livro.tipo !== 'hq' || !prefs.tocarBalao) return false;
     for (const el of this.tela.querySelectorAll('[data-p]')) {
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       if (x < 0 || y < 0 || x > 1 || y > 1) continue;
       const i = +el.dataset.p, p = this.pags?.find(q => q.i === i) || { el, i, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height };
-      const b = this.baloesEm(p).find(b => x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h); if (!b) return false;
+      const bs = this.baloesEm(p); if (!bs) { this.esperar([p], () => this.modo === 'rolagem' ? this.tocouBalao(e) || this.ao.meio() : this.tocou(e)); return true; }
+      const b = balaoEm(bs, x, y, 12 / r.width, 12 / r.height); if (!b) return false;
       if (this.modo !== 'rolagem') this.b = this.falas().findIndex(f => f.b === b);
       this.ampliar(p, b); return true;
     }
@@ -275,6 +280,7 @@ export class LeitorPaginas {
   }
   irFracao(f) { return this.irPagina(Math.round(f * (this.total - 1))); }
   proxima() {
+    if (this.modo === 'baloes' && this.pags?.some(p => !this.baloesEm(p))) return this.esperar(this.pags, () => this.proxima());
     if ((this.balao || this.modo === 'baloes') && this.modo !== 'rolagem' && this.mostrarBalao(this.b + 1)) return;
     if (this.modo === 'rolagem') { if (this.tela.scrollTop + this.tela.clientHeight >= this.tela.scrollHeight - 4) return this.ao.fim(); return this.tela.scrollBy({ top: this.tela.clientHeight * 0.85, behavior: 'smooth' }); }
     if (this.modo === 'quadros' && this.q < (this.quadros.get(this.i)?.length || 0) - 1) { this.q++; this.z = 1; this.x = this.y = 0; return this.pintar(); }

@@ -1,6 +1,6 @@
 import * as db from './db.js';
 import { luzAutomatica } from './luz.js';
-import { prefs, mudarPref, BALOES } from './db.js';
+import { prefs, mudarPref } from './db.js';
 import { som } from './sons.js';
 import { viradas } from './virada.js';
 import { contaAberta, contaAtual, sair as sairDaConta, entrar, novaSenha } from './conta.js';
@@ -437,7 +437,7 @@ async function mudarLetreiro(col) {
     el('div', { class: 'acoes lado' }, el('button', { class: 'forte', onclick: () => { const b = c.onde(), k = c.foto.height / c.foto.width; poe({ n, bruto: b, corte: { x: b.x, y: b.y * k, w: b.w, h: b.h * k } }); } }, 'Usar este pedaço'), el('button', { onclick: () => poe({ texto: true }) }, 'Só o nome escrito'), el('button', { onclick: () => poe(null) }, 'Automático')));
   abre(0).catch(() => avisar('Não consegui abrir esta capa.'));
 }
-const modos = [['pagina', 'Página'], ['quadros', 'Quadro'], ['baloes', 'Balão'], ['rolagem', 'Rolagem']].filter(m => BALOES || m[0] !== 'baloes');
+const modos = [['pagina', 'Página'], ['quadros', 'Quadro'], ['baloes', 'Balão'], ['rolagem', 'Rolagem']];
 const explica = { pagina: 'A página inteira, uma de cada vez.', quadros: 'Aproxima um quadro de cada vez, na ordem da história.', baloes: 'Cada toque aumenta a próxima fala, na ordem da leitura.', rolagem: 'Desce sem parar, como um webtoon.' };
 $('filtros').addEventListener('click', e => { const f = e.target.dataset.f; if (!f) return; filtro = f; desenhar(); });
 
@@ -660,7 +660,7 @@ const telas = {
     soltoCfg('Virar a página', escolhaVirada((v) => mudarPref('virada', v)), el('div', { class: 'cartao-cfg' }, chave(null, '', 'Som de papel', 'Um farfalhar ao virar cada página', prefs.somPagina, v => { mudarPref('somPagina', v); som('pagina'); }))),
     soltoCfg('Capa e sinopse', el('div', { class: 'cartao-cfg' }, chave(null, '', 'Procurar na internet', 'Quando o arquivo vem sem sinopse ou com capa ruim. Vai só o nome do livro, nada sobre você.', prefs.procurar, v => { mudarPref('procurar', v); if (v) procurarFaltas(); }))),
     el('section', {}, el('h3', {}, 'HQs'), marcar(modos.map(([v, t]) => [v, el('span', { class: 'dois' }, t, el('small', {}, explica[v]))]), prefs.modo, v => { mudarModo(v); desenhar(); })),
-    grupoCfg('', ...(BALOES ? [chave(null, '', 'Tocar no balão para aumentar', 'A fala aparece grande na tela', prefs.tocarBalao, v => mudarPref('tocarBalao', v))] : []), chave(null, '', 'Duas páginas lado a lado', 'Em telas largas, para livros e HQs', prefs.colunas && prefs.dupla, v => { mudarPref('colunas', v); mudarPref('dupla', v); })),
+    grupoCfg('', chave(null, '', 'Tocar no balão para aumentar', 'A fala aparece grande na tela', prefs.tocarBalao, v => mudarPref('tocarBalao', v)), chave(null, '', 'Duas páginas lado a lado', 'Em telas largas, para livros e HQs', prefs.colunas && prefs.dupla, v => { mudarPref('colunas', v); mudarPref('dupla', v); })),
     soltoCfg('Clima', blocoSom())],
   numeros: () => ['Estatísticas de leitura', soltoCfg('Tempo por dia', barras(resumo().semana)), soltoCfg('Desde o começo', fatosLeitura())],
   tema: () => ['Tema', marcar(Object.entries(nomesModo), prefs.modoApp, muda('modoApp', aplicarVisual)), el('p', { class: 'nota' }, 'O automático acompanha o aparelho. A cor da página do livro fica em Configurações de leitura.')],
@@ -1027,9 +1027,9 @@ async function montar(texto, pagina) {
   dica(texto);
 }
 function dica(texto) {
-  const chave = texto ? 'dicaLivro2' : 'dicaHq3'; if (prefs[chave]) return;
+  const chave = texto ? 'dicaLivro2' : 'dicaBalao'; if (prefs[chave]) return;
   const troca = !texto && livro.manga, d = $('dica');
-  d.replaceChildren(el('span', {}, icone('esq'), troca ? 'Avança' : 'Volta'), el('span', {}, icone(texto ? 'letra' : 'lupa'), texto ? 'Toque no meio para abrir as opções' : 'Toque no meio para abrir as opções. Dois toques aproximam.'), el('span', {}, icone('dir'), troca ? 'Volta' : 'Avança'), el('b', {}, 'Toque para começar'));
+  d.replaceChildren(el('span', {}, icone('esq'), troca ? 'Avança' : 'Volta'), el('span', {}, icone(texto ? 'letra' : 'balao'), texto ? 'Toque no meio para abrir as opções' : 'Toque num balão para ele crescer. Fora dele, abre as opções.'), el('span', {}, icone('dir'), troca ? 'Volta' : 'Avança'), el('b', {}, 'Toque para começar'));
   d.hidden = false; d.focus(); d.onclick = () => { d.hidden = true; mudarPref(chave, true); };
 }
 function fechar() {
@@ -1156,7 +1156,7 @@ function configurarLeitura() {
     (texto || leitor.modo !== 'rolagem') && chave('toque', 'lima', 'Tocar nas bordas para virar a página', 'Toque nas bordas da tela para virar a página. Deslizar continua funcionando.', prefs.bordas, v => mudarPref('bordas', v)), chave('nota', 'ambar', 'Som de papel', 'Um farfalhar ao virar cada página', prefs.somPagina, v => { mudarPref('somPagina', v); som('pagina'); })]));
   // Ao escolher, a página de trás já vira para mostrar como fica.
   const animacao = (texto || leitor.modo !== 'rolagem') && soltoCfg('Animação da página', escolhaVirada(v => { mudarPref('virada', v); if (v !== 'nenhuma') leitor.vira.virar(leitor.vira.antes(), 1, inv()); }));
-  const baloes = hq && leitor.modo !== 'rolagem' && grupoCfg('Leitura guiada', ...semVazio([BALOES && chave('balao', 'coral', 'Tocar no balão para aumentar', 'Só o balão cresce, com o resto da página atrás', prefs.tocarBalao, v => mudarPref('tocarBalao', v)),
+  const baloes = hq && leitor.modo !== 'rolagem' && grupoCfg('Leitura guiada', ...semVazio([chave('balao', 'coral', 'Tocar no balão para aumentar', 'Só o balão cresce, com o resto da página atrás', prefs.tocarBalao, v => mudarPref('tocarBalao', v)),
     linhaFixa('tela', 'turq', 'Mostrar por', explica[leitor.modo]), trio(modos.filter(m => m[0] !== 'rolagem'), leitor.modo, modo)]));
   const letra = texto && soltoCfg('Letra e página', bloco('Tamanho da letra', escolha([16, 20, 24, 30, 38].map(n => [n, 'A', `font-size:${n}px`]), prefs.tamanho, mudar('tamanho'), 'grupo letras')), bloco('Cor da página', escolha(temas, prefs.tema, mudar('tema'), 'cores')),
     bloco('Tipo de letra', escolha(letras, prefs.fonte, mudar('fonte'))), bloco('Espaço entre linhas', escolha(espacos, prefs.espaco, mudar('espaco')))),
