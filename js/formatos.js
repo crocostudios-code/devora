@@ -1,0 +1,120 @@
+// Descobre o que é cada arquivo pelo conteúdo (não pela extensão) e prepara para ler.
+import { abrirZip, paginasDe, tipoImagem, decodificar, ordenar } from './zip.js';
+import { abrirEpub } from './epub.js';
+import { abrirPdf } from './pdf.js';
+import { abrirTexto } from './texto.js';
+import { decidir } from './tipo.js';
+
+const semExt = n => n.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim();
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+async function carregarImagem(blob) {
+  const url = URL.createObjectURL(blob), el = new Image();
+  el.src = url; el.alt = ''; el.draggable = false;
+  try { await el.decode(); } catch { URL.revokeObjectURL(url); throw new Error('Página com imagem corrompida.'); }
+  return { el, w: el.naturalWidth || 1000, h: el.naturalHeight || 1500, fechar: () => { el.removeAttribute('src'); URL.revokeObjectURL(url); } };
+}
+function miniatura(el, w, h) {
+  const lw = Math.min(480, w), c = document.createElement('canvas');
+  c.width = lw; c.height = Math.round(h * lw / w);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(el, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+}
+async function capaDe(blob) {
+  if (!blob) return null;
+  try { const i = await carregarImagem(blob); const m = await miniatura(i.el, i.w, i.h); i.fechar(); return m; } catch { return null; }
+}
+
+// Vários arquivos de imagem soltos viram um quadrinho só.
+export function agrupar(arquivos) {
+  const imgs = arquivos.filter(f => f.type.startsWith('image/') || tipoImagem(f.name));
+  const grupos = arquivos.filter(f => !imgs.includes(f)).map(f => [f]);
+  if (imgs.length) { const m = new Map(imgs.map(f => [f.name, f])); grupos.push(m.size === imgs.length ? ordenar([...m.keys()]).map(n => m.get(n)) : imgs); }
+  return grupos;
+}
+
+export async function importar(grupo) {
+  const f = grupo[0], livro = {
+    id: novoId(), titulo: semExt(f.name), autor: '', capa: null, criado: Date.now(), lidoEm: 0,
+    progresso: 0, pos: null, marcas: [], favorito: false, tamanho: grupo.reduce((s, a) => s + a.size, 0),
+  };
+  const hq = async (paginas, extra, tipo = 'hq', total = paginas.length) => {
+    livro.total = total;
+    if (!paginas.length) throw new Error('Não encontrei páginas dentro deste arquivo.');
+    livro.tipo = tipo; livro.capa = await capaDe(paginas[0]); return { livro, arquivo: extra };
+  };
+  if (grupo.length > 1 || f.type.startsWith('image/')) return hq(grupo, { paginas: grupo.map(g => new Blob([g], { type: g.type || tipoImagem(g.name) })) });
+
+  const b = new Uint8Array(await f.slice(0, 80).arrayBuffer());
+  if (!b.length) throw new Error('Este arquivo está vazio.');
+  const sig = String.fromCharCode(...b), arq = new Blob([f]);
+  const de = (doc, formato) => { livro.formato = formato; livro.titulo = doc.titulo || livro.titulo; livro.autor = doc.autor || ''; };
+
+  if (sig.startsWith('PK')) {
+    const zip = await abrirZip(f);
+    if (zip.nomes.some(n => /container\.xml$|\.opf$/i.test(n))) {
+      const e = await abrirEpub(f); de(e, 'epub'); livro.tipo = 'livro'; livro.capa = await capaDe(await e.capa());
+      const imgs = await e.soImagens(); if (imgs) { livro.tipo = 'hq'; livro.imagens = imgs; livro.total = imgs.length; }
+      e.fechar();
+      return { livro, arquivo: { arq } };
+    }
+    const ns = paginasDe(zip.nomes);
+    if (!ns.length && zip.nomes.some(n => /^word\//.test(n))) throw new Error('Arquivos do Word ainda não abrem aqui. Salve como PDF e tente de novo.');
+    livro.formato = 'cbz';
+    const info = zip.nomes.find(n => /(^|\/)ComicInfo\.xml$/i.test(n));
+    if (info) try {
+      const x = new DOMParser().parseFromString(await zip.texto(info), 'application/xml'), c = n => x.querySelector(n)?.textContent.trim() || '';
+      if (c('Series')) { livro.serie = c('Series'); livro.titulo = [c('Series'), c('Number') && '#' + c('Number'), c('Title') && '- ' + c('Title')].filter(Boolean).join(' '); }
+      livro.autor = c('Writer'); if (/YesAndRightToLeft/i.test(c('Manga'))) livro.manga = true;
+    } catch {}
+    const pag = async i => carregarImagem(new Blob([await zip.ler(ns[i])], { type: tipoImagem(ns[i]) }));
+    return hq(ns.length ? [new Blob([await zip.ler(ns[0])], { type: tipoImagem(ns[0]) })] : [], { arq }, ns.length ? await decidir(ns.length, pag, 'hq') : 'hq', ns.length);
+  }
+  if (sig.slice(0, 80).includes('%PDF')) {
+    const p = await abrirPdf(f); de(p, 'pdf'); livro.tipo = 'livro';
+    if (/^(untitled|microsoft word|sem t[íi]tulo)/i.test(livro.titulo)) livro.titulo = semExt(f.name);
+    const c = await p.capa(); livro.capa = await miniatura(c, c.width, c.height); const letras = await p.temTexto();
+    livro.temTexto = letras > 40; livro.total = p.total;
+    livro.tipo = letras > 900 ? 'livro' : await decidir(p.total, i => p.pagina(i, 1000), 'livro'); p.fechar();
+    return { livro, arquivo: { arq } };
+  }
+  if (sig.startsWith('Rar!') || sig.startsWith('7z\xBC\xAF')) {
+    const { Archive } = await import('../vendor/arquivo/libarchive.js');
+    const wUrl = new URL('../vendor/arquivo/worker-bundle.js', import.meta.url).href;
+    // Numa página isolada (como a prévia) o navegador só aceita um worker clássico, vindo de um blob.
+    const viaBlob = self.origin === 'null' && URL.createObjectURL(new Blob([(await (await fetch(wUrl)).text()).replaceAll('import.meta.url', JSON.stringify(wUrl))], { type: 'text/javascript' }));
+    let falhou; const falha = new Promise((_, nao) => { falhou = () => nao(new Error('Não consegui abrir este arquivo aqui. Tente a versão CBZ dele.')); });
+    Archive.init({ getWorker: () => { const w = new Worker(viaBlob || wUrl, viaBlob ? {} : { type: 'module' }); w.onerror = falhou; return w; } });
+    const relogio = setTimeout(falhou, 45000);
+    const a = await Promise.race([Archive.open(f), falha]); clearTimeout(relogio);
+    try {
+      if (await a.hasEncryptedData()) throw new Error('Este arquivo está protegido por senha.');
+      const mapa = new Map((await a.getFilesArray()).map(i => [i.path + i.file.name, i.file]));
+      const pags = [];
+      for (const n of paginasDe([...mapa.keys()])) pags.push(new Blob([await mapa.get(n).extract()], { type: tipoImagem(n) }));
+      livro.formato = 'cbr';
+      return await hq(pags, { paginas: pags }, await decidir(pags.length, i => carregarImagem(pags[i]), 'hq'));
+    } finally { a.close(); }
+  }
+  if (/BOOKMOBI|TPZ/.test(sig) || /\.(mobi|azw3?|kfx)$/i.test(f.name)) throw new Error('Formato do Kindle (MOBI/AZW) ainda não abre aqui. Procure a versão EPUB ou PDF.');
+  const bruto = new Uint8Array(await f.arrayBuffer());
+  if (!/\.(txt|md|text|markdown)$/i.test(f.name) && (f.type && !f.type.startsWith('text/') || bruto.subarray(0, 4000).includes(0))) throw new Error('este tipo não abre aqui. Livros: EPUB, PDF, TXT ou MD. HQs: CBZ, CBR, CB7, PDF ou imagens.');
+  de(abrirTexto(decodificar(bruto), livro.titulo), 'txt'); livro.tipo = 'livro';
+  return { livro, arquivo: { arq } };
+}
+
+// Devolve { paginas } para ler página a página, ou { doc } para texto que se ajusta.
+export async function abrir(livro, arquivo) {
+  if (arquivo.paginas) return { paginas: { total: arquivo.paginas.length, pagina: i => carregarImagem(arquivo.paginas[i]), sumario: async () => [], fechar() {} } };
+  if (livro.formato === 'cbz') {
+    const zip = await abrirZip(arquivo.arq), ns = paginasDe(zip.nomes);
+    return { paginas: { total: ns.length, pagina: async i => carregarImagem(new Blob([await zip.ler(ns[i])], { type: tipoImagem(ns[i]) })), sumario: async () => [], fechar() {} } };
+  }
+  if (livro.formato === 'pdf') { const p = await abrirPdf(arquivo.arq); return { paginas: p, doc: livro.temTexto && livro.tipo !== 'hq' ? p.texto() : null }; }
+  if (livro.imagens) {
+    const zip = await abrirZip(arquivo.arq), ns = livro.imagens;
+    return { paginas: { total: ns.length, pagina: async i => carregarImagem(new Blob([await zip.ler(ns[i])], { type: tipoImagem(ns[i]) })), sumario: async () => [], fechar() {} } };
+  }
+  if (livro.formato === 'epub') return { doc: await abrirEpub(arquivo.arq) };
+  return { doc: abrirTexto(decodificar(new Uint8Array(await arquivo.arq.arrayBuffer())), livro.titulo) };
+}

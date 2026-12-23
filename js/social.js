@@ -1,0 +1,51 @@
+// Amigos, momentos e mais lidos: a parte do app que conversa com o servidor.
+import { api, contaAberta, contaAtual } from './conta.js';
+import { diario, guardar } from './leitura.js';
+const DIA = 864e5, vazio = () => ({ amigos: [], pedidos: [], momentos: [], lendo: [] });
+export const social = { ...vazio(), top: [], ligada: () => contaAberta() && !!contaAtual() };
+const rpc = (nome, corpo = {}) => api('rpc/devora_' + nome, { metodo: 'POST', corpo });
+export const vivo = m => Date.now() - m.criado < DIA;
+// Os momentos da própria pessoa ficam também no aparelho, por um dia.
+export const meusMomentos = () => (diario.momentos ||= []).filter(vivo);
+
+export async function carregarTop() { if (contaAberta()) social.top = (await rpc('top_hoje')).map(x => x.obra); }
+// Primeira entrada cria o perfil; em outro aparelho, traz o nome, a cor e o código que a pessoa já tinha.
+export async function iniciar(meuCodigo) {
+  if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { diario.codigo = ''; diario.amigos = []; } // outra pessoa entrou neste aparelho
+  const [p] = await api('devora_perfis?select=nome,cor,codigo,mostra_leitura&id=eq.' + id);
+  if (p) { diario.codigo = p.codigo; if (p.nome) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; }
+  else { if (!diario.nome) { const [c] = await api('profiles?select=display_name,username&id=eq.' + id).catch(() => []); diario.nome = (c?.display_name || c?.username || '').slice(0, 24); } // o nome do Crocord já vem pronto
+    await api('devora_perfis', { metodo: 'POST', corpo: { id, nome: diario.nome, cor: diario.cor, codigo: meuCodigo().replace('-', ''), mostra_leitura: !!diario.mostraLeitura } }); }
+  if (diario.dono !== id) { diario.dono = id; diario.momentos = []; } guardar();
+  for (const a of diario.amigos || []) if (!a.pedido) { try { await rpc('pedir_amizade', { cod: a.codigo }); a.pedido = true; } catch {} } guardar();
+  await atualizar();
+}
+export async function atualizar() {
+  if (!social.ligada()) return void Object.assign(social, vazio());
+  const eu = contaAtual().id, desde = encodeURIComponent(new Date(Date.now() - DIA).toISOString());
+  const [am, ps, ms, ls] = await Promise.all([api('devora_amizades?select=de,para,aceita'), api('devora_perfis?select=id,nome,cor,codigo&id=neq.' + eu), api(`devora_momentos?select=*&criado=gt.${desde}&order=criado`), api('devora_lendo?select=*&pessoa=neq.' + eu)]);
+  if (!social.ligada()) return;
+  const quem = new Map(ps.map(p => [p.id, { ...p, nome: p.nome || 'Sem nome' }]));
+  social.amigos = am.filter(a => a.aceita).map(a => quem.get(a.de === eu ? a.para : a.de)).filter(Boolean);
+  social.pedidos = am.filter(a => !a.aceita && a.para === eu).map(a => quem.get(a.de)).filter(Boolean);
+  const todos = ms.map(m => ({ ...m, criado: Date.parse(m.criado) }));
+  social.momentos = todos.filter(m => m.pessoa !== eu); social.lendo = ls;
+  diario.momentos = todos.filter(m => m.pessoa === eu); guardar();
+}
+export const pedirAmizade = cod => rpc('pedir_amizade', { cod });
+export const aceitar = async id => { await rpc('aceitar_amizade', { quem: id }); await atualizar(); };
+export const desfazer = async id => { const eu = contaAtual().id; await api(`devora_amizades?or=(and(de.eq.${eu},para.eq.${id}),and(de.eq.${id},para.eq.${eu}))`, { metodo: 'DELETE' }); await atualizar(); };
+let espera; export function salvarPerfil() { if (!social.ligada()) return; clearTimeout(espera); espera = setTimeout(() => social.ligada() && api('devora_perfis?id=eq.' + contaAtual().id, { metodo: 'PATCH', corpo: { nome: diario.nome, cor: diario.cor, mostra_leitura: !!diario.mostraLeitura } }).catch(() => {}), 800); }
+export async function postar(m) {
+  if (social.ligada()) { await api('devora_momentos', { metodo: 'POST', corpo: m }); return atualizar(); }
+  diario.momentos = [...meusMomentos(), { ...m, id: String(Date.now()), criado: Date.now() }]; guardar();
+}
+export async function tirarMomento(id) { if (social.ligada()) await api('devora_momentos?id=eq.' + id, { metodo: 'DELETE' }); diario.momentos = (diario.momentos || []).filter(m => m.id !== id); guardar(); }
+// Ao fechar uma história: conta para os mais lidos (só obras do catálogo) e, se a pessoa deixou, mostra aos amigos.
+export async function contarLeitura(l) {
+  if (!social.ligada()) return;
+  if (l.catalogo) await rpc('registrar_leitura', { qual: l.catalogo }).catch(() => {});
+  if (diario.mostraLeitura) await api('devora_lendo', { metodo: 'POST', mais: { prefer: 'resolution=merge-duplicates' }, corpo: { pessoa: contaAtual().id, obra: l.catalogo || null, titulo: l.titulo.slice(0, 200), autor: (l.autor || '').slice(0, 120), progresso: Math.min(1, l.progresso), quando: new Date().toISOString() } }).catch(() => {});
+}
+export const pararDeMostrar = () => social.ligada() && api('devora_lendo?pessoa=eq.' + contaAtual().id, { metodo: 'DELETE' }).catch(() => {});
+export const apagarConta = () => rpc('apagar_conta');

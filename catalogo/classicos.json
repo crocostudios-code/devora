@@ -1,0 +1,69 @@
+[
+ {
+  "id": "o-cortico",
+  "titulo": "O Cortiço",
+  "ano": 1890,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "João Romão ergue um cortiço tijolo por tijolo, e o lugar cria vida própria: festa, briga, amor e inveja, tudo parede com parede.",
+  "tipo": "livro",
+  "autor": "Aluísio Azevedo",
+  "arquivo": "o-cortico.md",
+  "capa": "o-cortico.jpg",
+  "min": 384,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”."
+ },
+ {
+  "id": "policarpo-quaresma",
+  "titulo": "Triste Fim de Policarpo Quaresma",
+  "ano": 1915,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "O major Quaresma ama o Brasil mais que tudo e leva isso a sério até demais: quer até que o tupi vire a língua oficial.",
+  "tipo": "livro",
+  "autor": "Lima Barreto",
+  "arquivo": "policarpo-quaresma.md",
+  "capa": "policarpo-quaresma.jpg",
+  "min": 315,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”."
+ },
+ {
+  "id": "iracema",
+  "titulo": "Iracema",
+  "ano": 1865,
+  "generos": [
+   "Romance",
+   "Aventura"
+  ],
+  "sobre": "Iracema, a virgem dos lábios de mel, e Martim, um guerreiro que veio de longe. Uma lenda sobre como nasceu o Ceará.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "iracema.md",
+  "capa": "iracema.jpg",
+  "min": 107,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”."
+ },
+ {
+  "id": "minas-de-salomao",
+  "titulo": "As Minas de Salomão",
+  "ano": 1891,
+  "generos": [
+   "Romance",
+   "Aventura"
+  ],
+  "sobre": "Um mapa antigo, um irmão desaparecido e um deserto pela frente. Três viajantes procuram o tesouro mais famoso do mundo.",
+  "tipo": "livro",
+  "autor": "H. Rider Haggard, na versão de Eça de Queirós",
+  "arquivo": "minas-de-salomao.md",
+  "capa": "minas-de-salomao.jpg",
+  "min": 272,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”."
+ }
+]

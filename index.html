@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Devora</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: https://gghxvnoleasvgregmcev.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="description" content="Leia livros e HQs no celular, no tablet e no computador. Funciona até sem internet.">
+<meta name="theme-color" content="#0E1213">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="intro" hidden role="img" aria-label="Abertura da Crocô Studios. Toque para pular."></canvas>
+<script src="js/abertura.js"></script>
+<main id="casa">
+  <div class="luzes" aria-hidden="true"><i></i><i></i><i></i></div>
+  <h1 class="oculto">Devora</h1>
+  <header id="topo">
+    <nav id="abas" aria-label="Partes do app">
+      <i id="marcador" aria-hidden="true"></i>
+      <button data-aba="inicio" aria-current="page"><svg><use href="#i-casa"/></svg>Início</button>
+      <button data-aba="livro"><svg><use href="#i-livro"/></svg>Livros</button>
+      <button data-aba="hq"><svg><use href="#i-balao"/></svg>HQs</button>
+      <button data-aba="gente"><svg><use href="#i-gente"/></svg>Comunidade</button>
+    </nav>
+    <label id="caixa-busca"><svg><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar histórias" aria-label="Buscar livros e HQs" autocomplete="off"></label>
+    <button id="b-estantes" data-dica="Minhas estantes" aria-label="Minhas estantes"><svg><use href="#i-estante"/></svg></button>
+    <button id="b-config" data-dica="Configurações" aria-label="Configurações"><svg><use href="#i-engrenagem"/></svg></button>
+    <button id="b-perfil" data-dica="Seu perfil" aria-label="Seu perfil"></button>
+  </header>
+  <button id="adicionar" class="forte" aria-label="Adicionar arquivo do aparelho"><svg><use href="#i-mais"/></svg><span>Adicionar arquivo</span></button>
+  <div id="a-inicio" class="aba">
+  <section id="sala">
+    <div id="roda"><div id="fundos" aria-hidden="true"></div><div id="destaque" role="region" aria-label="Continuar lendo"></div></div>
+    <button class="passa" id="b-antes" aria-label="História anterior"><svg><use href="#i-esq"/></svg></button><button class="passa" id="b-depois" aria-label="Próxima história"><svg><use href="#i-dir"/></svg></button>
+    <div id="pontos"></div>
+    <button id="b-som" aria-label="Clima de leitura" data-dica="Clima de leitura"><svg><use href="#i-abajur"/></svg></button>
+  </section>
+  <section id="s-leitura"><h2 class="oculto">Sua leitura</h2><div id="numeros"></div><button id="ver-leitura" class="mais" aria-label="Ver tudo sobre a sua leitura">Ver tudo<svg><use href="#i-dir"/></svg></button></section>
+  <section id="s-continuar" hidden><div class="cab"><h2>Continuar lendo</h2></div><ul id="continuar" class="trilho largos"></ul></section>
+  <section id="s-recentes"><div class="cab"><h2>No seu aparelho</h2></div><ul id="recentes" class="trilho"></ul></section>
+  <div id="vitrines"></div>
+  </div>
+  <div id="a-estantes" class="aba" hidden>
+    <div class="cab"><h2>Minhas estantes</h2></div><ul id="estantes" class="grade estantes"></ul>
+    <section id="s-colecoes"><div class="cab"><h2>Minhas coleções</h2></div><ul id="colecoes" class="grade estantes"></ul></section>
+  </div>
+  <div id="a-estante" class="aba" hidden>
+    <div class="cab"><button id="sair-colecao" aria-label="Voltar"><svg><use href="#i-volta"/></svg></button><h2 id="titulo-aba"></h2><button id="b-estante" aria-label="Opções da estante"><svg><use href="#i-pontos"/></svg></button></div>
+    <div id="gibi"></div>
+    <div class="cab" id="cab-minha"><h3></h3><button id="ver-todos" class="mais">Ver todos<svg><use href="#i-dir"/></svg></button></div>
+    <div id="filtros">
+      <div class="grupo" role="group" aria-label="Mostrar">
+        <button data-f="tudo" aria-pressed="true">Todos</button><button data-f="lendo">Lendo</button><button data-f="novo">Novos</button><button data-f="lido">Lidos</button>
+      </div>
+    </div>
+    <ul id="livros"></ul>
+    <p id="vazio" hidden></p>
+    <ul id="colecoes-aba" class="trilho"></ul>
+    <div id="vitrine-aba"></div>
+  </div>
+  <div id="a-busca" class="aba" hidden></div>
+  <div id="a-gente" class="aba" hidden></div>
+  <div id="a-perfil" class="aba" hidden></div>
+  <div id="a-config" class="aba" hidden></div>
+  <footer>Devora. Livros e HQs. <span id="onde">Seus livros ficam só neste aparelho.</span></footer>
+</main>
+
+<div id="leitor" hidden>
+  <div id="palco"></div>
+  <div id="escurece" hidden></div>
+  <div id="filtro" hidden></div>
+  <header class="barra">
+    <button id="voltar" aria-label="Voltar para a estante"><svg><use href="#i-esq"/></svg></button>
+    <strong id="nome-livro"></strong>
+    <button id="b-compartilhar" aria-label="Compartilhar um trecho"><svg><use href="#i-envia"/></svg></button>
+    <button id="b-ajustes" aria-label="Configurações da leitura"><svg><use href="#i-engrenagem"/></svg></button>
+  </header>
+  <footer class="barra">
+    <div id="tiras" hidden></div>
+    <div id="andamento"><button id="b-paginas" aria-label="Ver as páginas"><svg><use href="#i-paginas"/></svg></button><input id="trilho" type="range" min="0" max="1000" value="0" aria-label="Ir para outra parte"></div>
+    <output id="rotulo" for="trilho"></output>
+  </footer>
+  <div id="tocador" hidden>
+    <button data-v="-1" aria-label="Frase anterior"><svg><use href="#i-esq"/></svg></button>
+    <button data-v="0" class="forte"><svg><use href="#i-pausa"/></svg>Parar</button>
+    <button data-v="1" aria-label="Próxima frase"><svg><use href="#i-dir"/></svg></button>
+    <button data-v="r" aria-label="Velocidade da voz"></button>
+  </div>
+  <button id="b-trecho" class="forte" hidden><svg><use href="#i-envia"/></svg>Compartilhar trecho</button>
+  <button id="dica" hidden></button>
+</div>
+
+<dialog id="tutorial" aria-label="Tutorial"></dialog>
+<dialog id="painel"><div id="painel-corpo"></div></dialog>
+<div id="solta" hidden><p>Solte aqui para adicionar</p></div>
+<div id="aviso" role="status" hidden><span></span><button hidden></button></div>
+<input id="arquivos" type="file" multiple hidden>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-envia" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8 12 3.500 16.500 8M6 11.500H5V20h14v-8.500h-1"/></symbol>
+  <symbol id="i-carta" viewBox="0 0 24 24"><path d="M3 6h18v12.500H3zM3.500 6.500 12 13l8.500-6.500"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20S4 15.200 4 9.500A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20Z"/></symbol>
+  <symbol id="i-estante" viewBox="0 0 24 24"><path d="M4 20h16M6 20V6h4v14M10 20V9h3.500v11M14.500 9.800l3.300-.9L20.500 20"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
+  <symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500"/></symbol>
+  <symbol id="i-abajur" viewBox="0 0 24 24"><path d="M8.500 3.500h7L19.500 13h-15ZM12 13v7.500M7.500 20.500h9M16 13v3.500"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></symbol>
+  <symbol id="i-engrenagem" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.2 3h3.6l.6 2.7 1.9 1.1 2.6-.9 1.8 3.1-2 1.9v2.2l2 1.9-1.8 3.1-2.6-.9-1.9 1.1-.6 2.7h-3.6l-.6-2.7-1.9-1.1-2.6.9L3.3 15l2-1.9v-2.2L3.3 9l1.8-3.1 2.6.9 1.9-1.1Z"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l3.500-4 3 2.500L19 8"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M18.400 5.600l-1.100 1.100M6.700 17.300l-1.100 1.100"/></symbol>
+  <symbol id="i-poente" viewBox="0 0 24 24"><path d="M7 14a5 5 0 0 1 10 0M3 14h18M6 17.500h12M9 21h6M12 3v3M4.500 7.500l1.700 1.500M19.500 7.500 17.800 9"/></symbol>
+  <symbol id="i-sono" viewBox="0 0 24 24"><path d="M4 13h5l-5 6h5M14 5h5l-5 6h5M4 4l16 16"/></symbol>
+  <symbol id="i-esticar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="m8 10-2 2 2 2M16 10l2 2-2 2M10.500 9 12 7.800 13.500 9M10.500 15l1.500 1.200 1.500-1.200"/></symbol>
+  <symbol id="i-toque" viewBox="0 0 24 24"><path d="M9.500 13V6.500a1.800 1.800 0 0 1 3.600 0V11l4.300.9a2.300 2.300 0 0 1 1.800 2.600L18.500 21H11l-4.200-5.200a1.500 1.500 0 0 1 2.200-2Z"/><path d="M6.500 8.500a5 5 0 1 1 9.600 0"/></symbol>
+  <symbol id="i-seta-dir" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-seta-esq" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-virar" viewBox="0 0 24 24"><path d="M12 3 21 12 12 21 3 12Z"/><path d="M9 14v-2.500h5.500M12.800 9.500l2 2-2 2"/></symbol>
+  <symbol id="i-paginas" viewBox="0 0 24 24"><rect x="7.500" y="4" width="9" height="16" rx="1.500"/><path d="M4 6.500v11M20 6.500v11"/></symbol>
+  <symbol id="i-cheia" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></symbol>
+  <symbol id="i-paleta" viewBox="0 0 24 24"><path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.600 0 2-1 1.600-2.200-.5-1.500.3-2.800 2-2.800H18c1.700 0 2.500-1.500 2.500-3.500 0-4.700-3.800-8.500-8.500-8.500ZM8 12h.01M10 8h.01M15 8.500h.01"/></symbol>
+  <symbol id="i-tela" viewBox="0 0 24 24"><path d="M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z"/></symbol>
+  <symbol id="i-lingua" viewBox="0 0 24 24"><path d="M3 6h11M8.500 3.500V6M12 6c-1 4-4.500 7-8 8.500M6 9c1 2.500 3.500 4.500 6 5.500M12 20.500l4.500-10 4.500 10M13.500 17.500h6"/></symbol>
+  <symbol id="i-vibra" viewBox="0 0 24 24"><path d="M8.500 4h7v16h-7zM5 8v8M2 10v4M19 8v8M22 10v4"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800h.01"/></symbol>
+  <symbol id="i-manda" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4zM8 10.500h8"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9h-5v-6H9v6H4v-9Z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
+  <symbol id="i-balao" viewBox="0 0 24 24"><path d="M12 4c5 0 9 3 9 7s-4 7-9 7l-5 3v-4c-2.5-1.2-4-3.4-4-6 0-4 4-7 9-7ZM8 11h.01M12 11h.01M16 11h.01"/></symbol>
+  <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2.3.8 3.5 2.7 3.5 5.5"/></symbol>
+  <symbol id="i-fogo" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.5 2-4.5.5 1.5 1.2 2 2 2C9.5 8 10 5 12 3Z"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="m12 3 2.7 5.7 6.3.8-4.600 4.3 1.2 6.2-5.600-3-5.600 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></symbol>
+  <symbol id="i-volta" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H6a2 2 0 0 1-2-2v-4Zm16 0h-3v6h1a2 2 0 0 0 2-2v-4Z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4V4Z"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-letra" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M5 14h6m5.5 4a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm3-6v6"/></symbol>
+  <symbol id="i-pontos" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></symbol>
+</defs></svg>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

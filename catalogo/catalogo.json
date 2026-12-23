@@ -1,0 +1,711 @@
+[
+ {
+  "id": "dom-casmurro",
+  "titulo": "Dom Casmurro",
+  "ano": 1899,
+  "generos": [
+   "Romance",
+   "Mistério"
+  ],
+  "sobre": "Bentinho e Capitu cresceram juntos e se amaram cedo. Já velho, ele conta a história e tenta nos convencer de que foi traído. Foi mesmo?",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "dom-casmurro.md",
+  "capa": "dom-casmurro.jpg",
+  "min": 316,
+  "licenca": "Domínio público",
+  "bytes": 428196,
+  "sinopse": "Bentinho estava prometido ao seminário, mas gostava mesmo era de Capitu, a vizinha de “olhos de ressaca”. Já velho e sozinho, ele resolve escrever a própria história para juntar as duas pontas da vida. No meio dela, uma suspeita vai crescendo: Capitu e Escobar, o melhor amigo, teriam o enganado? Só temos a palavra dele, e é aí que mora a graça.",
+  "trecho": "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da Lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus."
+ },
+ {
+  "id": "bras-cubas",
+  "titulo": "Memórias Póstumas de Brás Cubas",
+  "ano": 1881,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Um defunto resolve escrever a própria biografia. Sem nada a perder, ri de si mesmo e de todo mundo, em capítulos curtinhos.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "bras-cubas.md",
+  "capa": "bras-cubas.jpg",
+  "min": 291,
+  "licenca": "Domínio público",
+  "bytes": 404015,
+  "sinopse": "Brás Cubas morreu e, como não tem mais nada a perder, decide contar tudo. Fala da infância mimada, da paixão cara por Marcela, do caso com Virgília e dos planos que nunca deram em nada. Os capítulos são curtinhos, cheios de brincadeiras com quem lê, e a ironia não poupa ninguém, começando por ele.",
+  "trecho": "Algum tempo hesitei se devia abrir estas memórias pelo princípio ou pelo fim, isto é, se poria em primeiro lugar o meu nascimento ou a minha morte. Suposto o uso vulgar seja começar pelo nascimento, duas considerações me levaram a adotar diferente método: a primeira é que eu não sou propriamente um autor defunto, mas um defunto autor, para quem a campa foi outro berço; a segunda é que o escrito ficaria assim mais…"
+ },
+ {
+  "id": "quincas-borba",
+  "titulo": "Quincas Borba",
+  "ano": 1891,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Rubião herda uma fortuna e um cachorro. Na cidade grande, descobre quantos amigos o dinheiro atrai.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "quincas-borba.md",
+  "capa": "quincas-borba.jpg",
+  "min": 369,
+  "licenca": "Domínio público",
+  "bytes": 491232,
+  "sinopse": "Rubião era professor no interior de Minas até herdar a fortuna de um filósofo maluco, com uma condição: cuidar do cachorro dele. Rico de repente, muda para o Rio e cai nas graças de Palha e da bela Sofia. Todo mundo ali parece amigo. Uma história engraçada e triste sobre dinheiro, ilusão e quem fica com as batatas.",
+  "trecho": "Rubião fitava a enseada, — eram oito horas da manhã. Quem o visse, com os polegares metidos no cordão do chambre, à janela de uma grande casa de Botafogo, cuidaria que ele admirava aquele pedaço de água quieta; mas, em verdade, vos digo que pensava em outra coisa. Cotejava o passado com o presente. Que era, há um ano? Professor. Que é agora? Capitalista."
+ },
+ {
+  "id": "helena",
+  "titulo": "Helena",
+  "ano": 1876,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Um testamento revela uma filha que ninguém conhecia. Helena conquista a casa inteira, mas guarda um segredo.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "helena.md",
+  "capa": "helena.jpg",
+  "min": 268,
+  "licenca": "Domínio público",
+  "bytes": 368769,
+  "sinopse": "Quando o Conselheiro Vale morre, o testamento traz uma surpresa: ele tinha uma filha, Helena, que deve ser recebida na família. A tia desconfia, o irmão Estácio se encanta, e a moça conquista a casa com inteligência e delicadeza. Só que ela sai sozinha a cavalo e guarda um segredo que pode mudar tudo.",
+  "trecho": "O Conselheiro Vale morreu às 7 horas da noite de 25 de abril de 1859. Morreu de apoplexia fulminante, pouco depois de cochilar a sesta, — segundo costumava dizer, — e quando se preparava a ir jogar a usual partida de voltarete em casa de um desembargador, seu amigo. O Dr."
+ },
+ {
+  "id": "esau-e-jaco",
+  "titulo": "Esaú e Jacó",
+  "ano": 1904,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Gêmeos que brigam desde a barriga da mãe discordam em tudo, menos em uma coisa: gostam da mesma moça.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "esau-e-jaco.md",
+  "capa": "esau-e-jaco.jpg",
+  "min": 345,
+  "licenca": "Domínio público",
+  "bytes": 457162,
+  "sinopse": "Pedro e Paulo são gêmeos e brigam desde antes de nascer. Crescem iguais no rosto e opostos em tudo: um é monarquista, o outro republicano. E os dois amam Flora, que não consegue escolher. Ao fundo, o Brasil troca o Império pela República quase sem perceber.",
+  "trecho": "Era a primeira vez que as duas iam ao Morro do Castelo. Começaram de subir pelo lado da Rua do Carmo. Muita gente há no Rio de Janeiro que nunca lá foi, muita haverá morrido, muita mais nascerá e morrerá sem lá pôr os pés. Nem todos podem dizer que conhecem uma cidade inteira."
+ },
+ {
+  "id": "a-mao-e-a-luva",
+  "titulo": "A Mão e a Luva",
+  "ano": 1874,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Guiomar tem três pretendentes e muita clareza do que quer da vida. Qual deles combina com ela como a luva com a mão?",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "a-mao-e-a-luva.md",
+  "capa": "a-mao-e-a-luva.jpg",
+  "min": 168,
+  "licenca": "Domínio público",
+  "bytes": 245692,
+  "sinopse": "Guiomar nasceu pobre, foi criada pela madrinha rica e sabe muito bem o que quer da vida. Três homens a disputam: o sentimental Estêvão, o acomodado Jorge e o ambicioso Luís Alves. Ela não está atrás do mais apaixonado, e sim de quem combine com seus planos. Um romance leve sobre amor e ambição.",
+  "trecho": "— Mas o que pretendes fazer agora?\n— Morrer.\n— Morrer? Que idéia! Deixa-te disso, Estevão. Não se morre por tão pouco...\n— Morre-se. Quem não padece estas dores não as pode avaliar. O golpe foi profundo, e o meu coração é pusilânime; por mais aborrecível que pareça a idéia da morte, pior, muito pior do que ela, é a de viver. Ah! tu não sabes o que isto é?"
+ },
+ {
+  "id": "iaia-garcia",
+  "titulo": "Iaiá Garcia",
+  "ano": 1878,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Um amor antigo, uma guerra no meio e uma menina esperta que percebe mais do que deveria.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "iaia-garcia.md",
+  "capa": "iaia-garcia.jpg",
+  "min": 270,
+  "licenca": "Domínio público",
+  "bytes": 368007,
+  "sinopse": "Estela ama Jorge, mas é orgulhosa demais para aceitar um casamento que pareça favor. A mãe dele manda o rapaz para a Guerra do Paraguai para separar os dois. Anos depois, os caminhos se cruzam de novo, agora com Iaiá, a enteada esperta de Estela, no meio da história.",
+  "trecho": "Luís Garcia transpunha a soleira da porta, para sair, quando apareceu um criado e lhe entregou esta carta:\n\"5 de outubro de 1866. Sr. Luís Garcia — Peço-lhe o favor de vir falar-me hoje, de uma a duas horas da tarde. Preciso de seus conselhos, e talvez de seus obséquios. — VALÉRIA.\""
+ },
+ {
+  "id": "ressurreicao",
+  "titulo": "Ressurreição",
+  "ano": 1872,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Félix ama Lívia, mas duvida de tudo. O primeiro romance de Machado, sobre como o ciúme estraga o que toca.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "ressurreicao.md",
+  "capa": "ressurreicao.jpg",
+  "min": 176,
+  "licenca": "Domínio público",
+  "bytes": 257006,
+  "sinopse": "Félix é médico, tem dinheiro e não acredita em amores longos: os dele duram seis meses. Até conhecer Lívia, uma viúva que o ama de verdade. O problema é que ele duvida de tudo, principalmente dela. O primeiro romance de Machado já mostra o tema que ele levaria pela vida: o ciúme.",
+  "trecho": "Naquele dia, — já lá vão dez anos! — o Dr. Félix levantou-se tarde, abriu a janela e cumprimentou o sol. O dia estava esplêndido; uma fresca bafagem do mar vinha quebrar um pouco os ardores do estio; algumas raras nuvenzinhas brancas, finas e transparentes se destacavam no azul do céu."
+ },
+ {
+  "id": "casa-velha",
+  "titulo": "Casa Velha",
+  "ano": 1885,
+  "generos": [
+   "Romance",
+   "Mistério"
+  ],
+  "sobre": "Um padre vai pesquisar papéis antigos numa casa de família e acaba no meio de um romance proibido.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "casa-velha.md",
+  "capa": "casa-velha.jpg",
+  "min": 106,
+  "licenca": "Domínio público",
+  "bytes": 159316,
+  "sinopse": "Um padre vai pesquisar documentos numa casa antiga do Rio e acaba virando confidente da família. Ali, o herdeiro Félix se apaixona por Lalau, moça pobre criada pela casa. Para impedir o casamento, a mãe dele conta um segredo antigo. Será que é verdade?",
+  "trecho": "Aqui está o que contava, há muitos anos, um velho cônego da Capela Imperial:\n— Não desejo ao meu maior inimigo o que me aconteceu no mês de abril de 1839. Tinha-me dado na cabeça escrever uma obra política, a história do reinado de D. Pedro I."
+ },
+ {
+  "id": "o-alienista",
+  "titulo": "O Alienista",
+  "ano": 1882,
+  "generos": [
+   "Conto",
+   "Humor"
+  ],
+  "sobre": "Um médico abre um hospício numa cidade pequena e começa a internar gente. Muita gente. Quem é o louco, afinal?",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "o-alienista.md",
+  "capa": "o-alienista.jpg",
+  "min": 80,
+  "licenca": "Domínio público",
+  "bytes": 134192,
+  "sinopse": "O doutor Simão Bacamarte volta para Itaguaí com um sonho: estudar a loucura. Abre a Casa Verde e começa internando quem todos já achavam doido. Depois vai o vaidoso, o gentil demais, o indeciso. Quando metade da vila está lá dentro, começa a revolta, e a pergunta fica no ar: quem decide o que é ser normal?",
+  "trecho": "As crônicas da vila de Itaguaí dizem que em tempos remotos vivera ali um certo médico, o Dr. Simão Bacamarte, filho da nobreza da terra e o maior dos médicos do Brasil, de Portugal e das Espanhas. Estudara em Coimbra e Pádua. Aos trinta e quatro anos regressou ao Brasil, não podendo el-rei alcançar dele que ficasse em Coimbra, regendo a universidade, ou em Lisboa, expedindo os negócios da monarquia."
+ },
+ {
+  "id": "a-cartomante",
+  "titulo": "A Cartomante",
+  "ano": 1884,
+  "generos": [
+   "Conto",
+   "Mistério"
+  ],
+  "sobre": "Um amor escondido, um bilhete estranho e uma cartomante que diz que vai ficar tudo bem.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "a-cartomante.md",
+  "capa": "a-cartomante.jpg",
+  "min": 15,
+  "licenca": "Domínio público",
+  "bytes": 51274,
+  "sinopse": "Camilo e Rita vivem um amor escondido do marido dela, Vilela, que também é o melhor amigo de Camilo. Quando chega um bilhete pedindo que ele vá até lá “já, já”, o medo bate. No caminho, a casa da cartomante aparece bem na sua frente. Um conto curto, com um dos finais mais lembrados da nossa literatura.",
+  "trecho": "Hamlet observa a Horácio que há mais coisas no céu e na terra do que sonha a nossa filosofia. Era a mesma explicação que dava a bela Rita ao moço Camilo, numa sexta-feira de novembro de 1869, quando este ria dela, por ter ido na véspera consultar uma cartomante; a diferença é que o fazia por outras palavras."
+ },
+ {
+  "id": "a-causa-secreta",
+  "titulo": "A Causa Secreta",
+  "ano": 1885,
+  "generos": [
+   "Conto",
+   "Mistério"
+  ],
+  "sobre": "Fortunato ajuda feridos com uma dedicação enorme. O amigo começa a desconfiar do motivo.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "a-causa-secreta.md",
+  "capa": "a-causa-secreta.jpg",
+  "min": 16,
+  "licenca": "Domínio público",
+  "bytes": 51973,
+  "sinopse": "Garcia, um jovem médico, admira Fortunato: ele socorre feridos, cuida de doentes e abre uma casa de saúde. Mas tem alguma coisa estranha no jeito como ele olha para a dor dos outros. Aos poucos, Garcia entende o motivo. Um conto arrepiante, com uma cena de maldade com animal que pode incomodar.",
+  "trecho": "Garcia, em pé, mirava e estalava as unhas; Fortunato, na cadeira de balanço, olhava para o teto; Maria Luísa, perto da janela, concluía um trabalho de agulha. Havia já cinco minutos que nenhum deles dizia nada. Tinham falado do dia, que estivera excelente, — de Catumbi, onde morava o casal Fortunato, e de uma casa de saúde, que adiante se explicará."
+ },
+ {
+  "id": "missa-do-galo",
+  "titulo": "Missa do Galo",
+  "ano": 1894,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Véspera de Natal, casa em silêncio. Um rapaz e uma mulher conversam até a meia-noite, e ele nunca entendeu aquela conversa.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "missa-do-galo.md",
+  "capa": "missa-do-galo.jpg",
+  "min": 12,
+  "licenca": "Domínio público",
+  "bytes": 47744,
+  "sinopse": "Nogueira tem dezessete anos e espera a hora da missa do galo lendo na sala. A casa dorme. Então Conceição, a dona da casa, aparece de roupão e puxa conversa. Falam baixinho sobre livros, quadros, qualquer coisa. Anos depois, ele ainda tenta entender o que foi aquela noite.",
+  "trecho": "Nunca pude entender a conversação que tive com uma senhora, há muitos anos, contava eu dezessete, ela trinta. Era noite de Natal. Havendo ajustado com um vizinho irmos à missa do galo, preferi não dormir; combinei que eu iria acordá-lo à meia-noite."
+ },
+ {
+  "id": "pai-contra-mae",
+  "titulo": "Pai Contra Mãe",
+  "ano": 1906,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Para não perder o filho, um homem sem dinheiro sai atrás de uma mulher escravizada que fugiu. Um conto duro sobre a escravidão.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "pai-contra-mae.md",
+  "capa": "pai-contra-mae.jpg",
+  "min": 19,
+  "licenca": "Domínio público",
+  "bytes": 52572,
+  "sinopse": "Cândido Neves não para em emprego nenhum e ganha a vida capturando pessoas escravizadas que fugiram. Quando o filho nasce e falta tudo em casa, ele encontra Arminda, que também tem um filho para proteger. Um dos contos mais fortes de Machado sobre o que a escravidão fazia com todo mundo. Tem cenas de violência.",
+  "trecho": "A escravidão levou consigo ofícios e aparelhos, como terá sucedido a outras instituições sociais. Não cito alguns aparelhos senão por se ligarem a certo ofício. Um deles era o ferro ao pescoço, outro o ferro ao pé; havia também a máscara de folha-de-flandres. A máscara fazia perder o vício da embriaguez aos escravos, por lhes tapar a boca."
+ },
+ {
+  "id": "o-espelho",
+  "titulo": "O Espelho",
+  "ano": 1882,
+  "generos": [
+   "Conto",
+   "Mistério"
+  ],
+  "sobre": "Sozinho numa fazenda, um rapaz olha no espelho e não se vê direito. Até vestir a farda.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "o-espelho.md",
+  "capa": "o-espelho.jpg",
+  "min": 15,
+  "licenca": "Domínio público",
+  "bytes": 47675,
+  "sinopse": "Numa conversa entre amigos, Jacobina defende que cada um de nós tem duas almas: uma que olha de dentro para fora e outra, de fora para dentro. Para provar, conta o que aconteceu quando virou alferes, ficou sozinho num sítio e se olhou no espelho.",
+  "trecho": "Esboço de uma nova teoria da alma humana\nQuatro ou cinco cavalheiros debatiam, uma noite, várias questões de alta transcendência, sem que a disparidade dos votos trouxesse a menor alteração aos espíritos. A casa ficava no morro de Santa Teresa, a sala era pequena, alumiada a velas, cuja luz fundia-se misteriosamente com o luar que vinha de fora."
+ },
+ {
+  "id": "conto-de-escola",
+  "titulo": "Conto de Escola",
+  "ano": 1884,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Uma moeda de prata em troca de uma cola. Pilar aprende na escola uma lição que não estava no livro.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "conto-de-escola.md",
+  "capa": "conto-de-escola.jpg",
+  "min": 14,
+  "licenca": "Domínio público",
+  "bytes": 60110,
+  "sinopse": "Numa manhã de sol, Pilar queria matar aula, mas foi para a escola. Lá, o filho do professor oferece uma moeda em troca de ajuda com a lição. Parece um bom negócio, até alguém ver. Um conto curto sobre a primeira vez que a gente descobre a corrupção e a delação.",
+  "trecho": "A escola era na Rua do Costa, um sobradinho de grade de pau. O ano era de 1840. Naquele dia — uma segunda-feira, do mês de maio — deixei-me estar alguns instantes na Rua da Princesa a ver onde iria brincar a manhã. Hesitava entre o morro de S."
+ },
+ {
+  "id": "a-igreja-do-diabo",
+  "titulo": "A Igreja do Diabo",
+  "ano": 1884,
+  "generos": [
+   "Conto",
+   "Humor"
+  ],
+  "sobre": "Cansado de bagunça, o Diabo funda a própria igreja, onde todo defeito é virtude. Só não contava com as pessoas.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "a-igreja-do-diabo.md",
+  "capa": "a-igreja-do-diabo.jpg",
+  "min": 13,
+  "licenca": "Domínio público",
+  "bytes": 46991,
+  "sinopse": "O Diabo cansou de viver de sobras e resolve fundar a própria igreja, onde os pecados viram virtudes. O sucesso é enorme. Até ele notar que alguns fiéis andam fazendo o bem escondido. Um conto divertido sobre como a gente é cheio de contradição.",
+  "trecho": "Conta um velho manuscrito beneditino que o Diabo, em certo dia, teve a idéia de fundar uma igreja. Embora os seus lucros fossem contínuos e grandes, sentia-se humilhado com o papel avulso que exercia desde séculos, sem organização, sem regras, sem cânones, sem ritual, sem nada. Vivia, por assim dizer, dos remanescentes divinos, dos descuidos e obséquios humanos. Nada fixo, nada regular."
+ },
+ {
+  "id": "noite-de-almirante",
+  "titulo": "Noite de Almirante",
+  "ano": 1884,
+  "generos": [
+   "Conto",
+   "Romance"
+  ],
+  "sobre": "Depois de meses no mar, o marinheiro Deolindo corre para os braços de Genoveva. Ela tinha jurado esperar.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "noite-de-almirante.md",
+  "capa": "noite-de-almirante.jpg",
+  "min": 11,
+  "licenca": "Domínio público",
+  "bytes": 51491,
+  "sinopse": "Deolindo passou dez meses no mar pensando em Genoveva, que jurou esperar por ele. Volta com um presente e a promessa de uma noite de almirante. Mas ela agora vive com outro, e conta isso com toda a calma do mundo. Um conto delicado sobre juras e o tempo.",
+  "trecho": "Deolindo Venta-Grande (era uma alcunha de bordo) saiu ao Arsenal de Marinha e enfiou pela Rua de Bragança. Batiam três horas da tarde. Era a fina flor dos marujos e, demais, levava um grande ar de felicidade nos olhos. A corveta dele voltou de uma longa viagem de instrução, e Deolindo veio à terra tão depressa alcançou licença. Os companheiros disseram-lhe, rindo:"
+ },
+ {
+  "id": "um-apologo",
+  "titulo": "Um Apólogo",
+  "ano": 1885,
+  "generos": [
+   "Conto",
+   "Humor"
+  ],
+  "sobre": "A agulha e a linha discutem quem é mais importante. Cabe num café.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "um-apologo.md",
+  "capa": "um-apologo.jpg",
+  "min": 3,
+  "licenca": "Domínio público",
+  "bytes": 35040,
+  "sinopse": "A agulha e a linha discutem para saber quem é mais importante na costura do vestido da baronesa. Uma abre o caminho, a outra é que vai ao baile. Dá para ler em poucos minutos e lembrar por muitos anos.",
+  "trecho": "Era uma vez uma agulha, que disse a um novelo de linha:\n— Por que está você com esse ar, toda cheia de si, toda enrolada, para fingir que vale alguma coisa neste mundo?\n— Deixe-me, senhora.\n— Que a deixe? Que a deixe, por quê? Porque lhe digo que está com um ar insuportável? Repito que sim, e falarei sempre que me der na cabeça."
+ },
+ {
+  "id": "o-cortico",
+  "titulo": "O Cortiço",
+  "ano": 1890,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "João Romão ergue um cortiço tijolo por tijolo, e o lugar cria vida própria: festa, briga, amor e inveja, tudo parede com parede.",
+  "tipo": "livro",
+  "autor": "Aluísio Azevedo",
+  "arquivo": "o-cortico.md",
+  "capa": "o-cortico.jpg",
+  "min": 384,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "bytes": 516898,
+  "sinopse": "João Romão junta cada tostão para erguer um cortiço no Rio e ficar rico, nem que seja passando por cima de Bertoleza, que trabalha com ele de sol a sol. Entre lavadeiras, operários, festas e brigas, o lugar vai ganhando vida própria. Um retrato cru da cidade no século XIX, com violência e preconceitos da época.",
+  "trecho": "João Romão foi, dos treze aos vinte e cinco annos, empregado de um vendeiro que enriqueceu entre as quatro paredes de uma suja e obscura taverna nos refolhos do bairro de Botafogo; e tanto economisou do pouco que ganhára n'essa duzia de annos, que, ao retirar-se o patrão para a terra, lhe deixou, em pagamento de ordenados vencidos, nem só a venda com o que estava dentro, como ainda um conto e quinhentos em dinheiro."
+ },
+ {
+  "id": "policarpo-quaresma",
+  "titulo": "Triste Fim de Policarpo Quaresma",
+  "ano": 1915,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "O major Quaresma ama o Brasil mais que tudo e leva isso a sério até demais: quer até que o tupi vire a língua oficial.",
+  "tipo": "livro",
+  "autor": "Lima Barreto",
+  "arquivo": "policarpo-quaresma.md",
+  "capa": "policarpo-quaresma.jpg",
+  "min": 315,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "bytes": 448053,
+  "sinopse": "O major Quaresma ama o Brasil mais do que tudo: só come o que é daqui, estuda violão e quer que o tupi vire a língua oficial. Riem dele, mas ele não desiste. Tenta mudar o país pela cultura, pela terra e pela política, e a cada vez o Brasil de verdade responde. Engraçado no começo, doído no fim.",
+  "trecho": "Como de habito, Polycarpo Quaresma, mais conhecido por major Quaresma, bateu em casa ás 4 e 15 da tarde. Havia mais de vinte annos que isso acontecia. Sahindo do Arsenal de Guerra, onde era sub-secretario, bongava pelas confeitarias algumas fructas, comprava um queijo, ás vezes, e sempre o pão da padaria franceza."
+ },
+ {
+  "id": "iracema",
+  "titulo": "Iracema",
+  "ano": 1865,
+  "generos": [
+   "Romance",
+   "Aventura"
+  ],
+  "sobre": "Iracema, a virgem dos lábios de mel, e Martim, um guerreiro que veio de longe. Uma lenda sobre como nasceu o Ceará.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "iracema.md",
+  "capa": "iracema.jpg",
+  "min": 107,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "bytes": 158860,
+  "sinopse": "Martim, um guerreiro português, se perde na mata e encontra Iracema, a filha do pajé tabajara, que guarda o segredo da jurema. O amor dos dois a separa do seu povo. José de Alencar conta essa lenda do nascimento do Ceará quase como um poema. A edição usa a escrita antiga da época.",
+  "trecho": "Verdes mares bravios de minha terra natal, onde canta a jandaia nas frondes da carnaúba:\nVerdes mares que brilhaes como liquida esmeralda aos raios do sol nascente, perlongando as alvas praias ensombradas de coqueiros:\nSerenae verdes mares, e alisae docemente a vaga impetuosa para que o barco aventureiro manso resvalle á flôr das aguas."
+ },
+ {
+  "id": "minas-de-salomao",
+  "titulo": "As Minas de Salomão",
+  "ano": 1891,
+  "generos": [
+   "Romance",
+   "Aventura"
+  ],
+  "sobre": "Um mapa antigo, um irmão desaparecido e um deserto pela frente. Três viajantes procuram o tesouro mais famoso do mundo.",
+  "tipo": "livro",
+  "autor": "H. Rider Haggard, na versão de Eça de Queirós",
+  "arquivo": "minas-de-salomao.md",
+  "capa": "minas-de-salomao.jpg",
+  "min": 272,
+  "licenca": "Domínio público",
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "bytes": 387846,
+  "sinopse": "Allan Quatermain, caçador experiente, aceita guiar dois ingleses pelo interior da África atrás de um homem desaparecido e de um tesouro lendário. Eles atravessam o deserto com um mapa antigo e chegam a um reino em guerra. Aventura clássica, em português pela mão de Eça de Queirós, com a escrita e a visão colonial da época.",
+  "trecho": "É bem estranho que n’esta minha idade, aos cincoenta e seis annos feitos, esteja eu aqui, de penna na mão, preparando-me a redigir uma historia!\nNunca imaginei que tão prodigiosa occorrencia se podesse dar na minha vida—vida que me parece bem cheia, e vida que me parece bem longa... Sem duvida, por a ter começado tão cedo!"
+ },
+ {
+  "id": "pepper-01",
+  "titulo": "Pepper e Cenoura #01: A Poção de Voo",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Pepper testa uma poção de voo. Cenoura, o gato, não pediu para participar.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-01-01.jpg",
+   "pepper-01-02.jpg",
+   "pepper-01-03.jpg",
+   "pepper-01-04.jpg",
+   "pepper-01-05.jpg"
+  ],
+  "capa": "pepper-01.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 1, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 633894,
+  "fundo": "pepper-01-fundo.jpg"
+ },
+ {
+  "id": "pepper-02",
+  "titulo": "Pepper e Cenoura #02: Poções Arco-íris",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma encomenda de tinta mágica e uma bruxinha com muita pressa.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-02-01.jpg",
+   "pepper-02-02.jpg",
+   "pepper-02-03.jpg",
+   "pepper-02-04.jpg",
+   "pepper-02-05.jpg",
+   "pepper-02-06.jpg",
+   "pepper-02-07.jpg"
+  ],
+  "capa": "pepper-02.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 2, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1380453,
+  "fundo": "pepper-02-fundo.jpg"
+ },
+ {
+  "id": "pepper-03",
+  "titulo": "Pepper e Cenoura #03: Os Ingredientes Secretos",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Faltam ingredientes para a poção, e o mercado é longe. Muito longe.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-03-01.jpg",
+   "pepper-03-02.jpg",
+   "pepper-03-03.jpg",
+   "pepper-03-04.jpg",
+   "pepper-03-05.jpg",
+   "pepper-03-06.jpg",
+   "pepper-03-07.jpg",
+   "pepper-03-08.jpg",
+   "pepper-03-09.jpg"
+  ],
+  "capa": "pepper-03.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 3, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 2252148,
+  "fundo": "pepper-03-fundo.jpg"
+ },
+ {
+  "id": "pepper-04",
+  "titulo": "Pepper e Cenoura #04: Ideia de Gênio",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma poção de genialidade precisa de um voluntário. Adivinha quem.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-04-01.jpg",
+   "pepper-04-02.jpg",
+   "pepper-04-03.jpg",
+   "pepper-04-04.jpg",
+   "pepper-04-05.jpg",
+   "pepper-04-06.jpg",
+   "pepper-04-07.jpg",
+   "pepper-04-08.jpg"
+  ],
+  "capa": "pepper-04.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 4, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1523851,
+  "fundo": "pepper-04-fundo.jpg"
+ },
+ {
+  "id": "pepper-05",
+  "titulo": "Pepper e Cenoura #05: Especial de Natal",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma história de Natal, com magia e gato.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-05-01.jpg",
+   "pepper-05-02.jpg",
+   "pepper-05-03.jpg",
+   "pepper-05-04.jpg",
+   "pepper-05-05.jpg",
+   "pepper-05-06.jpg"
+  ],
+  "capa": "pepper-05.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 5, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1001340,
+  "fundo": "pepper-05-fundo.jpg"
+ },
+ {
+  "id": "pepper-06",
+  "titulo": "Pepper e Cenoura #06: O Torneio de Poções",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "As melhores bruxas da cidade, cada uma com sua poção. O que pode dar errado?",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-06-01.jpg",
+   "pepper-06-02.jpg",
+   "pepper-06-03.jpg",
+   "pepper-06-04.jpg",
+   "pepper-06-05.jpg",
+   "pepper-06-06.jpg",
+   "pepper-06-07.jpg",
+   "pepper-06-08.jpg",
+   "pepper-06-09.jpg",
+   "pepper-06-10.jpg",
+   "pepper-06-11.jpg"
+  ],
+  "capa": "pepper-06.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 6, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 2782221,
+  "fundo": "pepper-06-fundo.jpg"
+ },
+ {
+  "id": "pepper-07",
+  "titulo": "Pepper e Cenoura #07: O Desejo",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Um desejo, só um. Pepper sabe exatamente o que quer.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-07-01.jpg",
+   "pepper-07-02.jpg",
+   "pepper-07-03.jpg",
+   "pepper-07-04.jpg",
+   "pepper-07-05.jpg",
+   "pepper-07-06.jpg",
+   "pepper-07-07.jpg"
+  ],
+  "capa": "pepper-07.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 7, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1336588,
+  "fundo": "pepper-07-fundo.jpg"
+ },
+ {
+  "id": "pepper-08",
+  "titulo": "Pepper e Cenoura #08: A Festa de Aniversário da Pepper",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Festa de aniversário, convidadas especiais e um plano para impressionar.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-08-01.jpg",
+   "pepper-08-02.jpg",
+   "pepper-08-03.jpg",
+   "pepper-08-04.jpg",
+   "pepper-08-05.jpg",
+   "pepper-08-06.jpg",
+   "pepper-08-07.jpg",
+   "pepper-08-08.jpg"
+  ],
+  "capa": "pepper-08.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 8, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1738731,
+  "fundo": "pepper-08-fundo.jpg"
+ },
+ {
+  "id": "pepper-09",
+  "titulo": "Pepper e Cenoura #09: O Remédio",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Depois da festa, alguém precisa de um remédio. E rápido.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-09-01.jpg",
+   "pepper-09-02.jpg",
+   "pepper-09-03.jpg",
+   "pepper-09-04.jpg",
+   "pepper-09-05.jpg",
+   "pepper-09-06.jpg",
+   "pepper-09-07.jpg",
+   "pepper-09-08.jpg",
+   "pepper-09-09.jpg"
+  ],
+  "capa": "pepper-09.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 9, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Alexandre E. Almeida. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1675737,
+  "fundo": "pepper-09-fundo.jpg"
+ },
+ {
+  "id": "pepper-10",
+  "titulo": "Pepper e Cenoura #10: Especial de Verão",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Um piquenique de verão para matar a saudade do sol.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-10-01.jpg",
+   "pepper-10-02.jpg",
+   "pepper-10-03.jpg",
+   "pepper-10-04.jpg",
+   "pepper-10-05.jpg",
+   "pepper-10-06.jpg",
+   "pepper-10-07.jpg"
+  ],
+  "capa": "pepper-10.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 10, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Alexandre E. Almeida. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
+  "bytes": 1392701,
+  "fundo": "pepper-10-fundo.jpg"
+ }
+]

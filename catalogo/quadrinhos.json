@@ -1,0 +1,259 @@
+[
+ {
+  "id": "pepper-01",
+  "titulo": "Pepper e Cenoura #01: A Poção de Voo",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Pepper testa uma poção de voo. Cenoura, o gato, não pediu para participar.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-01-01.jpg",
+   "pepper-01-02.jpg",
+   "pepper-01-03.jpg",
+   "pepper-01-04.jpg",
+   "pepper-01-05.jpg"
+  ],
+  "capa": "pepper-01.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 1, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-02",
+  "titulo": "Pepper e Cenoura #02: Poções Arco-íris",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma encomenda de tinta mágica e uma bruxinha com muita pressa.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-02-01.jpg",
+   "pepper-02-02.jpg",
+   "pepper-02-03.jpg",
+   "pepper-02-04.jpg",
+   "pepper-02-05.jpg",
+   "pepper-02-06.jpg",
+   "pepper-02-07.jpg"
+  ],
+  "capa": "pepper-02.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 2, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-03",
+  "titulo": "Pepper e Cenoura #03: Os Ingredientes Secretos",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Faltam ingredientes para a poção, e o mercado é longe. Muito longe.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-03-01.jpg",
+   "pepper-03-02.jpg",
+   "pepper-03-03.jpg",
+   "pepper-03-04.jpg",
+   "pepper-03-05.jpg",
+   "pepper-03-06.jpg",
+   "pepper-03-07.jpg",
+   "pepper-03-08.jpg",
+   "pepper-03-09.jpg"
+  ],
+  "capa": "pepper-03.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 3, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-04",
+  "titulo": "Pepper e Cenoura #04: Ideia de Gênio",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma poção de genialidade precisa de um voluntário. Adivinha quem.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-04-01.jpg",
+   "pepper-04-02.jpg",
+   "pepper-04-03.jpg",
+   "pepper-04-04.jpg",
+   "pepper-04-05.jpg",
+   "pepper-04-06.jpg",
+   "pepper-04-07.jpg",
+   "pepper-04-08.jpg"
+  ],
+  "capa": "pepper-04.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 4, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-05",
+  "titulo": "Pepper e Cenoura #05: Especial de Natal",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2014,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Uma história de Natal, com magia e gato.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-05-01.jpg",
+   "pepper-05-02.jpg",
+   "pepper-05-03.jpg",
+   "pepper-05-04.jpg",
+   "pepper-05-05.jpg",
+   "pepper-05-06.jpg"
+  ],
+  "capa": "pepper-05.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 5, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-06",
+  "titulo": "Pepper e Cenoura #06: O Torneio de Poções",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "As melhores bruxas da cidade, cada uma com sua poção. O que pode dar errado?",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-06-01.jpg",
+   "pepper-06-02.jpg",
+   "pepper-06-03.jpg",
+   "pepper-06-04.jpg",
+   "pepper-06-05.jpg",
+   "pepper-06-06.jpg",
+   "pepper-06-07.jpg",
+   "pepper-06-08.jpg",
+   "pepper-06-09.jpg",
+   "pepper-06-10.jpg",
+   "pepper-06-11.jpg"
+  ],
+  "capa": "pepper-06.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 6, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-07",
+  "titulo": "Pepper e Cenoura #07: O Desejo",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Um desejo, só um. Pepper sabe exatamente o que quer.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-07-01.jpg",
+   "pepper-07-02.jpg",
+   "pepper-07-03.jpg",
+   "pepper-07-04.jpg",
+   "pepper-07-05.jpg",
+   "pepper-07-06.jpg",
+   "pepper-07-07.jpg"
+  ],
+  "capa": "pepper-07.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 7, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-08",
+  "titulo": "Pepper e Cenoura #08: A Festa de Aniversário da Pepper",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Festa de aniversário, convidadas especiais e um plano para impressionar.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-08-01.jpg",
+   "pepper-08-02.jpg",
+   "pepper-08-03.jpg",
+   "pepper-08-04.jpg",
+   "pepper-08-05.jpg",
+   "pepper-08-06.jpg",
+   "pepper-08-07.jpg",
+   "pepper-08-08.jpg"
+  ],
+  "capa": "pepper-08.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 8, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Frederico Batista. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-09",
+  "titulo": "Pepper e Cenoura #09: O Remédio",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Depois da festa, alguém precisa de um remédio. E rápido.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-09-01.jpg",
+   "pepper-09-02.jpg",
+   "pepper-09-03.jpg",
+   "pepper-09-04.jpg",
+   "pepper-09-05.jpg",
+   "pepper-09-06.jpg",
+   "pepper-09-07.jpg",
+   "pepper-09-08.jpg",
+   "pepper-09-09.jpg"
+  ],
+  "capa": "pepper-09.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 9, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Alexandre E. Almeida. Páginas reduzidas para caber no app."
+ },
+ {
+  "id": "pepper-10",
+  "titulo": "Pepper e Cenoura #10: Especial de Verão",
+  "serie": "Pepper e Cenoura",
+  "autor": "David Revoy",
+  "ano": 2015,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Um piquenique de verão para matar a saudade do sol.",
+  "tipo": "hq",
+  "paginas": [
+   "pepper-10-01.jpg",
+   "pepper-10-02.jpg",
+   "pepper-10-03.jpg",
+   "pepper-10-04.jpg",
+   "pepper-10-05.jpg",
+   "pepper-10-06.jpg",
+   "pepper-10-07.jpg"
+  ],
+  "capa": "pepper-10.jpg",
+  "licenca": "CC BY 4.0",
+  "credito": "Pepper&Carrot, episódio 10, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Alexandre E. Almeida. Páginas reduzidas para caber no app."
+ }
+]
