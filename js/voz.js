@@ -1,6 +1,14 @@
 // Ouvir o livro: lê frase por frase, destaca a frase e vira a página sozinho.
 import { prefs } from './db.js';
 
+// Separa um texto em frases: [frase, onde começa].
+export function emFrases(t, idioma = 'pt') {
+  const seg = window.Intl?.Segmenter && new Intl.Segmenter(idioma.split(/[-_]/)[0] || 'pt', { granularity: 'sentence' });
+  const partes = seg ? [...seg.segment(t)].map(s => [s.segment, s.index]) : [...t.matchAll(/[^.!?…]+[.!?…]*\s*/g)].map(m => [m[0], m.index]);
+  // "O Dr. Matos" é uma frase só: abreviação não termina nada.
+  for (let k = 0; k < partes.length - 1;) if (/(?:^|[\s—(“"])(?:dr|dra|sr|sra|srs|exm[ao]|ilm[ao]|prof|pe|cap|cel|gen|v|s|d|n|pág|[A-Z])\.\s*$/i.test(partes[k][0]) && partes[k + 1]) partes.splice(k, 2, [partes[k][0] + partes[k + 1][0], partes[k][1]]); else k++;
+  return partes;
+}
 export class Voz {
   constructor(leitor, ao) { this.l = leitor; this.ao = ao; this.falando = false; this.vez = 0; }
   static existe() { return 'speechSynthesis' in window; }
@@ -11,11 +19,8 @@ export class Voz {
       const u = blocos.at(-1);
       if (u && u.b === b) u.t += n.data; else blocos.push({ b, t: n.data, ini });
     }
-    const seg = window.Intl?.Segmenter && new Intl.Segmenter(this.l.doc.idioma.split(/[-_]/)[0] || 'pt', { granularity: 'sentence' });
     for (const { t, ini } of blocos) {
-      const partes = seg ? [...seg.segment(t)].map(s => [s.segment, s.index]) : [...t.matchAll(/[^.!?…]+[.!?…]*\s*/g)].map(m => [m[0], m.index]);
-      // "O Dr. Matos" é uma frase só: abreviação não termina nada.
-      for (let k = 0; k < partes.length - 1;) if (/(?:^|[\s—(“"])(?:dr|dra|sr|sra|srs|exm[ao]|ilm[ao]|prof|pe|cap|cel|gen|v|s|d|n|pág|[A-Z])\.\s*$/i.test(partes[k][0]) && partes[k + 1]) partes.splice(k, 2, [partes[k][0] + partes[k + 1][0], partes[k][1]]); else k++;
+      const partes = emFrases(t, this.l.doc.idioma);
       for (const [s, i] of partes) if (/[\p{L}\d]/u.test(s)) saida.push({ s: s.trim(), a: ini + i, b: ini + i + s.trimEnd().length });
     }
     return saida;

@@ -1,4 +1,5 @@
 // PDF em dois jeitos: a página como ela é, ou só o texto, que se ajusta à tela.
+import { emFrases } from './voz.js';
 let lib;
 const base = new URL('../vendor/pdf/', import.meta.url).href;
 async function carregar() {
@@ -36,6 +37,7 @@ export async function abrirPdf(blob) {
     return n / passos.length; // letras por página
   }
   return {
+    frases: (i, fx, fy) => frasesDe(doc, i, fx, fy),
     titulo: meta?.info?.Title || '', autor: meta?.info?.Author || '', total: doc.numPages, pagina, temTexto,
     capa: async () => { const p = await pagina(0, 480); return p.el; },
     sumario: () => sumarioDe(doc), texto: () => modoTexto(doc),
@@ -56,6 +58,17 @@ async function sumarioDe(doc) {
   };
   await andar(await doc.getOutline().catch(() => null), 0);
   return saida;
+}
+
+// As frases de uma página e qual delas está em (fx, fy), de 0 a 1.
+async function frasesDe(doc, i, fx, fy) {
+  const p = await doc.getPage(i + 1), v = p.getViewport({ scale: 1 }), ps = paragrafos((await p.getTextContent()).items, v.height), lista = []; let alvo = -1, perto = 1e9;
+  const px = fx * v.width + (v.viewBox?.[0] || 0), py = (1 - fy) * v.height + (v.viewBox?.[1] || 0);
+  for (const b of ps) {
+    const ini = lista.length, fs = emFrases(b.s).filter(([s]) => /[\p{L}\d]/u.test(s)); fs.forEach(([s]) => lista.push(s.trim())); if (fy == null) continue;
+    for (const l of b.linhas) { const d = Math.abs(l.y + l.h * .35 - py) + Math.max(0, l.x - px, px - l.fim) * .5; if (d < perto && d < l.h * 2.5) { perto = d; const letra = l.a + Math.min(1, Math.max(0, (px - l.x) / (l.fim - l.x || 1))) * l.n; let k = fs.findIndex(([s, a]) => letra < a + s.length); if (k < 0) k = fs.length - 1; if (k >= 0) alvo = ini + k; } }
+  }
+  p.cleanup(); return { lista, alvo };
 }
 
 const POR_CAP = 10;
@@ -83,8 +96,9 @@ export function paragrafos(itens, altura = Infinity) {
     const novo = !a || a.y - l.y > salto * 1.45 || l.y > a.y + media || titulo !== saida.at(-1).titulo
       || (l.x - a.x > media * 0.7 && /[.!?:”"»]\s*$/.test(a.s)) || (a.fim < larg * 0.8 && /[.!?:”"»]\s*$/.test(a.s));
     const s = l.s.trim().replace(/\s+/g, ' ');
-    if (novo) saida.push({ s, titulo });
-    else { const p = saida.at(-1); p.s = /[a-zà-ú]-$/i.test(p.s) && /^[a-zà-ú]/.test(s) ? p.s.slice(0, -1) + s : p.s + ' ' + s; }
+    const onde = a => ({ a, n: s.length, x: l.x, y: l.y, h: l.h, fim: l.fim });
+    if (novo) saida.push({ s, titulo, linhas: [onde(0)] });
+    else { const p = saida.at(-1); p.linhas.push(onde(p.s.length)); p.s = /[a-zà-ú]-$/i.test(p.s) && /^[a-zà-ú]/.test(s) ? p.s.slice(0, -1) + s : p.s + ' ' + s; }
   });
   return saida;
 }

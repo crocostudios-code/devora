@@ -24,7 +24,7 @@ export async function iniciar(meuCodigo) {
 export async function atualizar() {
   if (!social.ligada()) { diario.foto = ''; guardar(); return void Object.assign(social, vazio()); }
   const eu = contaAtual().id, desde = encodeURIComponent(new Date(Date.now() - DIA).toISOString());
-  const [fs, am, ps, ms, ls] = await Promise.all([rpc('fotos').catch(() => null), api('devora_amizades?select=de,para,aceita'), api('devora_perfis?select=id,nome,cor,codigo&id=neq.' + eu), api(`devora_momentos?select=*&criado=gt.${desde}&order=criado`), api('devora_lendo?select=*&pessoa=neq.' + eu)]);
+  const [fs, am, ps, ms, ls] = await Promise.all([rpc('fotos').catch(() => null), api('devora_amizades?select=de,para,aceita'), api('devora_perfis?select=id,nome,cor,codigo&id=neq.' + eu), api(`devora_momentos?select=id,pessoa,obra,titulo,autor,trecho,legenda,estilo,criado,tem_cena&criado=gt.${desde}&order=criado`), api('devora_lendo?select=*&pessoa=neq.' + eu)]);
   if (!social.ligada()) return;
   const fotos = new Map((fs || []).map(f => [f.id, fotoBoa(f.foto)])); if (fs) diario.foto = fotos.get(eu) || '';
   const quem = new Map(ps.map(p => [p.id, { ...p, foto: fotos.get(p.id) || '', nome: p.nome || 'Sem nome' }]));
@@ -40,7 +40,14 @@ export const desfazer = async id => { const eu = contaAtual().id; await api(`dev
 let espera; export function salvarPerfil() { if (!social.ligada()) return; clearTimeout(espera); espera = setTimeout(() => social.ligada() && api('devora_perfis?id=eq.' + contaAtual().id, { metodo: 'PATCH', corpo: { nome: diario.nome, cor: diario.cor, mostra_leitura: !!diario.mostraLeitura } }).catch(() => {}), 800); }
 export async function postar(m) {
   if (social.ligada()) { await api('devora_momentos', { metodo: 'POST', corpo: m }); return atualizar(); }
-  diario.momentos = [...meusMomentos(), { ...m, id: String(Date.now()), criado: Date.now() }]; guardar();
+  // Sem conta fica tudo no aparelho, que tem pouco espaço: guarda as seis cenas mais novas.
+  diario.momentos = [...meusMomentos().filter((x, i, t) => !x.cena || t.slice(i).filter(y => y.cena).length < 6), { ...m, id: String(Date.now()), criado: Date.now() }]; guardar();
+}
+// A imagem de um momento só é buscada quando alguém abre.
+const cenas = new Map();
+export async function cenaDe(m) {
+  if (m.cena || !m.tem_cena) return m.cena || null; if (!cenas.has(m.id)) { const [l] = await api('devora_momentos?select=cena&id=eq.' + m.id).catch(() => []); if (!/^data:image\/jpeg;base64,/.test(l?.cena || '')) return null; cenas.set(m.id, l.cena); if (cenas.size > 30) cenas.delete(cenas.keys().next().value); }
+  return cenas.get(m.id);
 }
 export async function tirarMomento(id) { if (social.ligada()) await api('devora_momentos?id=eq.' + id, { metodo: 'DELETE' }); diario.momentos = (diario.momentos || []).filter(m => m.id !== id); guardar(); }
 // Ao fechar uma história: conta para os mais lidos (só obras do catálogo) e, se a pessoa deixou, mostra aos amigos.

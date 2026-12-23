@@ -20,8 +20,13 @@ export class LeitorPaginas {
     this.ro.observe(palco);
     const on = (t, f, o) => palco.addEventListener(t, f, { signal: this.corte.signal, ...o });
     on('pointerdown', e => this.desce(e)); on('pointermove', e => this.move(e));
+    // Segurar o dedo parado escolhe o que está embaixo dele, para compartilhar.
+    let espera, de; const solta = () => clearTimeout(espera);
+    on('pointerdown', e => { solta(); if (e.button > 0 || !e.isPrimary || this.dedos.size > 1 || this.balao) return; de = { x: e.clientX, y: e.clientY }; espera = setTimeout(() => { this.gesto = null; this.dedos.clear(); this.segurou = performance.now(); this.largar(); this.ao.segurou?.(de.x, de.y); }, 520); });
+    on('pointermove', e => { if (de && Math.hypot(e.clientX - de.x, e.clientY - de.y) > 9) solta(); }); on('pointerup', solta); on('pointercancel', solta); this.corte.signal.addEventListener('abort', solta);
+    on('contextmenu', e => { if (e.pointerType !== 'mouse') e.preventDefault(); });
     on('pointerup', e => this.sobe(e)); on('pointercancel', e => { this.dedos.delete(e.pointerId); this.gesto = null; this.largar(); });
-    on('click', e => { if (this.modo === 'rolagem' && !this.tocouBalao(e)) this.ao.meio(); });
+    on('click', e => { if (this.modo === 'rolagem' && !(performance.now() - this.segurou < 1500) && !this.tocouBalao(e)) this.ao.meio(); });
     // Na rolagem contínua o zoom é aqui: dois dedos alargam as páginas em volta de onde estão.
     let pinca = null; const vao = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
     on('touchstart', e => { pinca = this.modo === 'rolagem' && e.touches.length === 2 ? { d: vao(e.touches), z: this.zr } : null; }, { passive: true });
@@ -38,6 +43,15 @@ export class LeitorPaginas {
   }
   get total() { return this.fonte.total; }
   get modo() { const m = this.livro.modoHq || (this.livro.tipo === 'hq' ? prefs.modo : 'pagina'); return m === 'baloes' && !BALOES ? 'pagina' : m; }
+  // O que está à vista, em tamanho bom para recortar: a folha (ou as duas), os quadrinhos dela e a parte ampliada.
+  async folhas(x, y) {
+    let ps = this.modo === 'rolagem' ? null : this.atuais.map(e => this.pags.find(p => p.el === e)), area = this.tela;
+    if (!ps) { const casa = x != null && this.casas.find(d => { const r = d.getBoundingClientRect(); return y >= r.top && y <= r.bottom; }) || this.casas[this.i], i = +casa.dataset.i; ps = [await this.pegar(i)]; area = casa; }
+    const A = Math.max(...ps.map(p => p.h)), L = ps.reduce((s, p) => s + p.w * A / p.h, 0), k = Math.min(1, Math.sqrt(8e6 / (A * L))), c = document.createElement('canvas'); c.width = Math.round(L * k); c.height = Math.round(A * k);
+    const g = c.getContext('2d'), quadros = [], paginas = []; let ox = 0; for (const p of ps) { const w = p.w * A / p.h; g.drawImage(p.el, ox * k, 0, w * k, A * k); paginas.push({ i: p.i, x: ox / L, w: w / L }); for (const q of this.livro.tipo === 'hq' ? this.quadrosEm(p.i, p) : []) quadros.push({ x: (ox + q.x * w) / L, y: q.y, w: q.w * w / L, h: q.h }); ox += w; }
+    const r = area.getBoundingClientRect(), o = this.palco.getBoundingClientRect(), l = Math.max(r.left, o.left), t = Math.max(r.top, o.top), vista = this.z > 1.05 || (this.zr || 1) > 1.05 ? { x: (l - r.left) / r.width, y: (t - r.top) / r.height, w: (Math.min(r.right, o.right) - l) / r.width, h: (Math.min(r.bottom, o.bottom) - t) / r.height } : null;
+    const ponto = x == null ? null : { x: (x - r.left) / r.width, y: (y - r.top) / r.height }; return { c, quadros, paginas, vista, ponto };
+  }
   // Retrato do que está na tela, para a página poder sair voando.
   quadroVazio(fundo) { const c = document.createElement('canvas'), k = Math.min(2, devicePixelRatio), W = this.palco.clientWidth, H = this.palco.clientHeight; c.width = W * k; c.height = H * k; c.className = 'retrato'; const x = c.getContext('2d'); x.scale(k, k); if (fundo) { x.fillStyle = '#0E1213'; x.fillRect(0, 0, W, H); } return { c, x }; }
   foto() { const { c, x } = this.quadroVazio(!this.folhaSolta), o = this.palco.getBoundingClientRect(); for (const e of this.atuais) { const r = e.getBoundingClientRect(); try { x.drawImage(e, r.left - o.left, r.top - o.top, r.width, r.height); } catch {} } return c; }

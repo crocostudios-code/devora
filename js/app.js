@@ -14,7 +14,8 @@ import { catalogo, carregarCatalogo, baixar } from './catalogo.js';
 import { fazerCartao } from './cartao.js';
 import { ambiente } from './ambiente.js';
 import { abrirTutorial } from './tutorial.js';
-import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
+import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, cenaDe, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
+import { cortador, quadroEm, leve } from './cena.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
 import { gostoDe, escolher, parecidos } from './gosto.js';
@@ -196,7 +197,7 @@ const vitrineDe = (titulo, itens, numeros) => itens.length ? [el('section', { cl
 // Cada livro cai na primeira fileira que serve: nada repetido.
 const deGenero = (...gs) => c => c.generos.some(g => gs.includes(g));
 const fileiras = [['Para ler com as crianças', deGenero('Infantil')], ['Poesia para abrir em qualquer página', deGenero('Poesia')], ['Cabe em meia hora', c => c.min <= 30], ['Um conto por noite', deGenero('Conto')], ['Para rir de canto de boca', deGenero('Humor')], ['Aventura, mistério e ficção', deGenero('Aventura', 'Mistério', 'Ficção científica', 'Fantasia')], ['Palco e estrada', deGenero('Teatro', 'Viagem')], ['Amores complicados', () => true]];
-function fileirasDe(itens, ordem = x => x) { const usados = new Set(); return fileiras.flatMap(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return vitrineDe(nome, ordem(g)); }); }
+function fileirasDe(itens, ordem = x => x) { const usados = new Set(); return fileiras.map(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return [nome, g]; }).sort((a, b) => b[1].length - a[1].length).flatMap(([nome, g]) => vitrineDe(nome, ordem(g))); }
 
 let genero = '';
 const linhaDe = (img, titulo, texto, abrirFicha, ...botoes) => el('li', {}, el('button', { class: 'alvo', onclick: abrirFicha }, el('span', { class: 'capa' }, img), el('span', {}, el('strong', {}, titulo), el('small', {}, texto))), ...botoes);
@@ -674,23 +675,44 @@ const capaDoMomento = m => { const c = m.obra && catalogo.find(c => c.id === m.o
 const cabeNoTrecho = t => { t = t.replace(/\s+/g, ' ').trim(); return t.length <= 320 ? t : t.slice(0, 316).replace(/\s+\S*$/, '') + '…'; };
 // No livro, a pessoa toca nas frases da página; se já tinha selecionado um pedaço, vai direto.
 function compartilhar(pronto = '') {
-  if (!livro) return; const l = livro; if (!ehTexto() || pronto) return comporMomento(l, cabeNoTrecho(pronto));
+  if (!livro) return; const l = livro; if (!ehTexto()) return compartilharPagina(l); if (pronto) return comporMomento(l, cabeNoTrecho(pronto));
   const ini = leitor.primeiroCar(leitor.pag), fim = leitor.pag + 1 < leitor.paginas ? leitor.primeiroCar(leitor.pag + 1) : Infinity;
   const fr = (voz || new Voz(leitor, () => {})).frases().filter(f => f.b > ini && f.a < fim && !leitor.local(f.a)?.no.parentElement.closest('h1,h2,h3,h4')); if (!fr.length) return comporMomento(l, '');
-  let a = -1, b = -1; const texto = (i, j) => fr.slice(i, j + 1).map(f => f.s).join(' '), segue = el('button', { class: 'forte', disabled: true, onclick: () => comporMomento(l, cabeNoTrecho(texto(a, b))) }, 'Continuar');
-  const bs = fr.map((f, i) => el('button', { 'aria-pressed': 'false', onclick: () => { if (a < 0) a = b = i; else if (i >= a && i <= b) { if (a === b) a = b = -1; else a = b = i; } else { const x = Math.min(a, i), y = Math.max(b, i); if (texto(x, y).length > 320) { a = b = i; avisar('Um momento leva até 320 letras. Recomecei por essa frase.'); } else { a = x; b = y; } } bs.forEach((q, k) => q.setAttribute('aria-pressed', String(k >= a && k <= b && a >= 0))); segue.disabled = a < 0; } }, f.s));
-  abrirPainel('Qual trecho?', el('p', { class: 'nota' }, 'Toque nas frases que você quer mostrar.'), el('div', { class: 'frases' }, ...bs), el('div', { class: 'acoes gruda' }, segue, el('button', { onclick: () => comporMomento(l, '') }, 'Sem trecho')));
+  escolherFrases(l, fr.map(f => f.s));
 }
-function comporMomento(l, trecho) {
-  let estilo = 'devora', arquivo = null, vez = 0, espera, url = null; const palco = el('div', { class: 'mo-previa' }), leg = el('input', { class: 'campo', id: 'legenda', maxlength: 140, placeholder: trecho ? 'O que você achou?' : 'Conta alguma coisa dessa história', 'aria-label': 'Seu comentário', autocomplete: 'off' });
+// Página desenhada (PDF ou HQ): se o PDF tem texto, escolhe a frase; senão, ou se a pessoa quiser, recorta um pedaço.
+async function compartilharPagina(l, x, y) {
+  const f = await leitor.folhas(x, y).catch(() => null); if (livro !== l || painel.open) return; if (!f) return comporMomento(l, '');
+  if (l.tipo !== 'hq' && fonte.paginas.frases) {
+    const juntas = []; let alvo = -1; for (const p of f.paginas) { const dentro = f.ponto && f.ponto.x >= p.x && f.ponto.x <= p.x + p.w, r = await fonte.paginas.frases(p.i, dentro ? (f.ponto.x - p.x) / p.w : null, dentro ? f.ponto.y : null).catch(() => ({ lista: [], alvo: -1 })); if (r.alvo >= 0) alvo = juntas.length + r.alvo; juntas.push(...r.lista); }
+    if (livro !== l || painel.open) return; if (juntas.length) return escolherFrases(l, juntas, alvo, () => recortarPagina(l, f));
+  }
+  recortarPagina(l, f);
+}
+function recortarPagina(l, f) {
+  const hq = l.tipo === 'hq', q = f.ponto && quadroEm(f.quadros, f.ponto.x, f.ponto.y), c = cortador({ el, foto: f.c, quadros: f.quadros, inicio: q || f.vista || f.quadros[0] });
+  abrirPainel(hq ? 'Qual cena?' : 'Qual pedaço?', el('p', { class: 'nota' }, f.quadros.length ? 'Toque num quadrinho ou arraste para marcar o pedaço.' : 'Arraste para marcar o pedaço e puxe os cantos para ajustar.'), c.no,
+    el('div', { class: 'acoes lado' }, el('button', { class: 'forte', onclick: () => comporMomento(l, '', c.cortar()) }, 'Continuar'), el('button', { onclick: () => c.tudo() }, 'Página inteira'), el('button', { onclick: () => comporMomento(l, '') }, 'Só a capa')));
+}
+function escolherFrases(l, fr, pre = -1, recortar) {
+  let a = pre, b = pre; const texto = (i, j) => fr.slice(i, j + 1).join(' '), escolhido = () => texto(a, b);
+  const segue = el('button', { class: 'forte', onclick: () => comporMomento(l, cabeNoTrecho(escolhido())) }, 'Continuar'), copia = el('button', { onclick: async () => { try { await navigator.clipboard.writeText(escolhido()); avisar('Texto copiado.'); } catch { avisar('Este navegador não deixou copiar.'); } } }, 'Copiar');
+  const pinta = () => { bs.forEach((q, k) => q.setAttribute('aria-pressed', String(k >= a && k <= b && a >= 0))); segue.disabled = copia.disabled = a < 0; };
+  const bs = fr.map((s, i) => el('button', { onclick: () => { if (a < 0) a = b = i; else if (i >= a && i <= b) { if (a === b) a = b = -1; else a = b = i; } else { const x = Math.min(a, i), y = Math.max(b, i); if (texto(x, y).length > 320) { a = b = i; avisar('Um momento leva até 320 letras. Recomecei por essa frase.'); } else { a = x; b = y; } } pinta(); } }, s)); pinta();
+  abrirPainel('Qual trecho?', el('p', { class: 'nota' }, 'Toque nas frases que você quer mostrar.'), el('div', { class: 'frases' }, ...bs), el('div', { class: 'acoes gruda lado' }, segue, copia, recortar ? el('button', { onclick: recortar }, 'Recortar a página') : el('button', { onclick: () => comporMomento(l, '') }, 'Sem trecho')));
+  if (pre >= 0) requestAnimationFrame(() => bs[pre].scrollIntoView({ block: 'center' }));
+}
+function comporMomento(l, trecho, cena = null) {
+  const mini = cena && leve(cena);
+  let estilo = 'devora', arquivo = null, vez = 0, espera, url = null; const palco = el('div', { class: 'mo-previa' }), leg = el('input', { class: 'campo', id: 'legenda', maxlength: 140, placeholder: trecho || cena ? 'O que você achou?' : 'Conta alguma coisa dessa história', 'aria-label': 'Seu comentário', autocomplete: 'off' });
   const m = () => ({ obra: l.catalogo || null, titulo: l.titulo.slice(0, 200), autor: (l.autor || '').slice(0, 120) || null, trecho: trecho || null, legenda: leg.value.trim() || null, estilo });
-  const refaz = async () => { const v = ++vez; arquivo = null; enviar.disabled = salvar.disabled = true; try { const c = await desenharMomento({ ...m(), capa: capaDoMomento(m()) || l.capa, nome: diario.nome }), a = await emArquivo(c); if (v !== vez) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Prévia do momento'); palco.replaceChildren(c); arquivo = a; enviar.hidden = !navigator.canShare?.({ files: [a] }); enviar.disabled = salvar.disabled = false; } catch (e) { console.error(e); avisar('Não consegui fazer a imagem deste momento.'); } };
-  const posta = el('button', { class: 'forte', onclick: async () => { posta.disabled = true; try { await postar(m()); painel.close(); som('curtir'); if (!livro) desenhar(); avisar(social.ligada() ? 'Está nos seus momentos. Some em um dia.' : 'Está nos seus momentos, na Comunidade. Seus amigos vão ver quando a conta abrir.', null, null, 7000); } catch (e) { avisar(e.message); posta.disabled = false; } } }, 'Postar nos Momentos');
+  const refaz = async () => { const v = ++vez; arquivo = null; enviar.disabled = salvar.disabled = true; try { const c = await desenharMomento({ ...m(), cena, capa: capaDoMomento(m()) || l.capa, nome: diario.nome }), a = await emArquivo(c); if (v !== vez) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Prévia do momento'); palco.replaceChildren(c); arquivo = a; enviar.hidden = !navigator.canShare?.({ files: [a] }); enviar.disabled = salvar.disabled = false; } catch (e) { console.error(e); avisar('Não consegui fazer a imagem deste momento.'); } };
+  const posta = el('button', { class: 'forte', onclick: async () => { posta.disabled = true; try { await postar(mini ? { ...m(), cena: mini } : m()); painel.close(); som('curtir'); if (!livro) desenhar(); avisar(social.ligada() ? 'Está nos seus momentos. Some em um dia.' : 'Está nos seus momentos, na Comunidade. Seus amigos vão ver quando a conta abrir.', null, null, 7000); } catch (e) { avisar(e.message); posta.disabled = false; } } }, 'Postar nos Momentos');
   const enviar = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name !== 'AbortError') avisar('Este navegador não deixou enviar. Use “Salvar imagem”.'); } } }, icone('insta'), 'Instagram e outros apps');
   const salvar = el('button', { disabled: true, onclick: () => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(arquivo); el('a', { href: url, download: 'momento.jpg' }).click(); } }, 'Salvar imagem');
   leg.oninput = () => { clearTimeout(espera); vez++; enviar.disabled = salvar.disabled = true; espera = setTimeout(refaz, 300); };
   painel.addEventListener('close', () => { vez++; clearTimeout(espera); if (url) setTimeout(() => URL.revokeObjectURL(url), 5000); }, { once: true });
-  abrirPainel('Novo momento', palco, bloco('Fundo', escolha(estilos, estilo, v => { estilo = v; refaz(); })), bloco('Seu comentário, se quiser', leg), el('div', { class: 'acoes' }, posta, enviar, salvar), el('p', { class: 'nota nota-insta' }, navigator.canShare ? 'Para os Stories: toque em “Instagram e outros apps”, escolha o Instagram e depois Stories.' : 'Para os Stories: salve a imagem e poste pelo Instagram do celular.'), livro && ehTexto() && el('button', { onclick: () => compartilhar() }, 'Trocar o trecho')); refaz();
+  abrirPainel('Novo momento', palco, bloco('Fundo', escolha(estilos, estilo, v => { estilo = v; refaz(); })), bloco('Seu comentário, se quiser', leg), el('div', { class: 'acoes' }, posta, enviar, salvar), el('p', { class: 'nota nota-insta' }, navigator.canShare ? 'Para os Stories: toque em “Instagram e outros apps”, escolha o Instagram e depois Stories.' : 'Para os Stories: salve a imagem e poste pelo Instagram do celular.'), livro && el('button', { onclick: () => { if (!ehTexto()) painel.close(); compartilhar(); } }, trecho ? 'Trocar o trecho' : 'Escolher outro pedaço')); refaz();
 }
 function novoMomento() {
   const ls = vivos().filter(l => l.lidoEm).sort((a, b) => b.lidoEm - a.lidoEm); if (!ls.length) return avisar('Abra um livro ou HQ primeiro. Depois é só contar o que achou.');
@@ -699,13 +721,13 @@ function novoMomento() {
 // O arquivo fica pronto antes do toque: os celulares só deixam enviar logo depois dele.
 function mandaMomento(m) {
   if (!navigator.canShare) return null; let f; const b = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') b.replaceChildren('Não abriu aqui'); } } }, icone('insta'), 'Instagram');
-  desenharMomento({ ...m, capa: capaDoMomento(m), nome: diario.nome }).then(emArquivo).then(a => { f = a; if (navigator.canShare({ files: [a] })) b.disabled = false; else b.remove(); }, () => b.remove()); return b;
+  cenaDe(m).then(cena => desenharMomento({ ...m, cena, capa: capaDoMomento(m), nome: diario.nome })).then(emArquivo).then(a => { f = a; if (navigator.canShare({ files: [a] })) b.disabled = false; else b.remove(); }, () => b.remove()); return b;
 }
 const visto = m => (diario.vistos ||= []).includes(m.id);
 function abrirMomentos(quem) {
   const meu = meusMomentos().length ? [{ id: 'eu', nome: 'Você', cara: () => cara(diario.nome, diario.cor, diario.foto), itens: meusMomentos() }] : [];
   const deles = social.amigos.map(a => ({ id: a.id, nome: a.nome, cara: () => cara(a.nome, a.cor, a.foto), itens: social.momentos.filter(m => m.pessoa === a.id) })).filter(g => g.itens.length), grupos = quem === 'eu' ? meu : deles, k = grupos.findIndex(g => g.id === quem); if (k < 0) return;
-  verMomentos({ el, icone, grupos, comeca: k, capaDe: capaDoMomento, visto: m => { if (!visto(m)) { diario.vistos = [...diario.vistos.slice(-200), m.id]; guardar(); } }, aoFim: () => { if (!livro) desenhar(); },
+  verMomentos({ el, icone, grupos, comeca: k, capaDe: capaDoMomento, cenaDe, visto: m => { if (!visto(m)) { diario.vistos = [...diario.vistos.slice(-200), m.id]; guardar(); } }, aoFim: () => { if (!livro) desenhar(); },
     acoes: (m, g, sai) => { const c = m.obra && catalogo.find(c => c.id === m.obra); return [c && el('button', { class: 'forte', onclick: () => { sai(); ficha(c); } }, icone('livro'), c.tipo === 'hq' ? 'Ver a HQ' : 'Ver o livro'), g.id === 'eu' && mandaMomento(m), g.id === 'eu' && el('button', { onclick: async () => { try { await tirarMomento(m.id); sai(); avisar('Momento apagado.'); } catch (e) { sai(); avisar(e.message); } } }, 'Apagar')]; } });
 }
 $('b-compartilhar').onclick = () => compartilhar();
@@ -724,6 +746,7 @@ function aplicarTema() {
 }
 const salvarJa = () => { clearTimeout(gravar); if (livro) return db.salvarLivro(livro).catch(() => {}); };
 const ao = {
+  segurou: (x, y) => { if (!livro || painel.open) return; navigator.vibrate?.(12); compartilharPagina(livro, x, y); },
   meio: () => { L.classList.toggle('limpo'); if (L.classList.contains('limpo')) $('tiras').hidden = true; else marcarTrilho(); },
   limpar: () => { L.classList.add('limpo'); $('tiras').hidden = true; },
   letra: n => { mudarPref('tamanho', n); aplicarTema(); leitor.arrumar(); },

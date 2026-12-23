@@ -4,6 +4,7 @@ const guardadas = new Map();
 export async function figura(origem) {
   const chave = typeof origem === 'string' ? origem : null;
   if (chave && guardadas.has(chave)) return guardadas.get(chave);
+  if (chave?.startsWith('data:')) { const i = new Image(); i.src = chave; await i.decode(); return i; }
   const b = chave ? await (await fetch(chave)).blob() : origem, u = URL.createObjectURL(b), i = new Image();
   i.src = u; try { await i.decode(); } finally { if (!chave) setTimeout(() => URL.revokeObjectURL(u), 1000); }
   if (chave) guardadas.set(chave, i);
