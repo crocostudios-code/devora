@@ -774,14 +774,14 @@ async function melhorarCapas() {
   if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
 }
 /* O que falta no arquivo (sinopse, capa boa) o app procura sozinho na internet, um por vez. */
-const falta = l => !l.catalogo && !l.longe && (!l.info?.sinopse || l.capaFraca && !(l.capaPropria > 0)) && !nomeRuim(limparTitulo(l.titulo));
+const falta = l => !l.catalogo && !l.longe && (!l.info?.sinopse || (l.capaFraca || !l.capa) && !(l.capaPropria > 0)) && !nomeRuim(limparTitulo(l.titulo));
 const comoImagem = async b => { const u = URL.createObjectURL(b), i = new Image(); i.src = u; await i.decode(); return { el: i, w: i.naturalWidth, h: i.naturalHeight, fechar: () => URL.revokeObjectURL(u) }; };
 async function porCapa(l, url) { const b = await baixarCapa(url), { capa } = await acharCapa(1, () => comoImagem(b)); if (!capa) throw new Error('capa'); l.capa = capa; l.capaPropria = Date.now(); l.capaV = VERSAO_CAPA; delete l.capaFraca; }
 function porAchado(l, s, d) { const i = l.info ||= {}; if (s && !i.sinopse) { i.sinopse = s.sinopse; i.fonte = { nome: s.fonte, link: s.link }; } if (d) { i.escritor ||= l.autor || d.autor; l.autor ||= d.autor; i.ano ||= d.ano; if (!i.generos?.length && d.generos.length) i.generos = d.generos; } }
 async function procurarPara(l) {
   if (l.infoV !== 1) { const a = await db.pegarArquivo(l.id); l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; }
   const achados = await procurar({ titulo: l.titulo, autor: l.info?.escritor || l.autor, isbn: l.isbn || l.info?.isbn }), e = escolherAchado(achados); porAchado(l, e.sinopse, e.dados);
-  if (l.capaFraca && !(l.capaPropria > 0)) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
+  if ((l.capaFraca || !l.capa) && !(l.capaPropria > 0)) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
   l.procurou = Date.now(); await db.salvarLivro(l); return !!(e.sinopse || e.capas.length || e.dados);
 }
 let procurando = false; const DIAS = 14 * 864e5;
