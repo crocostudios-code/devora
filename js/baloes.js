@@ -2,13 +2,19 @@
 // em volta delas. Texto solto na arte, título e onomatopeia não têm balão e ficam de fora.
 import { quadrosDe } from './quadros.js';
 
-export function* acharBaloes(px, w, h, quadros = []) {
+export function* acharBaloes(px, w, h, quadros = [], ja) {
   const n = w * h, lum = new Uint8Array(n);
   for (let i = 0; i < n; i++) lum[i] = (px[i * 4] * 77 + px[i * 4 + 1] * 150 + px[i * 4 + 2] * 29) >> 8;
   yield; const claros = yield* falas(lum, w, h, 2, px, quadros);
   // Letra clara em caixa escura: mesma busca com a página invertida, só que mais exigente.
   for (let i = 0; i < n; i++) lum[i] = 255 - lum[i];
-  yield; return [...claros, ...(yield* falas(lum, w, h, 7, px, quadros)).filter(b => !claros.some(a => sobra(a, b) > 0.2))];
+  yield; const todos = [...claros, ...(yield* falas(lum, w, h, 7, px, quadros)).filter(b => !claros.some(a => sobra(a, b) > 0.2))];
+  ja?.([...todos]); yield; // as falas fáceis já podem ser tocadas; as difíceis chegam depois
+  // Contorno fechado de verdade vale mais que recorte em volta das letras.
+  // Balão de pouca letra só entra se a letra tiver o tamanho das outras falas da página.
+  const letras = todos.map(b => b.letra), padrao = letras.length ? meio(letras) : 0;
+  for (const f of yield* formas(px, w, h)) { if (f.n < 9 && (!padrao || (f.pontos ? f.maior > padrao * 0.7 : f.maior < padrao * 0.65 || f.maior > padrao * 1.9)) || padrao && f.maior > padrao * 2.6) continue; const i = todos.findIndex(a => sobra(a, f) > 0.3); if (i < 0) todos.push(f); else if (todos[i].solto && f.w * f.h > todos[i].w * todos[i].h * 0.7) todos[i] = f; }
+  return todos;
 }
 function sobra(a, b) {
   const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -257,6 +263,105 @@ function fechar(m, W, H, X0, Y0) {
   const w = x1 - x0 + 1, h = y1 - y0 + 1, f = new Uint8Array((w + 2) * (h + 2)).fill(1); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) f[(y + 1) * (w + 2) + x + 1] = fora[(y + y0) * W + x + x0];
   return { x: x0 + X0 - 1, y: y0 + Y0 - 1, w, h, W: w + 2, H: h + 2, fora: f, cheio };
 }
+// Segunda procura, pela forma: área lisa e fechada, com alguma coisa escrita dentro. É ela que
+// pega o que tem pouca letra ("...", "SIM.", "?") e balão preto ou colorido.
+function* formas(px, w, h) {
+  const n = w * h, visto = new Uint8Array(n), saida = [], P = Math.max(5, Math.round(w / 170)); if (fila.length < n) fila = new Int32Array(n); let conta = 0;
+  for (let sy = P; sy < h - P; sy += P) for (let sx = P; sx < w - P; sx += P) {
+    const s = sy * w + sx; if (visto[s] || !plano(px, w, s)) continue;
+    if (++conta % 60 === 0) yield;
+    for (const tol of [36, 18]) {
+      const r = manchar(px, w, h, s, tol, n * 0.05); if (tol === 36) for (let k = 0; k < r.n; k++) visto[fila[k]] = 1;
+      if (r.n < n * 0.00016) break; const b = r.grande ? null : temEscrita(px, w, h, r, false); if (b) { saida.push(b); break; }
+      if (r.n < n * 0.0012) break;
+    }
+  }
+  return saida;
+}
+const plano = (px, w, s) => { for (const d of [-2, 2, -2 * w, 2 * w]) for (let c = 0; c < 3; c++) if (Math.abs(px[(s + d) * 4 + c] - px[s * 4 + c]) > 12) return false; return true; };
+// Espalha pela mesma cor a partir de um ponto. Os pontos ficam em `fila`.
+let marca = new Uint32Array(0), rodada = 0;
+function manchar(px, w, h, s, tol, teto) {
+  const n = w * h; if (marca.length < n) { marca = new Uint32Array(n); rodada = 0; } if (fila.length < n) fila = new Int32Array(n); rodada++;
+  const R = px[s * 4], G = px[s * 4 + 1], B = px[s * 4 + 2], ok = q => { const i = q * 4, a = px[i] - R, b = px[i + 1] - G, c = px[i + 2] - B; return a < tol && a > -tol && b < tol && b > -tol && c < tol && c > -tol; };
+  let k = 1, x0 = w, x1 = 0, y0 = h, y1 = 0; fila[0] = s; marca[s] = rodada;
+  for (let i = 0; i < k && k <= teto; i++) {
+    const q = fila[i], x = q % w, y = (q - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    if (x && marca[q - 1] !== rodada && ok(q - 1)) { marca[q - 1] = rodada; fila[k++] = q - 1; } if (x < w - 1 && marca[q + 1] !== rodada && ok(q + 1)) { marca[q + 1] = rodada; fila[k++] = q + 1; }
+    if (y && marca[q - w] !== rodada && ok(q - w)) { marca[q - w] = rodada; fila[k++] = q - w; } if (y < h - 1 && marca[q + w] !== rodada && ok(q + w)) { marca[q + w] = rodada; fila[k++] = q + w; }
+  }
+  return { n: k, x0, x1, y0, y1, cor: [R, G, B], grande: k > teto };
+}
+function temEscrita(px, w, h, r, toque) {
+  const bw = r.x1 - r.x0 + 1, bh = r.y1 - r.y0 + 1, folha = w * h; if (bw < w * 0.018 || bh < w * 0.012 || (bw > w * 0.9 && !toque)) return null;
+  const W = bw + 2, H = bh + 2, t = W * H, m = new Uint8Array(t); for (let k = 0; k < r.n; k++) { const q = fila[k], x = q % w; m[((q - x) / w - r.y0 + 1) * W + x - r.x0 + 1] = 1; }
+  if (toque && !chapado(px, w, r)) return null; // antes de fechar(), que reusa a fila
+  const forma = fechar(m, W, H, r.x0, r.y0); if (!forma || forma.cheio < folha * 0.00026 || forma.cheio > folha * 0.17) return null;
+  const solido = forma.cheio / (bw * bh); if (solido < (toque ? 0.3 : 0.42)) return null;
+  // O que não é papel, dentro da forma: letras ou desenho?
+  const fora = forma.fora, c = r.cor, tinta = [], pilha = []; let area = 0;
+  for (let q = 0; q < t; q++) { if (fora[q] || m[q]) continue; let a = 0, x0 = W, x1 = 0, y0 = H, y1 = 0, forte = 0; pilha.push(q); m[q] = 2;
+    while (pilha.length) { const p = pilha.pop(), x = p % W, y = (p - x) / W; a++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      const i = ((y + r.y0 - 1) * w + x + r.x0 - 1) * 4; forte = Math.max(forte, Math.abs(px[i] - c[0]), Math.abs(px[i + 1] - c[1]), Math.abs(px[i + 2] - c[2]));
+      for (const d of [-1, 1, -W, W, -W - 1, -W + 1, W - 1, W + 1]) if (!m[p + d] && !fora[p + d]) { m[p + d] = 2; pilha.push(p + d); } }
+    if (a > 2 && forte > 75) { tinta.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, a }); area += a; } }
+  if (!tinta.length || area < forma.cheio * 0.003 || area > forma.cheio * 0.5) return null;
+  const maior = Math.max(...tinta.map(k => k.h)), ls = tinta.filter(k => k.h > maior * 0.35 || k.a > 8), k = caixa(ls), l = meio(ls.map(z => z.h)), claro = Math.min(...c), escuro = Math.max(...c), neutro = claro > 205 || escuro < 62;
+  if (maior > bh * 0.86 || maior > h * 0.06 || ls.some(z => z.w > bw * 0.7 && z.h > bh * 0.5)) return null;
+  if (Math.abs(k.x + k.w / 2 - W / 2) > bw * 0.33 || Math.abs(k.y + k.h / 2 - H / 2) > bh * 0.36) return null;
+  const risco = contornado(px, w, h, r, fora, W, H);
+  if (toque) {
+    if (maior > h * 0.02 || solido < 0.5 || ls.some(z => z.w > z.h * 2.4 && z.w > bw * 0.15) || !neutro && escuro - claro > 70 && c[0] > c[2] + 50 && c[1] < 190 && escuro > 135) return null; // letra de título, risco comprido, pele
+    if (risco < 0.25 && !neutro && solido < 0.9) return null;
+    if (forma.cheio > (k.w + 9 * Math.max(maior, h * 0.008)) * (k.h + 9 * Math.max(maior, h * 0.008))) return null;
+  } else {
+    if (forma.cheio > (k.w + 7 * Math.max(l, h * 0.008)) * (k.h + 7 * Math.max(l, h * 0.008))) return null; // forma grande demais para tão pouca letra
+    if (ls.length < 4) {
+      if (solido < (risco > 0.8 && claro > 185 ? (ls.length < 2 ? 0.505 : 0.42) : claro > 185 ? 0.55 : ls.length < 2 ? 0.62 : risco > 0.8 ? 0.45 : 0.55) || (!neutro && claro < 100) || (risco < 0.62 && (!neutro || risco < 0.35)) || (!neutro && claro < 120 && escuro > 150)) return null;
+      if (claro < 186 && ls.length === 1 && ls[0].w < ls[0].h * 1.3) return null; // letra solta de título
+      const altas = ls.filter(z => z.h > maior * 0.6), base = altas.map(z => z.y + z.h), pontos = ls.length === 3 && ls.every(z => z.h < h * 0.006 && Math.abs(z.w - z.h) < 4), sobre = ls.length === 2 && Math.min(ls[0].x + ls[0].w, ls[1].x + ls[1].w) > Math.max(ls[0].x, ls[1].x);
+      if (Math.max(...base) - Math.min(...base) > maior * 0.45 && !sobre) return null;
+      if (!pontos && ls.some(z => z.h > h * 0.006 && z.w > z.h * 0.45 && z.a > z.w * z.h * 0.68)) return null; // pupila, botão, mancha
+      if (forma.cheio > folha * 0.02 || (!pontos && maior < h * 0.0045)) return null;
+      if (area < forma.cheio * 0.006 && !pontos && risco < 0.62) return null;
+      if (!neutro && (maior > bh * 0.5 || ls.some(z => z.w > z.h * 1.5 && z.w > bw * 0.2) || escuro - claro > 90 && c[0] > c[2] + 60 && c[1] < 190)) return null; // boca, olho, pele
+    } else {
+      const noite = escuro < 135 && risco < 0.55; if (!noite && risco < (neutro ? 0.3 : 0.55)) return null; // pedaço de cenário
+      const iguais = ls.filter(z => z.h > maior * 0.4).length, vizinho = ls.filter(a => ls.some(b => b !== a && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > -maior * 0.2 && Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w) < maior * 1.3)).length;
+      if (iguais < ls.length * 0.45 || vizinho < ls.length * 0.75 || area > forma.cheio * 0.42) return null;
+      const b0 = ls.filter(z => z.h > maior * 0.6).map(z => z.y + z.h), linha = b0.filter(a => b0.filter(b => Math.abs(a - b) <= Math.max(2, maior * 0.16)).length > (ls.length < 7 ? 1 : 2)).length; if (linha < b0.length * (noite ? 0.8 : neutro || risco > 0.8 ? 0.5 : 0.7)) return null;
+      if (!neutro && ls.length < 5 && risco < 0.7) return null;
+    }
+  }
+  return { ...forma, letra: Math.max(l, maior * 0.7), n: ls.length, maior, pontos: ls.length === 3 && maior < h * 0.006 };
+}
+// Papel de balão tem uma cor só; desenho quase sempre varia.
+function chapado(px, w, r) {
+  const passo = Math.max(1, Math.floor(r.n / 700)), v = [[], [], []]; for (let k = 0; k < r.n; k += passo) for (let c = 0; c < 3; c++) v[c].push(px[fila[k] * 4 + c]);
+  const m = v.map(l => [...l].sort((a, b) => a - b)[l.length >> 1]); const perto = Math.max(...m) < 140 ? 4 : 7; let igual = 0; for (let k = 0; k < v[0].length; k++) if (v.every((l, c) => Math.abs(l[k] - m[c]) < perto)) igual++;
+  return igual > v[0].length * 0.62;
+}
+// Quanto da volta da forma tem um risco bem diferente do papel: 1 é contorno inteiro.
+function contornado(px, w, h, r, fora, W, H) {
+  let volta = 0, risco = 0; const [a, b, c] = r.cor, dif = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return 255; const i = (y * w + x) * 4; return Math.max(Math.abs(px[i] - a), Math.abs(px[i + 1] - b), Math.abs(px[i + 2] - c)); };
+  const claro = a + b + c > 380, escuro = (x, y) => { if (x < 0 || y < 0 || x >= w || y >= h) return true; const i = (y * w + x) * 4, s = px[i] + px[i + 1] + px[i + 2]; return claro ? s < 260 : s > 330 || dif(x, y) > 110; };
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (fora[q]) continue;
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (fora[q + dx + dy * W]) { volta++; for (let k = 1; k < 5; k++) if (escuro(x + r.x0 - 1 + dx * k, y + r.y0 - 1 + dy * k)) { risco++; break; } } }
+  return volta ? risco / volta : 0;
+}
+// Balão que a procura não viu, mas a pessoa tocou: procura só ali.
+export function noToque(px, w, h, x, y) {
+  x = Math.round(x); y = Math.round(y); const R = Math.round(w * 0.018), visto = [];
+  for (const r of [0, R / 3, R * 0.65, R]) for (let k = 0; k < (r ? 8 : 1); k++) {
+    const X = x + Math.round(Math.cos(k * 0.785) * r), Y = y + Math.round(Math.sin(k * 0.785) * r); if (X < 3 || Y < 3 || X >= w - 3 || Y >= h - 3) continue; const s = Y * w + X, i = s * 4; if (!plano(px, w, s)) continue;
+    if (visto.some(c => Math.abs(c[0] - px[i]) + Math.abs(c[1] - px[i + 1]) + Math.abs(c[2] - px[i + 2]) < 24)) continue; visto.push([px[i], px[i + 1], px[i + 2]]); if (visto.length > 5) return null;
+    for (const tol of [36, 18]) {
+      const m = manchar(px, w, h, s, tol, w * h * 0.06); if (m.n < w * h * 0.00016) break; if (m.grande) continue;
+      const b = temEscrita(px, w, h, m, true); if (b && x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y - 4 && y <= b.y + b.h + 4) return b;
+    }
+  }
+  return null;
+}
 function ordenar(bs, quadros, manga) {
   const q = b => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2, longe = r => Math.hypot(Math.max(r.x - cx, 0, cx - r.x - r.w), Math.max(r.y - cy, 0, cy - r.y - r.h)); return quadros.reduce((m, r, i) => longe(r) < longe(quadros[m]) ? i : m, 0); };
   const grupos = new Map(); for (const b of bs) { const k = q(b); grupos.set(k, [...(grupos.get(k) || []), b]); }
@@ -281,17 +386,17 @@ export function pixelsDe(pag, larg) {
   return { px: x.getImageData(0, 0, w, h).data, w, h };
 }
 // Em fatias, para a tela não travar enquanto procura. Quem chama puxa com next() até acabar.
-export function* acharNaImagem(px, w, h, quadros, manga) {
-  const bs = (yield* acharBaloes(px, w, h, quadros)).filter(b => b.y < h * 0.965 || b.h > h * 0.06).map(b => ({ ...b, x: b.x / w, y: b.y / h, w: b.w / w, h: b.h / h, letra: b.letra / h, mx: 1 / w, my: 1 / h }));
-  return bs.length ? ordenar(bs, quadros, manga) : [];
+export function* acharNaImagem(px, w, h, quadros, manga, ja) {
+  const pronto = l => { const bs = l.filter(b => b.y < h * 0.965 || b.h > h * 0.06).map(b => ({ ...b, x: b.x / w, y: b.y / h, w: b.w / w, h: b.h / h, letra: b.letra / h, mx: 1 / w, my: 1 / h })); return bs.length ? ordenar(bs, quadros, manga) : []; };
+  return pronto(yield* acharBaloes(px, w, h, quadros, ja && (l => ja(pronto(l)))));
 }
-export function* procurar(pag, manga = false) {
+export function* procurar(pag, manga = false, ja) {
   const { px, w, h } = pixelsDe(pag, larguraBoa(pag)); yield; const quadros = quadrosDe(pag, manga); yield;
-  return yield* acharNaImagem(px, w, h, quadros, manga);
+  return yield* acharNaImagem(px, w, h, quadros, manga, ja);
 }
 // O mesmo, numa segunda "mão" do navegador. Onde isso não existe, procura aos poucos aqui mesmo.
 // Uma página por vez, e a pedida por último passa na frente: é a que está na tela.
-let mao, vez = 0, ocupada = false; const esperando = new Map(), filaMao = [];
+let mao, vez = 0, ocupada = false; const esperando = new Map(), antes = new Map(), filaMao = [];
 function proxima() {
   const x = !ocupada && mao && filaMao.pop(); if (!x) return;
   try { const d = x.monta(); mao.postMessage(d, [d.px]); ocupada = true; } // a página pode ter sido solta enquanto esperava
@@ -301,21 +406,30 @@ function pegarMao() {
   if (mao !== undefined) return mao;
   try {
     mao = new Worker(new URL('./baloes-mao.js', import.meta.url), { type: 'module' });
-    mao.onmessage = ({ data }) => { const f = esperando.get(data.id); esperando.delete(data.id); ocupada = false; proxima(); f?.(data.erro ? null : data.bs); };
+    mao.onmessage = ({ data }) => { if (data.ja) return antes.get(data.id)?.(data.ja); antes.delete(data.id); const f = esperando.get(data.id); esperando.delete(data.id); ocupada = false; proxima(); f?.(data.erro ? null : data.bs); };
     mao.onerror = () => { mao = null; filaMao.length = 0; for (const f of esperando.values()) f(null); esperando.clear(); };
   } catch { mao = null; }
   return mao;
 }
-export async function buscarBaloes(pag, manga = false) {
+// `ja` recebe as falas fáceis assim que aparecem; a promessa traz todas.
+export async function buscarBaloes(pag, manga = false, ja) {
   if (pegarMao()) {
     const id = ++vez, bs = await new Promise(ok => {
-      esperando.set(id, ok);
+      esperando.set(id, ok); if (ja) antes.set(id, ja);
       filaMao.push({ id, monta() { const { px, w, h } = pixelsDe(pag, larguraBoa(pag)), quadros = quadrosDe(pag, manga); return { id, px: px.buffer, w, h, quadros, manga }; } }); proxima();
     });
     if (bs) return bs;
   }
-  const g = procurar(pag, manga);
+  const g = procurar(pag, manga, ja);
   for (;;) { const ate = performance.now() + 8; let r; do r = g.next(); while (!r.done && performance.now() < ate); if (r.done) return r.value; await new Promise(ok => setTimeout(ok, 12)); }
+}
+// Última chance: a procura não achou nada ali, então olha só em volta do dedo. Guarda os pontos da última página tocada.
+let olhada = null;
+export function balaoNoDedo(pag, x, y, outros = []) {
+  if (olhada?.el !== pag.el) olhada = { el: pag.el, ...pixelsDe(pag, larguraBoa(pag)) };
+  const { px, w, h } = olhada, b = noToque(px, w, h, x * w, y * h);
+  const padrao = outros.length ? meio(outros.map(o => o.letra)) * h : 0; if (b && padrao && (b.maior > padrao * 2 || !b.pontos && b.maior < padrao * 0.6)) return null;
+  return b && { ...b, x: b.x / w, y: b.y / h, w: b.w / w, h: b.h / h, letra: b.letra / h, mx: 1 / w, my: 1 / h };
 }
 // O balão que está debaixo do dedo, com uma folga em volta. x, y e a folga em partes da página.
 export function balaoEm(bs, x, y, fx, fy) {

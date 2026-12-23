@@ -3,7 +3,7 @@ import { prefs } from './db.js';
 import { Virada } from './virada.js';
 import { som } from './sons.js';
 import { quadrosDe } from './quadros.js';
-import { buscarBaloes, balaoEm, recortar } from './baloes.js';
+import { buscarBaloes, balaoEm, balaoNoDedo, recortar } from './baloes.js';
 
 export class LeitorPaginas {
   constructor(palco, fonte, livro, ao) {
@@ -130,7 +130,16 @@ export class LeitorPaginas {
   baloesEm(p) { const b = this.baloes.get(p.i); if (Array.isArray(b)) return b; this.buscar(p); return null; }
   buscar(p) {
     const ja = this.baloes.get(p.i); if (ja) return Promise.resolve(ja);
-    const mapa = this.baloes, b = buscarBaloes(p, this.livro.manga).then(bs => { if (mapa.get(p.i) === b) mapa.set(p.i, bs); return bs; }, () => { this.pags?.includes(p) ? mapa.set(p.i, []) : mapa.delete(p.i); return []; });
+    const mapa = this.baloes; let b, lista = null;
+    b = new Promise(ok => {
+      const poe = bs => {
+        if (!lista) { lista = bs; if (mapa.get(p.i) === b) mapa.set(p.i, bs); return ok(bs); }
+        // Chegaram as falas difíceis: entram na mesma lista, sem perder a que está aberta.
+        const aberta = this.balao && this.falas()[this.b]?.b; lista.splice(0, lista.length, ...bs.map(n => lista.find(v => Math.abs(v.x - n.x) + Math.abs(v.y - n.y) + Math.abs(v.w - n.w) < 0.004) || n), ...lista.filter(v => v.dedo && !balaoEm(bs, v.x + v.w / 2, v.y + v.h / 2, 0.001, 0.001)));
+        if (aberta) { const k = this.falas().findIndex(f => f.b === aberta); if (k >= 0) this.b = k; }
+      };
+      buscarBaloes(p, this.livro.manga, poe).then(poe, () => { if (lista) return; this.pags?.includes(p) ? mapa.set(p.i, []) : mapa.delete(p.i); ok([]); });
+    });
     mapa.set(p.i, b); return b;
   }
   // Primeiro a página que está na tela, depois a seguinte.
@@ -174,7 +183,8 @@ export class LeitorPaginas {
       if (x < 0 || y < 0 || x > 1 || y > 1) continue;
       const i = +el.dataset.p, p = this.pags?.find(q => q.i === i) || { el, i, w: el.naturalWidth || el.width, h: el.naturalHeight || el.height };
       const bs = this.baloesEm(p); if (!bs) { this.esperar([p], () => this.modo === 'rolagem' ? this.tocouBalao(e) || this.ao.meio() : this.tocou(e)); return true; }
-      const b = balaoEm(bs, x, y, 12 / r.width, 12 / r.height); if (!b) return false;
+      let b = balaoEm(bs, x, y, 12 / r.width, 12 / r.height);
+      if (!b) { b = balaoNoDedo(p, x, y, bs); if (!b) return false; b.dedo = true; const k = bs.findIndex(o => o.y > b.y + b.h || (o.x > b.x + b.w && o.y + o.h > b.y)); bs.splice(k < 0 ? bs.length : k, 0, b); } // entra na ordem para o próximo toque
       if (this.modo !== 'rolagem') this.b = this.falas().findIndex(f => f.b === b);
       this.ampliar(p, b); return true;
     }

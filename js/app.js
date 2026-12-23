@@ -241,6 +241,22 @@ function blocoNota(x) {
   const da = i => { const n = minhaNota(x) === i ? 0 : i; darNota(x, n).then(busca, () => {}); pinta(); };
   pinta(); busca(); return el('section', { class: 'nota-obra' }, geral, el('div', { class: 'dar' }, el('div', { class: 'bs', role: 'group', 'aria-label': 'Sua nota' }, ...bs), dica));
 }
+/* Fim da leitura: a capa em festa, os números, a nota e o que ler depois. */
+function telaFim(l, prox) {
+  const sair = depois => { painel.close(); addEventListener('popstate', () => setTimeout(depois), { once: true }); history.back(); }, inicio = () => sair(() => irPara('inicio'));
+  const nome = nomeLimpo(l), lidos = vivos().filter(x => x.progresso >= 1).length, conta = (n, t) => el('div', {}, el('b', {}, String(n)), el('span', {}, t));
+  const outras = prox ? [] : escolher(meuGosto(), catalogo.filter(c => !jaTem(c) && c.tipo === l.tipo), { popular: social.top }).slice(0, 3);
+  abrirPainel('Você terminou!', el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)),
+    el('div', { class: 'fim-topo' }, el('div', { class: 'festa', 'aria-hidden': 'true' }, ...Array.from({ length: 18 }, (_, i) => el('i', { style: `--a:${-205 + i * 13.5}deg;--d:${110 + (i * 37) % 80}px;--e:${(i % 6) * 40}ms` }))),
+      el('span', { class: 'capa' }, imagemCapa(l, true), el('span', { class: 'selo' }, icone('certo'))), el('p', { class: 'grito', 'aria-hidden': 'true' }, 'Você terminou!'), el('p', { class: 'fim-nome' }, nome)),
+    el('div', { class: 'fim-contas' }, l.total > 0 && conta(l.total, l.total === 1 ? 'página' : 'páginas'), l.segundos >= 60 && conta(tempo(l.segundos), 'de leitura'), conta(lidos + 'º', lidos === 1 ? 'título lido' : 'da sua lista')),
+    blocoNota(l),
+    prox && el('button', { class: 'fim-prox', onclick: () => sair(() => lerLivro(prox)) }, el('span', { class: 'capa' }, imagemCapa(prox)), el('span', {}, el('small', {}, 'Continua em'), el('strong', {}, nomeLimpo(prox))), icone('dir')),
+    outras.length > 0 && el('section', { class: 'fim-outras' }, el('h3', {}, 'E agora, que tal?'), el('ul', {}, ...outras.map(c => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => sair(() => ficha(c)) }, imagemCatalogo(c)))))),
+    el('div', { class: 'fim-mais' }, el('button', { onclick: () => mostrar(l) }, icone('envia'), 'Contar'), el('button', { onclick: () => { painel.close(); leitor.ir(null); } }, icone('volta'), 'Ler de novo')),
+    el('div', { class: 'fim-pe' }, el('button', { class: 'forte fim-casa', onclick: inicio }, icone('casa'), 'Voltar ao início')));
+  painel.classList.add('fim'); painel.tabIndex = -1; painel.focus({ preventScroll: true });
+}
 /* Top 10 da pessoa. Cada item guarda a chave da obra e o título, para um amigo ver mesmo sem ter o arquivo. */
 const achaTop = i => i.k.startsWith('c:') ? catalogo.find(c => 'c:' + c.id === i.k) : vivos().find(l => chaveObra(l) === i.k);
 const capaTop = i => { const x = achaTop(i); return x ? figura(x) : el('span', { class: 'sem', style: 'background:#24525c' }, i.t); };
@@ -734,7 +750,7 @@ addEventListener('drop', e => { if (!temArquivo(e)) return; e.preventDefault(); 
 const painel = $('painel');
 function abrirPainel(titulo, ...corpo) {
   $('painel-corpo').replaceChildren(el('div', { class: 'cab' }, el('h2', {}, titulo), el('button', { onclick: () => painel.close() }, 'Fechar')), ...corpo.filter(Boolean));
-  painel.classList.remove('folha-cfg', 'alta', 'obra'); painel.removeAttribute('aria-label');
+  painel.classList.remove('folha-cfg', 'alta', 'obra', 'fim'); painel.removeAttribute('aria-label');
   if (!painel.open) painel.showModal(); painel.scrollTop = 0;
 }
 painel.addEventListener('click', e => { if (e.target === painel) painel.close(); });
@@ -951,11 +967,7 @@ const ao = {
   fim: () => {
     const irmaos = serieDe(livro) ? colecoes(livro.tipo).find(c => plano(c.nome) === plano(serieDe(livro)))?.itens || [] : [], prox = irmaos[irmaos.indexOf(livro) + 1];
     livro.progresso = 1; livro.lidoEm = Date.now(); salvarJa(); vibrar([20, 60, 40]); som('fim');
-    abrirPainel('Você terminou!', el('p', {}, livro.titulo), el('div', { class: 'acoes' },
-      prox && el('button', { class: 'forte', onclick: () => { painel.close(); addEventListener('popstate', () => setTimeout(() => lerLivro(prox)), { once: true }); history.back(); } }, 'Ler o próximo: ' + prox.titulo),
-      el('button', { class: !prox && 'forte', onclick: () => { painel.close(); history.back(); } }, 'Voltar para a estante'),
-      el('button', { onclick: () => mostrar(livro) }, 'Contar que terminei'),
-      el('button', { onclick: () => { painel.close(); leitor.ir(null); } }, 'Ler de novo')));
+    telaFim(livro, prox);
   },
   mudou: e => {
     if (!livro) return; ultimo = e; contarPagina(e);
