@@ -49,6 +49,12 @@ export async function criar(email, senha) {
 // Manda o link de senha nova. O servidor não conta se o e-mail existe, e o app também não.
 export async function esqueci(email) { if (SERVIDOR.previa) return; await pedir('recover' + volta(), { email }); }
 export async function novaSenha(senha) { await pedir('user', { password: senha }, await ficha(), 'PUT'); }
+// Arquivos dos livros: POST guarda um Blob, GET traz, DELETE recebe a lista.
+export async function chamarArquivo(method, onde, corpo) {
+  const json = corpo && !(corpo instanceof Blob);
+  try { return await fetch(SERVIDOR.url.replace(/\/$/, '') + '/storage/v1/object/' + onde, { method, headers: { apikey: SERVIDOR.chave, authorization: 'Bearer ' + await ficha(), ...(corpo && { 'content-type': json ? 'application/json' : 'application/octet-stream' }) }, body: json ? JSON.stringify(corpo) : corpo }); }
+  catch { throw new Error('Não consegui falar com o servidor. Confira a internet.'); }
+}
 // Guarda um arquivo no espaço de fotos do servidor.
 export async function enviarArquivo(onde, blob) {
   let r; try { r = await fetch(SERVIDOR.url.replace(/\/$/, '') + '/storage/v1/object/' + onde, { method: 'POST', headers: { apikey: SERVIDOR.chave, authorization: 'Bearer ' + await ficha(), 'content-type': blob.type, 'cache-control': 'max-age=31536000' }, body: blob }); } catch { throw new Error('Não consegui falar com o servidor. Confira a internet.'); }

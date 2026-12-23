@@ -17,6 +17,7 @@ import { abrirTutorial } from './tutorial.js';
 import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
+import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo } from './nuvem.js';
 import { trocarFoto } from './foto.js';
 
 const $ = id => document.getElementById(id);
@@ -47,14 +48,15 @@ function imagemCapa(l) {
   const c = cores[[...l.titulo].reduce((s, x) => s + x.codePointAt(0), 0) % cores.length];
   return el('span', { class: 'sem', style: 'background:' + c }, l.titulo, el('img', { src: 'icones/devora-p.svg', alt: '' }));
 }
-const capa = (l, props) => el('button', { class: 'capa', 'aria-label': 'Abrir ' + l.titulo, ...props }, imagemCapa(l));
+const capa = (l, props) => el('button', { class: 'capa', 'aria-label': 'Abrir ' + l.titulo, ...props }, imagemCapa(l), l.longe && el('span', { class: 'tem' }, icone('baixar')) || '');
 const andou = l => l.progresso >= 1 ? 'Lido' : l.lidoEm ? `${Math.max(1, Math.floor(l.progresso * 100))}% lido` : 'Novo';
 const trilha = l => { const i = el('i'); i.style.width = l.progresso * 100 + '%'; return el('div', { class: 'trilha', 'aria-hidden': 'true' }, i); };
 function faz(t) {
   const m = Math.round((Date.now() - t) / 60000), f = (n, um, varios) => `Aberto há ${n} ${n === 1 ? um : varios}`;
   return m < 1 ? 'Aberto agora' : m < 60 ? f(m, 'minuto', 'minutos') : m < 1440 ? f(Math.floor(m / 60), 'hora', 'horas') : f(Math.floor(m / 1440), 'dia', 'dias');
 }
-const vivos = () => livros.filter(l => !escondidos.has(l.id));
+// Livro que veio da conta de outra pessoa não aparece para quem entrou agora.
+const vivos = () => { const c = contaAtual()?.id; return livros.filter(l => !escondidos.has(l.id) && (!l.dono || !c || l.dono === c)); };
 // "Guerras #03 (2015)" e "Guerras #04" caem sozinhas na coleção "Guerras". A pessoa pode trocar.
 function serieDe(l) {
   if (l.colecao !== undefined) return l.colecao;
@@ -396,13 +398,15 @@ function trocarSenha() {
   abrirPainel('Trocar a senha', el('p', { class: 'nota' }, 'Ela vale em todos os apps da Crocô Studios.'), el('form', { class: 'pilha-form', onsubmit: async e => { e.preventDefault(); if (n.value.length < 8) { erro.textContent = 'A senha nova precisa de 8 letras ou números, no mínimo.'; return n.focus(); }
     erro.textContent = ''; b.disabled = true; try { await entrar(contaAtual().email, a.value); await novaSenha(n.value); painel.close(); avisar('Senha trocada.'); } catch (x) { erro.textContent = x.message; } b.disabled = false; } }, a, n, erro, b)); a.focus();
 }
-const perguntarApagar = () => abrirPainel('Apagar seu perfil do Devora?', el('p', {}, 'Seu perfil, amigos e momentos do Devora somem e não voltam. Os livros deste aparelho e a sua conta Crocô Studios ficam como estão.'), el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => { try { await apagarConta(); await sairDaConta(); await atualizarSocial(); painel.close(); desenhar(); avisar('Perfil do Devora apagado.'); } catch (e) { avisar(e.message); } } }, 'Apagar de vez'), el('button', { onclick: () => painel.close() }, 'Deixa como está')));
+const perguntarApagar = () => abrirPainel('Apagar seu perfil do Devora?', el('p', {}, 'Seu perfil, amigos, momentos e os livros guardados na conta somem e não voltam. Os livros baixados neste aparelho e a sua conta Crocô Studios ficam como estão.'), el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => { try { await apagarTudo(); await apagarConta();  await sairDaConta(); await atualizarSocial(); painel.close(); desenhar(); avisar('Perfil do Devora apagado.'); } catch (e) { retomar(); avisar(e.message); } } }, 'Apagar de vez'), el('button', { onclick: () => painel.close() }, 'Deixa como está')));
+function medida() { const n = el('p', { class: 'nota', id: 'espaco' }, 'Vendo o espaço usado…'), mb = b => (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); espaco().then(e => { n.textContent = `Seus arquivos usam ${mb(e.usado)} de ${mb(e.limite)} MB. Os livros do catálogo não contam.`; }, () => { n.hidden = true; }); return n; }
 const verConta = () => abrirPainel('Sua conta', el('div', { class: 'dado' }, el('small', {}, 'Conta Crocô Studios'), el('b', {}, quemEntrou(contaAtual()))),
   el('div', { class: 'linhas-perfil' }, linhaPerfil('cadeado', 'Trocar a senha', trocarSenha)),
   el('div', { class: 'cartao-cfg' }, chave('', '', 'Mostrar aos amigos o que estou lendo', 'Só amigos aceitos veem o título e quanto falta', diario.mostraLeitura, v => { diario.mostraLeitura = v; guardar(); salvarPerfil(); if (!v) pararDeMostrar(); })),
-  el('p', { class: 'nota' }, 'Seus arquivos e o texto dos seus livros continuam só neste aparelho. Do catálogo, contamos quais obras são lidas para montar o Top 10, sem mostrar quem leu.'),
+  el('div', { class: 'cartao-cfg' }, chave('', '', 'Guardar meus livros na conta', 'O que você adiciona, onde parou, marcas e estantes aparecem nos seus outros aparelhos', prefs.nuvem !== false, v => { mudarPref('nuvem', v); if (v) sincronizar(); })), medida(),
+  el('p', { class: 'nota' }, 'Só você vê os seus arquivos. Do catálogo, contamos quais obras são lidas para montar o Top 10, sem mostrar quem leu.'),
   el('button', { class: 'perigo', onclick: perguntarApagar }, 'Apagar perfil do Devora'));
-const perguntarSair = () => abrirPainel('Sair da conta?', el('p', {}, 'Seus livros continuam neste aparelho. Para voltar, é só entrar de novo.'), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: async () => { painel.close(); await sairDaConta(); await atualizarSocial(); desenhar(); avisar('Você saiu da conta. Seus livros continuam aqui.'); } }, 'Sair'), el('button', { onclick: () => painel.close() }, 'Ficar')));
+const perguntarSair = () => abrirPainel('Sair da conta?', el('p', {}, 'Os livros baixados continuam neste aparelho. Para voltar, é só entrar de novo.'), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: async () => { painel.close(); await sairDaConta(); await atualizarSocial(); desenhar(); avisar('Você saiu da conta. Seus livros continuam aqui.'); } }, 'Sair'), el('button', { onclick: () => painel.close() }, 'Ficar')));
 function cartaoPerfil() {
   const c = contaAtual(), foto = el('button', { class: 'foto', 'aria-label': 'Editar perfil: foto e nome', onclick: editarPerfil }); pintarFotos(foto);
   return el('section', { id: 's-conta', class: 'cartao-perfil' }, el('button', { id: 'editar-perfil', 'aria-label': 'Editar perfil', onclick: editarPerfil }, icone('lapis')), foto, el('h2', {}, diario.nome || 'Seu perfil'),
@@ -555,7 +559,10 @@ async function receberJa(arquivos) {
   const grupos = agrupar(arquivos), novos = [], erros = [], pedido = quer; quer = '';
   for (const [i, g] of grupos.entries()) {
     avisar(grupos.length > 1 ? `Adicionando ${i + 1} de ${grupos.length}…` : 'Adicionando…', null, null, 600000);
-    try { const r = await importar(g); if (pedido && r.livro.formato === 'pdf') r.livro.tipo = pedido; await db.adicionar(r.livro, r.arquivo); livros.push(r.livro); novos.push(r.livro); desenhar(); }
+    try { const r = await importar(g); if (pedido && r.livro.formato === 'pdf') r.livro.tipo = pedido;
+      const igual = vivos().find(l => l.longe && !l.catalogo && l.tamanho === r.livro.tamanho && l.formato === r.livro.formato); // a conta já trouxe este: só faltava o arquivo
+      if (igual) { if (r.livro.imagens) igual.imagens = r.livro.imagens; delete igual.longe; await db.adicionar(igual, r.arquivo, true); novos.push(igual); desenhar(); continue; }
+      await db.adicionar(r.livro, r.arquivo); livros.push(r.livro); novos.push(r.livro); desenhar(); }
     catch (e) { console.error(e); erros.push(e?.name === 'QuotaExceededError' ? 'Faltou espaço no aparelho para guardar este arquivo.' : `${g[0].name}: ${e.message || 'não consegui abrir.'}`); }
   }
   navigator.storage?.persist?.().catch(() => {}); if (novos.length) som('pronto');
@@ -569,7 +576,7 @@ function escolherArquivo(tipo) { quer = tipo; $('arquivos').accept = matchMedia(
 function painelAdicionar() {
   const op = (tipo, ic, nome, texto, formatos) => el('button', { class: 'tipo-arq', onclick: () => escolherArquivo(tipo) }, icone(ic), el('span', {}, el('strong', {}, nome), el('span', {}, texto), el('small', {}, formatos)), icone('dir'));
   const l = op('livro', 'livro', 'Livro', 'Para ler o texto', 'EPUB, PDF, TXT ou MD'), h = op('hq', 'balao', 'HQ, gibi ou mangá', 'Para ler os desenhos', 'CBZ, CBR, CB7, PDF ou imagens');
-  abrirPainel('O que você quer adicionar?', ...(aba === 'hq' ? [h, l] : [l, h]), el('p', { class: 'nota' }, 'Arquivos do Kindle (MOBI, AZW) e do Word não abrem aqui. O que você adiciona fica só neste aparelho.'));
+  abrirPainel('O que você quer adicionar?', ...(aba === 'hq' ? [h, l] : [l, h]), el('p', { class: 'nota' }, 'Arquivos do Kindle (MOBI, AZW) e do Word não abrem aqui. ' + (contaAtual() ? 'O que você adiciona fica na sua conta e aparece nos seus outros aparelhos. Só você vê.' : 'O que você adiciona fica só neste aparelho. Entrando na conta, aparece nos outros também.')));
 }
 $('adicionar').onclick = painelAdicionar;
 $('arquivos').onchange = e => { receber([...e.target.files]); e.target.value = ''; };
@@ -601,6 +608,7 @@ const letras = [['literata', 'De livro', 'font-family:Literata'], ['atkinson', '
 const espacos = [[1.4, 'Pouco'], [1.6, 'Médio'], [1.9, 'Muito']];
 const simNao = (v, fn) => escolha([[true, 'Sim'], [false, 'Não']], v, fn);
 
+const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'O espaço da sua conta acabou, então este arquivo fica só neste aparelho.' };
 function opcoes(l) {
   const nome = el('input', { class: 'campo', id: 'novo-nome', 'aria-label': 'Nome', autocomplete: 'off' }); nome.value = l.titulo;
   nome.onchange = () => { if (nome.value.trim()) { l.titulo = nome.value.trim(); db.salvarLivro(l); desenhar(); } };
@@ -615,9 +623,11 @@ function opcoes(l) {
       el('button', { onclick: () => { const lido = l.progresso >= 1; l.progresso = lido ? 0 : 1; if (lido) { l.pos = null; l.posTexto = null; l.lidoEm = 0; } db.salvarLivro(l); painel.close(); desenhar(); } }, l.progresso >= 1 ? 'Ler de novo do começo' : 'Marcar como lido'),
       el('button', { class: 'perigo', onclick: () => {
         painel.close(); escondidos.add(l.id); desenhar();
-        const t = setTimeout(() => { db.remover(l.id); livros = livros.filter(x => x !== l); escondidos.delete(l.id); }, 7000);
+        const t = setTimeout(() => { apagarDaConta(l); db.remover(l.id); livros = livros.filter(x => x !== l); escondidos.delete(l.id); }, 7000);
         avisar(`“${l.titulo}” saiu da estante.`, 'Desfazer', () => { clearTimeout(t); escondidos.delete(l.id); desenhar(); }, 6800);
-      } }, 'Tirar da estante')));
+      } }, l.dono && contaAtual() ? 'Tirar de todos os aparelhos' : 'Tirar da estante'),
+      podeTirarDaqui(l) && el('button', { onclick: async () => { await tirarDaqui(l); painel.close(); desenhar(); avisar(`“${l.titulo}” continua na sua conta. Toque nele para baixar de novo.`); } }, 'Liberar espaço aqui')),
+    ficouAqui[l.ficou] && contaAtual() && el('p', { class: 'nota' }, ficouAqui[l.ficou]));
 }
 
 const blocoSom = () => bloco('Som ambiente', escolha([['', 'Silêncio'], ['chuva', 'Chuva'], ['lareira', 'Lareira']], ambiente.atual, v => { ambiente.tocar(v); $('b-som').classList.toggle('toca', !!v); }),
@@ -735,6 +745,7 @@ async function lerLivro(l) {
   if (abrindo || livro) return; abrindo = true;
   telaCheia(); som('abrir'); const voo = voarCapa(l); if (!voo) avisar('Abrindo…', null, null, 60000);
   try {
+    if (l.longe) { let v = -1; const diz = f => { const p = Math.floor(f * 20) * 5; if (p !== v) { v = p; avisar(`Trazendo da sua conta… ${p}%`, null, null, 60000); } }; diz(0); await trazerArquivo(l, diz); $('aviso').hidden = true; desenhar(); }
     const arq = await db.pegarArquivo(l.id);
     if (!arq) throw new Error('O arquivo não está mais neste aparelho. Adicione de novo.');
     fonte = await abrir(l, arq); livro = l; vista = null; vistas = new Set(); if (fonte.paginas) l.total = fonte.paginas.total; sumarioPag = fonte.paginas ? await fonte.paginas.sumario() : [];
@@ -743,7 +754,7 @@ async function lerLivro(l) {
     history.pushState({ leitor: 1 }, '');
     await montar(!fonte.paginas || (fonte.doc && l.modoTexto));
     $('aviso').hidden = true; acordado(); voo?.abre();
-  } catch (e) { voo?.fora(); console.error(e); avisar(e.message || 'Não consegui abrir.', null, null, 8000); if (livro) fechar(); }
+  } catch (e) { voo?.fora(); console.error(e); avisar(e.message || 'Não consegui abrir.', null, null, 8000); if (livro) fechar(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   finally { abrindo = false; }
 }
 let falava = false;
@@ -941,7 +952,8 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.primeira && !livro &&
 // Primeira vez: a abertura do estúdio, a entrada e depois o tutorial. Com a conta já aberta, o app abre direto.
 abertura.pronto();
 if (abertura.primeira) mudarPref('viuIntro', true);
-ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); });
+iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
+ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); });
 passou.then(ensinar);
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
