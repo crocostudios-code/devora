@@ -441,8 +441,9 @@ body[data-aba=hq]{--tr:#F3EBDD;--ta:#0E1213;--pap:#1a2130;--som1:#E8474C;--ama:#
 /* Celular: trocar de aba é só a pílula andando e a tela aparecendo. Nada desliza nem gira. */
 @media(max-width:600px){.entra .nhac img,.entra .nhac b{animation:none}#abas .pula svg{animation:none}#marcador{will-change:transform}}
 #nome-e-hora{min-width:0;display:grid;text-align:center}#hora-agora{font-size:14px;line-height:1.3;opacity:.8;font-variant-numeric:tabular-nums}
+/* Conforme o iPhone, a tela começa atrás da barra da hora (e o sistema informa a altura a menos) ou já abaixo dela: a conta serve para os dois sem cortar o pé. */
 /* iPhone com o app instalado: a barra do sistema é transparente e escreve em branco. Nos papéis claros a hora some ao ler; tocando no meio, uma faixa escura a mostra de novo. */
-@supports(-webkit-touch-callout:none){@media(display-mode:standalone){#casa,#leitor{height:100vh;bottom:auto}
+@supports(-webkit-touch-callout:none){@media(display-mode:standalone){#casa,#leitor{height:min(100vh,calc(100% + env(safe-area-inset-top,0px)));bottom:auto}
 #leitor:not(.limpo)::after,:root[data-modo=claro] #casa::after{content:"";position:absolute;z-index:9;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0E1213;pointer-events:none}}}
 /* Rolagem no toque: fileira de lado não puxa a página nem a navegação do celular junto. */
 .trilho,#destaque,.generos,.grupo{overscroll-behavior-x:contain}

@@ -1,12 +1,18 @@
 // Cartão "Lendo agora": uma imagem para mandar aos amigos ou postar. É feita no aparelho, sem servidor.
 // Tudo entra como blob para a imagem poder ser salva mesmo dentro de um quadro isolado.
 const guardadas = new Map();
+// Safari às vezes recusa decode() ou perde o arquivo guardado: por isso há mais de um caminho.
+const carregar = src => new Promise((ok, nao) => { const i = new Image(); i.onload = () => i.naturalWidth ? ok(i) : nao(new Error('imagem vazia')); i.onerror = () => nao(new Error('imagem não abriu')); i.src = src; });
+async function deBlob(b) {
+  const u = URL.createObjectURL(b); try { return await carregar(u); } catch {} finally { setTimeout(() => URL.revokeObjectURL(u), 60000); }
+  const bytes = new Uint8Array(await b.arrayBuffer()); let t = ''; for (let k = 0; k < bytes.length; k += 8192) t += String.fromCharCode(...bytes.subarray(k, k + 8192));
+  return carregar(`data:${b.type || 'image/jpeg'};base64,${btoa(t)}`);
+}
 export async function figura(origem) {
   const chave = typeof origem === 'string' ? origem : null;
   if (chave && guardadas.has(chave)) return guardadas.get(chave);
-  if (chave?.startsWith('data:')) { const i = new Image(); i.src = chave; await i.decode(); return i; }
-  const b = chave ? await (await fetch(chave)).blob() : origem, u = URL.createObjectURL(b), i = new Image();
-  i.src = u; try { await i.decode(); } finally { if (!chave) setTimeout(() => URL.revokeObjectURL(u), 1000); }
+  if (chave?.startsWith('data:')) return carregar(chave);
+  let i; try { i = await deBlob(chave ? await (await fetch(chave)).blob() : origem); } catch (e) { if (!chave) throw e; i = await carregar(chave); }
   if (chave) guardadas.set(chave, i);
   return i;
 }

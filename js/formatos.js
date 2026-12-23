@@ -6,6 +6,8 @@ import { abrirTexto } from './texto.js';
 import { decidir } from './tipo.js';
 
 const semExt = n => n.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim();
+// Muitos arquivos vêm com "cover", "Layout 1" ou "Microsoft Word - ..." no lugar do nome.
+export const nomeRuim = t => !t?.trim() || /^((front|book)? ?cover( ?page)? ?\d*|capa ?\d*|title( ?page)?|t[íi]tulo|untitled.*|sem t[íi]tulo.*|unknown|desconhecido|microsoft word.*|layout ?\d*|book ?\d*|document[o]? ?\d*|documento sem.*|scan[\s_\d-]*|print|index|livro|ebook|.*\.(indd|docx?|pdf|qxp|qxd|pmd|cdr|ai|epub|html?|rtf|odt|p65))$/i.test(t.trim());
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 async function carregarImagem(blob) {
@@ -48,7 +50,7 @@ export async function importar(grupo) {
   const b = new Uint8Array(await f.slice(0, 80).arrayBuffer());
   if (!b.length) throw new Error('Este arquivo está vazio.');
   const sig = String.fromCharCode(...b), arq = new Blob([f]);
-  const de = (doc, formato) => { livro.formato = formato; livro.titulo = doc.titulo || livro.titulo; livro.autor = doc.autor || ''; };
+  const de = (doc, formato) => { livro.formato = formato; livro.titulo = nomeRuim(doc.titulo) ? livro.titulo : doc.titulo; livro.autor = doc.autor || ''; };
 
   if (sig.startsWith('PK')) {
     const zip = await abrirZip(f);
@@ -72,7 +74,6 @@ export async function importar(grupo) {
   }
   if (sig.slice(0, 80).includes('%PDF')) {
     const p = await abrirPdf(f); de(p, 'pdf'); livro.tipo = 'livro';
-    if (/^(untitled|microsoft word|sem t[íi]tulo)/i.test(livro.titulo)) livro.titulo = semExt(f.name);
     const c = await p.capa(); livro.capa = await miniatura(c, c.width, c.height); const letras = await p.temTexto();
     livro.temTexto = letras > 40; livro.total = p.total;
     livro.tipo = letras > 900 ? 'livro' : await decidir(p.total, i => p.pagina(i, 1000), 'livro'); p.fechar();

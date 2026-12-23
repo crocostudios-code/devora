@@ -6,12 +6,12 @@ import { viradas } from './virada.js';
 import { contaAberta, contaAtual, sair as sairDaConta, entrar, novaSenha } from './conta.js';
 import { el, icone } from './dom.js';
 import { entrada, ligarApp, passou } from './porta.js';
-import { importar, agrupar, abrir } from './formatos.js';
+import { importar, agrupar, abrir, nomeRuim } from './formatos.js';
 import { LeitorTexto } from './leitor-texto.js';
 import { LeitorPaginas } from './leitor-paginas.js';
 import { Voz } from './voz.js';
 import { catalogo, carregarCatalogo, baixar } from './catalogo.js';
-import { fazerCartao } from './cartao.js';
+import { fazerCartao, figura as abreImagem } from './cartao.js';
 import { ambiente } from './ambiente.js';
 import { abrirTutorial } from './tutorial.js';
 import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, cenaDe, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
@@ -247,8 +247,8 @@ const estaEm = (x, e) => { const l = donoDe(x); return !!(l ? l.estantes : e.ite
 function porEm(x, e) { const l = donoDe(x), tem = estaEm(x, e); if (l) { l.estantes = tem ? l.estantes.filter(i => i !== e.id) : [...(l.estantes || []), e.id]; db.salvarLivro(l); } else { e.itens = tem ? e.itens.filter(i => i !== x.id) : [...(e.itens || []), x.id]; guardar(); } desenhar(); return !tem; }
 const cartaoEstante = e => { const ls = naEstante(e); return el('li', {}, el('button', { class: 'pilha minha', onclick: () => irPara('estante', e.id) },
   el('span', { class: 'leque' }, ...(ls.length ? ls.slice(0, 3).map(l => el('span', { class: 'capa' }, figura(l))) : [icone(e.pronta || 'estante')])), el('strong', {}, e.nome), el('small', {}, ls.length === 1 ? '1 título' : `${ls.length} títulos`))); };
-function pedirNome(titulo, valor, ok) {
-  const n = el('input', { class: 'campo', id: 'nome-estante', maxlength: 30, placeholder: 'Ex.: Para ler na praia', 'aria-label': 'Nome da estante', autocomplete: 'off' }); n.value = valor;
+function pedirNome(titulo, valor, ok, livro) {
+  const n = el('input', { class: 'campo', id: 'nome-estante', maxlength: livro ? 160 : 30, placeholder: livro ? 'Ex.: O Pequeno Príncipe' : 'Ex.: Para ler na praia', 'aria-label': livro ? 'Nome do livro ou da HQ' : 'Nome da estante', autocomplete: 'off' }); n.value = valor;
   const f = el('form', { class: 'acoes', onsubmit: e => { e.preventDefault(); const v = n.value.trim(); if (v) { painel.close(); ok(v); } } }, n, el('button', { class: 'forte' }, 'Salvar')); abrirPainel(titulo, f); n.focus();
 }
 const novaEstante = l => pedirNome('Nova estante', '', nome => { const e = { id: crypto.randomUUID?.() || String(Date.now()), nome }; estantes().push(e); guardar(); if (l) { porEm(l, e); avisar(`“${l.titulo}” está em ${nome}.`); } else irPara('estante', e.id); });
@@ -518,7 +518,12 @@ const secoesInicio = [['s-leitura', 'Sua leitura'], ['s-continuar', 'Continuar l
 function aplicarVisual() {
   const r = document.documentElement, modo = aba === 'hq' && luzHq[prefs.temaHq] && prefs.temaHq !== 'igual' ? prefs.temaHq : prefs.modoApp, claro = modo === 'claro' || (modo === 'auto' && !matchMedia('(prefers-color-scheme: dark)').matches);
   r.dataset.modo = claro ? 'claro' : 'escuro'; r.dataset.paleta = paletas[prefs.paleta] ? prefs.paleta : 'croc';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', claro ? '#F3EBDD' : '#0E1213');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', claro ? '#F3EBDD' : '#0E1213'); pintarFora();
+}
+// A faixa da hora e da bateria pega a cor de trás do app: lendo, fica da cor da página.
+function pintarFora() {
+  const l = $('leitor'), cor = !l.hidden ? getComputedStyle(l).getPropertyValue('--papel').trim() : ''; document.documentElement.style.background = document.body.style.background = cor;
+  if (cor) document.querySelector('meta[name=theme-color]')?.setAttribute('content', cor);
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', aplicarVisual);
 const muda = (k, depois) => v => { mudarPref(k, v); depois?.(); desenhar(); };
@@ -590,6 +595,7 @@ $('b-config').onclick = () => { telaConfig = ''; rolagemConfig = 0; irPara('conf
 
 let fila = Promise.resolve();
 const receber = arquivos => (fila = fila.then(() => receberJa([...arquivos])).catch(e => { console.error(e); avisar('Algo deu errado ao adicionar. Tente de novo.'); }));
+const darNome = l => pedirNome('Qual é o nome?', '', v => { l.titulo = v; db.salvarLivro(l); if (livro === l) { $('nome-livro').textContent = document.title = v; } desenhar(); avisar(`Pronto: “${v}”.`); }, true);
 async function receberJa(arquivos) {
   if (!arquivos.length) return;
   const grupos = agrupar(arquivos), novos = [], erros = [], pedido = quer; quer = '';
@@ -603,6 +609,7 @@ async function receberJa(arquivos) {
   }
   navigator.storage?.persist?.().catch(() => {}); if (novos.length) som('pronto');
   if (erros.length) avisar(erros.length > 1 ? `${erros.length} arquivos não abriram. ${erros[0]}` : erros[0], null, null, 9000);
+  else if (novos.length === 1 && nomeRuim(novos[0].titulo)) { $('aviso').hidden = true; darNome(novos[0]); }
   else avisar(novos.length > 1 ? `${novos.length} itens na estante: ${novos.filter(l => l.tipo === 'livro').length} em Livros, ${novos.filter(l => l.tipo === 'hq').length} em HQs.` : `“${novos[0].titulo}” está na estante, em ${novos[0].tipo === 'hq' ? 'HQs' : 'Livros'}.`, novos.length === 1 && 'Ler agora', () => lerLivro(novos[0]), 7000);
 }
 // O PC mostra só os arquivos que o app lê. No celular a lista atrapalharia (o iPhone esconde CBZ), então a conferência é depois.
@@ -702,11 +709,17 @@ function escolherFrases(l, fr, pre = -1, recortar) {
   abrirPainel('Qual trecho?', el('p', { class: 'nota' }, 'Toque nas frases que você quer mostrar.'), el('div', { class: 'frases' }, ...bs), el('div', { class: 'acoes gruda lado' }, segue, copia, recortar ? el('button', { onclick: recortar }, 'Recortar a página') : el('button', { onclick: () => comporMomento(l, '') }, 'Sem trecho')));
   if (pre >= 0) requestAnimationFrame(() => bs[pre].scrollIntoView({ block: 'center' }));
 }
+// A capa guardada, se ainda abre; senão refaz da primeira página do livro que está aberto e guarda de novo.
+async function capaBoa(l) {
+  for (const c of [l.capa, l.catalogo && capaDoMomento({ obra: l.catalogo })]) if (c && await abreImagem(c).catch(() => null)) return c;
+  if (livro !== l || !fonte?.paginas?.pagina) return null; try { const p = await fonte.paginas.pagina(0, 900), k = Math.min(1, 480 / p.w), c = document.createElement('canvas'); c.width = Math.round(p.w * k); c.height = Math.round(p.h * k); c.getContext('2d').drawImage(p.el, 0, 0, c.width, c.height); p.fechar();
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)); if (b) { l.capa = b; capas.delete(l.id); db.salvarLivro(l); } return b; } catch { return null; }
+}
 function comporMomento(l, trecho, cena = null) {
-  const mini = cena && leve(cena);
+  const mini = cena && leve(cena); let capinha;
   let estilo = 'devora', arquivo = null, vez = 0, espera, url = null; const palco = el('div', { class: 'mo-previa' }), leg = el('input', { class: 'campo', id: 'legenda', maxlength: 140, placeholder: trecho || cena ? 'O que você achou?' : 'Conta alguma coisa dessa história', 'aria-label': 'Seu comentário', autocomplete: 'off' });
   const m = () => ({ obra: l.catalogo || null, titulo: l.titulo.slice(0, 200), autor: (l.autor || '').slice(0, 120) || null, trecho: trecho || null, legenda: leg.value.trim() || null, estilo });
-  const refaz = async () => { const v = ++vez; arquivo = null; enviar.disabled = salvar.disabled = true; try { const c = await desenharMomento({ ...m(), cena, capa: capaDoMomento(m()) || l.capa, nome: diario.nome }), a = await emArquivo(c); if (v !== vez) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Prévia do momento'); palco.replaceChildren(c); arquivo = a; enviar.hidden = !navigator.canShare?.({ files: [a] }); enviar.disabled = salvar.disabled = false; } catch (e) { console.error(e); avisar('Não consegui fazer a imagem deste momento.'); } };
+  const refaz = async () => { const v = ++vez; arquivo = null; enviar.disabled = salvar.disabled = true; try { const c = await desenharMomento({ ...m(), cena, capa: capinha ||= await capaBoa(l), nome: diario.nome }), a = await emArquivo(c); if (v !== vez) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Prévia do momento'); palco.replaceChildren(c); arquivo = a; enviar.hidden = !navigator.canShare?.({ files: [a] }); enviar.disabled = salvar.disabled = false; } catch (e) { console.error(e); avisar('Não consegui fazer a imagem deste momento.'); } };
   const posta = el('button', { class: 'forte', onclick: async () => { posta.disabled = true; try { await postar(mini ? { ...m(), cena: mini } : m()); painel.close(); som('curtir'); if (!livro) desenhar(); avisar(social.ligada() ? 'Está nos seus momentos. Some em um dia.' : 'Está nos seus momentos, na Comunidade. Seus amigos vão ver quando a conta abrir.', null, null, 7000); } catch (e) { avisar(e.message); posta.disabled = false; } } }, 'Postar nos Momentos');
   const enviar = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name !== 'AbortError') avisar('Este navegador não deixou enviar. Use “Salvar imagem”.'); } } }, icone('insta'), 'Instagram e outros apps');
   const salvar = el('button', { disabled: true, onclick: () => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(arquivo); el('a', { href: url, download: 'momento.jpg' }).click(); } }, 'Salvar imagem');
@@ -742,7 +755,7 @@ let livro, fonte, leitor, voz, ultimo, gravar, trava, sumarioPag = [];
 const ehTexto = () => leitor instanceof LeitorTexto;
 function aplicarTema() {
   const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
-  L.dataset.tema = prefs.tema === 'auto' ? (escuro ? 'noite' : 'papel') : prefs.tema === 'cinza' ? 'lampada' : prefs.tema;
+  L.dataset.tema = prefs.tema === 'auto' ? (escuro ? 'noite' : 'papel') : prefs.tema === 'cinza' ? 'lampada' : prefs.tema; pintarFora();
 }
 const salvarJa = () => { clearTimeout(gravar); if (livro) return db.salvarLivro(livro).catch(() => {}); };
 const ao = {
@@ -813,10 +826,10 @@ async function lerLivro(l) {
     if (!arq) throw new Error('O arquivo não está mais neste aparelho. Adicione de novo.');
     fonte = await abrir(l, arq); livro = l; vista = null; vistas = new Set(); if (fonte.paginas) l.total = fonte.paginas.total; sumarioPag = fonte.paginas ? await fonte.paginas.sumario() : [];
     $('nome-livro').textContent = l.titulo; document.title = l.titulo;
-    L.hidden = false; $('casa').inert = true; document.body.style.overflow = 'hidden';
+    L.hidden = false; pintarFora(); $('casa').inert = true; document.body.style.overflow = 'hidden';
     history.pushState({ leitor: 1 }, '');
     await montar(!fonte.paginas || (fonte.doc && l.modoTexto));
-    $('aviso').hidden = true; acordado(); voo?.abre();
+    $('aviso').hidden = true; acordado(); voo?.abre(); if (nomeRuim(l.titulo)) avisar('Este veio sem o nome certo no arquivo.', 'Dar nome', () => darNome(l), 9000);
   } catch (e) { voo?.fora(); console.error(e); avisar(e.message || 'Não consegui abrir.', null, null, 8000); if (livro) fechar(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   finally { abrindo = false; }
 }
@@ -842,7 +855,7 @@ function fechar() {
   salvarJa(); voz?.parar(); leitor?.destruir(); fonte?.doc?.fechar(); fonte?.paginas?.fechar();
   leitor = voz = fonte = livro = null; painel.open && painel.close(); $('dica').hidden = true; $('tocador').hidden = true;
   if (!L.hidden) som('fechar'); if (!L.hidden && !calmo.matches) $('casa').animate([{ opacity: .3, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  L.hidden = true; $('casa').inert = false; document.body.style.overflow = ''; document.title = 'Devora';
+  L.hidden = true; aplicarVisual(); $('casa').inert = false; document.body.style.overflow = ''; document.title = 'Devora';
   trava?.release().catch(() => {}); trava = null; if (document.fullscreenElement) document.exitFullscreen(); desenhar();
 }
 addEventListener('popstate', () => { if (livro) fechar(); });
