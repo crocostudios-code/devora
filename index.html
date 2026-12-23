@@ -3,14 +3,48 @@
 <head>
 <meta charset="utf-8">
 <title>Devora</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: https://gghxvnoleasvgregmcev.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://gghxvnoleasvgregmcev.supabase.co; font-src 'self' blob: data:; connect-src 'self' blob: https://gghxvnoleasvgregmcev.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="description" content="Leia livros e HQs no celular, no tablet e no computador. Funciona até sem internet.">
 <meta name="theme-color" content="#0E1213">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <link rel="stylesheet" href="estilo.css">
+<link rel="preload" href="vendor/fontes/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/porta.js">
+<link rel="modulepreload" href="js/dom.js">
+<link rel="modulepreload" href="js/entrada.js">
+<link rel="modulepreload" href="js/conta.js">
+<link rel="modulepreload" href="js/servidor.js">
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/db.js">
+<link rel="modulepreload" href="js/luz.js">
+<link rel="modulepreload" href="js/sons.js">
+<link rel="modulepreload" href="js/virada.js">
+<link rel="modulepreload" href="js/formatos.js">
+<link rel="modulepreload" href="js/zip.js">
+<link rel="modulepreload" href="js/epub.js">
+<link rel="modulepreload" href="js/pdf.js">
+<link rel="modulepreload" href="js/texto.js">
+<link rel="modulepreload" href="js/tipo.js">
+<link rel="modulepreload" href="js/quadros.js">
+<link rel="modulepreload" href="js/baloes.js">
+<link rel="modulepreload" href="js/leitor-texto.js">
+<link rel="modulepreload" href="js/leitor-paginas.js">
+<link rel="modulepreload" href="js/voz.js">
+<link rel="modulepreload" href="js/catalogo.js">
+<link rel="modulepreload" href="js/cartao.js">
+<link rel="modulepreload" href="js/ambiente.js">
+<link rel="modulepreload" href="js/tutorial.js">
+<link rel="modulepreload" href="js/social.js">
+<link rel="modulepreload" href="js/foto.js">
+<link rel="modulepreload" href="js/leitura.js">
+<link rel="modulepreload" href="js/momento.js">
 </head>
 <body>
 <canvas id="intro" hidden role="img" aria-label="Abertura da Crocô Studios. Toque para pular."></canvas>
@@ -32,6 +66,7 @@
     <button id="b-perfil" data-dica="Seu perfil" aria-label="Seu perfil"></button>
   </header>
   <button id="adicionar" class="forte" aria-label="Adicionar arquivo do aparelho"><svg><use href="#i-mais"/></svg><span>Adicionar arquivo</span></button>
+  <div id="rolo" tabindex="-1">
   <div id="a-inicio" class="aba">
   <section id="sala">
     <div id="roda"><div id="fundos" aria-hidden="true"></div><div id="destaque" role="region" aria-label="Continuar lendo"></div></div>
@@ -67,6 +102,7 @@
   <div id="a-perfil" class="aba" hidden></div>
   <div id="a-config" class="aba" hidden></div>
   <footer>Devora. Livros e HQs. <span id="onde">Seus livros ficam só neste aparelho.</span></footer>
+  </div>
 </main>
 
 <div id="leitor" hidden>
@@ -75,7 +111,7 @@
   <div id="filtro" hidden></div>
   <header class="barra">
     <button id="voltar" aria-label="Voltar para a estante"><svg><use href="#i-esq"/></svg></button>
-    <strong id="nome-livro"></strong>
+    <div id="nome-e-hora"><strong id="nome-livro"></strong><small id="hora-agora" hidden></small></div>
     <button id="b-compartilhar" aria-label="Compartilhar um trecho"><svg><use href="#i-envia"/></svg></button>
     <button id="b-ajustes" aria-label="Configurações da leitura"><svg><use href="#i-engrenagem"/></svg></button>
   </header>
@@ -129,6 +165,11 @@
   <symbol id="i-lingua" viewBox="0 0 24 24"><path d="M3 6h11M8.500 3.500V6M12 6c-1 4-4.500 7-8 8.500M6 9c1 2.500 3.500 4.500 6 5.500M12 20.500l4.500-10 4.500 10M13.500 17.500h6"/></symbol>
   <symbol id="i-vibra" viewBox="0 0 24 24"><path d="M8.500 4h7v16h-7zM5 8v8M2 10v4M19 8v8M22 10v4"/></symbol>
   <symbol id="i-apps" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19zM14 6.500l3.500 3.500"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20a1.500 1.500 0 0 1 1.500 1.500v8.500A1.500 1.500 0 0 1 20 19H4a1.500 1.500 0 0 1-1.500-1.500V9A1.500 1.500 0 0 1 4 7.500z"/><circle cx="12" cy="13" r="3.500"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.700a2.600 2.600 0 1 1 3.700 2.400c-.8.4-1.200.9-1.200 1.700M12 16.600h.01"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800h.01"/></symbol>
   <symbol id="i-manda" viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4zM8 10.500h8"/></symbol>
   <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
@@ -151,6 +192,7 @@
   <symbol id="i-letra" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M5 14h6m5.5 4a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm3-6v6"/></symbol>
   <symbol id="i-pontos" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></symbol>
 </defs></svg>
+<script type="module" src="js/porta.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

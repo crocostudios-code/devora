@@ -36,6 +36,11 @@ export class LeitorTexto {
       if (e.pointerType === 'mouse' || this.selecao()) return; if (!t.lado && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) t.lado = true;
       if (t.lado) { this.passo1 = dx < 0 ? 1 : -1; this.vira.puxar(dx, this.passo1); }
     });
+    // Dois dedos aumentam ou diminuem a letra, um tamanho por vez.
+    let pinca = null; const vao = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), letras = [16, 20, 24, 30, 38];
+    on('touchstart', e => { if (e.touches.length !== 2) return; pinca = { d: vao(e.touches), n: prefs.tamanho }; solta(); this.toque = null; if (this.vira.puxando) this.vira.soltar(false).then(() => this.vira.parar()); });
+    on('touchmove', e => { if (!pinca || e.touches.length !== 2) return; this.ignorar = performance.now(); const quer = pinca.n * vao(e.touches) / pinca.d, n = letras.reduce((a, b) => Math.abs(b - quer) < Math.abs(a - quer) ? b : a); if (n !== prefs.tamanho) this.ao.letra?.(n); });
+    on('touchend', () => { if (pinca) this.ignorar = performance.now(); pinca = null; });
     const solta = () => { if (this.folha.style.translate) { this.folha.style.translate = ''; this.ignorar = performance.now(); this.ao.hora?.(0); } };
     on('pointercancel', () => { solta(); this.toque = null; if (this.vira.puxando) this.vira.soltar(false).then(() => this.vira.parar()); });
     on('pointerup', e => {

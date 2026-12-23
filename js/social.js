@@ -1,6 +1,7 @@
 // Amigos, momentos e mais lidos: a parte do app que conversa com o servidor.
 import { api, contaAberta, contaAtual } from './conta.js';
 import { diario, guardar } from './leitura.js';
+import { fotoBoa, levarFoto } from './foto.js';
 const DIA = 864e5, vazio = () => ({ amigos: [], pedidos: [], momentos: [], lendo: [] });
 export const social = { ...vazio(), top: [], ligada: () => contaAberta() && !!contaAtual() };
 const rpc = (nome, corpo = {}) => api('rpc/devora_' + nome, { metodo: 'POST', corpo });
@@ -11,21 +12,22 @@ export const meusMomentos = () => (diario.momentos ||= []).filter(vivo);
 export async function carregarTop() { if (contaAberta()) social.top = (await rpc('top_hoje')).map(x => x.obra); }
 // Primeira entrada cria o perfil; em outro aparelho, traz o nome, a cor e o código que a pessoa já tinha.
 export async function iniciar(meuCodigo) {
-  if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { diario.codigo = ''; diario.amigos = []; } // outra pessoa entrou neste aparelho
+  if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { diario.codigo = ''; diario.amigos = []; diario.foto = ''; } // outra pessoa entrou neste aparelho
   const [p] = await api('devora_perfis?select=nome,cor,codigo,mostra_leitura&id=eq.' + id);
   if (p) { diario.codigo = p.codigo; if (p.nome) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; }
   else { if (!diario.nome) { const [c] = await api('profiles?select=display_name,username&id=eq.' + id).catch(() => []); diario.nome = (c?.display_name || c?.username || '').slice(0, 24); } // o nome do Crocord já vem pronto
     await api('devora_perfis', { metodo: 'POST', corpo: { id, nome: diario.nome, cor: diario.cor, codigo: meuCodigo().replace('-', ''), mostra_leitura: !!diario.mostraLeitura } }); }
   if (diario.dono !== id) { diario.dono = id; diario.momentos = []; } guardar();
   for (const a of diario.amigos || []) if (!a.pedido) { try { await rpc('pedir_amizade', { cod: a.codigo }); a.pedido = true; } catch {} } guardar();
-  await atualizar();
+  await atualizar(); const f = await levarFoto(diario.foto).catch(() => diario.foto); if (f !== diario.foto) { diario.foto = f; guardar(); }
 }
 export async function atualizar() {
-  if (!social.ligada()) return void Object.assign(social, vazio());
+  if (!social.ligada()) { diario.foto = ''; guardar(); return void Object.assign(social, vazio()); }
   const eu = contaAtual().id, desde = encodeURIComponent(new Date(Date.now() - DIA).toISOString());
-  const [am, ps, ms, ls] = await Promise.all([api('devora_amizades?select=de,para,aceita'), api('devora_perfis?select=id,nome,cor,codigo&id=neq.' + eu), api(`devora_momentos?select=*&criado=gt.${desde}&order=criado`), api('devora_lendo?select=*&pessoa=neq.' + eu)]);
+  const [fs, am, ps, ms, ls] = await Promise.all([rpc('fotos').catch(() => null), api('devora_amizades?select=de,para,aceita'), api('devora_perfis?select=id,nome,cor,codigo&id=neq.' + eu), api(`devora_momentos?select=*&criado=gt.${desde}&order=criado`), api('devora_lendo?select=*&pessoa=neq.' + eu)]);
   if (!social.ligada()) return;
-  const quem = new Map(ps.map(p => [p.id, { ...p, nome: p.nome || 'Sem nome' }]));
+  const fotos = new Map((fs || []).map(f => [f.id, fotoBoa(f.foto)])); if (fs) diario.foto = fotos.get(eu) || '';
+  const quem = new Map(ps.map(p => [p.id, { ...p, foto: fotos.get(p.id) || '', nome: p.nome || 'Sem nome' }]));
   social.amigos = am.filter(a => a.aceita).map(a => quem.get(a.de === eu ? a.para : a.de)).filter(Boolean);
   social.pedidos = am.filter(a => !a.aceita && a.para === eu).map(a => quem.get(a.de)).filter(Boolean);
   const todos = ms.map(m => ({ ...m, criado: Date.parse(m.criado) }));

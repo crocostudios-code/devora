@@ -22,6 +22,11 @@ export class LeitorPaginas {
     on('pointerdown', e => this.desce(e)); on('pointermove', e => this.move(e));
     on('pointerup', e => this.sobe(e)); on('pointercancel', e => { this.dedos.delete(e.pointerId); this.gesto = null; this.largar(); });
     on('click', e => { if (this.modo === 'rolagem' && !this.tocouBalao(e)) this.ao.meio(); });
+    // Na rolagem contínua o zoom é aqui: dois dedos alargam as páginas em volta de onde estão.
+    let pinca = null; const vao = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    on('touchstart', e => { pinca = this.modo === 'rolagem' && e.touches.length === 2 ? { d: vao(e.touches), z: this.zr } : null; }, { passive: true });
+    on('touchmove', e => { if (!pinca || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const t = e.touches, o = palco.getBoundingClientRect(); this.alargar(pinca.z * vao(t) / pinca.d, (t[0].clientX + t[1].clientX) / 2 - o.left, (t[0].clientY + t[1].clientY) / 2 - o.top); }, { passive: false });
+    on('touchend', () => { pinca = null; });
     let roda = 0;
     on('wheel', e => {
       if (this.modo === 'rolagem') return; e.preventDefault();
@@ -43,6 +48,7 @@ export class LeitorPaginas {
   area() { const o = this.palco.getBoundingClientRect(), rs = this.atuais.map(e => e.getBoundingClientRect()); if (!rs.length) return { left: 0, top: 0, width: o.width, height: o.height }; const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top)); return { left: l - o.left, top: t - o.top, width: Math.max(...rs.map(r => r.right)) - l, height: Math.max(...rs.map(r => r.bottom)) - t }; }
 
   montar() {
+    this.zr = 1;
     this.vigia?.disconnect(); this.tela?.remove(); this.tela = document.createElement('div');
     this.tela.className = this.modo === 'rolagem' ? 'rolagem' : 'tela';
     this.palco.classList.toggle('livre', this.modo === 'rolagem');
@@ -203,6 +209,10 @@ export class LeitorPaginas {
     this.virando = setTimeout(this.assentar, 200);
   }
 
+  alargar(z, x, y) {
+    z = Math.max(1, Math.min(4, z)); const t = this.tela, k = z / this.zr, fx = (t.scrollLeft + x) * k - x, fy = (t.scrollTop + y) * k - y;
+    this.zr = z; t.style.setProperty('--z', z); t.classList.toggle('grande', z > 1); t.scrollLeft = fx; t.scrollTop = fy;
+  }
   desce(e) {
     if (this.modo === 'rolagem' || e.button > 0) return;
     this.assentar?.();

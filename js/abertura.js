@@ -1,14 +1,17 @@
 // Abertura do estúdio: só na primeira vez que o app abre neste aparelho. Roda antes de tudo, por isso não é módulo.
 (() => {
-  const tela = document.getElementById('intro'); let pronto, carregada = false;
-  const appPronto = new Promise(ok => { pronto = ok; });
+  const tela = document.getElementById('intro'); let pronto, porta, fim, precisa = false, carregada = false;
+  // Sem conta neste aparelho, o app fica escondido até a entrada abrir, para o Início não piscar antes dela.
+  const raiz = document.documentElement; let conta = null; try { conta = localStorage.getItem('croco-conta'); } catch {} if (!conta) raiz.classList.add('porta');
+  const appPronto = new Promise(ok => { pronto = ok; }), portaPronta = new Promise(ok => { porta = p => { precisa = p; ok(); }; }), acabou = new Promise(ok => { fim = ok; });
+  setTimeout(() => { if (!precisa) raiz.classList.remove('porta'); }, 8000);
   function rodar() {
     return new Promise(ok => {
       tela.hidden = false; tela.classList.remove('sai');
       const teclas = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); tela.click(); } };
       addEventListener('keydown', teclas, true);
       addEventListener('introfim', async () => {
-        removeEventListener('keydown', teclas, true); await appPronto; // se o app ainda carrega, segura o último quadro
+        removeEventListener('keydown', teclas, true); await portaPronta; fim(); if (!precisa) await appPronto; precisa = false; // segura o último quadro até ter o que mostrar
         tela.classList.add('sai'); setTimeout(() => { tela.hidden = true; ok(); }, 220);
       }, { once: true });
       if (carregada) return playIntro();
@@ -16,5 +19,5 @@
     });
   }
   let viu = false; try { viu = !!JSON.parse(localStorage.getItem('croco-prefs') || '{}').viuIntro; } catch {}
-  window.abertura = { rodar, pronto, primeira: viu ? null : rodar() };
+  window.abertura = { rodar, pronto, porta, fim: acabou, primeira: viu ? null : rodar() };
 })();
