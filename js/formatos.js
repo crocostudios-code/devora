@@ -4,6 +4,7 @@ import { abrirEpub } from './epub.js';
 import { abrirPdf } from './pdf.js';
 import { abrirTexto } from './texto.js';
 import { decidir } from './tipo.js';
+import { doComicInfo, doNome } from './info.js';
 
 const semExt = n => n.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').trim();
 // Muitos arquivos vêm com "cover", "Layout 1" ou "Microsoft Word - ..." no lugar do nome.
@@ -51,6 +52,7 @@ export async function importar(grupo) {
   const b = new Uint8Array(await f.slice(0, 80).arrayBuffer());
   if (!b.length) throw new Error('Este arquivo está vazio.');
   const sig = String.fromCharCode(...b), arq = new Blob([f]);
+  const comInfo = xml => { const i = doComicInfo(xml); if (i.serie) { livro.serie = i.serie; livro.titulo = [i.serie, i.numero && '#' + i.numero, i.nome && '- ' + i.nome].filter(Boolean).join(' '); } livro.autor = i.escritor || ''; if (i.manga) livro.manga = true; livro.info = { ...doNome(semExt(f.name)), ...i }; livro.infoV = 1; };
   const de = (doc, formato) => { livro.formato = formato; livro.titulo = nomeRuim(doc.titulo) ? livro.titulo : doc.titulo; livro.autor = doc.autor || ''; };
 
   if (sig.startsWith('PK')) {
@@ -66,9 +68,7 @@ export async function importar(grupo) {
     livro.formato = 'cbz';
     const info = zip.nomes.find(n => /(^|\/)ComicInfo\.xml$/i.test(n));
     if (info) try {
-      const x = new DOMParser().parseFromString(await zip.texto(info), 'application/xml'), c = n => x.querySelector(n)?.textContent.trim() || '';
-      if (c('Series')) { livro.serie = c('Series'); livro.titulo = [c('Series'), c('Number') && '#' + c('Number'), c('Title') && '- ' + c('Title')].filter(Boolean).join(' '); }
-      livro.autor = c('Writer'); if (/YesAndRightToLeft/i.test(c('Manga'))) livro.manga = true;
+      comInfo(await zip.texto(info));
     } catch {}
     const pag = async i => carregarImagem(new Blob([await zip.ler(ns[i])], { type: tipoImagem(ns[i]) }));
     return hq(ns.length ? [new Blob([await zip.ler(ns[0])], { type: tipoImagem(ns[0]) })] : [], { arq }, ns.length ? await decidir(ns.length, pag, 'hq') : 'hq', ns.length);
@@ -94,7 +94,7 @@ export async function importar(grupo) {
       const mapa = new Map((await a.getFilesArray()).map(i => [i.path + i.file.name, i.file]));
       const pags = [];
       for (const n of paginasDe([...mapa.keys()])) pags.push(new Blob([await mapa.get(n).extract()], { type: tipoImagem(n) }));
-      livro.formato = 'cbr';
+      livro.formato = 'cbr'; const ci = [...mapa.keys()].find(n => /(^|\/)ComicInfo\.xml$/i.test(n)); if (ci) try { comInfo(decodificar(new Uint8Array(await (await mapa.get(ci).extract()).arrayBuffer()))); } catch {}
       return await hq(pags, { paginas: pags }, await decidir(pags.length, i => carregarImagem(pags[i]), 'hq'));
     } finally { a.close(); }
   }

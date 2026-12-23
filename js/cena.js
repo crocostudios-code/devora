@@ -19,7 +19,7 @@ export function cortador({ el, foto, inicio, quadros = [] }) {
   no.addEventListener('pointerup', larga); no.addEventListener('pointercancel', larga);
   caixa.addEventListener('keydown', e => { const d = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -.02], ArrowDown: [0, .02] }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); if (e.shiftKey) { r.w += d[0]; r.h += d[1]; } else { r.x += d[0]; r.y += d[1]; } pinta(); });
   pinta();
-  return { no, tudo() { r = { x: 0, y: 0, w: 1, h: 1 }; pinta(); }, cortar() { const c = document.createElement('canvas'), w = Math.max(1, Math.round(r.w * foto.width)), h = Math.max(1, Math.round(r.h * foto.height)); c.width = w; c.height = h; c.getContext('2d').drawImage(foto, r.x * foto.width, r.y * foto.height, w, h, 0, 0, w, h); return c; } };
+  return { no, onde: () => ({ ...r }), tudo() { r = { x: 0, y: 0, w: 1, h: 1 }; pinta(); }, cortar() { const c = document.createElement('canvas'), w = Math.max(1, Math.round(r.w * foto.width)), h = Math.max(1, Math.round(r.h * foto.height)); c.width = w; c.height = h; c.getContext('2d').drawImage(foto, r.x * foto.width, r.y * foto.height, w, h, 0, 0, w, h); return c; } };
 }
 export const quadroEm = (qs, x, y) => qs.filter(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h).sort((a, b) => a.w * a.h - b.w * b.h)[0];
 // Versão leve para viajar com o momento: até uns 130 KB.

@@ -19,6 +19,8 @@ import { cortador, quadroEm, leve } from './cena.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
 import { gostoDe, escolher, parecidos, motivo, vistoNoDestaque } from './gosto.js';
+import { lerInfo } from './info.js';
+import { caraDaColecao } from './letreiro.js';
 import { abrirPersonalizar } from './personalizar.js';
 import { fraseDoCroc, primeiroNome } from './frases.js';
 import { convitePara, conviteVolta } from './convites.js';
@@ -77,6 +79,11 @@ function colecoes(tipo) {
   const g = new Map();
   for (const l of vivos()) { if (tipo && l.tipo !== tipo) continue; const s = serieDe(l), k = plano(s); if (!s) continue; if (!g.has(k)) g.set(k, { nome: s, itens: [] }); g.get(k).itens.push(l); }
   return [...g.values()].filter(c => c.itens.length > 1 || c.itens[0].colecao).map(c => ({ ...c, itens: c.itens.sort((a, b) => natural(a.titulo, b.titulo)) })).sort((a, b) => natural(a.nome, b.nome));
+}
+// A coleção inteira: as edições da pessoa e, se a série é do catálogo, as que ela ainda não baixou.
+function colecaoDe(nome, tipo) {
+  const k = plano(nome || ''), minha = colecoes(tipo).find(c => plano(c.nome) === k), livres = catalogo.filter(c => c.serie && c.tipo === tipo && plano(c.serie) === k), soltos = minha?.itens || vivos().filter(l => l.tipo === tipo && plano(serieDe(l)) === k); if (!k || !minha && livres.length < 2) return null;
+  return { nome: minha?.nome || livres[0].serie, itens: [...soltos, ...livres.filter(c => !jaTem(c))].sort((a, b) => natural(a.titulo, b.titulo)) };
 }
 /* Curtir, ler depois e estante valem para tudo: o que é da pessoa e o que ainda está no catálogo, sem baixar. */
 const noCatalogo = x => catalogo.includes(x), chaveDe = x => x.catalogo || x.id;
@@ -155,7 +162,7 @@ $('b-perfil').onclick = () => irPara('perfil');
 
 const partes = { inicio: 'a-inicio', estantes: 'a-estantes', livro: 'a-estante', hq: 'a-estante', estante: 'a-estante', busca: 'a-busca', gente: 'a-gente', perfil: 'a-perfil', config: 'a-config' };
 function desenhar() {
-  document.body.dataset.aba = aba; const marcada = aba;
+  document.body.dataset.aba = aba; const marcada = aba; if (!['livro', 'hq'].includes(aba)) vestirColecao(null);
   document.querySelectorAll('[data-aba]').forEach(b => { if (b !== document.body) b.dataset.aba === marcada ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   for (const id of new Set(Object.values(partes))) $(id).hidden = partes[aba] !== id;
   aplicarVisual(); andarMarcador(); $('b-perfil').replaceChildren(cara(diario.nome, diario.cor, diario.foto)); for (const [b, sim] of [['b-perfil', aba === 'perfil'], ['b-lerdepois', aba === 'estante' && colecaoAberta === 'depois'], ['b-estantes', aba === 'estantes' || aba === 'estante' && colecaoAberta !== 'depois']]) sim ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
@@ -198,11 +205,12 @@ function ficha(c) {
   const iguais = parecidos(c, catalogo.filter(x => !naoQuer(x))).slice(0, 10);
   abrirPainel(c.titulo, el('div', { class: 'arte' + (arte ? '' : ' turva'), 'aria-hidden': 'true' }, arte || imagemCatalogo(c)),
     el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCatalogo(c)), el('div', {}, el('p', { class: 'nome-obra' }, c.titulo), el('p', {}, el('b', {}, c.autor)), el('p', { class: 'nota' }, [c.ano, quanto(c), jaTem(c) ? 'já baixado' : peso(c)].join('  ·  ')), el('p', { class: 'marcas' }, ...c.generos.map(g => el('span', {}, g))))),
-    alvo, iconesComNome(c), porque && el('p', { class: 'nota porque' }, icone('coracao'), `Combina com ${porque.titulo}, que ${porqueDe[porque.porque]}.`), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
+    alvo, iconesComNome(c), verColecao(c), porque && el('p', { class: 'nota porque' }, icone('coracao'), `Combina com ${porque.titulo}, que ${porqueDe[porque.porque]}.`), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
     c.trecho && bloco('Como começa', el('blockquote', { class: 'amostra' }, ...c.trecho.split('\n').map(p => el('p', {}, p)))),
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
     el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.texto ? ' Texto na ortografia de hoje, sem trocar as palavras da história.' : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : '')),
+    jaTem(c) && ajustes(jaTem(c)),
     !jaTem(c) && el('button', { class: 'mais nao-quero', onclick: e => { e.currentTarget.textContent = naoQuerer(c) ? 'Voltar a sugerir este' : 'Não é para mim'; } }, naoQuer(c) ? 'Voltar a sugerir este' : 'Não é para mim')); painel.classList.add('obra'); mostraBaixa(c);
 }
 const cartaoCatalogo = (c, n) => { const l = jaTem(c); return el('li', n > 0 ? { class: 'num', style: `--n:"${n}"` } : {}, moldura(c, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c), el('span', { class: 'tem' }, icone(l ? 'certo' : 'baixar')))), el('h3', {}, c.serie ? c.titulo.replace(c.serie + ' ', '') : c.titulo), el('small', {}, quanto(c))); };
@@ -348,8 +356,9 @@ const emLeitura = l => !!l.lidoEm && l.progresso < 1;
 const todosDe = tipo => vivos().filter(l => l.tipo === tipo).sort((a, b) => emLeitura(b) - emLeitura(a) || Math.max(b.lidoEm, b.criado) - Math.max(a.lidoEm, a.criado));
 function desenharEstante() {
   const hq = aba === 'hq', minha = aba === 'estante' && achaEstante(colecaoAberta); if (aba === 'estante' && !minha) return irPara('estantes');
-  const cs = minha ? [] : colecoes(aba), col = minha ? { nome: minha.nome, itens: naEstante(minha) } : colecaoAberta === '*' ? { nome: hq ? 'Suas HQs' : 'Seus livros', itens: todosDe(aba) } : colecaoAberta && cs.find(c => plano(c.nome) === plano(colecaoAberta));
+  const cs = minha ? [] : colecoes(aba), col = minha ? { nome: minha.nome, itens: naEstante(minha) } : colecaoAberta === '*' ? { nome: hq ? 'Suas HQs' : 'Seus livros', itens: todosDe(aba) } : colecaoAberta && colecaoDe(colecaoAberta, aba);
   if (colecaoAberta && !col) colecaoAberta = null;
+  const serie = !minha && col && colecaoAberta !== '*'; vestirColecao(serie ? col : null);
   $('sair-colecao').hidden = !col; $('titulo-aba').textContent = col ? col.nome : hq ? 'HQs' : 'Livros';
   $('b-estante').hidden = !minha || !!minha.pronta; $('titulo-aba').hidden = hq && !col; $('gibi').hidden = !hq || !!col;
   $('vitrine-aba').replaceChildren(...(col ? [] : hq ? vitrineDe('Leia agora!', catalogo.filter(c => c.tipo === aba && !jaTem(c))) : fileirasDe(escolher(meuGosto(), catalogo.filter(c => c.tipo === aba && !jaTem(c)), { todos: true }), true)));
@@ -367,6 +376,32 @@ function desenharEstante() {
   $('livros').replaceChildren(...(fila ? lista.slice(0, 30) : lista).map(x => noCatalogo(x) ? cartaoCatalogo(x) : cartao(x)));
   $('vazio').hidden = lista.length > 0;
   $('vazio').textContent = minha?.pronta && !todos.length ? `Nada por aqui. Toque em “${marcas[minha.id][1]}” num livro ou HQ e ele aparece aqui.` : minha && !todos.length ? 'Estante vazia. Toque nos três pontinhos e escolha o que vai aqui.' : todos.length ? 'Nada neste filtro ainda.' : hq ? 'Suas HQs aparecem aqui. Toque em Adicionar arquivo e escolha CBZ, CBR, CB7, PDF ou imagens.' : 'Seus livros aparecem aqui. Toque em Adicionar arquivo e escolha EPUB, PDF ou TXT.';
+}
+// A página da coleção se veste com as cores e o letreiro das capas dela.
+let vestida = '';
+const ajusteDe = nome => (diario.letreiros ||= {})[plano(nome)];
+function vestirColecao(col) {
+  const r = document.documentElement, topo = $('letreiro'); if (!col) { if (vestida) { vestida = ''; r.classList.remove('na-colecao'); for (const v of ['--fundo', '--alto', '--luz', '--claro', '--destaque', '--acento', '--no-destaque']) r.style.removeProperty(v); topo.replaceChildren(); aplicarVisual(); } topo.hidden = true; return; }
+  document.body.dataset.aba = 'colecao'; r.classList.add('na-colecao'); r.dataset.modo = 'escuro'; topo.hidden = false;
+  const fontes = col.itens.slice(0, 5).map(x => noCatalogo(x) || x.catalogo ? 'catalogo/' + (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.capa : x.capa).filter(Boolean), ajuste = ajusteDe(col.nome), chave = [plano(col.nome), JSON.stringify(ajuste || ''), ...col.itens.slice(0, 5).map(x => x.id + (x.capaPropria || '') + (x.capaV || ''))].join('|');
+  const lidas = col.itens.filter(x => x.progresso >= 1).length, proxima = col.itens.find(x => emLeitura(x) && !noCatalogo(x)) || col.itens.find(x => !(x.progresso >= 1)) || col.itens[0], nome = el('span', { class: 'nome-letreiro' }, col.nome);
+  const quadro = el('div', { class: 'letras' }, nome), hq = col.itens[0].tipo === 'hq';
+  topo.replaceChildren(quadro, el('p', {}, [`${col.itens.length} ${col.itens.length === 1 ? 'edição' : 'edições'}`, lidas && `${lidas} ${lidas === 1 ? 'lida' : 'lidas'}`].filter(Boolean).join('  ·  ')), el('div', { class: 'acoes' }, noCatalogo(proxima) ? el('button', { class: 'forte', onclick: () => ficha(proxima) }, icone('livro'), 'Ver ' + tituloCurto(proxima, col.nome)) : el('button', { class: 'forte', onclick: () => lerLivro(proxima) }, icone('livro'), (emLeitura(proxima) ? 'Continuar ' : 'Ler ') + tituloCurto(proxima, col.nome)), el('button', { 'aria-label': 'Mudar o letreiro', onclick: () => mudarLetreiro(col) }, icone('lapis'))));
+  if (vestida !== chave) { topo.classList.remove('pronto'); for (const v of ['--fundo', '--alto', '--luz', '--claro', '--destaque', '--acento', '--no-destaque']) r.style.removeProperty(v); } vestida = chave;
+  caraDaColecao(chave, fontes, ajuste).then(cara => {
+    if (vestida !== chave || !quadro.isConnected) return; topo.classList.add('pronto'); if (!cara) return; const c = cara.cores;
+    for (const [v, x] of [['--fundo', c.fundo], ['--alto', c.alto], ['--luz', c.luz], ['--claro', c.destaque], ['--destaque', c.destaque], ['--acento', c.destaque], ['--no-destaque', c.vivo && (c.matiz < 35 || c.matiz > 205) ? '#fff' : '#0E1213']]) r.style.setProperty(v, x);
+    if (cara.letreiro) { quadro.replaceChildren(el('img', { class: 'letreiro' + (cara.letreiro.liso ? '' : ' com-fundo') + (cara.letreiro.escuro ? ' escuro' : ''), src: cara.letreiro.url, alt: col.nome, style: `--prop:${(cara.letreiro.w / cara.letreiro.h).toFixed(3)}` })); }
+  });
+}
+const tituloCurto = (x, serie) => { const t = x.titulo.replace(/[([](?:19|20)\d\d[)\]]/, '').trim(), n = t.slice(plano(t).startsWith(plano(serie)) ? serie.length : 0).match(/#?\s*(\d{1,4})/)?.[1]; return n ? '#' + +n : t.length > 22 ? 'agora' : t; };
+// A pessoa pode marcar com o dedo onde está o nome na capa, ou ficar só com o nome escrito.
+async function mudarLetreiro(col) {
+  const capas = col.itens.slice(0, 5), poe = v => { const o = (diario.letreiros ||= {}); v ? o[plano(col.nome)] = v : delete o[plano(col.nome)]; guardar(); painel.close(); desenhar(); }; let c, n = 0;
+  const caixa = el('div', { class: 'corte-letreiro' }), abre = async k => { n = k; const x = capas[k], f = noCatalogo(x) || x.catalogo ? await (await fetch('catalogo/' + (noCatalogo(x) ? x : catalogo.find(y => y.id === x.catalogo)).capa)).blob() : x.capa; if (!f) return; const i = await createImageBitmap(f), foto = document.createElement('canvas'); foto.width = i.width; foto.height = i.height; foto.getContext('2d').drawImage(i, 0, 0); c = cortador({ el, foto, inicio: ajusteDe(col.nome)?.bruto || { x: .06, y: .04, w: .88, h: .28 } }); c.foto = foto; caixa.replaceChildren(c.no); };
+  abrirPainel('Letreiro da coleção', el('p', { class: 'nota' }, 'Marque na capa onde está escrito o nome.'), capas.length > 1 && el('div', { class: 'generos' }, ...capas.map((x, k) => el('button', { onclick: () => abre(k) }, 'Capa ' + (k + 1)))), caixa,
+    el('div', { class: 'acoes lado' }, el('button', { class: 'forte', onclick: () => { const b = c.onde(), k = c.foto.height / c.foto.width; poe({ n, bruto: b, corte: { x: b.x, y: b.y * k, w: b.w, h: b.h * k } }); } }, 'Usar este pedaço'), el('button', { onclick: () => poe({ texto: true }) }, 'Só o nome escrito'), el('button', { onclick: () => poe(null) }, 'Automático')));
+  abre(0).catch(() => avisar('Não consegui abrir esta capa.'));
 }
 const modos = [['pagina', 'Página'], ['quadros', 'Quadro'], ['baloes', 'Balão'], ['rolagem', 'Rolagem']].filter(m => BALOES || m[0] !== 'baloes');
 const explica = { pagina: 'A página inteira, uma de cada vez.', quadros: 'Aproxima um quadro de cada vez, na ordem da história.', baloes: 'Cada toque aumenta a próxima fala, na ordem da leitura.', rolagem: 'Desce sem parar, como um webtoon.' };
@@ -699,25 +734,56 @@ async function melhorarCapas() {
   }
   if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
 }
-function opcoes(l) {
+// Tudo que mexe no arquivo fica guardado no fim da ficha: capa, nome, coleção, estantes, tirar.
+function ajustes(l) {
   const nome = el('input', { class: 'campo', id: 'novo-nome', 'aria-label': 'Nome', autocomplete: 'off' }); nome.value = l.titulo;
   nome.onchange = () => { if (nome.value.trim()) { l.titulo = nome.value.trim(); db.salvarLivro(l); desenhar(); } };
   const col = el('input', { class: 'campo', id: 'nova-colecao', list: 'nomes-colecao', placeholder: 'Nenhuma', 'aria-label': 'Coleção', autocomplete: 'off' }); col.value = serieDe(l);
   col.onchange = () => { l.colecao = col.value.trim(); db.salvarLivro(l); desenhar(); };
-  const rapidos = iconesComNome(l); rapidos.lastChild.remove(); // a estante já está logo abaixo
-  abrirPainel(l.titulo, rapidos, !l.catalogo && bloco('Capa', editarCapa(l)), !l.catalogo && bloco('Nome', nome), blocoEstantes(l), bloco('Coleção', col, el('datalist', { id: 'nomes-colecao' }, ...colecoes().map(c => el('option', { value: c.nome })))),
+  return el('details', { class: 'ajustes' }, el('summary', {}, icone('lapis'), el('span', {}, l.catalogo ? 'Estante, coleção e arquivo' : 'Mudar capa, nome e coleção'), icone('dir')), el('div', { class: 'dentro' }, ...[
+    !l.catalogo && bloco('Capa', editarCapa(l)), !l.catalogo && bloco('Nome', nome), !l.catalogo && el('button', { class: 'largo-b', onclick: () => editarInfo(l) }, icone('info'), 'Escrever as informações'),
+    bloco('Coleção', col, el('datalist', { id: 'nomes-colecao' }, ...colecoes().map(c => el('option', { value: c.nome })))), blocoEstantes(l),
     !l.catalogo && bloco('O que é?', escolha([['livro', 'Livro'], ['hq', 'HQ']], l.tipo, v => { l.tipo = v; db.salvarLivro(l); desenhar(); })),
-    el('p', { class: 'nota' }, [l.formato?.toUpperCase() || 'Imagens', (l.tamanho / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB', l.autor].filter(Boolean).join(', ')),
-    el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, 'Ler'),
+    el('div', { class: 'acoes' },
       (l.lidoEm > 0 || l.progresso >= 1) && el('button', { onclick: () => mostrar(l) }, l.progresso >= 1 ? 'Contar que terminei' : 'Mostrar aos amigos'),
       el('button', { onclick: () => { const lido = l.progresso >= 1; l.progresso = lido ? 0 : 1; if (lido) { l.pos = null; l.posTexto = null; l.lidoEm = 0; } db.salvarLivro(l); painel.close(); desenhar(); } }, l.progresso >= 1 ? 'Ler de novo do começo' : 'Marcar como lido'),
+      podeTirarDaqui(l) && el('button', { onclick: async () => { await tirarDaqui(l); painel.close(); desenhar(); avisar(`“${l.titulo}” continua na sua conta. Toque nele para baixar de novo.`); } }, 'Liberar espaço aqui'),
       el('button', { class: 'perigo', onclick: () => {
         painel.close(); escondidos.add(l.id); desenhar();
         const t = setTimeout(() => { apagarDaConta(l); db.remover(l.id); livros = livros.filter(x => x !== l); escondidos.delete(l.id); }, 7000);
         avisar(`“${l.titulo}” saiu da estante.`, 'Desfazer', () => { clearTimeout(t); escondidos.delete(l.id); desenhar(); }, 6800);
-      } }, l.dono && contaAtual() ? 'Tirar de todos os aparelhos' : 'Tirar da estante'),
-      podeTirarDaqui(l) && el('button', { onclick: async () => { await tirarDaqui(l); painel.close(); desenhar(); avisar(`“${l.titulo}” continua na sua conta. Toque nele para baixar de novo.`); } }, 'Liberar espaço aqui')),
-    ficouAqui[l.ficou] && contaAtual() && el('p', { class: 'nota' }, ficouAqui[l.ficou]));
+      } }, l.dono && contaAtual() ? 'Tirar de todos os aparelhos' : 'Tirar da estante')),
+    el('p', { class: 'nota' }, [l.formato?.toUpperCase() || (l.catalogo ? '' : 'Imagens'), l.tamanho && (l.tamanho / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB'].filter(Boolean).join(', ')),
+    ficouAqui[l.ficou] && contaAtual() && el('p', { class: 'nota' }, ficouAqui[l.ficou])].filter(Boolean)));
+}
+const opcoes = l => { const c = l.catalogo && catalogo.find(c => c.id === l.catalogo); return c ? ficha(c) : fichaMinha(l); };
+// Leva para a página da coleção, com as capinhas das primeiras edições.
+function verColecao(x) {
+  const serie = noCatalogo(x) ? x.serie : serieDe(x) || catalogo.find(c => c.id === x.catalogo)?.serie, c = serie && colecaoDe(serie, x.tipo); if (!c) return null;
+  return el('button', { class: 'ver-colecao', onclick: () => { painel.close(); irPara(x.tipo, c.nome); } }, el('span', { class: 'leque' }, ...c.itens.slice(0, 3).map(i => el('span', { class: 'capa' }, figura(i)))), el('span', {}, el('small', {}, 'Ver coleção'), el('strong', {}, c.nome), el('small', {}, `${c.itens.length} ${c.itens.length === 1 ? 'edição' : 'edições'}`)), icone('dir'));
+}
+const dados = i => [['Escritor', i.escritor], ['Arte', i.arte], ['Cores', i.cores], ['Editora', i.editora], ['Lançamento', i.quando || i.ano], ['Gênero', i.generos?.join(', ')]].filter(x => x[1]);
+const tabela = i => { const d = dados(i); return d.length ? bloco('Informações', el('dl', { class: 'dados-obra' }, ...d.flatMap(([n, v]) => [el('dt', {}, n), el('dd', {}, String(v))]))) : null; };
+// As primeiras páginas, direto do arquivo da pessoa.
+async function espiar(l, arquivo) {
+  const f = await abrir(l, arquivo); try {
+    if (f.paginas && (l.tipo === 'hq' || !f.doc)) { const fs = []; for (let i = 1; i < Math.min(4, f.paginas.total); i++) { const p = await f.paginas.pagina(i, 500), c = document.createElement('canvas'), k = 360 / p.w; c.width = 360; c.height = Math.round(p.h * k); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(p.el, 0, 0, c.width, c.height); p.fechar(); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Página ' + (i + 1)); fs.push(c); } return fs.length ? bloco('Uma espiada', el('div', { class: 'espiada' }, ...fs)) : null; }
+    for (let i = 0; i < Math.min(8, f.doc?.pesos?.length || 0); i++) { const ps = [...(await f.doc.capitulo(i)).querySelectorAll('p')].map(p => p.textContent.trim()).filter(t => t.length > 80); if (ps.length < 2) continue; const t = ps.slice(0, 2).map(x => x.length > 420 ? x.slice(0, 420).replace(/\s+\S*$/, '') + '…' : x); return bloco('Como começa', el('blockquote', { class: 'amostra' }, ...t.map(x => el('p', {}, x)))); }
+    return null;
+  } finally { f.paginas?.fechar?.(); f.doc?.fechar?.(); }
+}
+function fichaMinha(l) {
+  const topo = el('p', { class: 'nota' }), autor = el('b'), sinopse = el('div', { class: 'vaga' }), espia = el('div', { class: 'vaga' }), info = el('div', { class: 'vaga' }), corpo = el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCapa(l)), el('div', {}, el('p', { class: 'nome-obra' }, l.titulo), el('p', {}, autor), topo));
+  const pinta = () => { const i = l.info || {}; autor.textContent = i.escritor || l.autor || ''; topo.textContent = [i.ano, l.total && `${l.total} páginas`, andou(l)].filter(Boolean).join('  ·  ');
+    sinopse.replaceChildren(i.sinopse ? el('p', { class: 'sinopse-obra' }, i.sinopse) : el('button', { class: 'mais escrever', onclick: () => editarInfo(l) }, icone('lapis'), 'Este arquivo veio sem sinopse. Escrever')); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
+  pinta(); const lendo = emLeitura(l);
+  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra');
+  if (!l.longe) (async () => { const a = await db.pegarArquivo(l.id); if (!a) return; if (l.infoV !== 1) { l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; await db.salvarLivro(l); if (corpo.isConnected) pinta(); } const e = corpo.isConnected && await espiar(l, a); if (e && corpo.isConnected) espia.replaceChildren(e); })().catch(e => console.warn('Ficha:', e.message));
+}
+function editarInfo(l) {
+  const i = l.info || {}, campo = (id, rotulo, v, o = {}) => { const c = el(o.alto ? 'textarea' : 'input', { class: 'campo', id: 'inf-' + id, maxlength: o.alto ? 2000 : 200, autocomplete: 'off', ...(o.alto ? { rows: 6 } : {}), ...(o.num ? { inputmode: 'numeric', maxlength: 4 } : {}) }); c.value = v || ''; return [c, el('label', { class: 'rotulo' }, el('span', {}, rotulo), c)]; };
+  const cs = { escritor: campo('escritor', 'Escritor', i.escritor || l.autor), arte: campo('arte', 'Arte', i.arte), editora: campo('editora', 'Editora', i.editora), ano: campo('ano', 'Ano em que saiu', i.ano, { num: 1 }), sinopse: campo('sinopse', 'Sinopse', i.sinopse, { alto: 1 }) };
+  abrirPainel('Informações', el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const n = { ...i }; for (const [k, [c]] of Object.entries(cs)) { const v = c.value.trim(); if (v) n[k] = k === 'ano' ? +v.replace(/\D/g, '') || undefined : v; else delete n[k]; } if (n.ano !== i.ano) delete n.quando; l.info = n; l.autor = n.escritor || ''; l.infoV = 1; db.salvarLivro(l); desenhar(); fichaMinha(l); } }, ...(l.tipo === 'hq' ? Object.values(cs) : [cs.escritor, cs.editora, cs.ano, cs.sinopse]).map(c => c[1]), el('button', { class: 'forte' }, 'Guardar')));
 }
 
 const blocoSom = () => bloco('Som ambiente', escolha([['', 'Silêncio'], ['chuva', 'Chuva'], ['lareira', 'Lareira']], ambiente.atual, v => { ambiente.tocar(v); $('b-som').classList.toggle('toca', !!v); }),
