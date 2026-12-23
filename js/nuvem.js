@@ -67,6 +67,8 @@ const manda = linhas => linhas.length ? api('devora_biblioteca?on_conflict=pesso
 async function empurrar(dono) {
   const n = estado();
   while (n.apagar.length) { const a = n.apagar[0]; if (a.arquivo) await chamarArquivo('DELETE', 'devora-livros', { prefixes: [caminho(a.livro).slice(14)] }); await manda([{ pessoa: dono, livro: a.livro, dados: { mudouEm: a.em }, capa: null, arquivo: 0, apagado: true }]); confere(dono); n.apagar.shift(); guardar(); }
+  // Abriu espaço na conta? O que tinha ficado de fora tenta de novo.
+  const fora = app.livros().filter(l => meu(l) && l.ficou === 'cheio'); if (fora.length) { const e = await espaco(); confere(dono); let u = e.usado; for (const l of fora) { const t = l.tamanho || MAIOR; if (e.cabe && u + t <= e.limite) { u += t; delete l.ficou; } } }
   const leves = [];
   for (const l of app.livros().filter(meu)) {
     const sobe = !l.catalogo && !l.enviado && !l.longe && !l.ficou; if (l.nuvem && l.foiEm === l.mudouEm && !sobe) continue;
