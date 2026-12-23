@@ -55,7 +55,7 @@ button svg,label svg,#painel svg,.linha-cfg svg,.nada svg{width:24px;height:24px
 #topo::before{content:"";position:absolute;z-index:-1;inset:0 0 -24px;background:linear-gradient(color-mix(in srgb,var(--fundo) 92%,transparent) 40%,transparent);opacity:0;transition:opacity 240ms}.rolou #topo::before{opacity:1}
 #caixa-busca{display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;border-radius:999px;flex:0 1 360px;margin-left:auto;cursor:text;overflow:hidden}#caixa-busca svg{color:var(--leve)}
 #caixa-busca input{border:0;background:none;outline:0;width:100%;height:100%}#caixa-busca input::placeholder{color:var(--leve)}#caixa-busca:focus-within{outline:3px solid var(--acento)}
-#topo>button{width:56px;height:56px;padding:0;flex:none}#b-perfil[aria-current],#b-estantes[aria-current]{outline:2px solid var(--acento);outline-offset:3px}
+#topo>button{width:56px;height:56px;padding:0;flex:none}#b-perfil[aria-current],#b-estantes[aria-current],#b-lerdepois[aria-current]{outline:2px solid var(--acento);outline-offset:3px}
 .cara{display:grid;place-items:center;border-radius:50%;font-weight:700;color:#0E1213;background:var(--c,#A9B4B2);position:relative;overflow:hidden}.cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ver-foto{justify-self:center;margin:8px auto;width:max-content}.ver-foto .cara{width:132px;height:132px;font-size:52px}.cara svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:46%;height:46%}#b-perfil .cara{width:40px;height:40px;font-size:18px}
 #abas{position:relative;display:flex;gap:4px;padding:4px;border-radius:999px;isolation:isolate;flex:none}
 #abas button{background:none;color:var(--leve);transition:color 200ms}#abas [aria-current]{color:var(--no-destaque)}
@@ -447,3 +447,17 @@ body[data-aba=hq]{--tr:#F3EBDD;--ta:#0E1213;--pap:#1a2130;--som1:#E8474C;--ama:#
 .trilho,#destaque,.generos,.grupo{overscroll-behavior-x:contain}
 #a-perfil{width:100%;max-width:760px;margin:0 auto}#a-perfil .trilho .capa{width:100%}#a-perfil>nav{margin:0 var(--lado) 32px}
 .estudio{display:flex;align-items:center;justify-content:center;gap:14px;font-weight:700;font-size:18px}.estudio span{display:grid;place-items:center;width:72px;height:72px;border-radius:18px;background:#0E1213;box-shadow:var(--quina)}.estudio img{width:60px;height:60px}
+
+/* O destaque passa sozinho: o ponto da vez enche enquanto a história está na tela. */
+#pontos.anda [aria-current=true]::before{background:linear-gradient(90deg,var(--tinta) 50%,var(--trilha) 50%) 100% 0/200% 100%;animation:enche var(--vez,8s) linear forwards}#pontos.anda.parado [aria-current=true]::before{animation-play-state:paused}@keyframes enche{to{background-position:0 0}}
+.nota-insta{text-align:center}
+
+/* Explorar: no celular a lupa mora na barra de baixo, e o campo só aparece dentro dela. */
+@media(min-width:601px){#ab-busca{display:none}}
+@media(max-width:600px){body:not([data-aba=busca]) #caixa-busca{display:none}[data-aba=busca] :is(#marca,#topo>button){display:none}#a-busca.pura .cab{display:none}#a-busca.pura{padding-top:4px}#abas button{letter-spacing:-.035em;padding-inline:2px}}
+.mosaico{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:dense;gap:8px}.mosaico li{min-width:0}.mosaico .capa{width:100%;height:100%;border-radius:10px}.mosaico .grande{grid-column:span 2;grid-row:span 2}.mosaico .grande.dir{grid-column:2/span 2}
+@media(min-width:601px){.mosaico{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.mosaico .grande.dir{grid-column:span 2}}
+#a-busca .vitrine{padding:32px 0 0}#a-busca .cab-ex{display:flex;align-items:center;justify-content:space-between;gap:12px}#a-busca .cab-ex h3{margin:28px 0 12px}.buscas{display:flex;flex-wrap:wrap;gap:8px}.buscas button{font-weight:400;background:var(--vidro);box-shadow:var(--quina)}.buscas svg{width:18px;height:18px;color:var(--leve)}
+#marca{display:none}@media(max-width:600px){#marca{display:flex;align-items:center;gap:7px;margin-right:auto;font-weight:700;font-size:clamp(19px,5.9vw,24px);letter-spacing:-.04em;color:var(--tinta)}#marca img{width:clamp(26px,7.6vw,31px);height:auto}}
+#a-busca section{padding:0}#a-busca .vitrine{padding:32px 0 0}#a-busca .cab-ex{align-items:end}#a-busca .cab-ex .mais{margin-bottom:-2px}
+@media(max-width:600px){#destaque .sinopse{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#destaque h2{-webkit-line-clamp:2}#destaque .dados{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

@@ -17,6 +17,8 @@ import { abrirTutorial } from './tutorial.js';
 import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
+import { gostoDe, escolher, parecidos } from './gosto.js';
+import { fraseDoCroc, primeiroNome } from './frases.js';
 import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo } from './nuvem.js';
 import { trocarFoto } from './foto.js';
 
@@ -93,12 +95,14 @@ const cartaoColecao = c => el('li', {}, el('button', { class: 'pilha', onclick: 
   el('strong', {}, c.nome), el('small', {}, `${c.itens.length} ${c.itens[0].tipo === 'hq' ? 'HQs' : 'livros'}`)));
 
 let mordeu = false; // o nhac da aba HQs toca só na primeira visita
+let falaCroc = '';
 function irPara(nova, colecao = null) {
   const antes = aba;
   // Buscar dentro de HQs começa pelas HQs; dentro de Livros, pelos livros.
-  if (nova === 'busca' && aba !== 'busca') { antesDaBusca = aba === 'estante' ? 'estantes' : aba; genero = { hq: 'HQs', livro: 'Livros' }[aba] || ''; }
+  if (nova === 'busca' && aba !== 'busca') { antesDaBusca = aba === 'estante' ? 'estantes' : aba; genero = barraBaixo.matches ? '' : { hq: 'HQs', livro: 'Livros' }[aba] || ''; }
   if (nova === 'config' && aba !== 'config') antesDaConfig = aba === 'busca' ? 'inicio' : aba === 'estante' ? 'estantes' : aba;
   if (nova !== 'busca') { $('busca').value = ''; genero = ''; }
+  if (nova !== aba) falaCroc = '';
   aba = nova; colecaoAberta = colecao; filtro = 'tudo'; desenhar(); rolo.scrollTop = 0;
   // A tela nova só aparece, sem deslizar.
   if (nova !== antes) { som(nova === 'hq' && !mordeu ? 'nhac' : 'aba'); if (nova === 'hq') mordeu = true; const t = $(partes[aba]); t.classList.remove('entra'); void t.offsetWidth; t.classList.add('entra'); }
@@ -132,9 +136,10 @@ new ResizeObserver(() => andarMarcador(true)).observe($('abas'));
 document.querySelectorAll('ul.trilho, #livros').forEach(correr);
 // No celular a pílula anda primeiro e a tela nova é montada no quadro seguinte: assim a animação não engasga.
 let indo = 0;
-$('abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (!b) return; const vez = ++indo; if (!barraBaixo.matches || b.dataset.aba === aba) return irPara(b.dataset.aba);
+$('abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (!b) return; const vez = ++indo; if (b.dataset.aba === 'busca' && aba === 'busca') return $('busca').focus();
+  if (!barraBaixo.matches || b.dataset.aba === aba) return irPara(b.dataset.aba);
   $('abas').querySelectorAll('[data-aba]').forEach(x => x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); andarMarcador(); requestAnimationFrame(() => setTimeout(() => { if (vez === indo) irPara(b.dataset.aba); })); };
-$('sair-colecao').onclick = () => irPara(aba === 'estante' ? 'estantes' : aba); $('b-estantes').onclick = () => irPara('estantes'); $('ver-todos').onclick = () => irPara(aba, '*');
+$('sair-colecao').onclick = () => irPara(aba === 'estante' ? 'estantes' : aba); $('b-estantes').onclick = () => irPara('estantes'); $('b-lerdepois').onclick = () => irPara('estante', 'depois'); $('ver-todos').onclick = () => irPara(aba, '*');
 // O app não dá zoom: só a leitura, que tem o gesto dela. O iPhone ignora o pedido do index.html, então aqui se recusa o gesto.
 for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 // O teclado do iPhone às vezes deixa a página fora do lugar ao fechar.
@@ -146,7 +151,7 @@ function desenhar() {
   document.body.dataset.aba = aba; const marcada = aba;
   document.querySelectorAll('[data-aba]').forEach(b => { if (b !== document.body) b.dataset.aba === marcada ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   for (const id of new Set(Object.values(partes))) $(id).hidden = partes[aba] !== id;
-  aplicarVisual(); andarMarcador(); $('b-perfil').replaceChildren(cara(diario.nome, diario.cor, diario.foto)); for (const [b, sim] of [['b-perfil', aba === 'perfil'], ['b-estantes', aba === 'estantes' || aba === 'estante']]) sim ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
+  aplicarVisual(); andarMarcador(); $('b-perfil').replaceChildren(cara(diario.nome, diario.cor, diario.foto)); for (const [b, sim] of [['b-perfil', aba === 'perfil'], ['b-lerdepois', aba === 'estante' && colecaoAberta === 'depois'], ['b-estantes', aba === 'estantes' || aba === 'estante' && colecaoAberta !== 'depois']]) sim ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
   for (const id of ['a-gente', 'a-perfil', 'a-busca', 'a-config']) if (partes[aba] !== id) $(id).replaceChildren();
   ({ inicio: desenharInicio, estantes: desenharEstantes, busca: desenharBusca, gente: desenharGente, perfil: desenharPerfil, config: desenharConfig }[aba] || desenharEstante)();
 }
@@ -194,24 +199,38 @@ function fileirasDe(itens, ordem = x => x) { const usados = new Set(); return fi
 
 let genero = '';
 const linhaDe = (img, titulo, texto, abrirFicha, ...botoes) => el('li', {}, el('button', { class: 'alvo', onclick: abrirFicha }, el('span', { class: 'capa' }, img), el('span', {}, el('strong', {}, titulo), el('small', {}, texto))), ...botoes);
+// Explorar: sem nada escrito, sugestões pelo gosto da pessoa; escrevendo, resultados.
+const mosaico = itens => el('ul', { class: 'mosaico' }, ...itens.map((c, i) => el('li', { class: i % 9 === 0 && itens.length - i > 4 ? 'grande' : i % 9 === 5 && itens.length - i > 4 ? 'grande dir' : '' }, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)))));
+function explorar() {
+  const g = gostoDe({ livros: vivos(), catalogo, diario }), novos = catalogo.filter(c => !jaTem(c)), ordem = escolher(g, novos), buscas = diario.buscas || [];
+  const lidos = vivos().filter(l => l.catalogo && (l.progresso > .1 || diario.curtidos?.includes(l.catalogo))).sort((a, b) => b.lidoEm - a.lidoEm).map(l => catalogo.find(c => c.id === l.catalogo)).filter((c, i, t) => c && (!c.serie || t.findIndex(x => x?.serie === c.serie) === i)).slice(0, 2);
+  return [buscas.length ? el('section', {}, el('div', { class: 'cab-ex' }, el('h3', {}, 'Suas buscas'), el('button', { class: 'mais', onclick: () => { diario.buscas = []; guardar(); desenhar(); } }, 'Limpar')), el('div', { class: 'buscas' }, ...buscas.map(b => el('button', { onclick: () => { $('busca').value = b; desenhar(); } }, icone('relogio'), b)))) : '',
+    ordem.length ? el('section', {}, el('h3', {}, g.sinais ? 'Do seu gosto' : 'Para começar'), mosaico(ordem.slice(0, 18))) : '',
+    ...lidos.flatMap(c => vitrineDe('Porque você leu ' + (c.serie || c.titulo), parecidos(c, ordem).slice(0, 10))),
+    ordem.length > 18 ? el('section', {}, el('h3', {}, 'Mais para fuçar'), mosaico(ordem.slice(18))) : ''];
+}
+// Guarda a busca quando ela deu em alguma coisa: ao abrir um resultado ou apertar Enter.
+function lembrarBusca() { const b = $('busca').value.trim(); if (b.length < 2) return; diario.buscas = [b, ...(diario.buscas || []).filter(x => plano(x) !== plano(b))].slice(0, 8); guardar(); }
+$('a-busca').addEventListener('click', e => { if (e.target.closest('.achados button')) lembrarBusca(); }, true);
 function desenharBusca() {
   const q = plano($('busca').value.trim()), acha = t => q.split(/\s+/).every(p => plano(t).includes(p));
   const tipoDe = { HQs: 'hq', Livros: 'livro' }[genero], meusTodos = q ? vivos().filter(l => acha([l.titulo, l.autor, serieDe(l)].join(' '))) : [];
   const procura = tipo => [meusTodos.filter(l => !tipo || l.tipo === tipo), catalogo.filter(c => (!genero || (tipoDe ? !tipo || c.tipo === tipo : c.generos.includes(genero))) && (!q || acha([c.titulo, c.autor, c.serie || '', ...c.generos].join(' '))) && !(q && meusTodos.some(l => l.catalogo === c.id)))];
   let [meus, livres] = procura(tipoDe), fora = ''; if (q && tipoDe && !meus.length && !livres.length) { [meus, livres] = procura(); if (meus.length || livres.length) fora = genero === 'HQs' ? 'Não achei em HQs, mas tem em Livros:' : 'Não achei em Livros, mas tem em HQs:'; }
   const gens = [...(catalogo.length ? ['Livros', 'HQs'] : []), ...new Set(catalogo.flatMap(c => c.generos))];
+  const puro = !q && !genero && catalogo.length; $('a-busca').classList.toggle('pura', !q);
   $('a-busca').replaceChildren(
-    el('div', { class: 'cab' }, el('button', { 'aria-label': 'Sair da busca', onclick: () => irPara(antesDaBusca) }, icone('volta')), el('h2', {}, q ? 'Resultados' : 'O que vamos ler?')),
+    el('div', { class: 'cab' }, el('button', { 'aria-label': 'Sair da busca', onclick: () => irPara(antesDaBusca) }, icone('volta')), el('h2', {}, q ? 'Resultados' : 'Explorar')),
     el('div', { class: 'generos', role: 'group', 'aria-label': 'Gênero' }, ...gens.map(g => el('button', { 'aria-pressed': String(genero === g), onclick: () => { genero = genero === g ? '' : g; desenhar(); } }, g))),
-    fora && el('p', { class: 'nota' }, fora) || '',
+    ...(puro ? explorar() : [fora && el('p', { class: 'nota' }, fora) || '',
     ...(meus.length ? [el('h3', {}, 'No seu aparelho'), el('ul', { class: 'achados' }, ...meus.map(l => linhaDe(imagemCapa(l), l.titulo, [l.autor, andou(l)].filter(Boolean).join(', '), () => lerLivro(l), icones(l), el('button', { onclick: () => lerLivro(l) }, 'Ler'))))] : []),
     ...(livres.length ? [el('h3', {}, 'Livres para ler'), el('ul', { class: 'achados' }, ...livres.map(c => linhaDe(imagemCatalogo(c), c.titulo, `${c.autor}, ${quanto(c)}`, () => ficha(c),
       icones(c), botaoLer(c, () => aba === 'busca' && !painel.open, true))))] : []),
-    ...(!meus.length && !livres.length ? [el('div', { class: 'nada' }, icone('lupa'), el('p', {}, q ? 'Não tenho esse por aqui. Se você tem o arquivo, eu abro.' : 'O catálogo não carregou. Confira a internet.'), el('button', { onclick: painelAdicionar }, 'Adicionar arquivo'))] : []));
+    ...(!meus.length && !livres.length ? [el('div', { class: 'nada' }, icone('lupa'), el('p', {}, q ? 'Não tenho esse por aqui. Se você tem o arquivo, eu abro.' : 'O catálogo não carregou. Confira a internet.'), el('button', { onclick: painelAdicionar }, 'Adicionar arquivo'))] : [])]));
 }
 $('busca').addEventListener('focus', () => { if (aba !== 'busca') irPara('busca'); });
 $('busca').addEventListener('input', () => { if (aba !== 'busca') irPara('busca'); else desenhar(); });
-$('busca').addEventListener('keydown', e => { if (e.key === 'Escape') { $('busca').blur(); irPara(antesDaBusca); } else if (e.key === 'Enter') $('busca').blur(); });
+$('busca').addEventListener('keydown', e => { if (e.key === 'Escape') { $('busca').blur(); irPara(antesDaBusca); } else if (e.key === 'Enter') { lembrarBusca(); $('busca').blur(); } });
 
 /* ---------- Estantes da pessoa ---------- */
 const estantes = () => (diario.estantes ||= []);
@@ -250,42 +269,50 @@ function desenharEstantes() { const cs = colecoes(); $('s-colecoes').hidden = !c
 const fundoDe = x => { const f = (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.fundo; return f && el('img', { src: 'catalogo/' + f, alt: '' }); };
 const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, l.titulo), el('small', {}, andou(l)))); };
 function desenharInicio() {
-  const h = new Date().getHours(), oi = (h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde') + (diario.nome ? ', ' + diario.nome : '');
+  const h = new Date().getHours(), oi = (h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde') + (primeiroNome(diario.nome) ? ', ' + primeiroNome(diario.nome) : '');
   const ordem = vivos().sort((a, b) => Math.max(b.lidoEm, b.criado) - Math.max(a.lidoEm, a.criado));
   const lendo = ordem.filter(l => l.lidoEm && l.progresso < 1), dia = Math.floor(Date.now() / 864e5), roda = l => l.length ? [...l.slice(dia % l.length), ...l.slice(0, dia % l.length)] : l, novos = catalogo.filter(c => !jaTem(c));
-  // O cartaz mistura o que a pessoa está lendo com duas sugestões do dia: uma HQ e um livro.
-  const sugeridos = [roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10'))[0], roda(novos.filter(c => c.tipo === 'livro' && c.min < 120))[0]].filter(Boolean);
+  // O cartaz mistura o que a pessoa está lendo com sugestões do dia: duas HQs e dois livros.
+  const hqs = roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10')), lvs = roda(novos.filter(c => c.tipo === 'livro')), sugeridos = [hqs[0], lvs.find(c => c.min < 120), hqs[1], lvs.find(c => c.min >= 120)].filter(Boolean);
   const cena = (x, classe, figura, ...textos) => [el('article', { class: classe }, figura, el('div', {}, ...textos)), x];
   const cartaz = [
     ...(!prefs.viuTutorial ? [cena(el('img', { src: 'exemplos/guia.jpg', alt: '' }), '', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('p', { class: 'oi' }, oi), el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
-    ...lendo.slice(0, 4).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : '', capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
+    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : '', capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
     ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(f || imagemCatalogo(c), f ? 'cheio' : '', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
-      el('p', { class: 'oi' }, c.serie ? c.titulo.split(': ')[0] : c.autor), el('h2', {}, c.serie ? c.titulo.split(': ')[1] : c.titulo), el('p', { class: 'dados' }, [c.ano, quanto(c), ...c.generos].join('  ·  ')), el('p', { class: 'sinopse' }, c.sobre),
+      el('p', { class: 'oi' }, oi), el('h2', {}, c.serie ? c.titulo.split(': ')[1] : c.titulo), el('p', { class: 'dados' }, [c.serie ? c.titulo.split(': ')[0] : c.autor, quanto(c), c.generos[0]].join('  ·  ')), el('p', { class: 'sinopse' }, c.sobre),
       el('div', { class: 'botoes' }, botaoLer(c, () => aba === 'inicio' && !painel.open), el('button', { onclick: () => ficha(c) }, icone('info'), 'Detalhes'))); })];
   const d = $('destaque'); if (!cartaz.length) cartaz.push([el('article', { class: 'so' }, el('div', {}, el('p', { class: 'oi' }, oi), el('h2', {}, 'Que história vamos abrir hoje?'))), el('i')]);
+  const estava = d.children.length === cartaz.length ? historiaAtual() : 0;
   $('fundos').replaceChildren(...cartaz.map(([a, f]) => el('span', { class: a.className === 'cheio' && 'cheio' }, f))); d.replaceChildren(...cartaz.map(c => c[0]));
   $('s-continuar').hidden = !lendo.length; $('continuar').replaceChildren(...lendo.slice(0, 12).map(cartaoLargo));
-  d.scrollLeft = 0; const n = d.children.length; $('b-antes').hidden = $('b-depois').hidden = n < 2;
-  $('pontos').replaceChildren(...(n > 1 ? [...d.children].map((a, i) => el('button', { 'aria-label': 'Ver ' + a.querySelector('h2').textContent, 'aria-current': String(!i), onclick: () => mostrarHistoria(i) })) : [])); girarHistorias();
+  d.scrollLeft = estava * d.clientWidth; const n = d.children.length; $('b-antes').hidden = $('b-depois').hidden = n < 2;
+  $('pontos').replaceChildren(...(n > 1 ? [...d.children].map((a, i) => el('button', { 'aria-label': 'Ver ' + a.querySelector('h2').textContent, 'aria-current': String(i === estava), onclick: () => mostrarHistoria(i) })) : [])); naVez = -1; girarHistorias();
   const r = resumo();
   $('numeros').replaceChildren(...[['fogo', r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos'], ['livro', r.p7, r.p7 === 1 ? 'página em 7 dias' : 'páginas em 7 dias'], ['relogio', tempo(r.s7), 'lendo em 7 dias']]
     .map(([i, n, t]) => el('button', { class: 'n-' + i, onclick: painelLeitura }, el('b', {}, String(n)), icone(i), el('span', {}, t))));
   const top = social.top.map(id => catalogo.find(c => c.id === id)).filter(Boolean); // vem do servidor: o que as pessoas leram hoje
-  $('vitrines').replaceChildren(...vitrineDe(top.length >= 3 && `Top ${top.length} de hoje`, top.length >= 3 ? top : [], true), ...vitrineDe('HQs livres', roda(novos.filter(c => c.tipo === 'hq'))),  ...fileirasDe(novos.filter(c => c.tipo === 'livro'), roda));
+  $('vitrines').replaceChildren(...fileiraPerfil(prontas()[0], 'Ler depois'), ...vitrineDe(top.length >= 3 && `Top ${top.length} de hoje`, top.length >= 3 ? top : [], true), ...vitrineDe('HQs livres', roda(novos.filter(c => c.tipo === 'hq'))),  ...fileirasDe(novos.filter(c => c.tipo === 'livro'), roda));
   $('s-recentes').hidden = !ordem.length;  $('recentes').replaceChildren(...ordem.slice(0, 24).map(cartao));
   for (const [id] of secoesInicio) if (prefs.esconde.includes(id)) $(id).hidden = true; else if (!['s-recentes', 's-continuar'].includes(id)) $(id).hidden = false;
 }
 /* As capas giram em roda quando a pessoa troca de história: cada uma sabe a que distância está do centro. */
 const mostrarHistoria = i => { const d = $('destaque'); if (d.children[i]) d.scrollTo({ left: i * d.clientWidth, behavior: calmo.matches ? 'auto' : 'smooth' }); };
 const historiaAtual = () => Math.round($('destaque').scrollLeft / ($('destaque').clientWidth || 1));
+let naVez = -1;
 function girarHistorias() {
   const d = $('destaque'), onde = d.scrollLeft / (d.clientWidth || 1), i = Math.round(onde);
   [...d.children].forEach((a, k) => { const p = Math.max(-1, Math.min(1, k - onde)); a.style.setProperty('--p', p.toFixed(3)); a.style.setProperty('--q', Math.abs(p).toFixed(3)); $('fundos').children[k]?.style.setProperty('--q', Math.abs(p).toFixed(3)); });
-  [...$('pontos').children].forEach((p, k) => p.setAttribute('aria-current', String(k === i))); $('b-antes').disabled = i <= 0; $('b-depois').disabled = i >= d.children.length - 1;
+  [...$('pontos').children].forEach((p, k) => p.setAttribute('aria-current', String(k === i))); if (i !== naVez) { naVez = i; recomecar(); } $('b-antes').disabled = i <= 0; $('b-depois').disabled = i >= d.children.length - 1;
 }
+// Passa sozinho, em roda. Para enquanto a pessoa mexe, aponta ou está em outro lugar.
+const VEZ = 8000; let resta = VEZ, segura = 0;
+const passaSozinho = () => prefs.passaDestaque !== false && !calmo.matches && $('destaque').children.length > 1, podePassar = () => passaSozinho() && !segura && aba === 'inicio' && !livro && !document.hidden && !document.querySelector('dialog[open]') && !$('sala').matches(':focus-within:has(:focus-visible)') && rolo.scrollTop < $('sala').offsetHeight * .5;
+function recomecar() { resta = VEZ; const p = $('pontos'); p.classList.remove('anda'); void p.offsetWidth; p.style.setProperty('--vez', VEZ + 'ms'); p.classList.toggle('anda', passaSozinho()); }
+setInterval(() => { const pode = podePassar(); $('pontos').classList.toggle('parado', !pode); if (!pode || (resta -= 250) > 0) return; resta = VEZ; mostrarHistoria((historiaAtual() + 1) % $('destaque').children.length); }, 250);
+$('sala').addEventListener('pointerover', e => { if (e.pointerType === 'mouse') segura = +!!e.target.closest('button'); }); $('sala').addEventListener('pointerleave', () => { segura = 0; }); $('sala').addEventListener('touchstart', () => { segura = 1; }, { passive: true }); for (const t of ['touchend', 'touchcancel']) $('sala').addEventListener(t, () => { segura = 0; recomecar(); }, { passive: true });
 let girando; $('destaque').addEventListener('scroll', () => { girando ??= requestAnimationFrame(() => { girando = null; girarHistorias(); }); }, { passive: true }); new ResizeObserver(girarHistorias).observe($('destaque'));
 $('b-antes').onclick = () => mostrarHistoria(historiaAtual() - 1); $('b-depois').onclick = () => mostrarHistoria(historiaAtual() + 1);
 function tutorial() { const c = catalogo.find(x => x.id === 'pepper-01'); abrirTutorial({ el, icone, verHq: c && (() => ficha(c)), aoFim: desenhar }); }
@@ -301,8 +328,8 @@ function desenharEstante() {
   $('b-estante').hidden = !minha || !!minha.pronta; $('titulo-aba').hidden = hq && !col; $('gibi').hidden = !hq || !!col;
   $('vitrine-aba').replaceChildren(...(col ? [] : hq ? vitrineDe('Leia agora!', catalogo.filter(c => c.tipo === aba && !jaTem(c))) : fileirasDe(catalogo.filter(c => c.tipo === aba && !jaTem(c)))));
   if (hq && !col) {
-    $('gibi').replaceChildren(el('div', { class: 'capa-gibi' }, el('h2', {}, 'HQs!'), el('p', { class: 'balaozinho' }, 'Entra aí! Tem história fresquinha.'), el('button', { class: 'nhac', 'aria-label': 'Crocodilo: nhac!', onclick: e => { const b = e.currentTarget; som('nhac'); b.classList.remove('morde'); void b.offsetWidth; b.classList.add('morde'); } }, el('img', { src: 'icones/croc-gibi.svg', alt: '' }), el('b', {}, el('span', {}, 'NHAC!'))))); }
-  $('colecoes-aba').hidden = !!col || !cs.length; $('colecoes-aba').replaceChildren(...(col ? [] : cs.map(cartaoColecao)));
+    $('gibi').replaceChildren(el('div', { class: 'capa-gibi' }, el('h2', {}, 'HQs!'), el('p', { class: 'balaozinho', 'aria-live': 'polite' }, falaCroc ||= fraseDoCroc(diario, guardar)), el('button', { class: 'nhac', 'aria-label': 'Crocodilo: nhac! Toque para ele falar outra coisa', onclick: e => { const b = e.currentTarget; b.parentElement.querySelector('.balaozinho').textContent = falaCroc = fraseDoCroc(diario, guardar); som('nhac'); b.classList.remove('morde'); void b.offsetWidth; b.classList.add('morde'); } }, el('img', { src: 'icones/croc-gibi.svg', alt: '' }), el('b', {}, el('span', {}, 'NHAC!'))))); }
+  $('cab-colecoes').hidden = $('colecoes-aba').hidden = !!col || !cs.length; $('colecoes-aba').replaceChildren(...(col ? [] : cs.map(cartaoColecao)));
   document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filtro)));
   const todos = col ? col.itens : todosDe(aba);
   const passa = { tudo: () => true, lendo: l => l.lidoEm && l.progresso < 1, novo: l => !l.lidoEm && !(l.progresso >= 1), lido: l => l.progresso >= 1 }[filtro];
@@ -357,7 +384,7 @@ function trocarVitrine() {
 function mostrar(l) {
   let arquivo = null, vez = 0, url = null, espera, comProgresso = l.progresso < 1;
   const img = el('img', { class: 'cartao', alt: 'Cartão de leitura de ' + l.titulo }), frase = el('input', { class: 'campo', id: 'frase', maxlength: 90, placeholder: 'O que está achando?', 'aria-label': 'Uma frase sobre a leitura', autocomplete: 'off' });
-  const enviar = el('button', { class: 'forte', disabled: '' }, 'Enviar'), salvar = el('button', { disabled: '' }, 'Salvar imagem');
+  const enviar = el('button', { class: 'forte', disabled: '' }, icone('insta'), 'Instagram e outros apps'), salvar = el('button', { disabled: '' }, 'Salvar imagem');
   frase.value = fraseDe(l);
   const refazer = async () => {
     const v = ++vez; enviar.disabled = salvar.disabled = true;
@@ -389,6 +416,13 @@ function editarPerfil() {
   const cor = el('button', { onclick: () => { diario.cor = (diario.cor + 1) % tons.length; guardar(); salvarPerfil(); pinta(); } }, icone('paleta'), 'Trocar a cor');
   abrirPainel('Editar perfil', ver, el('div', { class: 'acoes ed-foto' }, contaAtual() && b, !diario.foto && cor), contaAtual() && el('p', { class: 'nota' }, 'É a foto da sua Conta Crocô Studios: trocou aqui, trocou em todos os apps.'), arq, erro,
     el('form', { class: 'acoes', onsubmit: e => { e.preventDefault(); painel.close(); } }, nome, el('button', { class: 'forte' }, 'Pronto'))); pintarFotos(ver);
+}
+// O nome de verdade, para o app falar com a pessoa. Pergunta uma vez; quem fecha é lembrado dali a uma semana.
+async function comoSeChama() {
+  if (!contaAtual() || diario.nomeado === contaAtual().email || Date.now() - (diario.pediuNome || 0) < 7 * 864e5) return; await sincronizar();
+  if (!contaAtual() || diario.nomeado === contaAtual().email || livro || document.querySelector('dialog[open]')) return; diario.pediuNome = Date.now(); guardar();
+  const n = el('input', { class: 'campo', id: 'nome-real', maxlength: 24, placeholder: 'Seu primeiro nome', 'aria-label': 'Seu primeiro nome', autocomplete: 'given-name', autocapitalize: 'words', enterkeyhint: 'done' }), erro = el('p', { class: 'erro', role: 'alert' });
+  abrirPainel('Como você se chama?', el('p', { class: 'nota' }, 'É assim que o Devora fala com você e que seus amigos te veem.'), el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const v = n.value.trim(); if (!v) { erro.textContent = 'Falta o nome.'; return n.focus(); } diario.nome = v; diario.nomeado = contaAtual().email; guardar(); salvarPerfil(); sincronizar(); painel.close(); desenhar(); } }, n, erro, el('button', { class: 'forte' }, 'Pronto'))); n.focus();
 }
 const irConfig = t => () => { painel.close(); if (aba !== 'config') { telaConfig = ''; rolagemConfig = 0; irPara('config'); } if (t) abrirConfig(t); };
 const linhaPerfil = (i, texto, fn) => el('button', { onclick: fn }, icone(i), el('span', {}, texto), icone('dir'));
@@ -512,7 +546,7 @@ const telas = {
   '': () => ['Configurações',
     grupoCfg('Leitura', linhaCfg('livro', 'azul', 'Configurações de leitura', () => abrirConfig('leitura')), linhaCfg('grafico', 'lima', 'Estatísticas de leitura', () => abrirConfig('numeros'))),
     grupoCfg('Aparência', linhaCfg('lua', 'uva', 'Tema', () => abrirConfig('tema'), nomesModo[prefs.modoApp]), linhaCfg('sol', 'ambar', 'Luz das HQs', () => abrirConfig('luz'), luzHq[prefs.temaHq] || luzHq.igual), linhaCfg('paleta', 'rosa', 'Cor de destaque', () => abrirConfig('paleta'), (paletas[prefs.paleta] || paletas.croc)[0]), linhaCfg('tela', 'ambar', 'Tela inicial', () => abrirConfig('inicial'))),
-    grupoCfg('Geral', linhaCfg('lingua', 'turq', 'Idioma', () => abrirConfig('idioma'), 'Português'), chave('vibra', 'coral', 'Resposta tátil', 'Vibrações leves ao tocar, virar a página ou terminar um livro', prefs.tatil, v => { mudarPref('tatil', v); vibrar(20); }), chave('nota', 'lima', 'Efeitos sonoros', 'Sons curtos ao abrir um livro, curtir ou trocar de aba', prefs.sons, v => mudarPref('sons', v))),
+    grupoCfg('Geral', linhaCfg('lingua', 'turq', 'Idioma', () => abrirConfig('idioma'), 'Português'), chave('vibra', 'coral', 'Resposta tátil', 'Vibrações leves ao tocar, virar a página ou terminar um livro', prefs.tatil, v => { mudarPref('tatil', v); vibrar(20); }), chave('tela', 'uva', 'Destaques passam sozinhos', 'As histórias do Início trocam a cada 8 segundos', prefs.passaDestaque !== false, v => { mudarPref('passaDestaque', v); recomecar(); }), chave('nota', 'lima', 'Efeitos sonoros', 'Sons curtos ao abrir um livro, curtir ou trocar de aba', prefs.sons, v => mudarPref('sons', v))),
     podeInstalar() && grupoCfg('No celular', linhaCfg('apps', 'turq', 'Colocar o Devora na tela inicial', () => abrirConfig('instalar'))),
     grupoCfg('Suporte', linhaCfg('toque', 'lima', 'Ver o tutorial', tutorial), linhaCfg('manda', 'azul', 'Enviar comentários', () => abrirConfig('comentarios')), linhaCfg('apps', 'uva', 'Nossos outros apps', () => abrirConfig('apps'))),
     grupoCfg('Sobre', linhaCfg('info', 'turq', 'Sobre o Devora', () => abrirConfig('sobre')), linhaCfg('estrela', 'ambar', 'Créditos das obras', () => abrirConfig('creditos')))],
@@ -651,22 +685,27 @@ function comporMomento(l, trecho) {
   const m = () => ({ obra: l.catalogo || null, titulo: l.titulo.slice(0, 200), autor: (l.autor || '').slice(0, 120) || null, trecho: trecho || null, legenda: leg.value.trim() || null, estilo });
   const refaz = async () => { const v = ++vez; arquivo = null; enviar.disabled = salvar.disabled = true; try { const c = await desenharMomento({ ...m(), capa: capaDoMomento(m()) || l.capa, nome: diario.nome }), a = await emArquivo(c); if (v !== vez) return; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Prévia do momento'); palco.replaceChildren(c); arquivo = a; enviar.hidden = !navigator.canShare?.({ files: [a] }); enviar.disabled = salvar.disabled = false; } catch (e) { console.error(e); avisar('Não consegui fazer a imagem deste momento.'); } };
   const posta = el('button', { class: 'forte', onclick: async () => { posta.disabled = true; try { await postar(m()); painel.close(); som('curtir'); if (!livro) desenhar(); avisar(social.ligada() ? 'Está nos seus momentos. Some em um dia.' : 'Está nos seus momentos, na Comunidade. Seus amigos vão ver quando a conta abrir.', null, null, 7000); } catch (e) { avisar(e.message); posta.disabled = false; } } }, 'Postar nos Momentos');
-  const enviar = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name !== 'AbortError') avisar('Este navegador não deixou enviar. Use “Salvar imagem”.'); } } }, 'Enviar para outro app');
+  const enviar = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [arquivo] }); } catch (e) { if (e.name !== 'AbortError') avisar('Este navegador não deixou enviar. Use “Salvar imagem”.'); } } }, icone('insta'), 'Instagram e outros apps');
   const salvar = el('button', { disabled: true, onclick: () => { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(arquivo); el('a', { href: url, download: 'momento.jpg' }).click(); } }, 'Salvar imagem');
   leg.oninput = () => { clearTimeout(espera); vez++; enviar.disabled = salvar.disabled = true; espera = setTimeout(refaz, 300); };
   painel.addEventListener('close', () => { vez++; clearTimeout(espera); if (url) setTimeout(() => URL.revokeObjectURL(url), 5000); }, { once: true });
-  abrirPainel('Novo momento', palco, bloco('Fundo', escolha(estilos, estilo, v => { estilo = v; refaz(); })), bloco('Seu comentário, se quiser', leg), el('div', { class: 'acoes' }, posta, enviar, salvar), livro && ehTexto() && el('button', { onclick: () => compartilhar() }, 'Trocar o trecho')); refaz();
+  abrirPainel('Novo momento', palco, bloco('Fundo', escolha(estilos, estilo, v => { estilo = v; refaz(); })), bloco('Seu comentário, se quiser', leg), el('div', { class: 'acoes' }, posta, enviar, salvar), el('p', { class: 'nota nota-insta' }, navigator.canShare ? 'Para os Stories: toque em “Instagram e outros apps”, escolha o Instagram e depois Stories.' : 'Para os Stories: salve a imagem e poste pelo Instagram do celular.'), livro && ehTexto() && el('button', { onclick: () => compartilhar() }, 'Trocar o trecho')); refaz();
 }
 function novoMomento() {
   const ls = vivos().filter(l => l.lidoEm).sort((a, b) => b.lidoEm - a.lidoEm); if (!ls.length) return avisar('Abra um livro ou HQ primeiro. Depois é só contar o que achou.');
   abrirPainel('Sobre qual história?', el('ul', { class: 'grade' }, ...ls.map(l => el('li', {}, capa(l, { 'aria-label': 'Momento sobre ' + l.titulo, onclick: () => comporMomento(l, '') }), el('h3', {}, l.titulo)))));
+}
+// O arquivo fica pronto antes do toque: os celulares só deixam enviar logo depois dele.
+function mandaMomento(m) {
+  if (!navigator.canShare) return null; let f; const b = el('button', { disabled: true, onclick: async () => { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') b.replaceChildren('Não abriu aqui'); } } }, icone('insta'), 'Instagram');
+  desenharMomento({ ...m, capa: capaDoMomento(m), nome: diario.nome }).then(emArquivo).then(a => { f = a; if (navigator.canShare({ files: [a] })) b.disabled = false; else b.remove(); }, () => b.remove()); return b;
 }
 const visto = m => (diario.vistos ||= []).includes(m.id);
 function abrirMomentos(quem) {
   const meu = meusMomentos().length ? [{ id: 'eu', nome: 'Você', cara: () => cara(diario.nome, diario.cor, diario.foto), itens: meusMomentos() }] : [];
   const deles = social.amigos.map(a => ({ id: a.id, nome: a.nome, cara: () => cara(a.nome, a.cor, a.foto), itens: social.momentos.filter(m => m.pessoa === a.id) })).filter(g => g.itens.length), grupos = quem === 'eu' ? meu : deles, k = grupos.findIndex(g => g.id === quem); if (k < 0) return;
   verMomentos({ el, icone, grupos, comeca: k, capaDe: capaDoMomento, visto: m => { if (!visto(m)) { diario.vistos = [...diario.vistos.slice(-200), m.id]; guardar(); } }, aoFim: () => { if (!livro) desenhar(); },
-    acoes: (m, g, sai) => { const c = m.obra && catalogo.find(c => c.id === m.obra); return [c && el('button', { class: 'forte', onclick: () => { sai(); ficha(c); } }, icone('livro'), c.tipo === 'hq' ? 'Ver a HQ' : 'Ver o livro'), g.id === 'eu' && el('button', { onclick: async () => { try { await tirarMomento(m.id); sai(); avisar('Momento apagado.'); } catch (e) { sai(); avisar(e.message); } } }, 'Apagar')]; } });
+    acoes: (m, g, sai) => { const c = m.obra && catalogo.find(c => c.id === m.obra); return [c && el('button', { class: 'forte', onclick: () => { sai(); ficha(c); } }, icone('livro'), c.tipo === 'hq' ? 'Ver a HQ' : 'Ver o livro'), g.id === 'eu' && mandaMomento(m), g.id === 'eu' && el('button', { onclick: async () => { try { await tirarMomento(m.id); sai(); avisar('Momento apagado.'); } catch (e) { sai(); avisar(e.message); } } }, 'Apagar')]; } });
 }
 $('b-compartilhar').onclick = () => compartilhar();
 // Selecionou um pedaço do texto? O botão aparece embaixo.
@@ -953,7 +992,8 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.primeira && !livro &&
 abertura.pronto();
 if (abertura.primeira) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
-ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); });
+ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(comoSeChama, 400); });
+passou.then(() => setTimeout(comoSeChama, 1500));
 passou.then(ensinar);
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});

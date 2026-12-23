@@ -53,12 +53,12 @@ async function aplicar(r, capa, dono) {
   confere(dono); if (achar(r)) return false; await db.gravar(novo); app.livros().push(novo); return true;
 }
 // Estantes, curtidos e "ler depois". Se os dois lados mudaram, junta.
-const daConta = () => ({ estantes: diario.estantes || [], curtidos: diario.curtidos || [], depois: diario.depois || [] });
+const daConta = () => ({ estantes: diario.estantes || [], curtidos: diario.curtidos || [], depois: diario.depois || [], nomeado: diario.nomeado === contaAtual()?.email });
 function juntar(dela) {
-  const n = estado(), aqui = JSON.stringify(daConta()), la = JSON.stringify({ estantes: dela.estantes || [], curtidos: dela.curtidos || [], depois: dela.depois || [] }); if (aqui === la) { n.base = la; return false; }
-  const v = JSON.parse(la); if (aqui !== n.base && n.base !== null) { const a = JSON.parse(aqui), une = (x, y) => [...new Set([...x, ...y])]; v.curtidos = une(a.curtidos, v.curtidos); v.depois = une(a.depois, v.depois);
+  const n = estado(), aqui = JSON.stringify(daConta()), la = JSON.stringify({ estantes: dela.estantes || [], curtidos: dela.curtidos || [], depois: dela.depois || [], nomeado: !!dela.nomeado }); if (aqui === la) { n.base = la; return false; }
+  const v = JSON.parse(la); if (aqui !== n.base && n.base !== null) { const a = JSON.parse(aqui), une = (x, y) => [...new Set([...x, ...y])]; v.curtidos = une(a.curtidos, v.curtidos); v.depois = une(a.depois, v.depois); v.nomeado ||= a.nomeado;
     for (const e of a.estantes) { const o = v.estantes.find(x => x.id === e.id); if (o) { o.nome = e.nome; o.itens = une(o.itens || [], e.itens || []); } else v.estantes.push(e); } }
-  Object.assign(diario, v); n.base = la; guardar(); return true;
+  const nomeado = v.nomeado ? contaAtual().email : ''; Object.assign(diario, v, { nomeado }); n.base = la; guardar(); return true;
 }
 
 const manda = linhas => linhas.length ? api('devora_biblioteca?on_conflict=pessoa,livro', { metodo: 'POST', corpo: linhas, mais: { prefer: 'resolution=merge-duplicates,return=minimal' } }) : null;
@@ -78,7 +78,7 @@ async function empurrar(dono) {
     leves.push([l, em, linha]);
   }
   for (let i = 0; i < leves.length; i += 50) { const g = leves.slice(i, i + 50); await manda(g.map(x => x[2])); confere(dono); for (const [l, em] of g) { l.foiEm = em; await db.gravar(l); } }
-  const c = daConta(), s = JSON.stringify(c); if (s !== n.base && (n.base || s.length > 45)) { await manda([{ pessoa: dono, livro: '_conta', dados: c, apagado: false }]); confere(dono); n.base = s; guardar(); }
+  const c = daConta(), s = JSON.stringify(c); if (s !== n.base && (n.base || c.nomeado || c.estantes.length + c.curtidos.length + c.depois.length)) { await manda([{ pessoa: dono, livro: '_conta', dados: c, apagado: false }]); confere(dono); n.base = s; guardar(); }
 }
 // Devolve o tamanho guardado, ou 0 se não coube (e anota por quê).
 async function subir(l) {

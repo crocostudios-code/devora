@@ -12,9 +12,9 @@ export const meusMomentos = () => (diario.momentos ||= []).filter(vivo);
 export async function carregarTop() { if (contaAberta()) social.top = (await rpc('top_hoje')).map(x => x.obra); }
 // Primeira entrada cria o perfil; em outro aparelho, traz o nome, a cor e o código que a pessoa já tinha.
 export async function iniciar(meuCodigo) {
-  if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { Object.assign(diario, { codigo: '', amigos: [], foto: '', estantes: [], curtidos: [], depois: [] }); delete diario.nuvem; } // outra pessoa entrou neste aparelho
+  if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { if (diario.nomeado !== contaAtual().email) diario.nome = diario.nomeado = ''; Object.assign(diario, { codigo: '', amigos: [], foto: '', estantes: [], curtidos: [], depois: [] }); delete diario.nuvem; } // outra pessoa entrou neste aparelho
   const [p] = await api('devora_perfis?select=nome,cor,codigo,mostra_leitura&id=eq.' + id);
-  if (p) { diario.codigo = p.codigo; if (p.nome) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; }
+  if (p) { diario.codigo = p.codigo; if (p.nome && !(diario.nomeado === contaAtual().email && diario.dono !== id && diario.nome)) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; }
   else { if (!diario.nome) { const [c] = await api('profiles?select=display_name,username&id=eq.' + id).catch(() => []); diario.nome = (c?.display_name || c?.username || '').slice(0, 24); } // o nome do Crocord já vem pronto
     await api('devora_perfis', { metodo: 'POST', corpo: { id, nome: diario.nome, cor: diario.cor, codigo: meuCodigo().replace('-', ''), mostra_leitura: !!diario.mostraLeitura } }); }
   if (diario.dono !== id) { diario.dono = id; diario.momentos = []; } guardar();

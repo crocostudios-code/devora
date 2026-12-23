@@ -44,6 +44,8 @@
 <link rel="modulepreload" href="js/social.js">
 <link rel="modulepreload" href="js/foto.js">
 <link rel="modulepreload" href="js/nuvem.js">
+<link rel="modulepreload" href="js/frases.js">
+<link rel="modulepreload" href="js/gosto.js">
 <link rel="modulepreload" href="js/leitura.js">
 <link rel="modulepreload" href="js/momento.js">
 </head>
@@ -54,14 +56,17 @@
   <div class="luzes" aria-hidden="true"><i></i><i></i><i></i></div>
   <h1 class="oculto">Devora</h1>
   <header id="topo">
+    <span id="marca"><img src="icones/devora.svg" alt="">devora</span>
     <nav id="abas" aria-label="Partes do app">
       <i id="marcador" aria-hidden="true"></i>
       <button data-aba="inicio" aria-current="page"><svg><use href="#i-casa"/></svg>Início</button>
       <button data-aba="livro"><svg><use href="#i-livro"/></svg>Livros</button>
+      <button data-aba="busca" id="ab-busca"><svg><use href="#i-lupa"/></svg>Explorar</button>
       <button data-aba="hq"><svg><use href="#i-balao"/></svg>HQs</button>
       <button data-aba="gente"><svg><use href="#i-gente"/></svg>Comunidade</button>
     </nav>
-    <label id="caixa-busca"><svg><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar histórias" aria-label="Buscar livros e HQs" autocomplete="off"></label>
+    <label id="caixa-busca"><svg><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar" aria-label="Buscar livros e HQs" autocomplete="off"></label>
+    <button id="b-lerdepois" data-dica="Ler depois" aria-label="Ler depois"><svg><use href="#i-relogio"/></svg></button>
     <button id="b-estantes" data-dica="Minhas estantes" aria-label="Minhas estantes"><svg><use href="#i-estante"/></svg></button>
     <button id="b-config" data-dica="Configurações" aria-label="Configurações"><svg><use href="#i-engrenagem"/></svg></button>
     <button id="b-perfil" data-dica="Seu perfil" aria-label="Seu perfil"></button>
@@ -82,7 +87,7 @@
   </div>
   <div id="a-estantes" class="aba" hidden>
     <div class="cab"><h2>Minhas estantes</h2></div><ul id="estantes" class="grade estantes"></ul>
-    <section id="s-colecoes"><div class="cab"><h2>Minhas coleções</h2></div><ul id="colecoes" class="grade estantes"></ul></section>
+    <section id="s-colecoes"><div class="cab"><h2>Suas coleções</h2></div><ul id="colecoes" class="grade estantes"></ul></section>
   </div>
   <div id="a-estante" class="aba" hidden>
     <div class="cab"><button id="sair-colecao" aria-label="Voltar"><svg><use href="#i-volta"/></svg></button><h2 id="titulo-aba"></h2><button id="b-estante" aria-label="Opções da estante"><svg><use href="#i-pontos"/></svg></button></div>
@@ -95,7 +100,7 @@
     </div>
     <ul id="livros"></ul>
     <p id="vazio" hidden></p>
-    <ul id="colecoes-aba" class="trilho"></ul>
+    <div class="cab" id="cab-colecoes" hidden><h2>Suas coleções</h2></div><ul id="colecoes-aba" class="trilho"></ul>
     <div id="vitrine-aba"></div>
   </div>
   <div id="a-busca" class="aba" hidden></div>
@@ -139,6 +144,7 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-envia" viewBox="0 0 24 24"><path d="M12 15V4M7.500 8 12 3.500 16.500 8M6 11.500H5V20h14v-8.500h-1"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><path d="M7.500 3.500h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4ZM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM17 6.900v.2"/></symbol>
   <symbol id="i-carta" viewBox="0 0 24 24"><path d="M3 6h18v12.500H3zM3.500 6.500 12 13l8.500-6.500"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 20S4 15.200 4 9.500A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20Z"/></symbol>
