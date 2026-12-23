@@ -97,6 +97,7 @@ export async function abrirEpub(blob) {
     titulo: um(opf, 'title')?.textContent.trim() || '', autor: todos(opf, 'creator').map(c => c.textContent.trim()).join(', '),
     idioma: um(opf, 'language')?.textContent.trim() || 'pt-BR',
     capa: async () => { const b = capaItem && await zip.ler(capaItem.href); return b ? new Blob([b], { type: tipoImagem(capaItem.href) || 'image/jpeg' }) : null; },
+    primeiraFigura: async () => { for (const s of espinha.slice(0, 4)) { const t = (await zip.texto(s.href)) || '', b = pasta(s.href); for (const m of t.matchAll(/<(?:img|(?:svg:)?image)\b[^>]*?(?:src|href)\s*=\s*["']([^"']+)["']/gi)) { const n = resolver(b, m[1]); if (tipoImagem(n) && zip.tamanho(n) > 15000) return new Blob([await zip.ler(n)], { type: tipoImagem(n) }); } } return null; },
     pesos: espinha.map(s => zip.tamanho(s.href)), sumario, capitulo, soImagens, zip,
     fechar: () => urls.forEach(p => p.then(u => u && URL.revokeObjectURL(u))),
   };

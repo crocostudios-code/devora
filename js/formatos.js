@@ -3,6 +3,7 @@ import { abrirZip, paginasDe, tipoImagem, decodificar, ordenar } from './zip.js'
 import { abrirEpub } from './epub.js';
 import { abrirPdf } from './pdf.js';
 import { abrirTexto } from './texto.js';
+import { acharCapa } from './capa.js';
 import { decidir } from './tipo.js';
 import { doComicInfo, doNome } from './info.js';
 
@@ -23,12 +24,16 @@ function miniatura(el, w, h) {
   const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(el, 0, 0, c.width, c.height);
   return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
 }
-export const VERSAO_CAPA = 2; // sobe quando a capa passa a ser feita melhor; as antigas se refazem sozinhas
+export const VERSAO_CAPA = 3; // sobe quando a capa passa a ser feita melhor; as antigas se refazem sozinhas
 export async function capaDe(blob) {
   if (!blob) return null;
   try { const i = await carregarImagem(blob); const m = await miniatura(i.el, i.w, i.h); i.fechar(); return m; } catch { return null; }
 }
 
+const vestir = (livro, { capa, fraca }) => { livro.capa = capa; if (fraca) livro.capaFraca = true; else delete livro.capaFraca; };
+const doBlob = b => async i => { if (i) throw new Error('só a capa'); return carregarImagem(b); };
+// A capa do EPUB: a marcada no arquivo ou a primeira figura grande do começo.
+async function capaEpub(e) { for (const b of [await e.capa(), await e.primeiraFigura()]) if (b) try { return await acharCapa(1, doBlob(b)); } catch {} return { capa: null, fraca: true }; }
 // Vários arquivos de imagem soltos viram um quadrinho só.
 export function agrupar(arquivos) {
   const imgs = arquivos.filter(f => f.type.startsWith('image/') || tipoImagem(f.name));
@@ -42,10 +47,10 @@ export async function importar(grupo) {
     id: novoId(), titulo: semExt(f.name), autor: '', capa: null, criado: Date.now(), lidoEm: 0,
     progresso: 0, pos: null, marcas: [], capaV: VERSAO_CAPA, favorito: false, tamanho: grupo.reduce((s, a) => s + a.size, 0),
   };
-  const hq = async (paginas, extra, tipo = 'hq', total = paginas.length) => {
+  const hq = async (paginas, extra, tipo = 'hq', total = paginas.length, pagina = i => carregarImagem(paginas[i])) => {
     livro.total = total;
     if (!paginas.length) throw new Error('Não encontrei páginas dentro deste arquivo.');
-    livro.tipo = tipo; livro.capa = await capaDe(paginas[0]); return { livro, arquivo: extra };
+    livro.tipo = tipo; try { vestir(livro, await acharCapa(total, pagina)); } catch { livro.capa = null; livro.capaFraca = true; } return { livro, arquivo: extra };
   };
   if (grupo.length > 1 || f.type.startsWith('image/')) return hq(grupo, { paginas: grupo.map(g => new Blob([g], { type: g.type || tipoImagem(g.name) })) });
 
@@ -58,7 +63,7 @@ export async function importar(grupo) {
   if (sig.startsWith('PK')) {
     const zip = await abrirZip(f);
     if (zip.nomes.some(n => /container\.xml$|\.opf$/i.test(n))) {
-      const e = await abrirEpub(f); de(e, 'epub'); livro.tipo = 'livro'; livro.capa = await capaDe(await e.capa());
+      const e = await abrirEpub(f); de(e, 'epub'); livro.tipo = 'livro'; vestir(livro, await capaEpub(e));
       const imgs = await e.soImagens(); if (imgs) { livro.tipo = 'hq'; livro.imagens = imgs; livro.total = imgs.length; }
       e.fechar();
       return { livro, arquivo: { arq } };
@@ -71,11 +76,11 @@ export async function importar(grupo) {
       comInfo(await zip.texto(info));
     } catch {}
     const pag = async i => carregarImagem(new Blob([await zip.ler(ns[i])], { type: tipoImagem(ns[i]) }));
-    return hq(ns.length ? [new Blob([await zip.ler(ns[0])], { type: tipoImagem(ns[0]) })] : [], { arq }, ns.length ? await decidir(ns.length, pag, 'hq') : 'hq', ns.length);
+    return hq(ns.length ? [new Blob([await zip.ler(ns[0])], { type: tipoImagem(ns[0]) })] : [], { arq }, ns.length ? await decidir(ns.length, pag, 'hq') : 'hq', ns.length, pag);
   }
   if (sig.slice(0, 80).includes('%PDF')) {
     const p = await abrirPdf(f); de(p, 'pdf'); livro.tipo = 'livro';
-    const c = await p.capa(); livro.capa = await miniatura(c, c.width, c.height); const letras = await p.temTexto();
+    vestir(livro, await acharCapa(p.total, i => p.pagina(i, 1200))); livro.isbn = await p.isbn(); const letras = await p.temTexto();
     livro.temTexto = letras > 40; livro.total = p.total;
     livro.tipo = letras > 900 ? 'livro' : await decidir(p.total, i => p.pagina(i, 1000), 'livro'); p.fechar();
     return { livro, arquivo: { arq } };
@@ -107,10 +112,11 @@ export async function importar(grupo) {
 
 // Refaz a capa a partir do arquivo guardado.
 export async function capaDoArquivo(livro, arquivo) {
-  if (livro.formato === 'epub') { const e = await abrirEpub(arquivo.arq); try { const c = await capaDe(await e.capa()); if (c || !livro.imagens) return c; } finally { e.fechar(); } }
-  const f = await abrir(livro, arquivo); if (!f.paginas) return null;
-  try { const p = await f.paginas.pagina(0, 1000), m = await miniatura(p.el, p.w, p.h); p.fechar(); return m; } finally { f.paginas.fechar?.(); }
+  if (livro.formato === 'epub') { const e = await abrirEpub(arquivo.arq); try { const c = await capaEpub(e); if (c.capa || !livro.imagens) return c; } finally { e.fechar(); } }
+  const f = await abrir(livro, arquivo); if (!f.paginas) return { capa: null, fraca: true };
+  try { return await acharCapa(f.paginas.total, i => f.paginas.pagina(i, 1200)); } finally { f.paginas.fechar?.(); }
 }
+export { vestir };
 // Devolve { paginas } para ler página a página, ou { doc } para texto que se ajusta.
 export async function abrir(livro, arquivo) {
   if (arquivo.paginas) return { paginas: { total: arquivo.paginas.length, pagina: i => carregarImagem(arquivo.paginas[i]), sumario: async () => [], fechar() {} } };

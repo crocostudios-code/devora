@@ -1,5 +1,6 @@
 // PDF em dois jeitos: a página como ela é, ou só o texto, que se ajusta à tela.
 import { emFrases } from './voz.js';
+import { acharIsbn } from './isbn.js';
 let lib;
 const base = new URL('../vendor/pdf/', import.meta.url).href;
 async function carregar() {
@@ -37,6 +38,8 @@ export async function abrirPdf(blob) {
     return n / passos.length; // letras por página
   }
   return {
+    // O número do livro costuma estar na folha de créditos, no começo ou no fim.
+    isbn: async () => { const ns = [...new Set([...Array(Math.min(8, doc.numPages)).keys(), doc.numPages - 2, doc.numPages - 1])].filter(n => n >= 0); for (const n of ns) try { const t = (await (await doc.getPage(n + 1)).getTextContent()).items.map(i => i.str).join(' '), x = acharIsbn(t); if (x) return x; } catch {} return undefined; },
     frases: (i, fx, fy) => frasesDe(doc, i, fx, fy),
     titulo: meta?.info?.Title || '', autor: meta?.info?.Author || '', total: doc.numPages, pagina, temTexto,
     capa: async () => { const p = await pagina(0, 1000); return p.el; },

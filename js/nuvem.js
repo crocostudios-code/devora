@@ -5,7 +5,7 @@ import { api, chamarArquivo, contaAtual, contaAberta } from './conta.js';
 import { diario, guardar } from './leitura.js';
 import { catalogo, baixar } from './catalogo.js';
 import { importar, VERSAO_CAPA } from './formatos.js';
-const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi', 'textoV']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
+const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'mini', 'miniDe', 'capaFraca', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi', 'textoV']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
 export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !== false && !db.soMemoria;
 export const espaco = async () => (await api('rpc/devora_espaco', { metodo: 'POST', corpo: {} }))[0];
 let app, rodando = null, denovo = false, parado = false, espera, ultima = 0;

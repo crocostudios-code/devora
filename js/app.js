@@ -6,7 +6,7 @@ import { viradas } from './virada.js';
 import { contaAberta, contaAtual, sair as sairDaConta, entrar, novaSenha } from './conta.js';
 import { el, icone } from './dom.js';
 import { entrada, ligarApp, passou } from './porta.js';
-import { importar, agrupar, abrir, nomeRuim, capaDe, capaDoArquivo, VERSAO_CAPA } from './formatos.js';
+import { importar, agrupar, abrir, nomeRuim, capaDe, capaDoArquivo, vestir, VERSAO_CAPA } from './formatos.js';
 import { LeitorTexto } from './leitor-texto.js';
 import { LeitorPaginas } from './leitor-paginas.js';
 import { Voz } from './voz.js';
@@ -19,6 +19,8 @@ import { cortador, quadroEm, leve } from './cena.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
 import { gostoDe, escolher, parecidos, motivo, vistoNoDestaque } from './gosto.js';
+import { acharCapa } from './capa.js';
+import { procurar, escolherAchado, baixarCapa, limparTitulo } from './procura.js';
 import { lerInfo } from './info.js';
 import { chave as chaveObra, minhaNota, darNota, media, trazer as trazerNotas, top, mudarTop, notas } from './notas.js';
 import { caraDaColecao } from './letreiro.js';
@@ -45,18 +47,24 @@ const capas = new Map(), escondidos = new Set();
 const cores = ['#1f5a50', '#24525c', '#7a4630', '#5a3b52', '#6b5226', '#35506e'];
 const plano = t => t.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 const natural = new Intl.Collator('pt', { numeric: true, sensitivity: 'base' }).compare;
-// Capa que não é 2:3 aparece inteira, com ela mesma desfocada atrás: nada de título cortado.
+// Capa com cara de capa preenche o quadro todo. Só a muito larga ou muito estreita aparece inteira, com ela mesma desfocada atrás.
 function caber(e) {
-  const i = e.currentTarget, r = i.naturalWidth / i.naturalHeight, c = i.closest('.capa'); if (!c || (r > .645 && r < .69) || c.querySelector('.borrao')) return;
+  const i = e.currentTarget, r = i.naturalWidth / i.naturalHeight, c = i.closest('.capa'); if (!c || (r > .56 && r < .8) || c.querySelector('.borrao')) return;
   const b = i.cloneNode(); b.className = 'borrao'; i.classList.add('inteira'); i.before(b);
 }
-function enderecoCapa(l) { // um endereço por capa; quando ela troca, o antigo sai
-  let c = capas.get(l.id); if (c?.de !== l.capa) { if (c) setTimeout(URL.revokeObjectURL, 9000, c.url); capas.set(l.id, c = { de: l.capa, url: URL.createObjectURL(l.capa) }); } return c.url;
+function enderecoCapa(l, grande) { // um endereço por capa e tamanho; quando ela troca, o antigo só sai depois que a tela já foi refeita
+  const k = l.id + (grande ? '+' : ''), b = !grande && l.mini || l.capa; let c = capas.get(k); if (c?.de !== b) { if (c) setTimeout(URL.revokeObjectURL, 120000, c.url); capas.set(k, c = { de: b, url: URL.createObjectURL(b) }); } return c.url;
 }
-function imagemCapa(l) {
+// Se a imagem não abrir, tenta de novo com a grande; se nem ela, mostra a capa escrita e manda refazer.
+function capaFalhou(e, l) {
+  const i = e.currentTarget; if (!i.dataset.vez) { i.dataset.vez = 1; for (const k of [l.id, l.id + '+']) capas.delete(k); if (l.capa) return void (i.src = enderecoCapa(l, true)); }
+  l.capa = l.mini = null; if (!(l.capaPropria > 0)) l.capaV = 0; i.closest('.capa')?.querySelector('.borrao')?.remove(); if (i.isConnected) i.replaceWith(imagemCapa(l)); clearTimeout(refazer); refazer = setTimeout(melhorarCapas, 1500);
+}
+let refazer;
+function imagemCapa(l, grande) {
   const nosso = l.catalogo && catalogo.find(c => c.id === l.catalogo); // os do catálogo usam sempre a capa mais nova do app; sem internet, a guardada
   if (nosso) { const i = imagemCatalogo(nosso); if (l.capa) i.onerror = () => { i.onerror = null; i.src = enderecoCapa(l); }; return i; }
-  if (l.capa) return el('img', { onload: caber, src: enderecoCapa(l), alt: '', loading: 'lazy' });
+  if (l.capa) return el('img', { onload: caber, onerror: e => capaFalhou(e, l), src: enderecoCapa(l, grande), alt: '', decoding: 'async' });
   const c = cores[[...l.titulo].reduce((s, x) => s + x.codePointAt(0), 0) % cores.length];
   return el('span', { class: 'sem', style: 'background:' + c }, l.titulo, el('img', { src: 'icones/devora-p.svg', alt: '' }));
 }
@@ -317,7 +325,7 @@ function desenharEstantes() { const cs = colecoes(); $('s-colecoes').hidden = !c
   $('estantes').replaceChildren(...prontas().map(cartaoEstante), ...estantes().map(cartaoEstante), el('li', {}, el('button', { class: 'pilha nova', onclick: () => novaEstante() }, icone('mais'), el('strong', {}, 'Nova estante')))); }
 // A arte larga das HQs do catálogo vira fundo de cartaz.
 const fundoDe = x => { const f = (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.fundo; return f && el('img', { src: 'catalogo/' + f, alt: '' }); };
-const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, l.titulo), el('small', {}, andou(l)))); };
+const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l, true), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, l.titulo), el('small', {}, andou(l)))); };
 // Quatro sugestões, com pelo menos um livro e uma HQ. Ficam as mesmas enquanto o app estiver aberto; só sai a que foi baixada ou recusada.
 let daVezNoCartaz = [];
 function paraOCartaz(ordem) {
@@ -335,7 +343,7 @@ function desenharInicio() {
   const cartaz = [
     ...(!prefs.viuTutorial ? [cena('Que tal um passeio pelo app?', el('img', { src: 'exemplos/guia.jpg', alt: '' }), 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
-    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(conviteVolta(l), f || imagemCapa(l), f ? 'cheio' : 'cheio com-capa' + clara(l), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
+    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(conviteVolta(l), f || imagemCapa(l, true), f ? 'cheio' : 'cheio com-capa' + clara(l), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
     ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(convitePara(c, motivo(gosto, c)), f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa' + clara(c), el('button', { class: 'capa', 'data-obra': c.id, tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
@@ -650,6 +658,7 @@ const telas = {
     soltoCfg('Livros', bloco('Cor da página', escolha(temas, prefs.tema, v => mudarPref('tema', v), 'cores')), bloco('Tamanho da letra', escolha([16, 20, 24, 30, 38].map(n => [n, 'A', `font-size:${n}px`]), prefs.tamanho, v => mudarPref('tamanho', v), 'grupo letras')),
       bloco('Tipo de letra', escolha(letras, prefs.fonte, v => mudarPref('fonte', v))), bloco('Espaço entre linhas', escolha(espacos, prefs.espaco, v => mudarPref('espaco', v)))),
     soltoCfg('Virar a página', escolhaVirada((v) => mudarPref('virada', v)), el('div', { class: 'cartao-cfg' }, chave(null, '', 'Som de papel', 'Um farfalhar ao virar cada página', prefs.somPagina, v => { mudarPref('somPagina', v); som('pagina'); }))),
+    soltoCfg('Capa e sinopse', el('div', { class: 'cartao-cfg' }, chave(null, '', 'Procurar na internet', 'Quando o arquivo vem sem sinopse ou com capa ruim. Vai só o nome do livro, nada sobre você.', prefs.procurar, v => { mudarPref('procurar', v); if (v) procurarFaltas(); }))),
     el('section', {}, el('h3', {}, 'HQs'), marcar(modos.map(([v, t]) => [v, el('span', { class: 'dois' }, t, el('small', {}, explica[v]))]), prefs.modo, v => { mudarModo(v); desenhar(); })),
     grupoCfg('', ...(BALOES ? [chave(null, '', 'Tocar no balão para aumentar', 'A fala aparece grande na tela', prefs.tocarBalao, v => mudarPref('tocarBalao', v))] : []), chave(null, '', 'Duas páginas lado a lado', 'Em telas largas, para livros e HQs', prefs.colunas && prefs.dupla, v => { mudarPref('colunas', v); mudarPref('dupla', v); })),
     soltoCfg('Clima', blocoSom())],
@@ -696,7 +705,7 @@ async function receberJa(arquivos) {
       await db.adicionar(r.livro, r.arquivo); livros.push(r.livro); novos.push(r.livro); desenhar(); }
     catch (e) { console.error(e); erros.push(e?.name === 'QuotaExceededError' ? 'Faltou espaço no aparelho para guardar este arquivo.' : `${g[0].name}: ${e.message || 'não consegui abrir.'}`); }
   }
-  navigator.storage?.persist?.().catch(() => {}); if (novos.length) som('pronto');
+  navigator.storage?.persist?.().catch(() => {}); if (novos.length) som('pronto'); setTimeout(procurarFaltas, 1200);
   if (erros.length) avisar(erros.length > 1 ? `${erros.length} arquivos não abriram. ${erros[0]}` : erros[0], null, null, 9000);
   else if (novos.length === 1 && nomeRuim(novos[0].titulo)) { $('aviso').hidden = true; darNome(novos[0]); }
   else avisar(novos.length > 1 ? `${novos.length} itens na estante: ${novos.filter(l => l.tipo === 'livro').length} em Livros, ${novos.filter(l => l.tipo === 'hq').length} em HQs.` : `“${novos[0].titulo}” está na estante, em ${novos[0].tipo === 'hq' ? 'HQs' : 'Livros'}.`, novos.length === 1 && 'Ler agora', () => lerLivro(novos[0]), 7000);
@@ -745,21 +754,50 @@ const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste 
 function editarCapa(l) {
   const cx = el('div', { class: 'troca-capa' }), arq = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Imagem da capa' });
   const poe = async (c, quando) => { l.capa = c; l.capaPropria = quando; l.capaV = VERSAO_CAPA; await db.salvarLivro(l); desenha(); desenhar(); };
-  arq.onchange = async () => { const f = arq.files[0]; arq.value = ''; if (!f) return; const c = await capaDe(f); if (!c) return avisar('Não consegui abrir essa imagem. Tente JPG ou PNG.'); await poe(c, Date.now()); avisar('Capa trocada.'); };
-  const volta = async () => { try { const a = await db.pegarArquivo(l.id); await poe(a ? await capaDoArquivo(l, a) : null, -Date.now()); } catch (e) { console.error(e); avisar('Não consegui refazer a capa deste arquivo.'); } };
+  arq.onchange = async () => { const f = arq.files[0]; arq.value = ''; if (!f) return; const c = await acharCapa(1, async () => { const b = await capaDe(f), i = new Image(), u = URL.createObjectURL(b); i.src = u; await i.decode(); return { el: i, w: i.naturalWidth, h: i.naturalHeight, fechar: () => URL.revokeObjectURL(u) }; }).then(x => x.capa, () => null); if (!c) return avisar('Não consegui abrir essa imagem. Tente JPG ou PNG.'); await poe(c, Date.now()); avisar('Capa trocada.'); };
+  const volta = async () => { try { const a = await db.pegarArquivo(l.id); await poe(a ? (await capaDoArquivo(l, a)).capa : null, -Date.now()); } catch (e) { console.error(e); avisar('Não consegui refazer a capa deste arquivo.'); } };
   const desenha = () => cx.replaceChildren(el('span', { class: 'capa' }, imagemCapa(l)), el('div', { class: 'acoes' }, arq, el('button', { onclick: () => arq.click() }, icone('imagem'), 'Trocar a capa'), l.capaPropria > 0 && !l.longe && el('button', { onclick: volta }, 'Voltar para a original')));
   desenha(); return cx;
 }
 // Capas guardadas antes eram pequenas: refaz uma por vez, com calma, a partir do arquivo.
+let melhorando = false;
 async function melhorarCapas() {
-  let mudou = false;
+  if (melhorando) return; melhorando = true; let mudou = false;
   for (const l of [...livros]) {
-    if (l.catalogo || l.longe || l.capaPropria > 0 || (l.capaV || 0) >= VERSAO_CAPA) continue;
+    if (l.capa && !l.mini) { await db.gravar(l); mudou = true; }
+    if (l.catalogo || l.longe || l.capaPropria > 0 && l.capa || (l.capaV || 0) >= VERSAO_CAPA) continue;
     while (livro || abrindo || document.hidden) await new Promise(ok => setTimeout(ok, 4000));
-    try { const a = await db.pegarArquivo(l.id), c = a && await capaDoArquivo(l, a); if (c) { l.capa = c; mudou = true; } } catch (e) { console.warn('Capa:', e.message); }
+    try { const a = await db.pegarArquivo(l.id), c = a && await capaDoArquivo(l, a); if (c?.capa) { vestir(l, c); mudou = true; } else if (c) l.capaFraca = true; } catch (e) { console.warn('Capa:', e.message); }
     if (livros.includes(l)) { l.capaV = VERSAO_CAPA; await db.gravar(l); } await new Promise(ok => setTimeout(ok, 150));
   }
+  melhorando = false; procurarFaltas();
   if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
+}
+/* O que falta no arquivo (sinopse, capa boa) o app procura sozinho na internet, um por vez. */
+const falta = l => !l.catalogo && !l.longe && (!l.info?.sinopse || l.capaFraca && !(l.capaPropria > 0)) && !nomeRuim(limparTitulo(l.titulo));
+const comoImagem = async b => { const u = URL.createObjectURL(b), i = new Image(); i.src = u; await i.decode(); return { el: i, w: i.naturalWidth, h: i.naturalHeight, fechar: () => URL.revokeObjectURL(u) }; };
+async function porCapa(l, url) { const b = await baixarCapa(url), { capa } = await acharCapa(1, () => comoImagem(b)); if (!capa) throw new Error('capa'); l.capa = capa; l.capaPropria = Date.now(); l.capaV = VERSAO_CAPA; delete l.capaFraca; }
+function porAchado(l, s, d) { const i = l.info ||= {}; if (s && !i.sinopse) { i.sinopse = s.sinopse; i.fonte = { nome: s.fonte, link: s.link }; } if (d) { i.escritor ||= l.autor || d.autor; l.autor ||= d.autor; i.ano ||= d.ano; if (!i.generos?.length && d.generos.length) i.generos = d.generos; } }
+async function procurarPara(l) {
+  if (l.infoV !== 1) { const a = await db.pegarArquivo(l.id); l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; }
+  const achados = await procurar({ titulo: l.titulo, autor: l.info?.escritor || l.autor, isbn: l.isbn || l.info?.isbn }), e = escolherAchado(achados); porAchado(l, e.sinopse, e.dados);
+  if (l.capaFraca && !(l.capaPropria > 0)) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
+  l.procurou = Date.now(); await db.salvarLivro(l); return !!(e.sinopse || e.capas.length || e.dados);
+}
+let procurando = false; const DIAS = 14 * 864e5;
+async function procurarFaltas() {
+  if (procurando || !prefs.procurar || !navigator.onLine) return; procurando = true; let mudou = false, erros = 0;
+  for (const l of [...livros]) { if (!falta(l) || Date.now() - (l.procurou || 0) < DIAS) continue; while (livro || abrindo || document.hidden) await new Promise(ok => setTimeout(ok, 4000)); if (!livros.includes(l)) continue;
+    try { if (await procurarPara(l)) { mudou = true; fichaAberta?.l === l && fichaAberta.pinta(); } } catch (e) { console.warn('Procura:', e.message); if (++erros > 1) break; } await new Promise(ok => setTimeout(ok, 3500)); }
+  procurando = false; if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
+}
+// A pessoa escolhe: nome para procurar em cima, achados embaixo.
+function procurarNaMao(l) {
+  const campo = el('input', { class: 'campo', id: 'procura-nome', 'aria-label': 'Nome para procurar', autocomplete: 'off' }), lista = el('ul', { class: 'achados' }), dica = el('p', { class: 'nota', role: 'status' }); campo.value = limparTitulo(l.titulo); let vez = 0;
+  const usa = async (r, so) => { dica.textContent = 'Guardando…'; if (!so && r.sinopse) { (l.info ||= {}).sinopse = ''; } porAchado(l, !so && r.sinopse ? r : null, r); if (r.capa) try { await porCapa(l, r.capa); } catch { dica.textContent = 'Essa capa não abriu. Tente outra.'; if (so) return; } l.procurou = Date.now(); await db.salvarLivro(l); desenhar(); fichaMinha(l); avisar('Pronto, ficou guardado.'); };
+  const busca = async () => { const v = ++vez; lista.replaceChildren(); dica.textContent = 'Procurando…'; try { const rs = (await procurar({ titulo: campo.value, autor: '', isbn: '' })).slice(0, 14); if (v !== vez) return; dica.textContent = rs.length ? 'Toque no certo para usar a capa e a sinopse dele.' : 'Não achei nada com esse nome. Tente o nome original ou o do autor.';
+      lista.replaceChildren(...rs.map(r => linhaDe(r.capa ? el('img', { src: r.capa, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('span', { class: 'sem', style: 'background:#24525c' }, 'Só sinopse'), r.titulo, [r.autor, r.ano, r.fonte].filter(Boolean).join(', '), () => usa(r), r.capa && r.sinopse ? el('button', { onclick: () => usa(r, true) }, 'Só a capa') : ''))); } catch { if (v === vez) dica.textContent = 'Não consegui procurar agora. Veja a internet e tente de novo.'; } };
+  abrirPainel('Procurar na internet', el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); busca(); } }, campo, el('button', { class: 'forte' }, icone('lupa'), 'Procurar')), dica, lista); painel.classList.add('alta'); busca();
 }
 // Tudo que mexe no arquivo fica guardado no fim da ficha: capa, nome, coleção, estantes, tirar.
 function ajustes(l) {
@@ -768,7 +806,7 @@ function ajustes(l) {
   const col = el('input', { class: 'campo', id: 'nova-colecao', list: 'nomes-colecao', placeholder: 'Nenhuma', 'aria-label': 'Coleção', autocomplete: 'off' }); col.value = serieDe(l);
   col.onchange = () => { l.colecao = col.value.trim(); db.salvarLivro(l); desenhar(); };
   return el('details', { class: 'ajustes' }, el('summary', {}, icone('lapis'), el('span', {}, l.catalogo ? 'Estante, coleção e arquivo' : 'Mudar capa, nome e coleção'), icone('dir')), el('div', { class: 'dentro' }, ...[
-    !l.catalogo && bloco('Capa', editarCapa(l)), !l.catalogo && bloco('Nome', nome), !l.catalogo && el('button', { class: 'largo-b', onclick: () => editarInfo(l) }, icone('info'), 'Escrever as informações'),
+    !l.catalogo && bloco('Capa', editarCapa(l)), !l.catalogo && bloco('Nome', nome), !l.catalogo && el('button', { class: 'largo-b', onclick: () => procurarNaMao(l) }, icone('lupa'), 'Procurar capa e sinopse na internet'), !l.catalogo && el('button', { class: 'largo-b', onclick: () => editarInfo(l) }, icone('info'), 'Escrever as informações'),
     bloco('Coleção', col, el('datalist', { id: 'nomes-colecao' }, ...colecoes().map(c => el('option', { value: c.nome })))), blocoEstantes(l),
     !l.catalogo && bloco('O que é?', escolha([['livro', 'Livro'], ['hq', 'HQ']], l.tipo, v => { l.tipo = v; db.salvarLivro(l); desenhar(); })),
     el('div', { class: 'acoes' },
@@ -799,18 +837,21 @@ async function espiar(l, arquivo) {
     return null;
   } finally { f.paginas?.fechar?.(); f.doc?.fechar?.(); }
 }
+let fichaAberta = null;
 function fichaMinha(l) {
-  const topo = el('p', { class: 'nota' }), autor = el('b'), sinopse = el('div', { class: 'vaga' }), espia = el('div', { class: 'vaga' }), info = el('div', { class: 'vaga' }), corpo = el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCapa(l)), el('div', {}, el('p', { class: 'nome-obra' }, l.titulo), el('p', {}, autor), topo));
-  const pinta = () => { const i = l.info || {}; autor.textContent = i.escritor || l.autor || ''; topo.textContent = [i.ano, l.total && `${l.total} páginas`, andou(l)].filter(Boolean).join('  ·  ');
-    sinopse.replaceChildren(i.sinopse ? el('p', { class: 'sinopse-obra' }, i.sinopse) : el('button', { class: 'mais escrever', onclick: () => editarInfo(l) }, icone('lapis'), 'Este arquivo veio sem sinopse. Escrever')); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
+  let buscando = false;
+  const topo = el('p', { class: 'nota' }), autor = el('b'), sinopse = el('div', { class: 'vaga' }), espia = el('div', { class: 'vaga' }), info = el('div', { class: 'vaga' }), corpo = el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCapa(l, true)), el('div', {}, el('p', { class: 'nome-obra' }, l.titulo), el('p', {}, autor), topo));
+  const quadroCapa = corpo.firstChild, pinta = () => { const i = l.info || {}; if (quadroCapa.de !== l.capa) { quadroCapa.de = l.capa; quadroCapa.replaceChildren(imagemCapa(l, true)); } autor.textContent = i.escritor || l.autor || ''; topo.textContent = [i.ano, l.total && `${l.total} páginas`, andou(l)].filter(Boolean).join('  ·  ');
+    sinopse.replaceChildren(...(i.sinopse ? [el('p', { class: 'sinopse-obra' }, i.sinopse), i.fonte && /^https:/.test(i.fonte.link || '') ? el('p', { class: 'nota fonte' }, 'Sinopse: ', el('a', { href: i.fonte.link, target: '_blank', rel: 'noopener noreferrer' }, i.fonte.nome)) : ''] : [buscando ? el('p', { class: 'nota' }, 'Procurando a sinopse…') : el('div', { class: 'acoes' }, el('button', { onclick: () => procurarNaMao(l) }, icone('lupa'), 'Procurar a sinopse'), el('button', { onclick: () => editarInfo(l) }, icone('lapis'), 'Escrever'))])); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
   pinta(); const lendo = emLeitura(l);
-  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), blocoNota(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra');
+  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), blocoNota(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra'); fichaAberta = { l, pinta }; painel.addEventListener('close', () => { fichaAberta = null; }, { once: true });
+  if (prefs.procurar && navigator.onLine && falta(l) && Date.now() - (l.procurou || 0) > DIAS) { buscando = true; pinta(); procurarPara(l).catch(e => console.warn('Procura:', e.message)).then(() => { buscando = false; if (corpo.isConnected) pinta(); }); }
   if (!l.longe) (async () => { const a = await db.pegarArquivo(l.id); if (!a) return; if (l.infoV !== 1) { l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; await db.salvarLivro(l); if (corpo.isConnected) pinta(); } const e = corpo.isConnected && await espiar(l, a); if (e && corpo.isConnected) espia.replaceChildren(e); })().catch(e => console.warn('Ficha:', e.message));
 }
 function editarInfo(l) {
   const i = l.info || {}, campo = (id, rotulo, v, o = {}) => { const c = el(o.alto ? 'textarea' : 'input', { class: 'campo', id: 'inf-' + id, maxlength: o.alto ? 2000 : 200, autocomplete: 'off', ...(o.alto ? { rows: 6 } : {}), ...(o.num ? { inputmode: 'numeric', maxlength: 4 } : {}) }); c.value = v || ''; return [c, el('label', { class: 'rotulo' }, el('span', {}, rotulo), c)]; };
   const cs = { escritor: campo('escritor', 'Escritor', i.escritor || l.autor), arte: campo('arte', 'Arte', i.arte), editora: campo('editora', 'Editora', i.editora), ano: campo('ano', 'Ano em que saiu', i.ano, { num: 1 }), sinopse: campo('sinopse', 'Sinopse', i.sinopse, { alto: 1 }) };
-  abrirPainel('Informações', el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const n = { ...i }; for (const [k, [c]] of Object.entries(cs)) { const v = c.value.trim(); if (v) n[k] = k === 'ano' ? +v.replace(/\D/g, '') || undefined : v; else delete n[k]; } if (n.ano !== i.ano) delete n.quando; l.info = n; l.autor = n.escritor || ''; l.infoV = 1; db.salvarLivro(l); desenhar(); fichaMinha(l); } }, ...(l.tipo === 'hq' ? Object.values(cs) : [cs.escritor, cs.editora, cs.ano, cs.sinopse]).map(c => c[1]), el('button', { class: 'forte' }, 'Guardar')));
+  abrirPainel('Informações', el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const n = { ...i }; for (const [k, [c]] of Object.entries(cs)) { const v = c.value.trim(); if (v) n[k] = k === 'ano' ? +v.replace(/\D/g, '') || undefined : v; else delete n[k]; } if (n.ano !== i.ano) delete n.quando; if (n.sinopse !== i.sinopse) delete n.fonte; l.info = n; l.autor = n.escritor || ''; l.infoV = 1; db.salvarLivro(l); desenhar(); fichaMinha(l); } }, ...(l.tipo === 'hq' ? Object.values(cs) : [cs.escritor, cs.editora, cs.ano, cs.sinopse]).map(c => c[1]), el('button', { class: 'forte' }, 'Guardar')));
 }
 
 const blocoSom = () => bloco('Som ambiente', escolha([['', 'Silêncio'], ['chuva', 'Chuva'], ['lareira', 'Lareira']], ambiente.atual, v => { ambiente.tocar(v); $('b-som').classList.toggle('toca', !!v); }),
@@ -941,7 +982,7 @@ let ultimaCapa = null;
 addEventListener('click', e => { const c = e.target.closest?.('.capa') || e.target.closest?.('article, li, .continua, .ficha')?.querySelector('.capa') || (painel.open && painel.querySelector('.ficha>.capa')); ultimaCapa = c ? { r: c.getBoundingClientRect(), img: c.querySelector('img')?.currentSrc } : null; }, true);
 function voarCapa(l) {
   const o = ultimaCapa; ultimaCapa = null; if (!o?.r.width || calmo.matches) return null;
-  const c = imagemCapa(l), h = Math.min(innerHeight * .7, innerWidth * .78 * 1.5), w = h / 1.5, v = el('div', { class: 'voo', 'aria-hidden': 'true' }, el('div', { class: 'voo-livro', style: `width:${w}px;height:${h}px;left:${(innerWidth - w) / 2}px;top:${(innerHeight - h) / 2}px` }, el('i'), el('span', { class: 'capa' }, c)));
+  const c = imagemCapa(l, true), h = Math.min(innerHeight * .7, innerWidth * .78 * 1.5), w = h / 1.5, v = el('div', { class: 'voo', 'aria-hidden': 'true' }, el('div', { class: 'voo-livro', style: `width:${w}px;height:${h}px;left:${(innerWidth - w) / 2}px;top:${(innerHeight - h) / 2}px` }, el('i'), el('span', { class: 'capa' }, c)));
   document.body.append(v); const livrinho = v.firstChild, x = o.r.left + o.r.width / 2 - innerWidth / 2, y = o.r.top + o.r.height / 2 - innerHeight / 2;
   v.animate([{ backgroundColor: 'rgb(14 18 19 / 0)' }, { backgroundColor: 'rgb(14 18 19 / .8)' }], { duration: 340, fill: 'both' });
   const foi = livrinho.animate([{ transform: `translate(${x}px,${y}px) scale(${o.r.width / w})` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }).finished.catch(() => {});
