@@ -82,7 +82,8 @@
    "loucura",
    "sátira",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "helena",
@@ -108,7 +109,8 @@
    "segredo",
    "família",
    "amor proibido"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "esau-e-jaco",
@@ -134,7 +136,8 @@
    "família",
    "política",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-mao-e-a-luva",
@@ -160,7 +163,8 @@
    "casamento",
    "triângulo",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "iaia-garcia",
@@ -186,7 +190,8 @@
    "guerra",
    "casamento",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "ressurreicao",
@@ -208,7 +213,8 @@
   "temas": [
    "ciúme",
    "casamento"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "casa-velha",
@@ -233,7 +239,8 @@
    "amor proibido",
    "igreja",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-alienista",
@@ -282,7 +289,8 @@
    "segredo",
    "destino",
    "crime"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-causa-secreta",
@@ -306,7 +314,8 @@
    "crime",
    "loucura",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "missa-do-galo",
@@ -329,7 +338,8 @@
    "natal",
    "segredo",
    "memórias"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pai-contra-mae",
@@ -352,7 +362,8 @@
    "escravidão",
    "dinheiro",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-espelho",
@@ -376,7 +387,8 @@
    "identidade",
    "estranho",
    "memórias"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "conto-de-escola",
@@ -399,7 +411,8 @@
    "infância",
    "dinheiro",
    "memórias"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-igreja-do-diabo",
@@ -423,7 +436,8 @@
    "sátira",
    "igreja",
    "sobrenatural"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "noite-de-almirante",
@@ -446,7 +460,8 @@
   "temas": [
    "mar",
    "ciúme"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "um-apologo",
@@ -469,7 +484,8 @@
   "temas": [
    "sátira",
    "fábula"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-cortico",
@@ -526,7 +542,8 @@
    "política",
    "loucura",
    "sátira"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "iracema",
@@ -555,7 +572,8 @@
    "brasil",
    "lenda",
    "amor proibido"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "minas-de-salomao",
@@ -611,7 +629,8 @@
   "temas": [
    "magia",
    "bichos"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-02",
@@ -644,7 +663,8 @@
   "temas": [
    "magia",
    "bichos"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-03",
@@ -680,7 +700,8 @@
    "magia",
    "bichos",
    "viagem"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-04",
@@ -714,7 +735,8 @@
   "temas": [
    "magia",
    "bichos"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-05",
@@ -747,7 +769,8 @@
    "magia",
    "bichos",
    "natal"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-06",
@@ -785,7 +808,8 @@
    "magia",
    "bichos",
    "disputa"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-07",
@@ -819,7 +843,8 @@
    "magia",
    "bichos",
    "destino"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-08",
@@ -854,7 +879,8 @@
    "magia",
    "bichos",
    "amizade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-09",
@@ -890,7 +916,8 @@
    "magia",
    "bichos",
    "amizade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "pepper-10",
@@ -924,7 +951,8 @@
    "magia",
    "bichos",
    "amizade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "memorial-de-aires",
@@ -952,7 +980,8 @@
    "memórias",
    "família",
    "casamento"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "historias-sem-data",
@@ -981,7 +1010,8 @@
    "sátira",
    "sobrenatural",
    "loucura"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "papeis-avulsos",
@@ -1010,7 +1040,8 @@
    "sátira",
    "loucura",
    "identidade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "reliquias-de-casa-velha",
@@ -1038,7 +1069,8 @@
    "escravidão",
    "sociedade",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-guarani",
@@ -1068,7 +1100,8 @@
    "brasil",
    "sobrevivência",
    "amor proibido"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "ubirajara",
@@ -1097,7 +1130,8 @@
    "brasil",
    "guerra",
    "lenda"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-pata-da-gazela",
@@ -1126,7 +1160,8 @@
    "sociedade",
    "sátira",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "cinco-minutos",
@@ -1154,7 +1189,8 @@
    "segredo",
    "destino",
    "viagem"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-escrava-isaura",
@@ -1182,7 +1218,8 @@
    "escravidão",
    "brasil",
    "amor proibido"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "inocencia",
@@ -1211,7 +1248,8 @@
    "brasil",
    "amor proibido",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-falencia",
@@ -1239,7 +1277,8 @@
    "dinheiro",
    "família",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-intrusa",
@@ -1267,7 +1306,8 @@
    "segredo",
    "família",
    "casamento"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "era-uma-vez",
@@ -1295,7 +1335,8 @@
    "magia",
    "infância",
    "fábula"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "lendas-do-sul",
@@ -1320,7 +1361,8 @@
    "lenda",
    "sobrenatural",
    "brasil"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "os-lusiadas",
@@ -1349,7 +1391,8 @@
    "viagem",
    "guerra",
    "lenda"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "os-maias",
@@ -1375,7 +1418,8 @@
    "amor proibido",
    "sociedade",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-primo-basilio",
@@ -1403,7 +1447,8 @@
    "triângulo",
    "segredo",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-crime-do-padre-amaro",
@@ -1432,7 +1477,8 @@
    "amor proibido",
    "crime",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-cidade-e-as-serras",
@@ -1461,7 +1507,8 @@
    "campo",
    "sátira",
    "dinheiro"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-reliquia",
@@ -1491,7 +1538,8 @@
    "igreja",
    "viagem",
    "dinheiro"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-ilustre-casa-de-ramires",
@@ -1519,7 +1567,8 @@
    "família",
    "política",
    "guerra"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-mandarim",
@@ -1549,7 +1598,8 @@
    "sobrenatural",
    "viagem",
    "sátira"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "contos-de-eca",
@@ -1573,7 +1623,8 @@
    "sátira",
    "sobrenatural",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "estrada-de-sintra",
@@ -1598,7 +1649,8 @@
    "crime",
    "segredo",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "amor-de-perdicao",
@@ -1627,7 +1679,8 @@
    "família",
    "crime",
    "triângulo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "amor-de-salvacao",
@@ -1655,7 +1708,8 @@
    "natal",
    "casamento",
    "memórias"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-queda-dum-anjo",
@@ -1684,7 +1738,8 @@
    "sátira",
    "política",
    "campo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-morgadinha-dos-canaviais",
@@ -1709,7 +1764,8 @@
    "campo",
    "política",
    "casamento"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "uma-familia-inglesa",
@@ -1737,7 +1793,8 @@
    "família",
    "casamento",
    "sociedade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "os-fidalgos-da-casa-mourisca",
@@ -1765,7 +1822,8 @@
    "campo",
    "dinheiro",
    "família"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "viagens-na-minha-terra",
@@ -1794,7 +1852,8 @@
    "viagem",
    "guerra",
    "política"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "frei-luis-de-sousa",
@@ -1823,7 +1882,8 @@
    "família",
    "destino",
    "igreja"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "eurico-o-presbitero",
@@ -1853,7 +1913,8 @@
    "igreja",
    "amor proibido",
    "segredo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "humus",
@@ -1881,7 +1942,8 @@
    "morte",
    "estranho",
    "campo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "a-confissao-de-lucio",
@@ -1910,7 +1972,8 @@
    "estranho",
    "triângulo",
    "identidade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "dispersao",
@@ -1936,7 +1999,8 @@
   "temas": [
    "identidade",
    "melancolia"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "livro-de-magoas",
@@ -1959,7 +2023,8 @@
   "temas": [
    "melancolia",
    "saudade"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "livro-de-soror-saudade",
@@ -1986,7 +2051,8 @@
    "saudade",
    "melancolia",
    "paixão"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "cesario-verde",
@@ -2013,7 +2079,8 @@
   "temas": [
    "cidade",
    "campo"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "sonetos-de-antero",
@@ -2041,7 +2108,8 @@
    "morte",
    "melancolia",
    "igreja"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "contos-para-a-infancia",
@@ -2070,7 +2138,8 @@
    "infância",
    "fábula",
    "magia"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "contos-fantasticos",
@@ -2099,7 +2168,8 @@
    "sobrenatural",
    "estranho",
    "morte"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "os-meus-amores",
@@ -2127,7 +2197,8 @@
    "campo",
    "bichos",
    "infância"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "o-culto-do-cha",
@@ -2154,7 +2225,8 @@
   "temas": [
    "viagem",
    "oriente"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "da-terra-a-lua",
@@ -2209,7 +2281,8 @@
    "ciência",
    "viagem",
    "sequestro"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "vamire",
@@ -2233,7 +2306,8 @@
    "sobrevivência",
    "pré-história",
    "viagem"
-  ]
+  ],
+  "guardado": true
  },
  {
   "id": "os-trabalhadores-do-mar",
@@ -2262,6 +2336,7 @@
    "mar",
    "sobrevivência",
    "destino"
-  ]
+  ],
+  "guardado": true
  }
 ]

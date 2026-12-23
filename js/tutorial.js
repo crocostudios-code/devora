@@ -4,7 +4,7 @@ import { Virada, viradas } from './virada.js';
 import { som } from './sons.js';
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function abrirTutorial({ el, icone, verHq, aoFim }) {
+export function abrirTutorial({ el, icone, adicionar, aoFim }) {
   const d = document.getElementById('tutorial'), corte = new AbortController();
   let i = 0, virando = false, fila = null, tamanho = prefs.tamanho; const feito = new Set();
   const palco = el('div', { class: 'tut-palco' }), passos = el('div', { class: 'tut-passos', 'aria-hidden': 'true' }), diz = el('p', { class: 'oculto', role: 'status' });
@@ -19,7 +19,7 @@ export function abrirTutorial({ el, icone, verHq, aoFim }) {
     () => pagina('p-volta', 'Isso! Virou.', 'O lado esquerdo volta. Deslizar o dedo também funciona, para os dois lados.', el('div', { class: 'tut-lados', 'aria-hidden': 'true' }, el('span', {}, icone('seta-esq'), 'Volta'), el('span', {}, icone('letra'), 'Opções'), el('span', {}, 'Avança', icone('seta-dir'))), seguir()),
     () => { const conta = el('p', { class: 'tut-conta' }, 'Toque bem no meio da página.'); const p = pagina('p-meio', 'As opções ficam escondidas', 'Enquanto você lê, a tela fica limpa. Um toque no meio mostra as opções, outro esconde.', conta, dedo('meio'), seguir());
       p.meio = () => { barras.classList.toggle('some'); cumpriu('meio', conta, 'Boa! O Voltar e a engrenagem moram aqui.'); }; return p; },
-    () => { const conta = el('p', { class: 'tut-conta' }, 'Escolha uma e veja.'), folhas = ['pepper-04', 'pepper-07'], mini = el('div', { class: 'tut-mini' }), por = () => mini.replaceChildren(el('img', { src: `catalogo/${folhas[0]}.jpg`, alt: '' })); por();
+    () => { const conta = el('p', { class: 'tut-conta' }, 'Escolha uma e veja.'), folhas = ['da-terra-a-lua', 'minas-de-salomao'], mini = el('div', { class: 'tut-mini' }), por = () => mini.replaceChildren(el('img', { src: `catalogo/${folhas[0]}.jpg`, alt: '' })); por();
       const v = new Virada(mini, { foto: () => mini.firstChild.cloneNode(), area: () => ({ left: 0, top: 0, width: mini.clientWidth, height: mini.clientHeight }) });
       const ops = viradas.map(([k, nome]) => { const b = el('button', { 'aria-pressed': String(prefs.virada === k), onclick: () => { mudarPref('virada', k); ops.forEach(o => o.setAttribute('aria-pressed', String(o === b))); const velha = v.antes(); folhas.reverse(); por(); som('pagina'); v.virar(velha, 1); cumpriu('virada', conta, 'Fica guardado. Dá para trocar nas opções.'); } }, nome); return b; });
       return pagina('p-virar', 'Como a página vira?', 'Igual papel, deslizando, sumindo aos poucos ou sem animação. Você decide.', mini, el('div', { class: 'tut-ajustes' }, ...ops), conta, seguir()); },
@@ -34,7 +34,7 @@ export function abrirTutorial({ el, icone, verHq, aoFim }) {
     () => { const rotulo = el('span', {}, 'Baixar e ler agora'), conta = el('p', { class: 'tut-conta' }, 'Toque para ver como é.');
       const b = el('button', { class: 'forte', 'data-baixa': 'tutorial', onclick: () => { if (b.classList.contains('indo')) return; b.classList.add('indo'); let f = 0; const t = setInterval(() => { f = Math.min(1, f + .08); b.style.setProperty('--f', f); rotulo.textContent = f < 1 ? `Baixando ${Math.round(f * 100)}%` : 'Pronto para ler'; if (f >= 1 || corte.signal.aborted) { clearInterval(t); cumpriu('baixar', conta, 'O livro fica no aparelho e abre até sem internet.'); } }, 60); } }, icone('baixar'), rotulo);
       return pagina('p-baixar', 'Nada pesa no seu aparelho', 'As histórias livres só ocupam espaço quando você pede. E o botão com o sinal de mais traz os seus: EPUB, PDF e TXT para livros, CBZ, CBR e PDF para HQs.', b, conta, seguir()); },
-    () => pagina('p-fim', 'Agora é com você', 'Que tal uma HQ para treinar?', el('img', { class: 'tut-capa', src: 'catalogo/pepper-01.jpg', alt: 'Capa de Pepper e Cenoura, episódio 1' }), el('div', { class: 'acoes' }, verHq && el('button', { class: 'forte', onclick: () => { fechar(); verHq(); } }, 'Ver “A Poção de Voo”'), el('button', { onclick: fechar }, 'Ir para o Início'))),
+    () => pagina('p-fim', 'Agora é com você', 'Que tal trazer seu primeiro gibi?', el('span', { class: 'tut-logo' }, el('img', { src: 'icones/devora.svg', alt: '' })), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { fechar(); adicionar(); } }, 'Adicionar meu gibi'), el('button', { onclick: fechar }, 'Ir para o Início'))),
   ];
   const barras = el('div', { class: 'tut-barras some', 'aria-hidden': 'true' }, el('span', {}, icone('esq')), el('b', {}, 'Nome do livro'), el('span', {}, icone('engrenagem')));
   let atual;

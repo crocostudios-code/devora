@@ -2,7 +2,9 @@
 import { diario, guardar } from './leitura.js';
 import { SERVIDOR, contaAberta, contaAtual, emailValido, entrar, criar, esqueci, novaSenha } from './conta.js';
 // Lista fixa, para a parede aparecer sem esperar o catálogo.
-const capas = 'dom-casmurro bras-cubas pepper-01 quincas-borba helena pepper-02 esau-e-jaco a-mao-e-a-luva pepper-03 iaia-garcia ressurreicao pepper-04 casa-velha o-alienista pepper-05 a-cartomante a-causa-secreta pepper-06'.split(' ').map(n => `catalogo/${n}.jpg`);
+const nossas = 'dom-casmurro bras-cubas o-alienista o-cortico da-terra-a-lua minas-de-salomao'.split(' ').map(n => `catalogo/${n}.jpg`);
+// Com obras publicadas, a parede é delas.
+const capas = (() => { try { const m = JSON.parse(localStorage.getItem('croco-mais') || '{}').linhas?.filter(l => l.capa).map(l => SERVIDOR.url.replace(/\/$/, '') + '/storage/v1/object/public/devora-vitrine/' + l.capa) || []; return m.length >= 6 ? m.slice(0, 24) : [...m, ...nossas]; } catch { return nossas; } })();
 if (contaAberta() && !contaAtual()) for (const src of capas) new Image().src = src;
 export function abrirEntrada({ el, icone, tela = 'inicio', aoEntrar, aoFim }) {
   const d = el('dialog', { id: 'entrada', 'aria-label': 'Entrada do Devora' }), palco = el('div', { class: 'en-palco' }); let email = '', entrou = false;

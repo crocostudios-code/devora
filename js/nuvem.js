@@ -3,7 +3,8 @@
 import * as db from './db.js';
 import { api, chamarArquivo, contaAtual, contaAberta } from './conta.js';
 import { diario, guardar } from './leitura.js';
-import { catalogo, baixar } from './catalogo.js';
+import { obra, baixar, capaUrl } from './catalogo.js';
+import { embrulhar, desembrulhar } from './pacote.js';
 import { importar, VERSAO_CAPA } from './formatos.js';
 const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'mini', 'miniDe', 'capaFraca', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi', 'textoV']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
 export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !== false && !db.soMemoria;
@@ -49,9 +50,9 @@ async function aplicar(r, capa, dono) {
     if (novo) { l.capaFoi = r.dados.capaPropria; for (const k of Object.keys(l)) if (!soDaqui.includes(k)) delete l[k]; Object.assign(l, r.dados); l.foiEm = dela; }
     l.nuvem = r.livro; l.dono = dono; if (r.arquivo) l.enviado = true; await db.gravar(l); return novo;
   }
-  const item = r.dados.catalogo && catalogo.find(c => c.id === r.dados.catalogo); if (!item && !r.arquivo) return false; // sem arquivo na conta não há o que abrir
+  const item = r.dados.catalogo && obra(r.dados.catalogo); if (!item && !r.arquivo && !/^m-/.test(r.dados.catalogo || '')) return false; // sem arquivo na conta não há o que abrir
   const novo = { ...r.dados, id: r.livro.startsWith('a:') ? r.livro.slice(2) : crypto.randomUUID?.() || String(Math.random()).slice(2), nuvem: r.livro, dono, foiEm: dela, longe: true, enviado: !!r.arquivo, capa: null, capaV: r.dados.capaPropria > 0 ? VERSAO_CAPA : 0, capaFoi: r.dados.capaPropria };
-  try { const f = item ? 'catalogo/' + item.capa : capa; if (f) novo.capa = item ? await (await fetch(f)).blob() : deTexto(f); } catch {}
+  try { const f = item ? capaUrl(item) : capa; if (f) novo.capa = item ? await (await fetch(f)).blob() : deTexto(f); } catch {}
   confere(dono); if (achar(r)) return false; await db.gravar(novo); app.livros().push(novo); return true;
 }
 // Estantes, curtidos e "ler depois". Se os dois lados mudaram, junta.
@@ -93,18 +94,12 @@ async function subir(l) {
   const r = await chamarArquivo('POST', caminho(l.nuvem), b); if (r.ok || r.status === 409 || (await r.clone().text()).includes('Duplicate')) return b.size;
   throw new Error('O arquivo não subiu (' + r.status + ').');
 }
-// Uma HQ feita de várias imagens vai num pacote só: DVP1, o tamanho do índice, o índice e as imagens.
-export function embrulhar(ps) { const i = new TextEncoder().encode(JSON.stringify(ps.map(p => [p.size, p.type]))); return new Blob(['DVP1', new Uint32Array([i.length]), i, ...ps]); }
-export async function desembrulhar(b) {
-  if (await b.slice(0, 4).text() !== 'DVP1') return null; const t = new Uint32Array(await b.slice(4, 8).arrayBuffer())[0]; let p = 8 + t;
-  return JSON.parse(await b.slice(8, p).text()).map(([n, tipo]) => b.slice(p, p += n, tipo));
-}
 // Traz para este aparelho o arquivo de um livro que veio de outro.
 const trazendo = new Map();
 export function trazerArquivo(l, andou = () => {}) {
   if (!trazendo.has(l)) trazendo.set(l, (async () => { try {
-    const item = l.catalogo && catalogo.find(c => c.id === l.catalogo); let r;
-    if (item) r = await baixar(item, andou);
+    const item = l.catalogo && obra(l.catalogo); let r;
+    if (item) r = await baixar(item, andou); else if (/^m-/.test(l.catalogo || '')) throw new Error('Essa obra saiu do Devora+, ou falta internet para achar.');
     else {
       const x = await chamarArquivo('GET', 'authenticated/' + caminho(l.nuvem)); if (!x.ok) throw new Error('Não achei o arquivo na sua conta. Adicione de novo neste aparelho.');
       const total = +x.headers.get('content-length') || l.tamanho, partes = []; let veio = 0; try { for (const c = x.body.getReader();;) { const { done, value } = await c.read(); if (done) break; partes.push(value); veio += value.length; andou(Math.min(1, veio / total)); } } catch { throw new Error('A internet caiu no meio do caminho. Tente de novo.'); }

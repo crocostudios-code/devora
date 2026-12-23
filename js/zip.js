@@ -28,12 +28,13 @@ export async function abrirZip(blob) {
   }
   const minusculas = new Map([...itens.keys()].map(n => [n.toLowerCase(), n]));
 
-  async function ler(nome) {
+  async function ler(nome, solto) {
     const e = itens.get(nome) || itens.get(minusculas.get(nome.toLowerCase()));
     if (!e) return null;
     if (e.cripto) throw new Error('Este arquivo está protegido por senha.');
     const h = new DataView(await blob.slice(e.pos, e.pos + 30).arrayBuffer());
     const ini = e.pos + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+    if (solto && e.metodo === 0) return blob.slice(ini, ini + e.comp); // sem copiar para a memória
     const dados = await bytes(blob, ini, ini + e.comp);
     if (e.metodo === 0) return dados;
     if (e.metodo === 8) return inflateSync(dados, { out: new Uint8Array(e.tam) });
