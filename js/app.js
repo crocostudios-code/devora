@@ -5,7 +5,7 @@ import { som } from './sons.js';
 import { viradas } from './virada.js';
 import { contaAberta, contaAtual, sair as sairDaConta, entrar, novaSenha } from './conta.js';
 import { el, icone } from './dom.js';
-import { entrada, ligarApp, passou } from './porta.js';
+import { entrada, ligarApp, passou, soComConta } from './porta.js';
 import { importar, agrupar, abrir, nomeRuim, capaDe, capaDoArquivo, vestir, VERSAO_CAPA } from './formatos.js';
 import { LeitorTexto } from './leitor-texto.js';
 import { LeitorPaginas } from './leitor-paginas.js';
@@ -14,7 +14,7 @@ import { catalogo, todas, obra, capaUrl, carregarCatalogo, baixar, renovar } fro
 import { fazerCartao, figura as abreImagem } from './cartao.js';
 import { ambiente } from './ambiente.js';
 import { abrirTutorial } from './tutorial.js';
-import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, cenaDe, meusMomentos, contarLeitura, pararDeMostrar, apagarConta } from './social.js';
+import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carregarTop, pedirAmizade, aceitar, desfazer as desfazerAmizade, salvarPerfil, postar, tirarMomento, cenaDe, meusMomentos, contarLeitura, pararDeMostrar, apagarConta, pedirPara, acharPessoas, doLink } from './social.js';
 import { cortador, quadroEm, leve } from './cena.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
@@ -266,8 +266,8 @@ function telaFim(l, prox) {
 const achaTop = i => i.k.startsWith('c:') ? obra(i.k.slice(2)) : vivos().find(l => chaveObra(l) === i.k);
 const capaTop = i => { const x = achaTop(i); return x ? figura(x) : el('span', { class: 'sem', style: 'background:#24525c' }, i.t); };
 const fileiraTop = itens => correr(el('ul', { class: 'trilho numerado' }, ...itens.map((i, n) => { const x = achaTop(i); return el('li', { class: 'num', style: `--n:"${n + 1}"` }, el('button', { class: 'capa', 'aria-label': `${n + 1}º lugar: ${i.t}`, onclick: () => x ? noCatalogo(x) ? ficha(x) : opcoes(x) : avisar(i.t) }, capaTop(i)), el('h3', {}, i.t)); })));
-const secaoTop = () => el('section', { class: 'vitrine', id: 's-top' }, el('div', { class: 'cab' }, el('h2', {}, top().length > 3 || !top().length ? 'Seu top 10' : 'Seu top 3'), top().length > 0 && el('button', { class: 'mais', onclick: montarTop }, icone('lapis'), 'Mudar')),
-  top().length ? fileiraTop(top()) : el('div', { class: 'top-vazio' }, el('p', { class: 'nota' }, 'Escolha seus preferidos, do primeiro ao décimo. Seus amigos veem no seu perfil.'), el('button', { class: 'forte', onclick: montarTop }, icone('estrela'), 'Montar meu top')));
+const secaoTop = () => el('section', { class: 'vitrine', id: 's-top' }, el('div', { class: 'cab' }, el('h2', {}, top().length ? `Seu top ${top().length}` : 'Seu top'), top().length > 0 && el('button', { class: 'mais', onclick: montarTop }, icone('lapis'), 'Mudar')),
+  top().length ? fileiraTop(top()) : el('div', { class: 'top-vazio' }, el('p', { class: 'nota' }, 'Escolha seus preferidos: 3, 5 ou até 10, você que manda. Aparece para quem abrir seu perfil.'), el('button', { class: 'forte', onclick: montarTop }, icone('estrela'), 'Montar meu top')));
 function montarTop() {
   const lista = el('ol', { class: 'top-lista' }), achados = el('ul', { class: 'achados' }), campo = el('input', { class: 'campo', id: 'busca-top', placeholder: 'Procurar título', 'aria-label': 'Procurar título', autocomplete: 'off' });
   const todos = () => { const vistos = new Set(), xs = [...vivos().filter(l => !l.catalogo), ...catalogo].map(x => ({ k: chaveObra(x), t: x.titulo.slice(0, 200), x })).filter(o => o.k && !vistos.has(o.k) && vistos.add(o.k)), peso = o => (notas()[o.k]?.n || 0) * 10 + (noCatalogo(o.x) ? jaTem(o.x) ? 3 : 0 : 4); return xs.sort((a, b) => peso(b) - peso(a)); };
@@ -275,7 +275,7 @@ function montarTop() {
   const pinta = () => { const t = top(), q = plano(campo.value.trim()), dentro = new Set(t.map(i => i.k));
     lista.replaceChildren(...t.map((i, n) => el('li', {}, el('b', {}, String(n + 1)), el('span', { class: 'capa' }, capaTop(i)), el('strong', {}, i.t), el('button', { class: 'sobe', 'aria-label': 'Subir ' + i.t, disabled: n === 0 || null, onclick: () => troca(n, -1) }, icone('dir')), el('button', { class: 'desce', 'aria-label': 'Descer ' + i.t, disabled: n === t.length - 1 || null, onclick: () => troca(n, 1) }, icone('dir')), el('button', { 'aria-label': 'Tirar ' + i.t, onclick: () => muda(t => t.splice(n, 1)) }, icone('fechar')))));
     achados.replaceChildren(...(t.length >= 10 ? [el('li', { class: 'cheio' }, 'Seu top 10 está completo. Tire um para pôr outro.')] : todos().filter(o => !dentro.has(o.k) && (!q || plano(o.t + ' ' + (o.x.autor || '')).includes(q))).slice(0, 12).map(o => linhaDe(figura(o.x), o.t, notas()[o.k]?.n ? `Sua nota: ${notas()[o.k].n}` : o.x.autor || '', () => muda(t => t.push({ k: o.k, t: o.t })), el('button', { class: 'redondo', 'aria-label': 'Pôr ' + o.t + ' no top', onclick: () => muda(t => t.push({ k: o.k, t: o.t })) }, icone('mais')))))); };
-  campo.oninput = pinta; pinta(); abrirPainel('Seu top 10', lista, campo, achados); painel.classList.add('alta');
+  campo.oninput = pinta; pinta(); abrirPainel('Seu top', el('p', { class: 'nota' }, 'Ponha quantos quiser, até 10. Aparece para quem abrir seu perfil.'), lista, campo, achados); painel.classList.add('alta');
 }
 const linhaDe = (img, titulo, texto, abrirFicha, ...botoes) => el('li', {}, el('button', { class: 'alvo', onclick: abrirFicha }, el('span', { class: 'capa' }, img), el('span', {}, el('strong', {}, titulo), el('small', {}, texto))), ...botoes);
 // Explorar: sem nada escrito, sugestões pelo gosto da pessoa; escrevendo, resultados.
@@ -290,21 +290,32 @@ function explorar() {
 // Guarda a busca quando ela deu em alguma coisa: ao abrir um resultado ou apertar Enter.
 function lembrarBusca() { const b = $('busca').value.trim(); if (b.length < 2) return; diario.buscas = [b, ...(diario.buscas || []).filter(x => plano(x) !== plano(b))].slice(0, 8); guardar(); }
 $('a-busca').addEventListener('click', e => { if (e.target.closest('.achados button')) lembrarBusca(); }, true);
+// Pessoas pelo nome: espera a pessoa parar de digitar e mostra em cima dos livros.
+const achadas = { q: '', lista: [], indo: '' }; let esperaGente;
+function buscarGente(q) {
+  if (!social.ligada() || q.length < 2) { clearTimeout(esperaGente); achadas.indo = ''; return []; } if (achadas.q === q) return achadas.lista;
+  if (achadas.indo !== q) { achadas.indo = q; clearTimeout(esperaGente); esperaGente = setTimeout(async () => { let l = []; try { l = await acharPessoas(q); } catch (e) { console.warn('Busca de pessoas:', e.message); } if (achadas.indo !== q) return; Object.assign(achadas, { q, lista: l, indo: '' }); if (aba === 'busca' && !painel.open && !livro) desenhar(); }, 280); }
+  return achadas.lista.filter(p => plano(p.nome).includes(q));
+}
+const linhaPessoa = p => el('li', {}, el('button', { class: 'alvo', 'aria-label': 'Ver ' + p.nome, onclick: () => verPessoa(p) }, cara(p.nome, p.cor, p.foto), el('span', {}, el('strong', {}, p.nome), el('small', {}, { amigos: 'Amigo', pedi: 'Pedido enviado', pediu: 'Quer ser seu amigo' }[p.laco] || (p.top.length ? 'Favorito: ' + p.top[0].t : 'No Devora')))), p.top.length > 0 && el('span', { class: 'mini-top', 'aria-hidden': 'true' }, ...p.top.slice(0, 3).map(i => el('span', { class: 'capa' }, capaTop(i)))));
 function desenharBusca() {
   const q = plano($('busca').value.trim()), acha = t => q.split(/\s+/).every(p => plano(t).includes(p));
-  const tipoDe = { HQs: 'hq', Livros: 'livro' }[genero], meusTodos = q ? vivos().filter(l => acha([l.titulo, l.autor, serieDe(l)].join(' '))) : [];
+  const tipoDe = { HQs: 'hq', Livros: 'livro' }[genero], meusTodos = q && genero !== 'Pessoas' ? vivos().filter(l => acha([l.titulo, l.autor, serieDe(l)].join(' '))) : [];
+  const soGente = genero === 'Pessoas', pessoas = q && (!genero || soGente) ? buscarGente(q) : [];
   const procura = tipo => [meusTodos.filter(l => !tipo || l.tipo === tipo), catalogo.filter(c => (!genero || (tipoDe ? !tipo || c.tipo === tipo : c.generos.includes(genero))) && (!q || acha([c.titulo, c.autor, c.serie || '', ...c.generos].join(' '))) && !(q && meusTodos.some(l => l.catalogo === c.id)))];
-  let [meus, livres] = procura(tipoDe), fora = ''; if (q && tipoDe && !meus.length && !livres.length) { [meus, livres] = procura(); if (meus.length || livres.length) fora = genero === 'HQs' ? 'Não achei em HQs, mas tem em Livros:' : 'Não achei em Livros, mas tem em HQs:'; }
-  const gens = [...(catalogo.length ? ['Livros', 'HQs'] : []), ...new Set(catalogo.flatMap(c => c.generos))];
+  let [meus, livres] = procura(tipoDe), fora = ''; if (soGente) meus = livres = []; if (q && tipoDe && !meus.length && !livres.length) { [meus, livres] = procura(); if (meus.length || livres.length) fora = genero === 'HQs' ? 'Não achei em HQs, mas tem em Livros:' : 'Não achei em Livros, mas tem em HQs:'; }
+  const gens = [...(social.ligada() ? ['Pessoas'] : []), ...(catalogo.length ? ['HQs', 'Livros'] : []), ...new Set(catalogo.flatMap(c => c.generos))];
   const puro = !q && !genero && catalogo.length; $('a-busca').classList.toggle('pura', !q);
   $('a-busca').replaceChildren(
     el('div', { class: 'cab' }, el('button', { 'aria-label': 'Sair da busca', onclick: () => irPara(antesDaBusca) }, icone('volta')), el('h2', {}, q ? 'Resultados' : 'Explorar')),
     el('div', { class: 'generos', role: 'group', 'aria-label': 'Gênero' }, ...gens.map(g => el('button', { 'aria-pressed': String(genero === g), onclick: () => { genero = genero === g ? '' : g; desenhar(); } }, g))),
     ...(puro ? explorar() : [fora && el('p', { class: 'nota' }, fora) || '',
+    ...(pessoas.length ? [el('h3', {}, 'Pessoas'), el('ul', { class: 'achados gente' }, ...pessoas.map(linhaPessoa))] : []),
     ...(meus.length ? [el('h3', {}, 'No seu aparelho'), el('ul', { class: 'achados' }, ...meus.map(l => linhaDe(imagemCapa(l), l.titulo, [l.autor, andou(l)].filter(Boolean).join(', '), () => lerLivro(l), icones(l), el('button', { onclick: () => lerLivro(l) }, 'Ler'))))] : []),
     ...(livres.length ? [el('h3', {}, 'No Devora'), el('ul', { class: 'achados' }, ...livres.map(c => linhaDe(imagemCatalogo(c), c.titulo, `${c.autor}, ${quanto(c)}`, () => ficha(c),
       icones(c), botaoLer(c, () => aba === 'busca' && !painel.open, true))))] : []),
-    ...(!meus.length && !livres.length ? [el('div', { class: 'nada' }, icone('lupa'), el('p', {}, q ? 'Não tenho esse por aqui. Se você tem o arquivo, eu abro.' : 'O catálogo não carregou. Confira a internet.'), el('button', { onclick: painelAdicionar }, 'Adicionar arquivo'))] : [])]));
+    ...(soGente && !pessoas.length ? [el('div', { class: 'nada' }, icone('gente'), el('p', {}, q.length < 2 ? 'Escreva o nome de alguém. Quem ainda não está aqui, você chama com seu link.' : achadas.q !== q ? 'Procurando…' : 'Não achei ninguém com esse nome. Que tal chamar com seu link?'), el('button', { onclick: convidar }, icone('envia'), 'Mandar meu link'))] : []),
+    ...(!soGente && !pessoas.length && !meus.length && !livres.length ? [el('div', { class: 'nada' }, icone('lupa'), el('p', {}, q ? 'Não tenho esse por aqui. Se você tem o arquivo, eu abro.' : 'O catálogo não carregou. Confira a internet.'), el('button', { onclick: painelAdicionar }, 'Adicionar arquivo'))] : [])]));
 }
 $('limpa-busca').onclick = e => { e.preventDefault(); $('busca').value = ''; $('busca').focus(); if (aba === 'busca') desenhar(); };
 $('busca').addEventListener('focus', () => { if (aba !== 'busca') irPara('busca'); });
@@ -543,7 +554,7 @@ async function comoSeChama() {
   if (!contaAtual() || diario.nomeado === contaAtual().email || Date.now() - (diario.pediuNome || 0) < 7 * 864e5) return; await sincronizar();
   if (!contaAtual() || diario.nomeado === contaAtual().email || livro || document.querySelector('dialog[open]')) return; diario.pediuNome = Date.now(); guardar();
   const n = el('input', { class: 'campo', id: 'nome-real', maxlength: 24, placeholder: 'Seu primeiro nome', 'aria-label': 'Seu primeiro nome', autocomplete: 'given-name', autocapitalize: 'words', enterkeyhint: 'done' }), erro = el('p', { class: 'erro', role: 'alert' });
-  abrirPainel('Como você se chama?', el('p', { class: 'nota' }, 'É assim que o Devora fala com você e que seus amigos te veem.'), el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const v = n.value.trim(); if (!v) { erro.textContent = 'Falta o nome.'; return n.focus(); } diario.nome = v; diario.nomeado = contaAtual().email; guardar(); salvarPerfil(); sincronizar(); painel.close(); desenhar(); } }, n, erro, el('button', { class: 'forte' }, 'Pronto'))); n.focus();
+  abrirPainel('Como você se chama?', el('p', { class: 'nota' }, 'É assim que o Devora fala com você e que as outras pessoas te acham.'), el('form', { class: 'pilha-form', onsubmit: e => { e.preventDefault(); const v = n.value.trim(); if (!v) { erro.textContent = 'Falta o nome.'; return n.focus(); } diario.nome = v; diario.nomeado = contaAtual().email; guardar(); salvarPerfil(); sincronizar(); painel.close(); desenhar(); } }, n, erro, el('button', { class: 'forte' }, 'Pronto'))); n.focus();
 }
 const abrirPainelMais = () => painelMais({ el, icone, abrirPainel, avisar, escolha, cara, limpar: limparTitulo, mudou: async () => { await atualizarMais(); desenhar(); } });
 // O que é o Devora+ e como pedir acesso. Quem já tem vê até quando.
@@ -564,8 +575,8 @@ function trocarSenha() {
   abrirPainel('Trocar a senha', el('p', { class: 'nota' }, 'Ela vale em todos os apps da Crocô Studios.'), el('form', { class: 'pilha-form', onsubmit: async e => { e.preventDefault(); if (n.value.length < 8) { erro.textContent = 'A senha nova precisa de 8 letras ou números, no mínimo.'; return n.focus(); }
     erro.textContent = ''; b.disabled = true; try { await entrar(contaAtual().email, a.value); await novaSenha(n.value); painel.close(); avisar('Senha trocada.'); } catch (x) { erro.textContent = x.message; } b.disabled = false; } }, a, n, erro, b)); a.focus();
 }
-const perguntarApagar = () => abrirPainel('Apagar seu perfil do Devora?', el('p', {}, 'Seu perfil, amigos, momentos e os livros guardados na conta somem e não voltam. Os livros baixados neste aparelho e a sua conta Crocô Studios ficam como estão.'), el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => { try { await apagarTudo(); await apagarConta();  await sairDaConta(); await atualizarSocial(); painel.close(); desenhar(); avisar('Perfil do Devora apagado.'); } catch (e) { retomar(); avisar(e.message); } } }, 'Apagar de vez'), el('button', { onclick: () => painel.close() }, 'Deixa como está')));
-function medida() { const n = el('p', { class: 'nota', id: 'espaco' }, 'Vendo o espaço usado…'), mb = b => (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); espaco().then(e => { n.textContent = `Seus arquivos usam ${mb(e.usado)} de ${mb(e.limite)} MB. O que já vem no Devora não conta.` + (temMais() || !mais.linhas.some(l => l.plano === 'plus') ? '' : ` No Devora+ são ${mb(mais.limites.mais)} MB.`); }, () => { n.hidden = true; }); return n; }
+const perguntarApagar = () => abrirPainel('Apagar seu perfil do Devora?', el('p', {}, 'Seu perfil, amigos, momentos e os livros guardados na conta somem e não voltam. Os livros baixados neste aparelho e a sua conta Crocô Studios ficam como estão.'), el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => { try { await apagarTudo(); await apagarConta();  await sairDaConta(); await atualizarSocial(); painel.close(); desenhar(); if (soComConta) entrada('inicio'); else avisar('Perfil do Devora apagado.'); } catch (e) { retomar(); avisar(e.message); } } }, 'Apagar de vez'), el('button', { onclick: () => painel.close() }, 'Deixa como está')));
+function medida() { const n = el('p', { class: 'nota', id: 'espaco' }, 'Vendo o espaço usado…'), mb = b => (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); espaco().then(e => { n.textContent = `Seus arquivos usam ${mb(e.usado)} de ${mb(e.limite)} MB. O que já vem no Devora não conta, e o que passar disso continua abrindo neste aparelho.` + (temMais() || !catalogo.some(c => c.plus) ? '' : ` No Devora+ são ${mb(mais.limites.mais)} MB.`); }, () => { n.hidden = true; }); return n; }
 // Tira vários de uma vez: daqui, da conta e dos outros aparelhos.
 function limpeza() {
   const itens = [...vivos()].sort((a, b) => (b.tamanho || 0) - (a.tamanho || 0)), sai = new Set(), vai = el('button', { class: 'perigo', disabled: true }), conta = () => { vai.disabled = !sai.size; vai.textContent = sai.size ? `Tirar ${sai.size}` : 'Escolha o que sai'; todos.textContent = sai.size === itens.length ? 'Desmarcar todos' : 'Marcar todos'; };
@@ -577,12 +588,12 @@ function limpeza() {
 }
 const verConta = () => abrirPainel('Sua conta', el('div', { class: 'dado' }, el('small', {}, 'Conta Crocô Studios'), el('b', {}, quemEntrou(contaAtual()))),
   el('div', { class: 'linhas-perfil' }, linhaPerfil('cadeado', 'Trocar a senha', trocarSenha)),
-  el('div', { class: 'cartao-cfg' }, chave('', '', 'Mostrar aos amigos o que estou lendo', 'Só amigos aceitos veem o título e quanto falta', diario.mostraLeitura, v => { diario.mostraLeitura = v; guardar(); salvarPerfil(); if (!v) pararDeMostrar(); })),
+  el('div', { class: 'cartao-cfg' }, chave('', '', 'Mostrar aos amigos o que estou lendo', 'Só amigos aceitos veem o título e quanto falta', diario.mostraLeitura, v => { diario.mostraLeitura = v; guardar(); salvarPerfil(); if (!v) pararDeMostrar(); }), chave('', '', 'Aparecer na busca', 'Quem tem conta te acha pelo nome e vê sua foto e seu top', diario.naBusca !== false, v => { diario.naBusca = v; guardar(); salvarPerfil(); })),
   el('div', { class: 'cartao-cfg' }, chave('', '', 'Guardar meus livros na conta', 'O que você adiciona, onde parou, marcas e estantes aparecem nos seus outros aparelhos', prefs.nuvem !== false, v => { mudarPref('nuvem', v); if (v) sincronizar(); })), medida(),
   el('p', { class: 'nota' }, 'Só você vê os seus arquivos. Do catálogo, contamos quais obras são lidas para montar o Top 10, sem mostrar quem leu.'),
   livros.length > 0 && el('button', { onclick: limpeza }, icone('estante'), 'Tirar vários livros'),
   el('button', { class: 'perigo', onclick: perguntarApagar }, 'Apagar perfil do Devora'));
-const perguntarSair = () => abrirPainel('Sair da conta?', el('p', {}, 'Os livros baixados continuam neste aparelho. Para voltar, é só entrar de novo.'), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: async () => { painel.close(); await sairDaConta(); await atualizarSocial(); await maisDaConta(); desenhar(); avisar('Você saiu da conta. Seus livros continuam aqui.'); } }, 'Sair'), el('button', { onclick: () => painel.close() }, 'Ficar')));
+const perguntarSair = () => abrirPainel('Sair da conta?', el('p', {}, 'Os livros baixados continuam neste aparelho. Para voltar, é só entrar de novo.'), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: async () => { painel.close(); await sairDaConta(); await atualizarSocial(); await maisDaConta(); desenhar(); if (soComConta) entrada('entrar'); else avisar('Você saiu da conta. Seus livros continuam aqui.'); } }, 'Sair'), el('button', { onclick: () => painel.close() }, 'Ficar')));
 function cartaoPerfil() {
   const c = contaAtual(), foto = el('button', { class: 'foto', 'aria-label': 'Editar perfil: foto e nome', onclick: editarPerfil }); pintarFotos(foto);
   return el('section', { id: 's-conta', class: 'cartao-perfil' }, el('button', { id: 'editar-perfil', 'aria-label': 'Editar perfil', onclick: editarPerfil }, icone('lapis')), foto, el('h2', {}, diario.nome || 'Seu perfil'),
@@ -600,7 +611,7 @@ function desenharPerfil() {
   $('a-perfil').replaceChildren(cartaoPerfil(),
     el('section', { class: 'tracos' }, ...[[tempo(r.s), 'lendo'], [r.p, 'páginas'], [vivos().filter(l => l.progresso >= 1).length, 'terminados'], [r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos']].map(([n, t]) => el('div', {}, el('b', {}, String(n)), t))),
     secaoTop(), secaoLendo(), ...fileiraPerfil(curtidos, 'Você curtiu'), ...fileiraPerfil(depois, 'Ler depois'),
-    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', mais.dono ? linhaPerfil('foguete', 'Painel do Devora', abrirPainelMais) : mais.linhas.some(l => l.plano === 'plus') ? linhaPerfil('estrela', 'Devora+', verMais) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
+    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', mais.dono ? linhaPerfil('foguete', 'Painel do Devora', abrirPainelMais) : catalogo.some(c => c.plus) ? linhaPerfil('estrela', 'Devora+', verMais) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
 }
 /* Conta por e-mail: código de 6 números, sem senha para esquecer. */
 
@@ -609,21 +620,38 @@ function desenharPerfil() {
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function meuCodigo() { if (!diario.codigo) { diario.codigo = [...crypto.getRandomValues(new Uint8Array(8))].map(n => LETRAS[n % 32]).join(''); guardar(); } return diario.codigo.replace(/(.{4})/, '$1-'); }
 const amigos = () => (diario.amigos ||= []);
-const convite = () => `${diario.nome ? 'Sou ' + diario.nome + '. ' : ''}Me adiciona no Devora! Meu código: ${meuCodigo()}`;
+const convite = () => `${diario.nome ? 'Sou ' + diario.nome + '. ' : ''}Me adiciona no Devora! ${meuLink()}`;
+const meuLink = () => `${location.origin}${location.pathname.replace(/index\.html$/, '')}?amigo=${meuCodigo().replace('-', '')}`;
 async function convidar() {
   try { if (navigator.share) return await navigator.share({ text: convite() }); } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(convite()); avisar('Convite copiado. É só colar na conversa.'); } catch { avisar('Seu código é ' + meuCodigo(), null, null, 9000); }
+  try { await navigator.clipboard.writeText(convite()); avisar('Link copiado. É só colar na conversa.'); } catch { avisar('Seu código é ' + meuCodigo(), null, null, 9000); }
 }
 function adicionarAmigo() {
-  const cod = el('input', { class: 'campo', id: 'codigo-amigo', placeholder: 'Código ou convite inteiro', 'aria-label': 'Código do amigo', autocomplete: 'off', autocapitalize: 'characters' }), nome = el('input', { class: 'campo', id: 'nome-amigo', maxlength: 24, placeholder: 'Nome do amigo', 'aria-label': 'Nome do amigo', autocomplete: 'off' }), erro = el('p', { class: 'nota', role: 'alert' });
-  const ler = () => { const m = cod.value.toUpperCase().match(/(?:^|[^A-Z0-9])([A-HJ-NP-Z2-9]{4})[-\s]?([A-HJ-NP-Z2-9]{4})\s*$/); return m && m[1] + m[2]; };
+  const cod = el('input', { class: 'campo', id: 'codigo-amigo', placeholder: 'Link ou código do amigo', 'aria-label': 'Código do amigo', autocomplete: 'off', autocapitalize: 'characters' }), nome = el('input', { class: 'campo', id: 'nome-amigo', maxlength: 24, placeholder: 'Nome do amigo', 'aria-label': 'Nome do amigo', autocomplete: 'off' }), erro = el('p', { class: 'nota', role: 'alert' });
+  const ler = () => { const k = cod.value.match(/[?&]amigo=([A-HJ-NP-Z2-9]{8})/i); if (k) return k[1].toUpperCase(); const m = cod.value.toUpperCase().match(/(?:^|[^A-Z0-9])([A-HJ-NP-Z2-9]{4})[-\s]?([A-HJ-NP-Z2-9]{4})\s*$/); return m && m[1] + m[2]; };
   cod.oninput = () => { const m = cod.value.match(/Sou (.{1,24}?)\. Me adiciona/); if (m && !nome.value) nome.value = m[1]; };
   const f = el('form', { class: 'acoes', onsubmit: async e => { e.preventDefault(); const c = ler(), n = nome.value.trim(), ligada = social.ligada();
     const problema = !c ? 'Esse código não está completo. Ele tem 8 letras e números, como K7F2-9QXB.' : c === diario.codigo ? 'Esse é o seu próprio código.' : (ligada ? social.amigos : amigos()).some(a => a.codigo === c) ? 'Essa pessoa já está nos seus amigos.' : !n && !ligada ? 'Falta o nome do amigo.' : '';
     if (problema) return void (erro.textContent = problema);
     if (ligada) { try { const r = await pedirAmizade(c); if (r === 'nao_achei') return void (erro.textContent = 'Não achei ninguém com esse código. Confira com seu amigo.'); await atualizarSocial(); painel.close(); desenhar(); return avisar(r === 'amigos' ? 'Pronto, vocês são amigos!' : 'Pedido enviado. Quando a pessoa aceitar, ela aparece aqui.'); } catch (x) { return void (erro.textContent = x.message); } }
     amigos().push({ codigo: c, nome: n, cor: LETRAS.indexOf(c[0]) % tons.length }); guardar(); painel.close(); desenhar(); avisar(`${n} está nos seus amigos.`); } }, cod, !social.ligada() && nome, erro, el('button', { class: 'forte' }, 'Adicionar'));
-  abrirPainel('Adicionar amigo', f, bloco('Seu código', el('p', { class: 'codigo' }, meuCodigo()), el('button', { onclick: convidar }, 'Enviar convite'))); cod.focus();
+  abrirPainel('Adicionar amigo', el('p', {}, 'Mande seu link. Quem abrir vê seu perfil e já pode te adicionar.'), el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: convidar }, icone('envia'), 'Mandar meu link')), social.ligada() && el('div', { class: 'linhas-perfil' }, el('button', { onclick: () => { painel.close(); genero = 'Pessoas'; irPara('busca'); $('busca').focus(); } }, icone('lupa'), el('span', {}, 'Procurar pelo nome'), icone('dir'))), bloco('Recebeu um link ou código?', f), el('p', { class: 'nota' }, 'Seu código é ' + meuCodigo() + '.'));
+}
+// O perfil de alguém, vindo da busca ou de um link.
+function verPessoa(p) {
+  const alvo = el('div', { class: 'acoes' }), faz = (fn, frase, laco) => async e => { e.currentTarget.disabled = true; try { const r = await fn(); if (r === 'nao_achei') throw new Error('Essa pessoa não está recebendo pedidos.'); p.laco = r === 'amigos' ? 'amigos' : laco; await atualizarSocial(); achadas.q = ''; avisar(r === 'amigos' ? 'Pronto, vocês são amigos!' : frase); if (alvo.isConnected) pinta(); if (['gente', 'busca'].includes(aba)) desenhar(); } catch (x) { avisar(x.message); if (alvo.isConnected) pinta(); } };
+  const pinta = () => alvo.replaceChildren(...(p.laco === 'amigos' ? [el('p', { class: 'nota' }, 'Vocês são amigos.'), el('button', { class: 'perigo', onclick: faz(() => desfazerAmizade(p.id), `${p.nome} saiu dos seus amigos.`, '') }, 'Tirar dos amigos')]
+    : p.laco === 'pedi' ? [el('button', { onclick: faz(() => desfazerAmizade(p.id), 'Pedido cancelado.', '') }, 'Cancelar pedido')]
+    : p.laco === 'pediu' ? [el('button', { class: 'forte', onclick: faz(() => aceitar(p.id), 'Pronto, vocês são amigos!', 'amigos') }, 'Aceitar pedido')]
+    : [el('button', { class: 'forte', onclick: faz(() => p.cod ? pedirAmizade(p.cod) : pedirPara(p.id), 'Pedido enviado.', 'pedi') }, icone('mais'), 'Adicionar')]));
+  pinta(); abrirPainel(p.nome, el('div', { class: 'pessoa' }, cara(p.nome, p.cor, p.foto), el('h3', {}, p.nome), alvo),
+    p.top.length ? el('section', {}, el('h3', {}, p.top.length > 1 ? `Top ${p.top.length}` : 'Favorito'), fileiraTop(p.top)) : el('p', { class: 'nota' }, `${p.nome} ainda não montou o top.`));
+}
+// Chegou por um link de amigo: o código espera a pessoa entrar na conta, mesmo que ela saia para confirmar o e-mail.
+{ const c = new URLSearchParams(location.search).get('amigo'); if (c) { if (/^[A-HJ-NP-Z2-9]{8}$/i.test(c)) try { localStorage.setItem('croco-link', c.toUpperCase()); } catch {} history.replaceState(history.state, '', location.pathname + location.hash); } }
+async function abrirLink() {
+  const c = localStorage.getItem('croco-link'); if (!c || !social.ligada() || livro || document.querySelector('dialog[open]')) return;
+  try { const p = c === diario.codigo ? null : await doLink(c); localStorage.removeItem('croco-link'); if (c === diario.codigo) return avisar('Esse link é o seu. Mande para um amigo.'); if (!p) return avisar('Esse link não vale mais.'); if (!livro && !document.querySelector('dialog[open]')) verPessoa({ ...p, cod: c }); } catch (e) { console.warn('Link de amigo: tento depois.', e.message); }
 }
 let buscouGente = 0;
 const amigoLocal = a => abrirPainel(a.nome, el('div', { class: 'ficha' }, cara(a.nome, a.cor, a.foto), el('div', {}, el('p', { class: 'codigo' }, a.codigo.replace(/(.{4})/, '$1-')), el('p', { class: 'nota' }, social.ligada() ? 'Quando ' + a.nome + ' postar um momento, ele aparece aqui.' : 'O que ' + a.nome + ' está lendo aparece aqui quando a comunidade ligar.'))),
@@ -793,7 +821,7 @@ const letras = [['literata', 'De livro', 'font-family:Literata'], ['atkinson', '
 const espacos = [[1.4, 'Pouco'], [1.6, 'Médio'], [1.9, 'Muito']];
 const simNao = (v, fn) => escolha([[true, 'Sim'], [false, 'Não']], v, fn);
 
-const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'O espaço da sua conta acabou, então este arquivo fica só neste aparelho.' };
+const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'Não coube no espaço da conta, então este arquivo fica só neste aparelho. Aqui ele abre normal.' };
 // Só o que a pessoa trouxe muda de capa e de nome. O que é do catálogo fica como está.
 function editarCapa(l) {
   const cx = el('div', { class: 'troca-capa' }), arq = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Imagem da capa' });
@@ -1245,7 +1273,7 @@ desenhar(); rolou();
 // O servidor vem depois: o app abre igual sem internet.
 const maisDaConta = () => atualizarMais().catch(e => (console.warn('Devora+: tento depois.', e.message), false));
 if (contaAberta()) { const refaz = mudou => { if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } }; maisDaConta().then(refaz); document.addEventListener('visibilitychange', () => { if (!document.hidden) maisDaConta().then(refaz); });
-  carregarTop().then(() => { if (aba === 'inicio' && !livro && rolo.scrollTop < 40) desenhar(); }, () => {}); iniciarSocial(meuCodigo).then(trazerNotas).then(() => { if (['gente', 'perfil'].includes(aba) && !painel.open) desenhar(); }, () => {}); }
+  carregarTop().then(() => { if (aba === 'inicio' && !livro && rolo.scrollTop < 40) desenhar(); }, () => {}); iniciarSocial(meuCodigo).then(trazerNotas).then(() => { abrirLink(); if (['gente', 'perfil'].includes(aba) && !painel.open) desenhar(); }, () => {}); }
 if (db.soMemoria) $('onde').textContent = 'Nesta prévia os livros não ficam guardados: eles somem ao fechar a página.';
 await compartilhados();
 const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && !painel.open) tutorial(); };
@@ -1253,7 +1281,8 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && 
 abertura.pronto();
 if (abertura.inicial) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
-ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).then(trazerNotas).catch(e => console.error(e)); await maisDaConta(); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); comoSeChama(); }, 400); });
+ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).then(trazerNotas).catch(e => console.error(e)); await maisDaConta(); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); await comoSeChama(); abrirLink(); }, 400); });
+painel.addEventListener('close', () => setTimeout(abrirLink, 300));
 passou.then(async () => { if (abertura.inicial) await personalizar(); ensinar(); setTimeout(comoSeChama, 1500); }); passou.then(() => setTimeout(melhorarCapas, 3000));
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});

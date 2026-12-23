@@ -110,6 +110,15 @@ export async function importar(grupo) {
   return { livro, arquivo: { arq } };
 }
 
+// Refaz as páginas de uma HQ em até 1600 px de largura: cabem mais obras no servidor e baixa mais rápido. Só fica se valer a pena.
+export async function aliviar(livro, arquivo, andou = () => {}) {
+  const antes = arquivo.paginas ? arquivo.paginas.reduce((s, p) => s + p.size, 0) : arquivo.arq.size, f = await abrir({ ...livro, temTexto: false }, arquivo); if (!f.paginas) return arquivo; const sai = [], c = document.createElement('canvas'), x = c.getContext('2d');
+  try { for (let i = 0; i < f.paginas.total; i++) {
+    const p = await f.paginas.pagina(i, 1600), w = Math.min(p.w > p.h * 1.15 ? 2800 : 1600, p.w); c.width = w; c.height = Math.round(p.h * w / p.w); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(p.el, 0, 0, c.width, c.height); p.fechar?.();
+    const b = q => new Promise(r => c.toBlob(r, q, q === 'image/webp' ? .8 : .82)); let y = await b('image/webp'); if (y?.type !== 'image/webp') y = await b('image/jpeg'); if (!y) return arquivo; sai.push(y); andou((i + 1) / f.paginas.total);
+  } } finally { f.paginas.fechar?.(); c.width = 0; }
+  return sai.length && sai.reduce((s, p) => s + p.size, 0) < antes * .85 ? { paginas: sai } : arquivo;
+}
 // Refaz a capa a partir do arquivo guardado.
 export async function capaDoArquivo(livro, arquivo) {
   if (livro.formato === 'epub') { const e = await abrirEpub(arquivo.arq); try { const c = await capaEpub(e); if (c.capa || !livro.imagens) return c; } finally { e.fechar(); } }

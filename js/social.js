@@ -13,8 +13,8 @@ export async function carregarTop() { if (contaAberta()) social.top = (await rpc
 // Primeira entrada cria o perfil; em outro aparelho, traz o nome, a cor e o código que a pessoa já tinha.
 export async function iniciar(meuCodigo) {
   if (!social.ligada()) return; const id = contaAtual().id; if (diario.dono && diario.dono !== id) { if (diario.nomeado !== contaAtual().email) diario.nome = diario.nomeado = ''; Object.assign(diario, { codigo: '', amigos: [], foto: '', estantes: [], curtidos: [], depois: [], gosta: null, jaLeu: {}, naoQuero: [], viu: {}, cansa: {}, notas: {}, top: [], topVai: 0 }); delete diario.nuvem; } // outra pessoa entrou neste aparelho
-  const [p] = await api('devora_perfis?select=nome,cor,codigo,mostra_leitura&id=eq.' + id);
-  if (p) { diario.codigo = p.codigo; if (p.nome && !(diario.nomeado === contaAtual().email && diario.dono !== id && diario.nome)) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; }
+  const [p] = await api('devora_perfis?select=nome,cor,codigo,mostra_leitura,na_busca&id=eq.' + id);
+  if (p) { diario.codigo = p.codigo; if (p.nome && !(diario.nomeado === contaAtual().email && diario.dono !== id && diario.nome)) { diario.nome = p.nome; diario.cor = p.cor; } diario.mostraLeitura = p.mostra_leitura; diario.naBusca = p.na_busca; }
   else { if (!diario.nome) { const [c] = await api('profiles?select=display_name,username&id=eq.' + id).catch(() => []); diario.nome = (c?.display_name || c?.username || '').slice(0, 24); } // o nome do Crocord já vem pronto
     await api('devora_perfis', { metodo: 'POST', corpo: { id, nome: diario.nome, cor: diario.cor, codigo: meuCodigo().replace('-', ''), mostra_leitura: !!diario.mostraLeitura } }); }
   if (diario.dono !== id) { diario.dono = id; diario.momentos = []; } guardar();
@@ -35,9 +35,19 @@ export async function atualizar() {
   diario.momentos = todos.filter(m => m.pessoa === eu); guardar();
 }
 export const pedirAmizade = cod => rpc('pedir_amizade', { cod });
+export const pedirPara = id => rpc('pedir_para', { quem: id });
+// Pessoas: a busca traz nome, top e o laço; as fotos vêm depois e ficam guardadas até fechar o app.
+const caras = new Map();
+export async function comFotos(ps) {
+  const faltam = ps.map(p => p.id).filter(i => !caras.has(i)); if (faltam.length) { const fs = await rpc('fotos_de', { ids: faltam }).catch(() => null); if (fs) { faltam.forEach(i => caras.set(i, '')); fs.forEach(f => caras.set(f.id, fotoBoa(f.foto))); } }
+  return ps.map(p => ({ ...p, nome: p.nome || 'Sem nome', foto: caras.get(p.id) || '', top: limpo(p.itens) }));
+}
+const limpo = t => (Array.isArray(t) ? t : []).filter(i => typeof i?.k === 'string' && typeof i?.t === 'string' && i.t).slice(0, 10).map(i => ({ k: i.k, t: i.t.slice(0, 200) }));
+export const acharPessoas = async busca => comFotos(await rpc('achar_pessoas', { busca }));
+export const doLink = async cod => (await comFotos(await rpc('do_link', { cod })))[0] || null;
 export const aceitar = async id => { await rpc('aceitar_amizade', { quem: id }); await atualizar(); };
 export const desfazer = async id => { const eu = contaAtual().id; await api(`devora_amizades?or=(and(de.eq.${eu},para.eq.${id}),and(de.eq.${id},para.eq.${eu}))`, { metodo: 'DELETE' }); await atualizar(); };
-let espera; export function salvarPerfil() { if (!social.ligada()) return; clearTimeout(espera); espera = setTimeout(() => social.ligada() && api('devora_perfis?id=eq.' + contaAtual().id, { metodo: 'PATCH', corpo: { nome: diario.nome, cor: diario.cor, mostra_leitura: !!diario.mostraLeitura } }).catch(() => {}), 800); }
+let espera; export function salvarPerfil() { if (!social.ligada()) return; clearTimeout(espera); espera = setTimeout(() => social.ligada() && api('devora_perfis?id=eq.' + contaAtual().id, { metodo: 'PATCH', corpo: { nome: diario.nome, cor: diario.cor, mostra_leitura: !!diario.mostraLeitura, na_busca: diario.naBusca !== false } }).catch(() => {}), 800); }
 export async function postar(m) {
   if (social.ligada()) { await api('devora_momentos', { metodo: 'POST', corpo: m }); return atualizar(); }
   // Sem conta fica tudo no aparelho, que tem pouco espaço: guarda as seis cenas mais novas.

@@ -2,6 +2,7 @@
 import { api, chamarArquivo, enviarArquivo, contaAberta, contaAtual, SERVIDOR } from './conta.js';
 import { porMais } from './catalogo.js';
 import { embrulhar } from './pacote.js';
+export const PLUS = !!SERVIDOR.plus; // desligado: o Devora+ não aparece e tudo é de quem tem conta
 const GUARDA = 'croco-mais', PARTE = 8 * 1048576, rpc = (n, corpo = {}) => api('rpc/devora_' + n, { metodo: 'POST', corpo });
 export const DIREITOS = [['meu', 'É meu ou da Crocô Studios'], ['autorizado', 'O autor me autorizou'], ['livre', 'Licença livre (Creative Commons)'], ['publico', 'Domínio público']];
 const frase = { meu: 'Exclusivo da Crocô Studios.', autorizado: 'Publicado com autorização do autor.', livre: 'Obra com licença livre.', publico: 'Obra em domínio público.' };
@@ -9,7 +10,7 @@ export const mais = { dono: false, tem: false, ate: 0, quem: '', linhas: [], lim
 export const temMais = () => mais.dono || !!contaAtual() && mais.quem === contaAtual().id && mais.tem && (!mais.ate || mais.ate > Date.now());
 export const trancada = c => !!c?.plus && !temMais();
 export const ehMais = id => /^m-/.test(id || '');
-const noCatalogo = l => ({ id: l.id, titulo: l.titulo, autor: l.autor || (l.direito === 'meu' ? 'Crocô Studios' : 'Autor não informado'), ano: l.ano || '', serie: l.serie || undefined, tipo: l.tipo, formato: l.formato, generos: l.generos || [], temas: [], sobre: l.sinopse, sinopse: l.sinopse, total: l.total, bytes: +l.bytes, partes: l.partes, enviada: true, plus: l.plano === 'plus', capaReal: true, licenca: l.direito,
+const noCatalogo = l => ({ id: l.id, titulo: l.titulo, autor: l.autor || (l.direito === 'meu' ? 'Crocô Studios' : 'Autor não informado'), ano: l.ano || '', serie: l.serie || undefined, tipo: l.tipo, formato: l.formato, generos: l.generos || [], temas: [], sobre: l.sinopse, sinopse: l.sinopse, total: l.total, bytes: +l.bytes, partes: l.partes, enviada: true, plus: PLUS && l.plano === 'plus', capaReal: true, licenca: l.direito,
   capa: l.capa ? mais.capaDe(l) : 'icones/devora-p.svg', credito: [l.credito, frase[l.direito]].filter(Boolean).join(' ') });
 const guarda = () => { try { localStorage.setItem(GUARDA, JSON.stringify(mais)); } catch {} };
 // Ao abrir, vale o que já se sabia; o servidor confirma em seguida.

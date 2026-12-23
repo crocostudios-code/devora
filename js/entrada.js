@@ -7,6 +7,7 @@ const nossas = 'dom-casmurro bras-cubas o-alienista o-cortico da-terra-a-lua min
 const capas = (() => { try { const m = JSON.parse(localStorage.getItem('croco-mais') || '{}').linhas?.filter(l => l.capa).map(l => SERVIDOR.url.replace(/\/$/, '') + '/storage/v1/object/public/devora-vitrine/' + l.capa) || []; return m.length >= 6 ? m.slice(0, 24) : [...m, ...nossas]; } catch { return nossas; } })();
 if (contaAberta() && !contaAtual()) for (const src of capas) new Image().src = src;
 export function abrirEntrada({ el, icone, tela = 'inicio', aoEntrar, aoFim }) {
+  const fixa = !SERVIDOR.previa && !SERVIDOR.semConta && !contaAtual(); // para usar o app, precisa de conta
   const d = el('dialog', { id: 'entrada', 'aria-label': 'Entrada do Devora' }), palco = el('div', { class: 'en-palco' }); let email = '', entrou = false;
   // Parede de capas: três ou mais colunas que sobem e descem devagar.
   const n = innerWidth < 700 ? 4 : 8, parede = el('div', { class: 'en-parede', 'aria-hidden': 'true' }, ...Array.from({ length: n }, (_, k) => { const col = Array.from({ length: 5 }, (_, i) => capas[(k * 5 + i * 7) % capas.length]); return el('div', {}, ...[...col, ...col].map(src => el('img', { src, alt: '', decoding: 'async' }))); }));
@@ -45,6 +46,7 @@ export function abrirEntrada({ el, icone, tela = 'inicio', aoEntrar, aoFim }) {
   };
   const antes = { esqueci: 'entrar', mandou: 'esqueci', venceu: 'inicio', entrar: 'inicio', criar: 'inicio', crocord: 'entrar', senha: 'criar', confirma: 'inicio' }, volta = el('button', { class: 'en-volta', 'aria-label': 'Voltar', onclick: () => ir(antes[onde]) }, icone('esq')); let onde;
   function ir(t) { onde = t; d.dataset.tela = t; volta.hidden = !antes[t]; palco.replaceChildren(telas[t]()); d.scrollTop = 0; const v = palco.querySelector('.en-form input:not(.oculto):placeholder-shown'); t !== 'inicio' && v ? v.focus() : palco.querySelector('h1').focus({ preventScroll: true }); }
-  d.append(parede, el('header', { class: 'en-topo' }, volta, marca(), el('button', { class: 'en-pular', onclick: () => d.close() }, 'Agora não')), palco);
+  d.append(parede, el('header', { class: 'en-topo' }, volta, marca(), !fixa && el('button', { class: 'en-pular', onclick: () => d.close() }, 'Agora não')), palco);
+  if (fixa) { d.addEventListener('cancel', e => e.preventDefault()); d.addEventListener('keydown', e => { if (e.key === 'Escape') e.preventDefault(); }); }
   d.addEventListener('close', () => { d.remove(); aoFim?.(entrou); }); document.body.append(d); ir(tela); d.showModal(); if (tela === 'inicio') palco.querySelector('h1').focus({ preventScroll: true }); else palco.querySelector('input:not(.oculto)')?.focus(); return d;
 }

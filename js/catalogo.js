@@ -32,7 +32,7 @@ async function baixarMais(item, andou) {
     const r = await chamarArquivo('GET', `authenticated/devora-mais/${item.id}/${i}`); if (!r.ok) throw new Error((item.plus ? 'Essa obra é do Devora+ e a sua conta não tem acesso agora.' : 'Entre na sua conta para baixar essa obra.'));
     try { for (const c = r.body.getReader();;) { const { done, value } = await c.read(); if (done) break; partes.push(value); andou(value.length); } } catch { throw new Error('A internet caiu no meio do caminho. Tente de novo.'); }
   }
-  const b = new Blob(partes), ps = await desembrulhar(b), r = await importar(ps || [new File([b], 'livro.' + item.formato)]); let capa = null; try { const c = await fetch(item.capa); if (c.ok && !/svg/.test(item.capa)) capa = await c.blob(); } catch {}
+  const b = new Blob(partes), ps = await desembrulhar(b), r = await importar(ps?.map((p, i) => new File([p], String(i + 1).padStart(4, '0') + '.' + (p.type.split('/')[1] || 'jpg'), { type: p.type })) || [new File([b], 'livro.' + item.formato)]); let capa = null; try { const c = await fetch(item.capa); if (c.ok && !/svg/.test(item.capa)) capa = await c.blob(); } catch {}
   Object.assign(r.livro, { titulo: item.titulo, autor: item.autor, tipo: item.tipo, catalogo: item.id, textoV: 1 }); if (capa) r.livro.capa = capa; if (item.serie) r.livro.serie = item.serie; return r;
 }
 export async function baixar(item, andamento = () => {}) {
