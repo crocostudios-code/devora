@@ -194,7 +194,8 @@ function ficha(c) {
 const cartaoCatalogo = (c, n) => { const l = jaTem(c); return el('li', n > 0 ? { class: 'num', style: `--n:"${n}"` } : {}, moldura(c, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c), el('span', { class: 'tem' }, icone(l ? 'certo' : 'baixar')))), el('h3', {}, c.serie ? c.titulo.replace(c.serie + ' ', '') : c.titulo), el('small', {}, quanto(c))); };
 const vitrineDe = (titulo, itens, numeros) => itens.length ? [el('section', { class: 'vitrine' }, el('div', { class: 'cab' }, el('h2', {}, titulo)), correr(el('ul', { class: 'trilho' + (numeros ? ' numerado' : '') }, ...itens.map((c, i) => cartaoCatalogo(c, numeros ? i + 1 : 0)))))] : [];
 // Cada livro cai na primeira fileira que serve: nada repetido.
-const fileiras = [['Cabe em meia hora', c => c.min <= 30], ['Para rir de canto de boca', c => c.generos.includes('Humor')], ['Aventura e mistério', c => c.generos.some(g => g === 'Aventura' || g === 'Mistério')], ['Amores complicados', () => true]];
+const deGenero = (...gs) => c => c.generos.some(g => gs.includes(g));
+const fileiras = [['Para ler com as crianças', deGenero('Infantil')], ['Poesia para abrir em qualquer página', deGenero('Poesia')], ['Cabe em meia hora', c => c.min <= 30], ['Um conto por noite', deGenero('Conto')], ['Para rir de canto de boca', deGenero('Humor')], ['Aventura, mistério e ficção', deGenero('Aventura', 'Mistério', 'Ficção científica', 'Fantasia')], ['Palco e estrada', deGenero('Teatro', 'Viagem')], ['Amores complicados', () => true]];
 function fileirasDe(itens, ordem = x => x) { const usados = new Set(); return fileiras.flatMap(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return vitrineDe(nome, ordem(g)); }); }
 
 let genero = '';

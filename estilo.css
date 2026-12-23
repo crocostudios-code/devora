@@ -285,6 +285,7 @@ input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:var(
 .fluxo{height:100%;column-fill:auto;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;orphans:2;widows:2;font-kerning:normal;font-optical-sizing:auto;hanging-punctuation:first last}
 .fluxo.justo p:not(.c-c,.c-d){text-align:justify}
 .fluxo p+p:not(.c-c,.c-d){text-indent:1.4em}
+.fluxo p.estrofe{text-indent:0!important;text-align:left!important;hyphens:manual;-webkit-hyphens:manual;margin-block:0 1.1em}.estrofe span{display:block;padding-left:1.4em;text-indent:-1.4em}.estrofe .n{font-size:.8em;opacity:.65}
 /* Abertura de capítulo */
 .fluxo .abre{text-align:center;margin:12% 0 1.6em;font-weight:500}.fluxo h2.abre{font-size:1.65em}.fluxo .abre::after{content:"";display:block;width:2.2em;height:2px;margin:.8em auto 0;border-radius:9px;background:var(--acento-livro)}
 .fluxo .capitular::first-letter{float:left;font-size:3.35em;line-height:.8;font-weight:500;padding:.07em .09em 0 0;color:var(--acento-livro)}.fluxo p.capitular{text-indent:0}

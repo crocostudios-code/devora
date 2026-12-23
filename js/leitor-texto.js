@@ -111,7 +111,7 @@ export class LeitorTexto {
   enfeitar(fluxo = this.fluxo) {
     const h = [...fluxo.children].slice(0, 4).find(e => /^H[1-4]$/.test(e.tagName)); if (!h) return; h.classList.add('abre');
     let p = h.nextElementSibling; while (p && (p.tagName !== 'P' || p.textContent.trim().length < 60) && !/^H/.test(p.tagName)) p = p.nextElementSibling;
-    if (p?.tagName === 'P' && p.textContent.trim().length > 140 && /^\p{L}/u.test(p.textContent.trim()) && !p.querySelector('img') && !/c-[cd]/.test(p.className)) p.classList.add('capitular');
+    if (p?.tagName === 'P' && p.textContent.trim().length > 140 && /^\p{L}/u.test(p.textContent.trim()) && !p.querySelector('img') && !/c-[cd]|estrofe/.test(p.className)) p.classList.add('capitular');
   }
   medir() {
     const s = this.fluxo.style, larg = this.folha.clientWidth, alt = this.folha.clientHeight;

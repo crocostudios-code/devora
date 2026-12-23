@@ -707,5 +707,975 @@
   "credito": "Pepper&Carrot, episódio 10, de David Revoy (www.peppercarrot.com). Licença Creative Commons Atribuição 4.0 (creativecommons.org/licenses/by/4.0). Tradução: Alexandre E. Almeida. Páginas reduzidas para caber no app. Capa montada pela Crocô Studios sobre a arte original.",
   "bytes": 1392701,
   "fundo": "pepper-10-fundo.jpg"
+ },
+ {
+  "id": "memorial-de-aires",
+  "titulo": "Memorial de Aires",
+  "ano": 1908,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "O diário de um diplomata aposentado que observa a vida dos outros: um casal de velhos sem filhos, uma viúva jovem e um rapaz que volta da Europa. Foi o último livro de Machado, e o mais carinhoso.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "memorial-de-aires.md",
+  "capa": "memorial-de-aires.jpg",
+  "min": 240,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "O diário de um diplomata aposentado que observa a vida dos outros: um casal de velhos sem filhos, uma viúva jovem e um rapaz que volta da Europa. Foi o último livro de Machado, e o mais carinhoso.",
+  "trecho": "9 de Janeiro.\nOra bem, faz hoje um anno que voltei definitivamente da Europa. O que me lembrou esta data foi, estando a beber café, o pregão de um vendedor de vassouras e espanadores: «Vae vassouras! vae espanadores!» Costumo ouvil-o outras manhãs, mas desta vez trouxe-me á memoria o dia do desembarque, quando cheguei apozentado á minha terra, ao meu Cattete, á minha lingua.",
+  "bytes": 318434
+ },
+ {
+  "id": "historias-sem-data",
+  "titulo": "Histórias sem Data",
+  "ano": 1884,
+  "generos": [
+   "Conto",
+   "Humor"
+  ],
+  "sobre": "Dezoito contos curtos e afiados. Tem o Diabo abrindo igreja, um homem que perdeu a noção do tempo e uma troca de corpos no Sião.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "historias-sem-data.md",
+  "capa": "historias-sem-data.jpg",
+  "min": 239,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Dezoito contos curtos e afiados. Tem o Diabo abrindo igreja, um homem que perdeu a noção do tempo e uma troca de corpos no Sião.",
+  "trecho": "As estrellas, quando viam subir, atravez da noite, muitos vagalumes côr de leite, costumavam dizer que eram os suspiros do rei de Sião, que se divertia com as suas trezentas concubinas. E, piscando o olho umas ás outras, perguntavam:",
+  "bytes": 342323
+ },
+ {
+  "id": "papeis-avulsos",
+  "titulo": "Papéis Avulsos",
+  "ano": 1882,
+  "generos": [
+   "Conto",
+   "Humor"
+  ],
+  "sobre": "O livro que tem O Alienista, O Espelho e Teoria do Medalhão, tudo junto. Se for para ler um só de contos do Machado, pode ser este.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "papeis-avulsos.md",
+  "capa": "papeis-avulsos.jpg",
+  "min": 250,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "O livro que tem O Alienista, O Espelho e Teoria do Medalhão, tudo junto. Se for para ler um só de contos do Machado, pode ser este.",
+  "trecho": "DE COMO ITAGUAHY GANHOU UMA CASA DE ORATES\nAs chronicas da villa de ltaguahy dizem que em tempos remotos vivera alli um certo medico, o Dr. Simão Bacamarte, filho da nobreza da terra e o maior dos medicos do Brazil, de Portugal e das Hespanhas. Estudara em Coimbra e Padua.",
+  "bytes": 355897
+ },
+ {
+  "id": "reliquias-de-casa-velha",
+  "titulo": "Relíquias de Casa Velha",
+  "ano": 1906,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Abre com o soneto que Machado fez para a esposa, Carolina, e segue com contos como Pai Contra Mãe e peças curtas de teatro.",
+  "tipo": "livro",
+  "autor": "Machado de Assis",
+  "arquivo": "reliquias-de-casa-velha.md",
+  "capa": "reliquias-de-casa-velha.jpg",
+  "min": 226,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Abre com o soneto que Machado fez para a esposa, Carolina, e segue com contos como Pai Contra Mãe e peças curtas de teatro.",
+  "trecho": "Querida, ao pé do leito derradeiro Em que descanças dessa longa vida, Aqui venho e virei, pobre querida, Trazer-te o coração do companheiro.\nPulsa-lhe aquelle affecto verdadeiro Que, a despeito de toda a humana lida, Fez a nossa existencia appetecida E n'um recanto poz um mundo inteiro.",
+  "bytes": 313434
+ },
+ {
+  "id": "o-guarani",
+  "titulo": "O Guarani",
+  "ano": 1857,
+  "generos": [
+   "Aventura",
+   "Romance"
+  ],
+  "sobre": "Peri, um guerreiro goitacá, protege Ceci e a família dela numa casa-fortaleza no meio da mata. Tem traição, cerco, incêndio e enchente. Aqui estão os dois volumes juntos.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "o-guarani.md",
+  "capa": "o-guarani.jpg",
+  "min": 514,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Peri, um guerreiro goitacá, protege Ceci e a família dela numa casa-fortaleza no meio da mata. Tem traição, cerco, incêndio e enchente. Aqui estão os dois volumes juntos.",
+  "trecho": "De um dos cabeços da Serra dos Órgãos deslisa um fio d'agua que se dirige para norte, e engrossado com os mananciaes, que recebe no seu curso de dez leguas, torna-se rio caudal.\nÉ o Paquequer: soltando de cascata em cascata, enroscando-se como uma serpente, vai depois se espreguiçar na varzea e embeber no Parahyba, que rola magestosamente em seu vasto leito.",
+  "bytes": 685785
+ },
+ {
+  "id": "ubirajara",
+  "titulo": "Ubirajara",
+  "ano": 1874,
+  "generos": [
+   "Aventura"
+  ],
+  "sobre": "Antes de qualquer português chegar, um jovem caçador sai pelo mundo atrás de um rival à altura e de um nome de guerreiro.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "ubirajara.md",
+  "capa": "ubirajara.jpg",
+  "min": 106,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Antes de qualquer português chegar, um jovem caçador sai pelo mundo atrás de um rival à altura e de um nome de guerreiro.",
+  "trecho": "Pela marjem do grande rio caminha Jaguarê, o joven caçador.\nO arco pende-lhe ao hombro, esquecido e inutil. As flechas dormem no coldre da uiraçaba.\nOs veados saltam das moitas de ubaia e vêm retouçar na grama, zombando do caçador.",
+  "bytes": 155955
+ },
+ {
+  "id": "a-pata-da-gazela",
+  "titulo": "A Pata da Gazela",
+  "ano": 1870,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Um rapaz elegante acha uma botina perdida na rua e se apaixona pela dona do pé. Só que ele ainda não sabe quem ela é. Uma Cinderela carioca cheia de ironia.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "a-pata-da-gazela.md",
+  "capa": "a-pata-da-gazela.jpg",
+  "min": 167,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Um rapaz elegante acha uma botina perdida na rua e se apaixona pela dona do pé. Só que ele ainda não sabe quem ela é. Uma Cinderela carioca cheia de ironia.",
+  "trecho": "Estava parada na rua da Quitanda, proximo a da Assembléa, uma linda victoria, puxada por soberbos cavallos do cabo.\nDentro do carro havia duas moças; uma dellas, alta e esbelta, tinha uma presença encantadora; a outra, de pequena estatura, muito delicada de talhe, era talvez mais linda que sua companheira.",
+  "bytes": 237166
+ },
+ {
+  "id": "cinco-minutos",
+  "titulo": "Cinco Minutos",
+  "ano": 1856,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Por chegar cinco minutos atrasado, um homem pega outro ônibus e se senta ao lado de uma desconhecida de véu. É o começo de uma perseguição apaixonada, que se lê numa tarde.",
+  "tipo": "livro",
+  "autor": "José de Alencar",
+  "arquivo": "cinco-minutos.md",
+  "capa": "cinco-minutos.jpg",
+  "min": 68,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Por chegar cinco minutos atrasado, um homem pega outro ônibus e se senta ao lado de uma desconhecida de véu. É o começo de uma perseguição apaixonada, que se lê numa tarde.",
+  "trecho": "É uma historia curiosa a que lhe vou contar, minha prima. Mas é uma historia, e não um romance.\nHa mais de dous annos, seriam seis horas da tarde, dirigi-me ao Rocio para tomar o omnibus de Andarahy.\nSabe que sou o homem o menos pontual que ha n'este mundo: entre os os meus immensos defeitos e as minhas poucas qualidades, não conto a pontualidade essa virtude dos reis, e esse mão costume dos Inglezes.",
+  "bytes": 118080
+ },
+ {
+  "id": "a-escrava-isaura",
+  "titulo": "A Escrava Isaura",
+  "ano": 1875,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Isaura cresceu como filha na casa em que é escravizada. Quando o novo senhor resolve que ela é propriedade dele, só resta fugir.",
+  "tipo": "livro",
+  "autor": "Bernardo Guimarães",
+  "arquivo": "a-escrava-isaura.md",
+  "capa": "a-escrava-isaura.jpg",
+  "min": 249,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Isaura cresceu como filha na casa em que é escravizada. Quando o novo senhor resolve que ela é propriedade dele, só resta fugir.",
+  "trecho": "Era nos primeiros annos do reinado do Sr D. Pedro 2º.\nNo fertil e opulento municipio de Campos de Goitacases, á margem do Parahyba, a pouca distancia da villa de Campos, havia uma linda e magnifica fazenda.\nEra um edificio de harmoniosas proporções, vasto e luxuoso, situado em aprazivel vargedo ao sopé de elevadas collinas cobertas de mata em parte devastada pelo machado do lavrador.",
+  "bytes": 354903
+ },
+ {
+  "id": "inocencia",
+  "titulo": "Inocência",
+  "ano": 1872,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "No sertão de Mato Grosso, um curandeiro é chamado para tratar de uma moça prometida a outro. O pai vigia tudo, e um alemão que caça borboletas só atrapalha.",
+  "tipo": "livro",
+  "autor": "Visconde de Taunay",
+  "arquivo": "inocencia.md",
+  "capa": "inocencia.jpg",
+  "min": 249,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "No sertão de Mato Grosso, um curandeiro é chamado para tratar de uma moça prometida a outro. O pai vigia tudo, e um alemão que caça borboletas só atrapalha.",
+  "trecho": "Todos vós bem sentis a acção secreta Da natureza em seu governo eterno; E de infimas camadas subterraneas Da vida o indicio á superficie emerge.\nGOETHE.—Fausto, 2.ª parte.\nEntão com passo tranquillo mettia-me eu por algum recanto da floresta, algum lugar deserto, onde nada me indicasse a mão do homem, me denunciasse a servidão e o dominio; asylo em que pudesse crêr ter primeiro entrado, onde nenhum importuno viesse…",
+  "bytes": 346412
+ },
+ {
+  "id": "a-falencia",
+  "titulo": "A Falência",
+  "ano": 1901,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Um comerciante de café arrisca tudo na bolsa, no Rio cheio de dinheiro fácil. Quando a fortuna some, são as mulheres da casa que precisam aprender a viver.",
+  "tipo": "livro",
+  "autor": "Júlia Lopes de Almeida",
+  "arquivo": "a-falencia.md",
+  "capa": "a-falencia.jpg",
+  "min": 352,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Um comerciante de café arrisca tudo na bolsa, no Rio cheio de dinheiro fácil. Quando a fortuna some, são as mulheres da casa que precisam aprender a viver.",
+  "trecho": "O Rio de Janeiro ardia sob o sol de dezembro, que escaldava as pedras, bafejando um ar de fornalha na atmosphera. Toda a rua de S. Bento, atravancada por vehiculos pesadões e estrepitosos, cheirava á café crú. Era hora de trabalho.",
+  "bytes": 473369
+ },
+ {
+  "id": "a-intrusa",
+  "titulo": "A Intrusa",
+  "ano": 1908,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Um viúvo jura que nunca vai ver o rosto da governanta que contratou. A sogra não gosta nada dela, e a casa inteira começa a mudar.",
+  "tipo": "livro",
+  "autor": "Júlia Lopes de Almeida",
+  "arquivo": "a-intrusa.md",
+  "capa": "a-intrusa.jpg",
+  "min": 265,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Um viúvo jura que nunca vai ver o rosto da governanta que contratou. A sogra não gosta nada dela, e a casa inteira começa a mudar.",
+  "trecho": "— Que temporal!\n— E um friosinho! Conhecem vocês nada mais gostoso do que ouvir-se o barulho forte da chuva quando se está agazalhado? Eu estou-me regalando!\n— Sempre o mesmo egoista! Como estás em tua casa!... mas... desalmado, lembra-te de nós! São quasi horas de me ir recolhendo aos meus penates. E alli o padre Assumpção, caso não fique pelo caminho, terá tambem que marchar um bom pedaço a pé.",
+  "bytes": 358059
+ },
+ {
+  "id": "era-uma-vez",
+  "titulo": "Era Uma Vez...",
+  "ano": 1917,
+  "generos": [
+   "Infantil",
+   "Fantasia"
+  ],
+  "sobre": "A princesa Edeltrudes nasceu tão pequenina que podia dormir dentro de uma flor. O problema foi o gênio que ela criou crescendo. Um conto de fadas brasileiro.",
+  "tipo": "livro",
+  "autor": "Júlia Lopes de Almeida",
+  "arquivo": "era-uma-vez.md",
+  "capa": "era-uma-vez.jpg",
+  "min": 30,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "A princesa Edeltrudes nasceu tão pequenina que podia dormir dentro de uma flor. O problema foi o gênio que ela criou crescendo. Um conto de fadas brasileiro.",
+  "trecho": "Quando a Princesa Edeltrudes nasceu, era tão pequenina, tão pequenina, que poderia dormir á vontade dentro de um dos sapatinhos da Rainha sua mãi. Mas o berço em que a meteram era muito lindo, todo de fios de ouro entrelaçados e grinaldinhas de folhagens e de rosas, simuladas por esmeraldas o rubins.",
+  "bytes": 67136
+ },
+ {
+  "id": "lendas-do-sul",
+  "titulo": "Lendas do Sul",
+  "ano": 1913,
+  "generos": [
+   "Conto",
+   "Fantasia"
+  ],
+  "sobre": "A cobra de fogo, o Negrinho do Pastoreio e a princesa encantada numa furna do Jarau. As lendas gaúchas contadas como quem conversa na beira do fogo.",
+  "tipo": "livro",
+  "autor": "J. Simões Lopes Neto",
+  "arquivo": "lendas-do-sul.md",
+  "capa": "lendas-do-sul.jpg",
+  "min": 67,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "A cobra de fogo, o Negrinho do Pastoreio e a princesa encantada numa furna do Jarau. As lendas gaúchas contadas como quem conversa na beira do fogo.",
+  "trecho": "Era um dia…,\num dia, um gaúcho pobre, Blau, de nome, guasca de bom porte, mas que só tinha de seu um cavalo gordo, o facão afiado e as estradas reais, estava conchavado de posteiro, ali na entrada do rincão; e nesse dia andava campeando um boi barroso.",
+  "bytes": 122861
+ },
+ {
+  "id": "os-lusiadas",
+  "titulo": "Os Lusíadas",
+  "ano": 1572,
+  "generos": [
+   "Poesia",
+   "Aventura"
+  ],
+  "sobre": "A viagem de Vasco da Gama até a Índia, em versos, com deuses que torcem contra e a favor, tempestades, um gigante de pedra e uma ilha só de amores.",
+  "tipo": "livro",
+  "autor": "Luís de Camões",
+  "arquivo": "os-lusiadas.md",
+  "capa": "os-lusiadas.jpg",
+  "min": 316,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "A viagem de Vasco da Gama até a Índia, em versos, com deuses que torcem contra e a favor, tempestades, um gigante de pedra e uma ilha só de amores.",
+  "trecho": "As armas e os barões assinalados,\nQue da ocidental praia Lusitana,\nPor mares nunca de antes navegados,\nPassaram ainda além da Taprobana,\nEm perigos e guerras esforçados,\nMais do que prometia a força humana,\nE entre gente remota edificaram",
+  "bytes": 377768
+ },
+ {
+  "id": "os-maias",
+  "titulo": "Os Maias",
+  "ano": 1888,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Carlos da Maia tem tudo: dinheiro, estudo, amigos divertidos. Aí conhece Maria Eduarda. Um retrato afiado de Lisboa e uma história de amor com um segredo terrível no meio.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "os-maias.md",
+  "capa": "os-maias.jpg",
+  "min": 1022,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Carlos da Maia tem tudo: dinheiro, estudo, amigos divertidos. Aí conhece Maria Eduarda. Um retrato afiado de Lisboa e uma história de amor com um segredo terrível no meio.",
+  "trecho": "A casa que os Maias vieram habitar em Lisboa, no outono de 1875, era conhecida na visinhança da rua de S. Francisco de Paula, e em todo o bairro das Janellas Verdes, pela casa do Ramalhete ou simplesmente o Ramalhete.",
+  "bytes": 1342082
+ },
+ {
+  "id": "o-primo-basilio",
+  "titulo": "O Primo Basílio",
+  "ano": 1878,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "O marido viaja, o primo bonito aparece e Luísa se deixa levar. O que ela não esperava era que a empregada guardasse as cartas.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "o-primo-basilio.md",
+  "capa": "o-primo-basilio.jpg",
+  "min": 561,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "O marido viaja, o primo bonito aparece e Luísa se deixa levar. O que ela não esperava era que a empregada guardasse as cartas.",
+  "trecho": "Tinham dado onze horas no cuco da sala de jantar. Jorge fechou o volume de Luiz Figuier que estivera folheando devagar, estirado na velha voltaire de marroquim escuro, espreguiçou-se, bocejou e disse:\n— Tu não te vaes vestir, Luiza?",
+  "bytes": 780541
+ },
+ {
+  "id": "o-crime-do-padre-amaro",
+  "titulo": "O Crime do Padre Amaro",
+  "ano": 1875,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Um padre jovem e sem vocação chega a Leiria e se apaixona pela filha da dona da pensão. A cidade reza, cochicha e olha para o lado.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "o-crime-do-padre-amaro.md",
+  "capa": "o-crime-do-padre-amaro.jpg",
+  "min": 666,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Um padre jovem e sem vocação chega a Leiria e se apaixona pela filha da dona da pensão. A cidade reza, cochicha e olha para o lado.",
+  "trecho": "Foi no domingo de Paschoa que se soube em Leiria que o parocho da Sé, José Migueis, tinha morrido de madrugada com uma apoplexia. O parocho era um homem sanguineo e nutrido, que passava entre o clero diocesano pelo comilão dos comilões. Contavam-se historias singulares da sua voracidade.",
+  "bytes": 889610
+ },
+ {
+  "id": "a-cidade-e-as-serras",
+  "titulo": "A Cidade e as Serras",
+  "ano": 1901,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Jacinto mora em Paris cercado de tudo que a modernidade inventou, e morre de tédio. Uma viagem às serras de Portugal, onde nada funciona, muda a vida dele.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "a-cidade-e-as-serras.md",
+  "capa": "a-cidade-e-as-serras.jpg",
+  "min": 326,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Jacinto mora em Paris cercado de tudo que a modernidade inventou, e morre de tédio. Uma viagem às serras de Portugal, onde nada funciona, muda a vida dele.",
+  "trecho": "O meu amigo Jacintho nasceu n'um palacio, com cento e nove contos de renda em terras de semeadura, de vinhedo, de cortiça e d'olival. No Alemtejo, pela Extremadura, atravez das duas Beiras, densas sebes ondulando por collina e valle, muros altos de boa pedra, ribeiras, estradas, delimitavam os campos d'esta velha familia agricola que já entulhava grão e plantava cepa em tempos d'el-rei D. Diniz.",
+  "bytes": 460962
+ },
+ {
+  "id": "a-reliquia",
+  "titulo": "A Relíquia",
+  "ano": 1887,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Para agradar a tia beata e ficar com a herança, Teodorico vai até Jerusalém buscar uma relíquia. Volta com dois embrulhos iguais.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "a-reliquia.md",
+  "capa": "a-reliquia.jpg",
+  "min": 393,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Para agradar a tia beata e ficar com a herança, Teodorico vai até Jerusalém buscar uma relíquia. Volta com dois embrulhos iguais.",
+  "trecho": "Meu avô foi o padre Rufino da Conceição, licenciado em theologia, author de uma devota Vida de Santa Philomena, e prior da Amendoeirinha. Meu pai, afilhado de Nossa Senhora da Assumpção, chamava-se Rufino da Assumpção Raposo—e vivia em Evora com a minha avó, Philomena Raposo, por alcunha a «Repolhuda,» doceira na rua do Lagar dos Dizimos. O papá tinha um emprego no correio, e escrevia por gosto no Pharol do Alemtejo.",
+  "bytes": 533230
+ },
+ {
+  "id": "a-ilustre-casa-de-ramires",
+  "titulo": "A Ilustre Casa de Ramires",
+  "ano": 1900,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Gonçalo, o último de uma família mais antiga que Portugal, escreve as glórias dos avós guerreiros enquanto foge das brigas do dia a dia.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "a-ilustre-casa-de-ramires.md",
+  "capa": "a-ilustre-casa-de-ramires.jpg",
+  "min": 501,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Gonçalo, o último de uma família mais antiga que Portugal, escreve as glórias dos avós guerreiros enquanto foge das brigas do dia a dia.",
+  "trecho": "Desde as quatro horas da tarde, no calor e silencio do domingo de Junho, o Fidalgo da Torre, em chinellos, com uma quinzena de linho envergada sobre a camisa de chita côr de rosa, trabalhava.",
+  "bytes": 687593
+ },
+ {
+  "id": "o-mandarim",
+  "titulo": "O Mandarim",
+  "ano": 1880,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Se apertar uma campainha matasse um velho rico do outro lado do mundo e a fortuna viesse para você, você apertaria? Teodoro apertou.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "o-mandarim.md",
+  "capa": "o-mandarim.jpg",
+  "min": 93,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Se apertar uma campainha matasse um velho rico do outro lado do mundo e a fortuna viesse para você, você apertaria? Teodoro apertou.",
+  "trecho": "Eu chamo-me Theodoro—e fui amanuense do Ministerio do Reino.\nN'esse tempo vivia eu á travessa da Conceição n.º 106, na casa d'hospedes da D. Augusta, a esplendida D. Augusta, viuva do major Marques. Tinha dois companheiros: o Cabrita, empregado na Administração do bairro central, esguio e amarello como uma tocha d'enterro; e o possante, o exuberante tenente Couceiro, grande tocador de viola franceza.",
+  "bytes": 156003
+ },
+ {
+  "id": "contos-de-eca",
+  "titulo": "Contos",
+  "ano": 1902,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Uma moça loura com um hábito esquisito, um palácio cheio de máquinas, uma ama diante da pior escolha. Os contos mais conhecidos do Eça num volume só.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós",
+  "arquivo": "contos-de-eca.md",
+  "capa": "contos-de-eca.jpg",
+  "min": 329,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "Uma moça loura com um hábito esquisito, um palácio cheio de máquinas, uma ama diante da pior escolha. Os contos mais conhecidos do Eça num volume só.",
+  "trecho": "Começou por me dizer que o seu caso era simples—e que se chamava Macário...\nDevo contar que conheci êste homem numa estalagem do Minho. Era alto e grosso: tinha uma calva larga, luzidia e lisa, com repas brancas que se lhe erriçavam em redor: e os seus olhos pretos, com a pele em roda engelhada e amarelada, e olheiras papudas, tinham uma singular clareza e rectidão—por trás dos seus óculos redondos com aros de…",
+  "bytes": 448183
+ },
+ {
+  "id": "estrada-de-sintra",
+  "titulo": "O Mistério da Estrada de Sintra",
+  "ano": 1870,
+  "generos": [
+   "Mistério"
+  ],
+  "sobre": "Mascarados sequestram um médico na estrada e o levam até um homem morto. Saiu num jornal como se fosse verdade, e muita gente em Lisboa acreditou.",
+  "tipo": "livro",
+  "autor": "Eça de Queirós e Ramalho Ortigão",
+  "arquivo": "estrada-de-sintra.md",
+  "capa": "estrada-de-sintra.jpg",
+  "min": 312,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Mascarados sequestram um médico na estrada e o levam até um homem morto. Saiu num jornal como se fosse verdade, e muita gente em Lisboa acreditou.",
+  "trecho": "Parece-me ás vezes que tudo isto se passou n'uma vida distante como um romance escripto, que me causa saudades e dôr, ou uma velha confidencia de que a minha alma se lembra. Mas de repente a realidade cae arrebatadamente sobre mim, e creio que soffro mais então, por ter a consciencia de que não devia nunca ter deixado de soffrer. Foi bom que me determinasse a esta confissão. Contar uma dôr é consolal-a.",
+  "bytes": 444210
+ },
+ {
+  "id": "amor-de-perdicao",
+  "titulo": "Amor de Perdição",
+  "ano": 1862,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Simão e Teresa se amam da janela, mas as famílias se odeiam. No meio há Mariana, que ama Simão e nunca pede nada. O Romeu e Julieta português.",
+  "tipo": "livro",
+  "autor": "Camilo Castelo Branco",
+  "arquivo": "amor-de-perdicao.md",
+  "capa": "amor-de-perdicao.jpg",
+  "min": 228,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Simão e Teresa se amam da janela, mas as famílias se odeiam. No meio há Mariana, que ama Simão e nunca pede nada. O Romeu e Julieta português.",
+  "trecho": "Domingos José Correia Botelho de Mesquita e Menezes, fidalgo de linhagem, e um dos mais antigos solarengos de Villa Real de Traz-os-Montes, era, em 1779, juiz de fóra de Cascaes, e n'esse mesmo anno casara com uma dama do paço, D.",
+  "bytes": 320433
+ },
+ {
+  "id": "amor-de-salvacao",
+  "titulo": "Amor de Salvação",
+  "ano": 1864,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Numa noite de Natal, um velho amigo conta como quase se perdeu por uma paixão e o que o trouxe de volta.",
+  "tipo": "livro",
+  "autor": "Camilo Castelo Branco",
+  "arquivo": "amor-de-salvacao.md",
+  "capa": "amor-de-salvacao.jpg",
+  "min": 234,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Numa noite de Natal, um velho amigo conta como quase se perdeu por uma paixão e o que o trouxe de volta.",
+  "trecho": "Estava claro o céo, tepido o ar, e as bouças e montados floridos. O mez era o de Dezembro, de 1863, em vespera do Natal.\nA gente das cidades pergunta-me em que paiz do mundo florecem, em Dezembro, bouças e montados.\nRespondo que é em Portugal, no perpetuo jardim do mundo, no Minho, onde os inventores de deuses teriam ideado as suas theogonias, se não existisse a Grecia.",
+  "bytes": 338990
+ },
+ {
+  "id": "a-queda-dum-anjo",
+  "titulo": "A Queda dum Anjo",
+  "ano": 1866,
+  "generos": [
+   "Romance",
+   "Humor"
+  ],
+  "sobre": "Calisto Elói é um fidalgo de aldeia que só lê livro velho e defende os bons costumes. Vira deputado, vai para Lisboa, e a capital faz o resto.",
+  "tipo": "livro",
+  "autor": "Camilo Castelo Branco",
+  "arquivo": "a-queda-dum-anjo.md",
+  "capa": "a-queda-dum-anjo.jpg",
+  "min": 237,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Calisto Elói é um fidalgo de aldeia que só lê livro velho e defende os bons costumes. Vira deputado, vai para Lisboa, e a capital faz o resto.",
+  "trecho": "O heroe do conto\nCalisto Eloy de Silos e Benevides de Barbuda, morgado da Agra de Freimas, tem hoje quarenta e nove annos, por ter nascido em 1815, na aldeia de Caçarelhos, termo de Miranda.\nSeu pae, tambem Calisto, era cavalleiro fidalgo com filhamento, e decimo sexto varão dos Barbudas da Agra. Sua mãe, D.",
+  "bytes": 335545
+ },
+ {
+  "id": "a-morgadinha-dos-canaviais",
+  "titulo": "A Morgadinha dos Canaviais",
+  "ano": 1868,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Henrique vai para a aldeia certo de que está doente. Encontra ar puro, política de vila e Madalena, a morgadinha, que não se impressiona fácil.",
+  "tipo": "livro",
+  "autor": "Júlio Dinis",
+  "arquivo": "a-morgadinha-dos-canaviais.md",
+  "capa": "a-morgadinha-dos-canaviais.jpg",
+  "min": 708,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Henrique vai para a aldeia certo de que está doente. Encontra ar puro, política de vila e Madalena, a morgadinha, que não se impressiona fácil.",
+  "trecho": "Ao cair de uma tarde de dezembro, de sincero e genuino dezembro, chuvoso, frio, açoutado do sul e sem contrafeitos sorrisos de primavera, subiam dois viandantes a encosta de um monte por a estreita e sinuosa vereda, que pretenciosamente gosava das honras de estrada, á falta de competidora, em que melhor coubessem.",
+  "bytes": 958786
+ },
+ {
+  "id": "uma-familia-inglesa",
+  "titulo": "Uma Família Inglesa",
+  "ano": 1868,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "No Porto dos comerciantes ingleses, o farrista Carlos se encanta por uma mascarada no Carnaval. Ela é filha do guarda-livros do pai dele.",
+  "tipo": "livro",
+  "autor": "Júlio Dinis",
+  "arquivo": "uma-familia-inglesa.md",
+  "capa": "uma-familia-inglesa.jpg",
+  "min": 579,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "No Porto dos comerciantes ingleses, o farrista Carlos se encanta por uma mascarada no Carnaval. Ela é filha do guarda-livros do pai dele.",
+  "trecho": "Entre os subditos da rainha Victoria, residentes no Porto, ao principiar a segunda metade do seculo dezenove, nenhum havia mais bemquisto e mais obsequiado, e poucos se apontavam como mais fleugmaticos e genuinamente inglezes, do que Mr. Richard Whitestone.",
+  "bytes": 788594
+ },
+ {
+  "id": "os-fidalgos-da-casa-mourisca",
+  "titulo": "Os Fidalgos da Casa Mourisca",
+  "ano": 1871,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Uma família nobre afundada em dívidas, um vizinho que enriqueceu trabalhando e dois irmãos que decidem arregaçar as mangas.",
+  "tipo": "livro",
+  "autor": "Júlio Dinis",
+  "arquivo": "os-fidalgos-da-casa-mourisca.md",
+  "capa": "os-fidalgos-da-casa-mourisca.jpg",
+  "min": 687,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Uma família nobre afundada em dívidas, um vizinho que enriqueceu trabalhando e dois irmãos que decidem arregaçar as mangas.",
+  "trecho": "A tradição popular em Portugal, nos assumptos de historia patria, não se remonta além do periodo da dominação arabe nas Hespanhas.\nPouco ou nada sabe o povo de celtiberos, de romanos e de wisigodos. É, porém, entre elle noção corrente que, em outros tempos, fôra este paiz habitado por mouros, e que só á força de cutiladas e de botes de lança os expulsaram os christãos para as terras da Mourama.",
+  "bytes": 897049
+ },
+ {
+  "id": "viagens-na-minha-terra",
+  "titulo": "Viagens na Minha Terra",
+  "ano": 1846,
+  "generos": [
+   "Romance",
+   "Viagem"
+  ],
+  "sobre": "Garrett vai de Lisboa a Santarém e conversa com você o caminho todo. No meio da estrada aparece a história de Joaninha, a menina dos olhos verdes.",
+  "tipo": "livro",
+  "autor": "Almeida Garrett",
+  "arquivo": "viagens-na-minha-terra.md",
+  "capa": "viagens-na-minha-terra.jpg",
+  "min": 329,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Garrett vai de Lisboa a Santarém e conversa com você o caminho todo. No meio da estrada aparece a história de Joaninha, a menina dos olhos verdes.",
+  "trecho": "De como o auctor d'este erudito livro se resolveu a viajar na sua terra, depois de ter viajado no seu quarto; e como resolveu immortalizar-se escrevendo éstas suas viagens. Parte para Santarem. Chega ao Terreiro-do-Paço, imbarca no vapor de Villa-Nova; e o que ahi lhe succede. A Deducção-Chronologica e a Baixa de Lisboa. Lord Byron e um bom charuto.",
+  "bytes": 457059
+ },
+ {
+  "id": "frei-luis-de-sousa",
+  "titulo": "Frei Luís de Sousa",
+  "ano": 1844,
+  "generos": [
+   "Teatro"
+  ],
+  "sobre": "Madalena casou de novo depois de anos sem notícia do marido, perdido na guerra. Um dia um romeiro bate à porta. Teatro de arrepiar.",
+  "tipo": "livro",
+  "autor": "Almeida Garrett",
+  "arquivo": "frei-luis-de-sousa.md",
+  "capa": "frei-luis-de-sousa.jpg",
+  "min": 83,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Madalena casou de novo depois de anos sem notícia do marido, perdido na guerra. Um dia um romeiro bate à porta. Teatro de arrepiar.",
+  "trecho": "Camera antiga, ornada com todo o luxo e caprichosa elegancia portugueza dos principios do seculo dezasette: porcelanas, xarões, sedas, flores, etc. No fundo duas grandes janellas rasgadas, dando para um eirado que olha sôbre o Tejo e de donde se ve toda Lisboa: entre as janellas o retratto, em corpo inteiro, de um cavalleiro môço vestido de preto com a cruz branca de noviço de S.",
+  "bytes": 135921
+ },
+ {
+  "id": "eurico-o-presbitero",
+  "titulo": "Eurico, o Presbítero",
+  "ano": 1844,
+  "generos": [
+   "Aventura",
+   "Romance"
+  ],
+  "sobre": "Por um amor negado, Eurico virou padre. Quando a Espanha é invadida, um misterioso cavaleiro negro aparece nas batalhas.",
+  "tipo": "livro",
+  "autor": "Alexandre Herculano",
+  "arquivo": "eurico-o-presbitero.md",
+  "capa": "eurico-o-presbitero.jpg",
+  "min": 255,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Por um amor negado, Eurico virou padre. Quando a Espanha é invadida, um misterioso cavaleiro negro aparece nas batalhas.",
+  "trecho": "A um tempo toda a raça goda, soltas as redeas do governo, começou a inclinar o animo para a lascivia e suberba.\nMonge de Silos: Chronicon. c. 2.\nA raça dos wisigodos conquistadora das Hespanhas subjugara toda a Peninsula havia mais de um seculo.",
+  "bytes": 365518
+ },
+ {
+  "id": "humus",
+  "titulo": "Húmus",
+  "ano": 1917,
+  "generos": [
+   "Romance"
+  ],
+  "sobre": "Uma vila parada, onde todos fingem viver, e a pergunta que ninguém faz: e se a morte não existisse? Um livro estranho e lindo, para ler devagar.",
+  "tipo": "livro",
+  "autor": "Raul Brandão",
+  "arquivo": "humus.md",
+  "capa": "humus.jpg",
+  "min": 267,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Uma vila parada, onde todos fingem viver, e a pergunta que ninguém faz: e se a morte não existisse? Um livro estranho e lindo, para ler devagar.",
+  "trecho": "13 de novembro\nOuço sempre o mesmo ruido de morte que devagar roe e persiste...\nUma villa encardida—ruas desertas—pateos de lages soerguidas pelo unico esforço da erva—o castelo—restos intactos de muralha que não teem serventia: uma escada encravada nos alveolos das paredes não conduz a nenhures. Só uma figueira brava conseguiu meter-se nos intersticios das pedras e d'ellas extrae succo e vida.",
+  "bytes": 341708
+ },
+ {
+  "id": "a-confissao-de-lucio",
+  "titulo": "A Confissão de Lúcio",
+  "ano": 1914,
+  "generos": [
+   "Mistério",
+   "Romance"
+  ],
+  "sobre": "Lúcio cumpriu dez anos de prisão por um crime que diz não ter cometido. Agora conta o que houve entre ele, o amigo Ricardo e uma mulher que talvez nem existisse.",
+  "tipo": "livro",
+  "autor": "Mário de Sá-Carneiro",
+  "arquivo": "a-confissao-de-lucio.md",
+  "capa": "a-confissao-de-lucio.jpg",
+  "min": 120,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "Lúcio cumpriu dez anos de prisão por um crime que diz não ter cometido. Agora conta o que houve entre ele, o amigo Ricardo e uma mulher que talvez nem existisse.",
+  "trecho": "Por 1895, não sei bem como, achei-me estudando direito na Faculdade de Paris, ou melhor, não estudando. Vagabundo da minha mocidade, após ter tentado varios fins para a minha vida e de todos igualmente desistido—sedento de Europa, resolvera transportar-me á grande capital.",
+  "bytes": 193316
+ },
+ {
+  "id": "dispersao",
+  "titulo": "Dispersão",
+  "ano": 1914,
+  "generos": [
+   "Poesia"
+  ],
+  "sobre": "“Perdi-me dentro de mim, porque eu era labirinto.” Doze poemas de quem procurava a si mesmo e só achava pedaços.",
+  "tipo": "livro",
+  "autor": "Mário de Sá-Carneiro",
+  "arquivo": "dispersao.md",
+  "capa": "dispersao.jpg",
+  "min": 12,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "“Perdi-me dentro de mim, porque eu era labirinto.” Doze poemas de quem procurava a si mesmo e só achava pedaços.",
+  "trecho": "Ao ver escoar-se a vida humanamente\nEm suas aguas certas, eu hesito,\nE detenho-me ás vezes na torrente\nDas coisas geniais em que medito.",
+  "bytes": 46289
+ },
+ {
+  "id": "livro-de-magoas",
+  "titulo": "Livro de Mágoas",
+  "ano": 1919,
+  "generos": [
+   "Poesia"
+  ],
+  "sobre": "O primeiro livro da Florbela. Sonetos sobre saudade, orgulho e uma tristeza que ela trata pelo nome.",
+  "tipo": "livro",
+  "autor": "Florbela Espanca",
+  "arquivo": "livro-de-magoas.md",
+  "capa": "livro-de-magoas.jpg",
+  "min": 17,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "O primeiro livro da Florbela. Sonetos sobre saudade, orgulho e uma tristeza que ela trata pelo nome.",
+  "trecho": "Êste livro é de máguas. Desgraçados\nQue no mundo passais, chorae ao lê-lo!\nSòmente a vossa dor de Torturados\nPode, talvez, senti-lo... e compreendê-lo...",
+  "bytes": 47691
+ },
+ {
+  "id": "livro-de-soror-saudade",
+  "titulo": "Livro de Sóror Saudade",
+  "ano": 1923,
+  "generos": [
+   "Poesia"
+  ],
+  "sobre": "Aqui estão Fanatismo e outros sonetos de amor que muita gente sabe de cor. Bom para abrir em qualquer página.",
+  "tipo": "livro",
+  "autor": "Florbela Espanca",
+  "arquivo": "livro-de-soror-saudade.md",
+  "capa": "livro-de-soror-saudade.jpg",
+  "min": 19,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "Aqui estão Fanatismo e outros sonetos de amor que muita gente sabe de cor. Bom para abrir em qualquer página.",
+  "trecho": "Irmã, Sóror Saudade me chamáste...\nE na minh'alma o nome iluminou-se\nComo um vitral ao sol, como se fôsse\nA luz do próprio sonho que sonháste.",
+  "bytes": 53606
+ },
+ {
+  "id": "cesario-verde",
+  "titulo": "O Livro de Cesário Verde",
+  "ano": 1887,
+  "generos": [
+   "Poesia"
+  ],
+  "sobre": "A cidade ao anoitecer, as varinas, os vapores, o cheiro de pão. Cesário fazia poesia com o que via andando na rua.",
+  "tipo": "livro",
+  "autor": "Cesário Verde",
+  "arquivo": "cesario-verde.md",
+  "capa": "cesario-verde.jpg",
+  "min": 65,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "A cidade ao anoitecer, as varinas, os vapores, o cheiro de pão. Cesário fazia poesia com o que via andando na rua.",
+  "trecho": "Milady, é perigoso contemplal-a,\nQuando passa aromatica e normal,\nCom seu typo tão nobre e tão de sala,\nCom seus gestos de neve e de metal.",
+  "bytes": 111715
+ },
+ {
+  "id": "sonetos-de-antero",
+  "titulo": "Os Sonetos Completos",
+  "ano": 1886,
+  "generos": [
+   "Poesia"
+  ],
+  "sobre": "Sonetos de quem fez as perguntas grandes: Deus, morte, sonho, e o que sobra quando a gente para de procurar.",
+  "tipo": "livro",
+  "autor": "Antero de Quental",
+  "arquivo": "sonetos-de-antero.md",
+  "capa": "sonetos-de-antero.jpg",
+  "min": 58,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Sonetos de quem fez as perguntas grandes: Deus, morte, sonho, e o que sobra quando a gente para de procurar.",
+  "trecho": "Já não sei o que vale a nova idea,\nQuando a vejo nas ruas desgrenhada,\nTorva no aspecto, á luz da barricada,\nComo bacchante após lubrica ceia…",
+  "bytes": 103346
+ },
+ {
+  "id": "contos-para-a-infancia",
+  "titulo": "Contos para a Infância",
+  "ano": 1877,
+  "generos": [
+   "Infantil",
+   "Conto"
+  ],
+  "sobre": "Quase cem histórias curtinhas, com Branca de Neve e a menina dos fósforos no meio. Uma por noite dá para três meses.",
+  "tipo": "livro",
+  "autor": "Guerra Junqueiro (org.)",
+  "arquivo": "contos-para-a-infancia.md",
+  "capa": "contos-para-a-infancia.jpg",
+  "min": 262,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Quase cem histórias curtinhas, com Branca de Neve e a menina dos fósforos no meio. Uma por noite dá para três meses.",
+  "trecho": "Estava uma mãe muito afflicta, sentada ao pé do berço do seu filho, com medo que lhe morresse. A creancinha pallida tinha os olhos fechados. Respírava com difficuldade, e ás vezes tão profundamente, que parecia gemer; mas a mãe causava ainda mais lastima do que o pequenino moribundo.",
+  "bytes": 361849
+ },
+ {
+  "id": "contos-fantasticos",
+  "titulo": "Contos Fantásticos",
+  "ano": 1865,
+  "generos": [
+   "Conto",
+   "Fantasia"
+  ],
+  "sobre": "Asas brancas, aparições, vinganças do além. Contos de assombro escritos quando o autor tinha pouco mais de vinte anos.",
+  "tipo": "livro",
+  "autor": "Teófilo Braga",
+  "arquivo": "contos-fantasticos.md",
+  "capa": "contos-fantasticos.jpg",
+  "min": 193,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Asas brancas, aparições, vinganças do além. Contos de assombro escritos quando o autor tinha pouco mais de vinte anos.",
+  "trecho": "Sempre o mesmo olhar doloroso! uma constante expressão de magoa, esse abandono, que é o tedio da vida! Porque é que na flôr dos annos, quando a existencia se purpurêa com todas as graças que se entrevêem apenas em sonho e se veste das alegrias que a rodeiam, como uma criança enfeitando-se distrahida com as florinhas espontaneas, tu, bella, sentida, deixas reflectir pela transparencia da tua face pura um clarão…",
+  "bytes": 277533
+ },
+ {
+  "id": "os-meus-amores",
+  "titulo": "Os Meus Amores",
+  "ano": 1891,
+  "generos": [
+   "Conto"
+  ],
+  "sobre": "Contos da aldeia: pastores, bichos com personalidade e gente simples. Sultão, o burro, rouba a cena.",
+  "tipo": "livro",
+  "autor": "Trindade Coelho",
+  "arquivo": "os-meus-amores.md",
+  "capa": "os-meus-amores.jpg",
+  "min": 186,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Contos da aldeia: pastores, bichos com personalidade e gente simples. Sultão, o burro, rouba a cena.",
+  "trecho": "Ao cair da tarde, o Thomé da Eira entrava em casa, cançado, esfalfado de andar um dia inteiro a mourejar no campo.\n— Meus peccados, boa tarde!—dizia elle para a mulher, com um sorriso a affectar seriedade.\nVinha logo o pequeno, o Manuel, de mãos postas pedindo-lhe a benção.",
+  "bytes": 266495
+ },
+ {
+  "id": "o-culto-do-cha",
+  "titulo": "O Culto do Chá",
+  "ano": 1905,
+  "generos": [
+   "Viagem"
+  ],
+  "sobre": "Um português que foi morar no Japão explica por que servir uma xícara de chá pode ser uma arte. Cabe numa tarde, com uma xícara do lado.",
+  "tipo": "livro",
+  "autor": "Wenceslau de Moraes",
+  "arquivo": "o-culto-do-cha.md",
+  "capa": "o-culto-do-cha.jpg",
+  "min": 30,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Um português que foi morar no Japão explica por que servir uma xícara de chá pode ser uma arte. Cabe numa tarde, com uma xícara do lado.",
+  "trecho": "Falla-se do Japão; nem, francamente, devera presumir-se que eu ia referir-me a um paiz qualquer occidental, onde a nossa raça branca floresce.\nÉ no Oriente, e em especial no Extremo-Oriente, que as coisas communs da creação ou os usos e costumes triviaes da vida são susceptiveis de merecer um tal requinte de solemnidade sentimental e de praxes de rito, que constituam um verdadeiro culto.",
+  "bytes": 69687
+ },
+ {
+  "id": "da-terra-a-lua",
+  "titulo": "Da Terra à Lua",
+  "ano": 1865,
+  "generos": [
+   "Ficção científica",
+   "Aventura"
+  ],
+  "sobre": "Acabou a guerra e um clube de artilheiros ficou sem ter o que explodir. A ideia: um canhão gigante, apontado para a Lua, com gente dentro.",
+  "tipo": "livro",
+  "autor": "Júlio Verne",
+  "arquivo": "da-terra-a-lua.md",
+  "capa": "da-terra-a-lua.jpg",
+  "min": 268,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Acabou a guerra e um clube de artilheiros ficou sem ter o que explodir. A ideia: um canhão gigante, apontado para a Lua, com gente dentro.",
+  "trecho": "Durante a guerra federal dos Estados Unidos fundou-se, na cidade de Baltimore, mesmo no centro do Maryland, um novo club de grande influencia.\nÉ notoria a energia com que se desenvolveram os instinctos militares por entre aquella população de armadores, de negociantes e de machinistas.",
+  "bytes": 383418
+ },
+ {
+  "id": "robur-o-conquistador",
+  "titulo": "Robur, o Conquistador",
+  "ano": 1886,
+  "generos": [
+   "Ficção científica",
+   "Aventura"
+  ],
+  "sobre": "Dois defensores dos balões são sequestrados por um inventor que construiu uma máquina voadora cheia de hélices. A volta ao mundo, sem querer.",
+  "tipo": "livro",
+  "autor": "Júlio Verne",
+  "arquivo": "robur-o-conquistador.md",
+  "capa": "robur-o-conquistador.jpg",
+  "min": 267,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Dois defensores dos balões são sequestrados por um inventor que construiu uma máquina voadora cheia de hélices. A volta ao mundo, sem querer.",
+  "trecho": "Pum!... pum!\nOs dois tiros de pistola partiram ao mesmo tempo. Uma vacca, que passava a uns cincoenta passos, recebeu uma das balas no espinhaço. E no emtanto ella nada tinha que ver com a questão.\nNenhum dos dois adversarios ficou ferido.",
+  "bytes": 385152
+ },
+ {
+  "id": "vamire",
+  "titulo": "Vamiré",
+  "ano": 1892,
+  "generos": [
+   "Aventura"
+  ],
+  "sobre": "Há vinte mil anos, um caçador curioso se afasta demais da sua gente e encontra outros povos, feras e uma moça chamada Elem.",
+  "tipo": "livro",
+  "autor": "J.-H. Rosny",
+  "arquivo": "vamire.md",
+  "capa": "vamire.jpg",
+  "min": 155,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "sinopse": "Há vinte mil anos, um caçador curioso se afasta demais da sua gente e encontra outros povos, feras e uma moça chamada Elem.",
+  "trecho": "Foi há vinte mil anos.\nO pólo Norte defrontava com uma estrela da constelação do Cisne.\nNas planícies da Europa, ia extinguir-se o mamute, as grandes feras emigravam para o pais da Luz; a rena fugia para o setentrião. O auroco, o uro, o veado apascentavam-se na erva das florestas e das planícies. O urso colosso, muitos tempos antes, havia já passado além da região das cavernas.",
+  "bytes": 232706
+ },
+ {
+  "id": "os-trabalhadores-do-mar",
+  "titulo": "Os Trabalhadores do Mar",
+  "ano": 1866,
+  "generos": [
+   "Aventura",
+   "Romance"
+  ],
+  "sobre": "Para casar com Deruchette, o pescador Gilliatt promete resgatar sozinho a máquina de um navio preso nas pedras. O mar não facilita, e há um polvo. Tradução de Machado de Assis.",
+  "tipo": "livro",
+  "autor": "Victor Hugo",
+  "arquivo": "os-trabalhadores-do-mar.md",
+  "capa": "os-trabalhadores-do-mar.jpg",
+  "min": 550,
+  "licenca": "Domínio público",
+  "acervo": true,
+  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
+  "sinopse": "Para casar com Deruchette, o pescador Gilliatt promete resgatar sozinho a máquina de um navio preso nas pedras. O mar não facilita, e há um polvo. Tradução de Machado de Assis.",
+  "trecho": "O christmas (Natal) de 182 foi notavel em Guernesey. Cahio neve naquelle dia. Nas ilhas da Mancha, inverno em que ha neve, é memoravel: a neve é um acontecimento.\nNaquella manhã de christmas a estrada que orla o mar de Saint-Pierre Port au Valle assemelhava-se a um lençol branco: nevára desde a meia noite até o romper do dia.",
+  "bytes": 752484
  }
 ]
