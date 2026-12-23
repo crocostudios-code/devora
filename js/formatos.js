@@ -17,12 +17,13 @@ async function carregarImagem(blob) {
   return { el, w: el.naturalWidth || 1000, h: el.naturalHeight || 1500, fechar: () => { el.removeAttribute('src'); URL.revokeObjectURL(url); } };
 }
 function miniatura(el, w, h) {
-  const lw = Math.min(480, w), c = document.createElement('canvas');
+  const lw = Math.min(1000, w), c = document.createElement('canvas');
   c.width = lw; c.height = Math.round(h * lw / w);
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(el, 0, 0, c.width, c.height);
-  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(el, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.9));
 }
-async function capaDe(blob) {
+export const VERSAO_CAPA = 2; // sobe quando a capa passa a ser feita melhor; as antigas se refazem sozinhas
+export async function capaDe(blob) {
   if (!blob) return null;
   try { const i = await carregarImagem(blob); const m = await miniatura(i.el, i.w, i.h); i.fechar(); return m; } catch { return null; }
 }
@@ -38,7 +39,7 @@ export function agrupar(arquivos) {
 export async function importar(grupo) {
   const f = grupo[0], livro = {
     id: novoId(), titulo: semExt(f.name), autor: '', capa: null, criado: Date.now(), lidoEm: 0,
-    progresso: 0, pos: null, marcas: [], favorito: false, tamanho: grupo.reduce((s, a) => s + a.size, 0),
+    progresso: 0, pos: null, marcas: [], capaV: VERSAO_CAPA, favorito: false, tamanho: grupo.reduce((s, a) => s + a.size, 0),
   };
   const hq = async (paginas, extra, tipo = 'hq', total = paginas.length) => {
     livro.total = total;
@@ -104,6 +105,12 @@ export async function importar(grupo) {
   return { livro, arquivo: { arq } };
 }
 
+// Refaz a capa a partir do arquivo guardado.
+export async function capaDoArquivo(livro, arquivo) {
+  if (livro.formato === 'epub') { const e = await abrirEpub(arquivo.arq); try { const c = await capaDe(await e.capa()); if (c || !livro.imagens) return c; } finally { e.fechar(); } }
+  const f = await abrir(livro, arquivo); if (!f.paginas) return null;
+  try { const p = await f.paginas.pagina(0, 1000), m = await miniatura(p.el, p.w, p.h); p.fechar(); return m; } finally { f.paginas.fechar?.(); }
+}
 // Devolve { paginas } para ler página a página, ou { doc } para texto que se ajusta.
 export async function abrir(livro, arquivo) {
   if (arquivo.paginas) return { paginas: { total: arquivo.paginas.length, pagina: i => carregarImagem(arquivo.paginas[i]), sumario: async () => [], fechar() {} } };

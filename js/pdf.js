@@ -39,7 +39,7 @@ export async function abrirPdf(blob) {
   return {
     frases: (i, fx, fy) => frasesDe(doc, i, fx, fy),
     titulo: meta?.info?.Title || '', autor: meta?.info?.Author || '', total: doc.numPages, pagina, temTexto,
-    capa: async () => { const p = await pagina(0, 480); return p.el; },
+    capa: async () => { const p = await pagina(0, 1000); return p.el; },
     sumario: () => sumarioDe(doc), texto: () => modoTexto(doc),
     fechar: () => doc.loadingTask.destroy(),
   };

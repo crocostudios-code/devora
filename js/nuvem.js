@@ -4,8 +4,8 @@ import * as db from './db.js';
 import { api, chamarArquivo, contaAtual, contaAberta } from './conta.js';
 import { diario, guardar } from './leitura.js';
 import { catalogo, baixar } from './catalogo.js';
-import { importar } from './formatos.js';
-const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou'];
+import { importar, VERSAO_CAPA } from './formatos.js';
+const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
 export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !== false && !db.soMemoria;
 export const espaco = async () => (await api('rpc/devora_espaco', { metodo: 'POST', corpo: {} }))[0];
 let app, rodando = null, denovo = false, parado = false, espera, ultima = 0;
@@ -30,12 +30,13 @@ async function puxar(dono) {
   const n = estado(); let mudou = false, linhas;
   do {
     linhas = await api(`devora_biblioteca?select=livro,dados,arquivo,apagado,mudou&order=mudou&limit=500${n.ate ? '&mudou=gt.' + encodeURIComponent(n.ate) : ''}`); confere(dono);
-    const faltam = linhas.filter(r => r.arquivo && !r.apagado && !achar(r)).map(r => r.livro), capas = new Map();
+    const faltam = linhas.filter(r => r.arquivo && !r.apagado && (l => !l || trocou(l, r))(achar(r))).map(r => r.livro), capas = new Map();
     for (let i = 0; i < faltam.length; i += 40) for (const c of await api(`devora_biblioteca?select=livro,capa&livro=in.(${faltam.slice(i, i + 40).map(c => `"${c}"`).join(',')})`)) capas.set(c.livro, c.capa);
     confere(dono); for (const r of linhas) { if (await aplicar(r, capas.get(r.livro), dono)) mudou = true; n.ate = r.mudou; } guardar();
   } while (linhas.length === 500);
   return mudou;
 }
+const trocou = (l, r) => !l.catalogo && (r.dados.capaPropria || 0) !== (l.capaPropria || 0) && (r.dados.mudouEm || 0) > (l.mudouEm || 0);
 const achar = r => { const ls = app.livros().filter(meu); return ls.find(l => l.nuvem === r.livro) || ls.find(l => l.catalogo && 'c:' + l.catalogo === r.livro)
   || (!r.apagado && r.dados.tamanho && ls.find(l => !l.nuvem && !l.catalogo && l.tamanho === r.dados.tamanho && l.formato === r.dados.formato)); }; // o mesmo arquivo posto nos dois aparelhos vira um só
 async function aplicar(r, capa, dono) {
@@ -44,11 +45,12 @@ async function aplicar(r, capa, dono) {
   if (r.apagado) { if (!l || app.lendo() === l || (l.mudouEm || 0) > dela) return false; await app.tirar(l); return true; }
   if (l) {
     const novo = dela > (l.mudouEm || 0) && app.lendo() !== l; if (!novo && l.nuvem) { if (r.arquivo) l.enviado = true; return false; }
-    if (novo) { for (const k of Object.keys(l)) if (!soDaqui.includes(k)) delete l[k]; Object.assign(l, r.dados); l.foiEm = dela; }
+    if (novo && capa && trocou(l, r)) { try { l.capa = deTexto(capa); l.capaV = r.dados.capaPropria > 0 ? VERSAO_CAPA : 0; } catch {} }
+    if (novo) { l.capaFoi = r.dados.capaPropria; for (const k of Object.keys(l)) if (!soDaqui.includes(k)) delete l[k]; Object.assign(l, r.dados); l.foiEm = dela; }
     l.nuvem = r.livro; l.dono = dono; if (r.arquivo) l.enviado = true; await db.gravar(l); return novo;
   }
   const item = r.dados.catalogo && catalogo.find(c => c.id === r.dados.catalogo); if (!item && !r.arquivo) return false; // sem arquivo na conta não há o que abrir
-  const novo = { ...r.dados, id: r.livro.startsWith('a:') ? r.livro.slice(2) : crypto.randomUUID?.() || String(Math.random()).slice(2), nuvem: r.livro, dono, foiEm: dela, longe: true, enviado: !!r.arquivo, capa: null };
+  const novo = { ...r.dados, id: r.livro.startsWith('a:') ? r.livro.slice(2) : crypto.randomUUID?.() || String(Math.random()).slice(2), nuvem: r.livro, dono, foiEm: dela, longe: true, enviado: !!r.arquivo, capa: null, capaV: r.dados.capaPropria > 0 ? VERSAO_CAPA : 0, capaFoi: r.dados.capaPropria };
   try { const f = item ? 'catalogo/' + item.capa : capa; if (f) novo.capa = item ? await (await fetch(f)).blob() : deTexto(f); } catch {}
   confere(dono); if (achar(r)) return false; await db.gravar(novo); app.livros().push(novo); return true;
 }
@@ -73,8 +75,9 @@ async function empurrar(dono) {
     if (!l.catalogo && !l.enviado) {
       if (l.longe || l.ficou) { await db.gravar(l); continue; }
       const t = await subir(l); confere(dono); if (!t) { await db.gravar(l); app.mudou(); continue; }
-      await manda([{ ...linha, capa: await capaLeve(l.capa), arquivo: t }]); l.enviado = true; l.foiEm = em; await db.gravar(l); continue;
+      await manda([{ ...linha, capa: await capaLeve(l.capa), arquivo: t }]); l.enviado = true; l.foiEm = em; l.capaFoi = linha.dados.capaPropria; await db.gravar(l); continue;
     }
+    if (!l.catalogo && l.capaPropria !== l.capaFoi) { const foi = l.capaPropria; await manda([{ ...linha, capa: await capaLeve(l.capa) }]); confere(dono); l.foiEm = em; l.capaFoi = foi; await db.gravar(l); continue; }
     leves.push([l, em, linha]);
   }
   for (let i = 0; i < leves.length; i += 50) { const g = leves.slice(i, i + 50); await manda(g.map(x => x[2])); confere(dono); for (const [l, em] of g) { l.foiEm = em; await db.gravar(l); } }
@@ -105,6 +108,7 @@ export function trazerArquivo(l, andou = () => {}) {
       const total = +x.headers.get('content-length') || l.tamanho, partes = []; let veio = 0; try { for (const c = x.body.getReader();;) { const { done, value } = await c.read(); if (done) break; partes.push(value); veio += value.length; andou(Math.min(1, veio / total)); } } catch { throw new Error('A internet caiu no meio do caminho. Tente de novo.'); }
       const b = new Blob(partes), ps = await desembrulhar(b); r = ps ? { arquivo: { paginas: ps }, livro: {} } : await importar([new File([b], 'livro.' + (l.formato || 'cbz'))]);
     }
+    if (r.livro.capa && !(l.capaPropria > 0)) { l.capa = r.livro.capa; l.capaV = VERSAO_CAPA; } // a da conta é menor
     for (const k of ['imagens', 'total', 'formato', 'capa']) if (l[k] == null && r.livro[k] != null) l[k] = r.livro[k];
     delete l.longe; await db.adicionar(l, r.arquivo, true); return l;
   } finally { trazendo.delete(l); } })());
@@ -118,6 +122,6 @@ export async function apagarTudo() { parado = true; denovo = false; await rodand
 
 const deTexto = t => { const [c, d] = t.split(','); return new Blob([Uint8Array.from(atob(d), x => x.charCodeAt(0))], { type: c.slice(5).split(';')[0] }); };
 async function capaLeve(b) {
-  if (!b) return null; try { const i = await createImageBitmap(b), w = Math.min(260, i.width), c = document.createElement('canvas'); c.width = w; c.height = Math.round(i.height * w / i.width); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); i.close?.();
-    for (const q of [.78, .55, .3]) { const t = c.toDataURL('image/jpeg', q); if (t.length <= 60000) return t; } } catch {} return null;
+  if (!b) return null; try { const i = await createImageBitmap(b), w = Math.min(540, i.width), c = document.createElement('canvas'); c.width = w; c.height = Math.round(i.height * w / i.width); { const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); } i.close?.();
+    for (const q of [.86, .74, .55, .3]) { const t = c.toDataURL('image/jpeg', q); if (t.length <= 180000) return t; } } catch {} return null;
 }

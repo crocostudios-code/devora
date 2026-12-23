@@ -1,4 +1,4 @@
-// Intro aprovada da Crocô Studios. Tempos, cores e desenho são os do arquivo original; só a letra e a trilha viraram arquivos à parte.
+// Intro aprovada da Crocô Studios (v2). Tempos, cores e desenho são os do arquivo original; só a letra e a trilha viraram arquivos à parte.
 {
 /* Mexa aqui: cores da Crocô Studios e tempos em segundos */
 const BLACK = '#0A0A0A', WHITE = '#FFFFFF', GREEN = '#3FE05A';
@@ -9,7 +9,10 @@ const LETTERS = ['r', 'o', 'c', 'o'];
 const snap = T.panic + T.panicLen, eatStart = snap + T.roar;
 const eatEnd = eatStart + T.bite * LETTERS.length;
 const popAt = eatEnd - T.bite * 0.5, landAt = popAt + T.fly;
-const END = landAt + 0.95;
+/* O mergulho: pulo, splash, silêncio, só o olho, cabeça inteira */
+const hopAt = landAt + 0.07, apexAt = hopAt + 0.36, splashAt = apexAt + 0.2, goneAt = apexAt + 0.36;
+const peekAt = splashAt + 0.55, riseAt = peekAt + 0.62, blinkAt = riseAt + 0.62;
+const END = blinkAt + 0.55;
 const FONT = 'Unbounded';
 
 const cv = document.getElementById('intro'), c = cv.getContext('2d');
@@ -48,12 +51,17 @@ function layout() {
     const st = [...'Studios'].map((ch) => { const l = { ch, x }; x += c.measureText(ch).width + tr; return l; });
     const dot = w * 0.56, dx = x + F * 0.03 + dot;
     const g = { F, font, cap, xh, w, R, ls, st, sx, dot, dx, full: dx + dot, crocW: w + R * 2.75, x0: 0, cy: H / 2, cy2: H / 2, big: 1 };
-    if (!stacked) return { ...g, endX: sx - F * 0.17 - g.crocW };
+    const mid = w / 2 + R;
+    if (!stacked) {
+      const k = cap * 1.8 / 226, lw = 410 * k, lx = sx - F * 0.3 - lw / 2;
+      return { ...g, k, lx, left: lx - lw / 2, waterY: g.cy + 9 * k, restY: g.cy, endX: lx - g.crocW / 2 };
+    }
     // cada linha centralizada; no fim o croco cresce em cima de Studios
     const full = Math.max(line1, g.full), o1 = (full - line1) / 2, o2 = (full - g.full) / 2, gap = cap + F * 0.5;
     ls.forEach((l) => { l.x += o1; l.cx += o1; }); st.forEach((l) => { l.x += o2; });
-    const big = 1.7, mid = w / 2 + R;
-    return { ...g, dx: dx + o2, full, x0: o1, big, cy: H / 2 - gap / 2, cy2: H / 2 + gap / 2, endX: full / 2 - mid - big * (g.crocW / 2 - mid) };
+    const big = 1.7, k = full * 0.74 / 410;
+    const cy2 = H / 2 + cap * 1.05, waterY = cy2 - cap / 2 - F * 0.42 - 104 * k;
+    return { ...g, dx: dx + o2, full, x0: o1, big, cy: cy2 - gap, cy2, k, lx: full / 2, left: 0, waterY, restY: waterY - big * cap * 0.52, endX: full / 2 - mid - big * (g.crocW / 2 - mid) };
   };
   G = build(100);
   G = build(100 * Math.min(1000, W * (stacked ? 0.82 : 0.88)) / G.full);
@@ -130,8 +138,49 @@ function hat(x, y, k, turn, s, ink) {
   c.beginPath(); c.moveTo(-hw, hh / 2); c.lineTo(0, -hh / 2); c.lineTo(hw + 0.01, hh / 2); c.stroke(); c.restore();
 }
 
+/* A logo oficial: croc espreitando na água. Mesmo desenho do logo-croco-studios.svg */
+const HEAD = new Path2D('M52 312C84 262 118 248 146 248A58 58 0 0 1 262 248L376 268A32 32 0 0 1 436 280C454 288 462 300 462 312Z');
+const SLIT = new Path2D('M0 -32Q24 0 0 32Q-24 0 0 -32Z');
+function logo(t, col) {
+  const { k, lx, waterY } = G, u = (x, y) => [lx + (x - 257) * k, waterY + (y - 312) * k];
+  if (t < hopAt) return;
+  // água: as linhas abrem no pulo, balançam no splash e quando ele volta
+  const wob = (at, a, f) => (t > at ? a * Math.sin((t - at) * f) * Math.exp(-(t - at) * 4.5) : 0);
+  const wave = 1 + wob(splashAt, 0.3, 17) + wob(peekAt, 0.08, 14) + wob(riseAt, 0.1, 14);
+  const bar = (y, half, at, amp) => {
+    const s = out((t - at) / 0.3) * (1 + (wave - 1) * amp); if (s <= 0) return;
+    const [cx, top] = u(257, y), hw = Math.max(14, half * s) * k, h = 28 * k;
+    c.beginPath(); c.roundRect(cx - hw, top + wob(splashAt, 9, 22) * amp * k, hw * 2, h, h / 2); c.fill();
+  };
+  c.fillStyle = col.ink; bar(336, 153, hopAt + 0.12, 1); bar(388, 85, hopAt + 0.2, -1.2);
+  // cabeça subindo de trás da linha d'água
+  if (t >= peekAt) {
+    const up = keys(t, [[peekAt, 0], [peekAt + 0.24, 0.45], [riseAt, 0.43], [riseAt + 0.24, 1.05], [riseAt + 0.36, 1]]);
+    c.save(); c.beginPath(); c.rect(-9999, -9999, 29999, 9999 + waterY); c.clip();
+    c.translate(lx - 257 * k, waterY - 312 * k + (1 - up) * 130 * k); c.scale(k, k);
+    c.fillStyle = col.ink; c.fill(HEAD);
+    c.fillRect(52, 311.5, 410, up > 1 ? 14 : 0.5);
+    const open = keys(t, [[peekAt, 0.12], [peekAt + 0.3, 0.12], [peekAt + 0.42, 1], [blinkAt, 1], [blinkAt + 0.08, 0.06], [blinkAt + 0.2, 1]]);
+    c.translate(204, 244); c.scale(open, 1); c.fillStyle = col.bg; c.fill(SLIT); c.restore();
+  }
+  // gotas do splash
+  const f = t - splashAt;
+  if (f > 0 && f < 0.75) {
+    c.save(); c.beginPath(); c.rect(-9999, -9999, 29999, 9999 + waterY); c.clip(); c.fillStyle = col.ink;
+    const rnd = (i, n) => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < 26; i++) {
+      const dir = (i + 0.5) / 26 * 2 - 1 + (rnd(i, 1) - 0.5) * 0.25, force = 0.45 + 0.75 * rnd(i, 2);
+      const vx = dir * 520 * force * k, vy = -(1180 - 420 * Math.abs(dir)) * force * k;
+      const x = lx + dir * 90 * k + vx * f, y = waterY + vy * f + 1800 * k * f * f, rad = (4 + 10 * rnd(i, 3) ** 2) * k;
+      const fall = vy + 3600 * k * f, len = 1 + Math.min(1.1, Math.hypot(vx, fall) / (900 * k));
+      c.beginPath(); c.ellipse(x, y, rad * len, rad, Math.atan2(fall, vx), 0, 7); c.fill();
+    }
+    c.restore();
+  }
+}
+
 function scene(t, col) {
-  const { F, cap, xh, w, R, ls, st, dot, dx, full, x0, endX, big } = G;
+  const { F, cap, xh, w, R, ls, st, dot, dx, full, x0, endX, big, restY, waterY, left } = G;
   c.fillStyle = col.bg; c.fillRect(0, 0, W, H);
   const by = G.cy + cap / 2, by2 = G.cy2 + cap / 2, u = t - T.panic;
   const show = (n) => out((t - T.textIn - n * 0.025) / 0.45);
@@ -144,7 +193,7 @@ function scene(t, col) {
     x = mix(stop(i - 1), stop(i), ease(q / 0.75));
     a = q < 0.5 ? -0.16 * Math.sin(q * Math.PI) : q < 0.78 ? mix(-0.16, 0.33, ease((q - 0.5) / 0.28)) : mix(0.33, 0, ease((q - 0.78) / 0.22));
   } else if (p >= ls.length) x = mix(stop(ls.length - 1), endX, out((t - eatEnd) / 0.5));
-  const cam = big > 1 ? -full / 2 : mix(-full / 2, -(endX + full) / 2, ease((t - eatStart) / (eatEnd - eatStart + 0.5)));
+  const cam = big > 1 ? -full / 2 : mix(-full / 2, -(left + full) / 2, ease((t - eatStart) / (eatEnd - eatStart + 0.5)));
 
   c.save(); c.translate(W / 2 + cam, 0);
   c.font = G.font; c.textBaseline = 'alphabetic';
@@ -155,7 +204,8 @@ function scene(t, col) {
     const s = show(n), f = fear * F * 0.022;
     const ox = Math.sin(t * 83 + n * 2.1) * f + roar * F * 0.16 / (1 + n * 0.25), oy = Math.cos(t * 71 + n * 1.7) * f;
     c.save(); c.globalAlpha = s; c.fillStyle = col.ink;
-    c.translate(l.x + ox, base + oy + (1 - s) * F * 0.12); c.transform(1, 0, -0.16 * roar / (1 + n * 0.3), 1, 0, 0);
+    const sh = t - splashAt - 0.03 - n * 0.018, jump = sh > 0 ? Math.abs(Math.sin(sh * 11)) * Math.exp(-sh * 7) * F * 0.16 : 0;
+    c.translate(l.x + ox, base + oy - jump + (1 - s) * F * 0.12); c.transform(1, 0, -0.16 * roar / (1 + n * 0.3), 1, 0, 0);
     c.fillText(l.ch, 0, 0);
     if (n === 4 && ACCENT) hat(ls[3].cx - ls[3].x, -xh - w * 0.72, 0, 0, 1, col.ink);
     c.restore();
@@ -179,12 +229,23 @@ function scene(t, col) {
     hat(mix(ls[3].cx, dx, f), y - hop, ACCENT ? ease((f - 0.35) / 0.5) : 1, f * Math.PI * 4, ACCENT ? 1 : clamp(f * 5), col.ink);
   }
 
-  const s0 = show(0), mid = x + w / 2 + R, bl = landAt + 0.3;
+  logo(t, col);
+  if (t >= goneAt) { c.restore(); return; }
+  const s0 = show(0), mid = x + w / 2 + R;
+  const h = clamp((t - hopAt) / (apexAt - hopAt)), d = clamp((t - apexAt) / (goneAt - apexAt));
+  const apexY = waterY - sc * cap * 0.72, crouch = Math.sin(clamp(h / 0.35) * Math.PI) * 0.16 * (h < 0.35 ? 1 : 0);
+  const rise = 1 - Math.pow(1 - clamp((h - 0.35) / 0.65), 2);
+  const yy = mix(mix(mix(cy, restY, grow), apexY, rise), waterY + sc * cap * 1.5, d * d);
+  const tilt = -0.3 * Math.sin(rise * Math.PI * 0.6) * (1 - d) + mix(0, 1.05, ease(d * 1.5));
+  if (h > 0) a = mix(-0.02, -0.2, rise) + 0.3 * ease(d * 2.5);
+  if (h >= 1) { c.beginPath(); c.rect(-9999, -9999, 29999, 9999 + waterY); c.clip(); }
   const j = Math.sin(t * 92) * shake;
   c.globalAlpha = s0;
-  c.translate(mid + Math.sin(t * 117) * shake * F * 0.12, cy - cap * 0.5 * (big - 1) * grow + (1 - s0) * F * 0.12 + Math.cos(t * 101) * shake * F * 0.08);
-  c.rotate(j); c.scale(sc, grow > 0 ? sc : mix(sc, 2 - sc, 0.35)); c.translate(-mid, -cy);
-  croc(x, cy, { m, a, eye: keys(u, EYE), calm: u > 1.28, look: Math.sin(t * 24), blink: Math.sin(clamp((t - bl) / 0.22) * Math.PI) }, col);
+  c.translate(mid + Math.sin(t * 117) * shake * F * 0.12, yy + (1 - s0) * F * 0.12 + Math.cos(t * 101) * shake * F * 0.08);
+  const ox = (G.crocW / 2 - w / 2 - R) * sc;   // gira pelo meio do corpo
+  c.translate(ox, 0); c.rotate(j + tilt); c.translate(-ox, 0);
+  c.scale(sc * (1 + crouch), (grow > 0 ? sc : mix(sc, 2 - sc, 0.35)) * (1 - crouch)); c.translate(-mid, -cy);
+  croc(x, cy, { m, a, eye: keys(u, EYE), calm: u > 1.28, look: Math.sin(t * 24), blink: 0 }, col);
   c.restore();
 }
 
@@ -228,12 +289,12 @@ async function sing(from) {
 }
 const finish = () => { running = false; cancelAnimationFrame(raf); draw(END); dispatchEvent(new Event('introfim')); };   // aqui o app pode abrir a tela inicial
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-/* play() = completa, play(true) = curta (só a última mordida e o ponto) */
+/* play() = completa, play(true) = curta (só o mergulho e a logo) */
 function play(short = false) {
   cancelAnimationFrame(raf);
   if (calm.matches) return finish();
   running = true;
-  start = performance.now() - (short ? (eatEnd - T.bite) * 1000 : 0);
+  start = performance.now() - (short ? (hopAt - 0.05) * 1000 : 0);
   sing(start);
   const tick = (now) => {
     const t = Math.max(0, (now - start) / 1000);

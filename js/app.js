@@ -6,7 +6,7 @@ import { viradas } from './virada.js';
 import { contaAberta, contaAtual, sair as sairDaConta, entrar, novaSenha } from './conta.js';
 import { el, icone } from './dom.js';
 import { entrada, ligarApp, passou } from './porta.js';
-import { importar, agrupar, abrir, nomeRuim } from './formatos.js';
+import { importar, agrupar, abrir, nomeRuim, capaDe, capaDoArquivo, VERSAO_CAPA } from './formatos.js';
 import { LeitorTexto } from './leitor-texto.js';
 import { LeitorPaginas } from './leitor-paginas.js';
 import { Voz } from './voz.js';
@@ -45,9 +45,13 @@ function caber(e) {
   const i = e.currentTarget, r = i.naturalWidth / i.naturalHeight, c = i.closest('.capa'); if (!c || (r > .645 && r < .69) || c.querySelector('.borrao')) return;
   const b = i.cloneNode(); b.className = 'borrao'; i.classList.add('inteira'); i.before(b);
 }
+function enderecoCapa(l) { // um endereço por capa; quando ela troca, o antigo sai
+  let c = capas.get(l.id); if (c?.de !== l.capa) { if (c) setTimeout(URL.revokeObjectURL, 9000, c.url); capas.set(l.id, c = { de: l.capa, url: URL.createObjectURL(l.capa) }); } return c.url;
+}
 function imagemCapa(l) {
-  if (l.capa && !capas.has(l.id)) capas.set(l.id, URL.createObjectURL(l.capa));
-  if (l.capa) return el('img', { onload: caber, src: capas.get(l.id), alt: '', loading: 'lazy' });
+  const nosso = l.catalogo && catalogo.find(c => c.id === l.catalogo); // os do catálogo usam sempre a capa mais nova do app; sem internet, a guardada
+  if (nosso) { const i = imagemCatalogo(nosso); if (l.capa) i.onerror = () => { i.onerror = null; i.src = enderecoCapa(l); }; return i; }
+  if (l.capa) return el('img', { onload: caber, src: enderecoCapa(l), alt: '', loading: 'lazy' });
   const c = cores[[...l.titulo].reduce((s, x) => s + x.codePointAt(0), 0) % cores.length];
   return el('span', { class: 'sem', style: 'background:' + c }, l.titulo, el('img', { src: 'icones/devora-p.svg', alt: '' }));
 }
@@ -160,7 +164,7 @@ function desenhar() {
 /* ---------- Catálogo e busca ---------- */
 const jaTem = c => vivos().find(l => l.catalogo === c.id);
 const quanto = c => c.tipo === 'hq' ? `${c.paginas.length} páginas` : c.min < 60 ? `${c.min} min` : `${Math.round(c.min / 60)} h de leitura`;
-const imagemCatalogo = c => el('img', { src: 'catalogo/' + c.capa, alt: '', loading: 'lazy' });
+const imagemCatalogo = c => el('img', { onload: caber, src: 'catalogo/' + c.capa, alt: '', loading: 'lazy' });
 const baixando = new Map();
 const peso = c => c.bytes < 1e6 ? Math.max(1, Math.round(c.bytes / 1000)) + ' KB' : (c.bytes / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
 const botoesDe = c => [...document.querySelectorAll('[data-baixa]')].filter(b => b.dataset.baixa === c.id);
@@ -278,17 +282,17 @@ function desenharInicio() {
   const hqs = roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10')), lvs = roda(novos.filter(c => c.tipo === 'livro')), sugeridos = [hqs[0], lvs.find(c => c.min < 120), hqs[1], lvs.find(c => c.min >= 120)].filter(Boolean);
   const cena = (x, classe, figura, ...textos) => [el('article', { class: classe }, figura, el('div', {}, ...textos)), x];
   const cartaz = [
-    ...(!prefs.viuTutorial ? [cena(el('img', { src: 'exemplos/guia.jpg', alt: '' }), '', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
+    ...(!prefs.viuTutorial ? [cena(el('img', { src: 'exemplos/guia.jpg', alt: '' }), 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('p', { class: 'oi' }, oi), el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
-    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : '', capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
+    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : 'cheio com-capa', capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
-    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(f || imagemCatalogo(c), f ? 'cheio' : '', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
+    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
       el('p', { class: 'oi' }, oi), el('h2', {}, c.serie ? c.titulo.split(': ')[1] : c.titulo), el('p', { class: 'dados' }, [c.serie ? c.titulo.split(': ')[0] : c.autor, quanto(c), c.generos[0]].join('  ·  ')), el('p', { class: 'sinopse' }, c.sobre),
       el('div', { class: 'botoes' }, botaoLer(c, () => aba === 'inicio' && !painel.open), el('button', { onclick: () => ficha(c) }, icone('info'), 'Detalhes'))); })];
   const d = $('destaque'); if (!cartaz.length) cartaz.push([el('article', { class: 'so' }, el('div', {}, el('p', { class: 'oi' }, oi), el('h2', {}, 'Que história vamos abrir hoje?'))), el('i')]);
   const estava = d.children.length === cartaz.length ? historiaAtual() : 0;
-  $('fundos').replaceChildren(...cartaz.map(([a, f]) => el('span', { class: a.className === 'cheio' && 'cheio' }, f))); d.replaceChildren(...cartaz.map(c => c[0]));
+  $('fundos').replaceChildren(...cartaz.map(([a, f]) => el('span', { class: a.className }, f))); d.replaceChildren(...cartaz.map(c => c[0]));
   $('s-continuar').hidden = !lendo.length; $('continuar').replaceChildren(...lendo.slice(0, 12).map(cartaoLargo));
   d.scrollLeft = estava * d.clientWidth; const n = d.children.length; $('b-antes').hidden = $('b-depois').hidden = n < 2;
   $('pontos').replaceChildren(...(n > 1 ? [...d.children].map((a, i) => el('button', { 'aria-label': 'Ver ' + a.querySelector('h2').textContent, 'aria-current': String(i === estava), onclick: () => mostrarHistoria(i) })) : [])); naVez = -1; girarHistorias();
@@ -391,7 +395,7 @@ function mostrar(l) {
   const refazer = async () => {
     const v = ++vez; enviar.disabled = salvar.disabled = true;
     try {
-      const b = await fazerCartao({ titulo: l.titulo, autor: l.autor, capa: l.capa, nome: diario.nome, cor: tons[diario.cor % tons.length], frase: frase.value.trim(), progresso: comProgresso ? l.progresso : null, terminou: l.progresso >= 1 });
+      const b = await fazerCartao({ titulo: l.titulo, autor: l.autor, capa: await capaBoa(l), nome: diario.nome, cor: tons[diario.cor % tons.length], frase: frase.value.trim(), progresso: comProgresso ? l.progresso : null, terminou: l.progresso >= 1 });
       if (v !== vez) return;
       arquivo = new File([b], 'lendo-agora.jpg', { type: 'image/jpeg' }); if (url) URL.revokeObjectURL(url); img.src = url = URL.createObjectURL(b);
       enviar.disabled = salvar.disabled = false; enviar.hidden = !navigator.canShare?.({ files: [arquivo] });
@@ -652,13 +656,33 @@ const espacos = [[1.4, 'Pouco'], [1.6, 'Médio'], [1.9, 'Muito']];
 const simNao = (v, fn) => escolha([[true, 'Sim'], [false, 'Não']], v, fn);
 
 const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'O espaço da sua conta acabou, então este arquivo fica só neste aparelho.' };
+// Só o que a pessoa trouxe muda de capa e de nome. O que é do catálogo fica como está.
+function editarCapa(l) {
+  const cx = el('div', { class: 'troca-capa' }), arq = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Imagem da capa' });
+  const poe = async (c, quando) => { l.capa = c; l.capaPropria = quando; l.capaV = VERSAO_CAPA; await db.salvarLivro(l); desenha(); desenhar(); };
+  arq.onchange = async () => { const f = arq.files[0]; arq.value = ''; if (!f) return; const c = await capaDe(f); if (!c) return avisar('Não consegui abrir essa imagem. Tente JPG ou PNG.'); await poe(c, Date.now()); avisar('Capa trocada.'); };
+  const volta = async () => { try { const a = await db.pegarArquivo(l.id); await poe(a ? await capaDoArquivo(l, a) : null, -Date.now()); } catch (e) { console.error(e); avisar('Não consegui refazer a capa deste arquivo.'); } };
+  const desenha = () => cx.replaceChildren(el('span', { class: 'capa' }, imagemCapa(l)), el('div', { class: 'acoes' }, arq, el('button', { onclick: () => arq.click() }, icone('imagem'), 'Trocar a capa'), l.capaPropria > 0 && !l.longe && el('button', { onclick: volta }, 'Voltar para a original')));
+  desenha(); return cx;
+}
+// Capas guardadas antes eram pequenas: refaz uma por vez, com calma, a partir do arquivo.
+async function melhorarCapas() {
+  let mudou = false;
+  for (const l of [...livros]) {
+    if (l.catalogo || l.longe || l.capaPropria > 0 || (l.capaV || 0) >= VERSAO_CAPA) continue;
+    while (livro || abrindo || document.hidden) await new Promise(ok => setTimeout(ok, 4000));
+    try { const a = await db.pegarArquivo(l.id), c = a && await capaDoArquivo(l, a); if (c) { l.capa = c; mudou = true; } } catch (e) { console.warn('Capa:', e.message); }
+    if (livros.includes(l)) { l.capaV = VERSAO_CAPA; await db.gravar(l); } await new Promise(ok => setTimeout(ok, 150));
+  }
+  if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
+}
 function opcoes(l) {
   const nome = el('input', { class: 'campo', id: 'novo-nome', 'aria-label': 'Nome', autocomplete: 'off' }); nome.value = l.titulo;
   nome.onchange = () => { if (nome.value.trim()) { l.titulo = nome.value.trim(); db.salvarLivro(l); desenhar(); } };
   const col = el('input', { class: 'campo', id: 'nova-colecao', list: 'nomes-colecao', placeholder: 'Nenhuma', 'aria-label': 'Coleção', autocomplete: 'off' }); col.value = serieDe(l);
   col.onchange = () => { l.colecao = col.value.trim(); db.salvarLivro(l); desenhar(); };
   const rapidos = iconesComNome(l); rapidos.lastChild.remove(); // a estante já está logo abaixo
-  abrirPainel(l.titulo, rapidos, bloco('Nome', nome), blocoEstantes(l), bloco('Coleção', col, el('datalist', { id: 'nomes-colecao' }, ...colecoes().map(c => el('option', { value: c.nome })))),
+  abrirPainel(l.titulo, rapidos, !l.catalogo && bloco('Capa', editarCapa(l)), !l.catalogo && bloco('Nome', nome), blocoEstantes(l), bloco('Coleção', col, el('datalist', { id: 'nomes-colecao' }, ...colecoes().map(c => el('option', { value: c.nome })))),
     !l.catalogo && bloco('O que é?', escolha([['livro', 'Livro'], ['hq', 'HQ']], l.tipo, v => { l.tipo = v; db.salvarLivro(l); desenhar(); })),
     el('p', { class: 'nota' }, [l.formato?.toUpperCase() || 'Imagens', (l.tamanho / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB', l.autor].filter(Boolean).join(', ')),
     el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, 'Ler'),
@@ -711,9 +735,9 @@ function escolherFrases(l, fr, pre = -1, recortar) {
 }
 // A capa guardada, se ainda abre; senão refaz da primeira página do livro que está aberto e guarda de novo.
 async function capaBoa(l) {
-  for (const c of [l.capa, l.catalogo && capaDoMomento({ obra: l.catalogo })]) if (c && await abreImagem(c).catch(() => null)) return c;
-  if (livro !== l || !fonte?.paginas?.pagina) return null; try { const p = await fonte.paginas.pagina(0, 900), k = Math.min(1, 480 / p.w), c = document.createElement('canvas'); c.width = Math.round(p.w * k); c.height = Math.round(p.h * k); c.getContext('2d').drawImage(p.el, 0, 0, c.width, c.height); p.fechar();
-    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)); if (b) { l.capa = b; capas.delete(l.id); db.salvarLivro(l); } return b; } catch { return null; }
+  for (const c of [l.catalogo && capaDoMomento({ obra: l.catalogo }), l.capa]) if (c && await abreImagem(c).catch(() => null)) return c;
+  if (livro !== l || !fonte?.paginas?.pagina) return null; try { const p = await fonte.paginas.pagina(0, 1000), k = Math.min(1, 1000 / p.w), c = document.createElement('canvas'); c.width = Math.round(p.w * k); c.height = Math.round(p.h * k); c.getContext('2d').drawImage(p.el, 0, 0, c.width, c.height); p.fechar();
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85)); if (b) { l.capa = b; db.salvarLivro(l); } return b; } catch { return null; }
 }
 function comporMomento(l, trecho, cena = null) {
   const mini = cena && leve(cena); let capinha;
@@ -1031,6 +1055,6 @@ if (abertura.primeira) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
 ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(comoSeChama, 400); });
 passou.then(() => setTimeout(comoSeChama, 1500));
-passou.then(ensinar);
+passou.then(ensinar); passou.then(() => setTimeout(melhorarCapas, 3000));
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
