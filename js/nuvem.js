@@ -10,7 +10,7 @@ export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !=
 export const espaco = async () => (await api('rpc/devora_espaco', { metodo: 'POST', corpo: {} }))[0];
 let app, rodando = null, denovo = false, parado = false, espera, ultima = 0;
 export const retomar = () => { parado = false; return sincronizar(); };
-const eu = () => contaAtual()?.id, estado = () => { const n = diario.nuvem; if (n?.dono === eu()) return n; if (n) Object.assign(diario, { estantes: [], curtidos: [], depois: [] }); /* eram de outra pessoa */ return (diario.nuvem = { dono: eu(), ate: '', base: '', apagar: [] }); };
+const eu = () => contaAtual()?.id, estado = () => { const n = diario.nuvem; if (n?.dono === eu()) return n; if (n) Object.assign(diario, { estantes: [], curtidos: [], depois: [], gosta: null, jaLeu: {}, naoQuero: [], viu: {}, cansa: {} }); /* eram de outra pessoa */ return (diario.nuvem = { dono: eu(), ate: '', base: '', apagar: [] }); };
 const caminho = chave => 'devora-livros/' + eu() + '/' + chave.replace(/:/g, '-');
 const meu = l => !l.dono || l.dono === eu();
 const chaveDe = l => l.nuvem || (l.catalogo ? 'c:' + l.catalogo : 'a:' + l.id);
@@ -55,10 +55,10 @@ async function aplicar(r, capa, dono) {
   confere(dono); if (achar(r)) return false; await db.gravar(novo); app.livros().push(novo); return true;
 }
 // Estantes, curtidos e "ler depois". Se os dois lados mudaram, junta.
-const daConta = () => ({ estantes: diario.estantes || [], curtidos: diario.curtidos || [], depois: diario.depois || [], nomeado: diario.nomeado === contaAtual()?.email });
+const daConta = () => ({ estantes: diario.estantes || [], curtidos: diario.curtidos || [], depois: diario.depois || [], gosta: diario.gosta || null, jaLeu: diario.jaLeu || {}, naoQuero: diario.naoQuero || [], nomeado: diario.nomeado === contaAtual()?.email });
 function juntar(dela) {
-  const n = estado(), aqui = JSON.stringify(daConta()), la = JSON.stringify({ estantes: dela.estantes || [], curtidos: dela.curtidos || [], depois: dela.depois || [], nomeado: !!dela.nomeado }); if (aqui === la) { n.base = la; return false; }
-  const v = JSON.parse(la); if (aqui !== n.base && n.base !== null) { const a = JSON.parse(aqui), une = (x, y) => [...new Set([...x, ...y])]; v.curtidos = une(a.curtidos, v.curtidos); v.depois = une(a.depois, v.depois); v.nomeado ||= a.nomeado;
+  const n = estado(), aqui = JSON.stringify(daConta()), la = JSON.stringify({ estantes: dela.estantes || [], curtidos: dela.curtidos || [], depois: dela.depois || [], gosta: dela.gosta || null, jaLeu: dela.jaLeu || {}, naoQuero: dela.naoQuero || [], nomeado: !!dela.nomeado }); if (aqui === la) { n.base = la; return false; }
+  const v = JSON.parse(la); if (aqui !== n.base && n.base !== null) { const a = JSON.parse(aqui), une = (x, y) => [...new Set([...x, ...y])]; v.curtidos = une(a.curtidos, v.curtidos); v.depois = une(a.depois, v.depois); v.naoQuero = une(a.naoQuero, v.naoQuero); v.jaLeu = { ...v.jaLeu, ...a.jaLeu }; if (a.gosta) v.gosta = une(a.gosta, v.gosta || []); v.nomeado ||= a.nomeado;
     for (const e of a.estantes) { const o = v.estantes.find(x => x.id === e.id); if (o) { o.nome = e.nome; o.itens = une(o.itens || [], e.itens || []); } else v.estantes.push(e); } }
   const nomeado = v.nomeado ? contaAtual().email : ''; Object.assign(diario, v, { nomeado }); n.base = la; guardar(); return true;
 }
@@ -81,7 +81,7 @@ async function empurrar(dono) {
     leves.push([l, em, linha]);
   }
   for (let i = 0; i < leves.length; i += 50) { const g = leves.slice(i, i + 50); await manda(g.map(x => x[2])); confere(dono); for (const [l, em] of g) { l.foiEm = em; await db.gravar(l); } }
-  const c = daConta(), s = JSON.stringify(c); if (s !== n.base && (n.base || c.nomeado || c.estantes.length + c.curtidos.length + c.depois.length)) { await manda([{ pessoa: dono, livro: '_conta', dados: c, apagado: false }]); confere(dono); n.base = s; guardar(); }
+  const c = daConta(), s = JSON.stringify(c); if (s !== n.base && (n.base || c.nomeado || c.estantes.length + c.curtidos.length + c.depois.length + c.naoQuero.length + (c.gosta?.length || 0))) { await manda([{ pessoa: dono, livro: '_conta', dados: c, apagado: false }]); confere(dono); n.base = s; guardar(); }
 }
 // Devolve o tamanho guardado, ou 0 se não coube (e anota por quê).
 async function subir(l) {

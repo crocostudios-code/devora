@@ -20,7 +20,13 @@
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
   "capaClara": false,
-  "texto": 2
+  "texto": 2,
+  "temas": [
+   "ciúme",
+   "segredo",
+   "memórias",
+   "casamento"
+  ]
  },
  {
   "id": "bras-cubas",
@@ -42,7 +48,13 @@
   "trecho": "Algum tempo hesitei se devia abrir estas memórias pelo princípio ou pelo fim, isto é, se poria em primeiro lugar o meu nascimento ou a minha morte. Suposto o uso vulgar seja começar pelo nascimento, duas considerações me levaram a adotar diferente método: a primeira é que eu não sou propriamente um autor defunto, mas um defunto autor, para quem a campa foi outro berço; a segunda é que o escrito ficaria assim mais…",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sátira",
+   "memórias",
+   "morte",
+   "sociedade"
+  ]
  },
  {
   "id": "quincas-borba",
@@ -64,7 +76,13 @@
   "trecho": "Rubião fitava a enseada, — eram oito horas da manhã. Quem o visse, com os polegares metidos no cordão do chambre, à janela de uma grande casa de Botafogo, cuidaria que ele admirava aquele pedaço de água quieta; mas, em verdade, vos digo que pensava em outra coisa. Cotejava o passado com o presente. Que era, há um ano? Professor. Que é agora? Capitalista.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "dinheiro",
+   "loucura",
+   "sátira",
+   "sociedade"
+  ]
  },
  {
   "id": "helena",
@@ -85,7 +103,12 @@
   "trecho": "O Conselheiro Vale morreu às 7 horas da noite de 25 de abril de 1859. Morreu de apoplexia fulminante, pouco depois de cochilar a sesta, — segundo costumava dizer, — e quando se preparava a ir jogar a usual partida de voltarete em casa de um desembargador, seu amigo. O Dr.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "segredo",
+   "família",
+   "amor proibido"
+  ]
  },
  {
   "id": "esau-e-jaco",
@@ -106,7 +129,12 @@
   "trecho": "Era a primeira vez que as duas iam ao Morro do Castelo. Começaram de subir pelo lado da Rua do Carmo. Muita gente há no Rio de Janeiro que nunca lá foi, muita haverá morrido, muita mais nascerá e morrerá sem lá pôr os pés. Nem todos podem dizer que conhecem uma cidade inteira.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "família",
+   "política",
+   "triângulo"
+  ]
  },
  {
   "id": "a-mao-e-a-luva",
@@ -127,7 +155,12 @@
   "trecho": "— Mas o que pretendes fazer agora?\n— Morrer.\n— Morrer? Que idéia! Deixa-te disso, Estevão. Não se morre por tão pouco...\n— Morre-se. Quem não padece estas dores não as pode avaliar. O golpe foi profundo, e o meu coração é pusilânime; por mais aborrecível que pareça a idéia da morte, pior, muito pior do que ela, é a de viver. Ah! tu não sabes o que isto é?",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "casamento",
+   "triângulo",
+   "sociedade"
+  ]
  },
  {
   "id": "iaia-garcia",
@@ -148,7 +181,12 @@
   "trecho": "Luís Garcia transpunha a soleira da porta, para sair, quando apareceu um criado e lhe entregou esta carta:\n\"5 de outubro de 1866. Sr. Luís Garcia — Peço-lhe o favor de vir falar-me hoje, de uma a duas horas da tarde. Preciso de seus conselhos, e talvez de seus obséquios. — VALÉRIA.\"",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "guerra",
+   "casamento",
+   "família"
+  ]
  },
  {
   "id": "ressurreicao",
@@ -166,7 +204,11 @@
   "licenca": "Domínio público",
   "bytes": 257006,
   "sinopse": "Félix é médico, tem dinheiro e não acredita em amores longos: os dele duram seis meses. Até conhecer Lívia, uma viúva que o ama de verdade. O problema é que ele duvida de tudo, principalmente dela. O primeiro romance de Machado já mostra o tema que ele levaria pela vida: o ciúme.",
-  "trecho": "Naquele dia, — já lá vão dez anos! — o Dr. Félix levantou-se tarde, abriu a janela e cumprimentou o sol. O dia estava esplêndido; uma fresca bafagem do mar vinha quebrar um pouco os ardores do estio; algumas raras nuvenzinhas brancas, finas e transparentes se destacavam no azul do céu."
+  "trecho": "Naquele dia, — já lá vão dez anos! — o Dr. Félix levantou-se tarde, abriu a janela e cumprimentou o sol. O dia estava esplêndido; uma fresca bafagem do mar vinha quebrar um pouco os ardores do estio; algumas raras nuvenzinhas brancas, finas e transparentes se destacavam no azul do céu.",
+  "temas": [
+   "ciúme",
+   "casamento"
+  ]
  },
  {
   "id": "casa-velha",
@@ -185,7 +227,13 @@
   "licenca": "Domínio público",
   "bytes": 159316,
   "sinopse": "Um padre vai pesquisar documentos numa casa antiga do Rio e acaba virando confidente da família. Ali, o herdeiro Félix se apaixona por Lalau, moça pobre criada pela casa. Para impedir o casamento, a mãe dele conta um segredo antigo. Será que é verdade?",
-  "trecho": "Aqui está o que contava, há muitos anos, um velho cônego da Capela Imperial:\n— Não desejo ao meu maior inimigo o que me aconteceu no mês de abril de 1839. Tinha-me dado na cabeça escrever uma obra política, a história do reinado de D. Pedro I."
+  "trecho": "Aqui está o que contava, há muitos anos, um velho cônego da Capela Imperial:\n— Não desejo ao meu maior inimigo o que me aconteceu no mês de abril de 1839. Tinha-me dado na cabeça escrever uma obra política, a história do reinado de D. Pedro I.",
+  "temas": [
+   "segredo",
+   "amor proibido",
+   "igreja",
+   "família"
+  ]
  },
  {
   "id": "o-alienista",
@@ -204,7 +252,12 @@
   "licenca": "Domínio público",
   "bytes": 134192,
   "sinopse": "O doutor Simão Bacamarte volta para Itaguaí com um sonho: estudar a loucura. Abre a Casa Verde e começa internando quem todos já achavam doido. Depois vai o vaidoso, o gentil demais, o indeciso. Quando metade da vila está lá dentro, começa a revolta, e a pergunta fica no ar: quem decide o que é ser normal?",
-  "trecho": "As crônicas da vila de Itaguaí dizem que em tempos remotos vivera ali um certo médico, o Dr. Simão Bacamarte, filho da nobreza da terra e o maior dos médicos do Brasil, de Portugal e das Espanhas. Estudara em Coimbra e Pádua. Aos trinta e quatro anos regressou ao Brasil, não podendo el-rei alcançar dele que ficasse em Coimbra, regendo a universidade, ou em Lisboa, expedindo os negócios da monarquia."
+  "trecho": "As crônicas da vila de Itaguaí dizem que em tempos remotos vivera ali um certo médico, o Dr. Simão Bacamarte, filho da nobreza da terra e o maior dos médicos do Brasil, de Portugal e das Espanhas. Estudara em Coimbra e Pádua. Aos trinta e quatro anos regressou ao Brasil, não podendo el-rei alcançar dele que ficasse em Coimbra, regendo a universidade, ou em Lisboa, expedindo os negócios da monarquia.",
+  "temas": [
+   "loucura",
+   "sátira",
+   "ciência"
+  ]
  },
  {
   "id": "a-cartomante",
@@ -223,7 +276,13 @@
   "licenca": "Domínio público",
   "bytes": 51274,
   "sinopse": "Camilo e Rita vivem um amor escondido do marido dela, Vilela, que também é o melhor amigo de Camilo. Quando chega um bilhete pedindo que ele vá até lá “já, já”, o medo bate. No caminho, a casa da cartomante aparece bem na sua frente. Um conto curto, com um dos finais mais lembrados da nossa literatura.",
-  "trecho": "Hamlet observa a Horácio que há mais coisas no céu e na terra do que sonha a nossa filosofia. Era a mesma explicação que dava a bela Rita ao moço Camilo, numa sexta-feira de novembro de 1869, quando este ria dela, por ter ido na véspera consultar uma cartomante; a diferença é que o fazia por outras palavras."
+  "trecho": "Hamlet observa a Horácio que há mais coisas no céu e na terra do que sonha a nossa filosofia. Era a mesma explicação que dava a bela Rita ao moço Camilo, numa sexta-feira de novembro de 1869, quando este ria dela, por ter ido na véspera consultar uma cartomante; a diferença é que o fazia por outras palavras.",
+  "temas": [
+   "triângulo",
+   "segredo",
+   "destino",
+   "crime"
+  ]
  },
  {
   "id": "a-causa-secreta",
@@ -242,7 +301,12 @@
   "licenca": "Domínio público",
   "bytes": 51973,
   "sinopse": "Garcia, um jovem médico, admira Fortunato: ele socorre feridos, cuida de doentes e abre uma casa de saúde. Mas tem alguma coisa estranha no jeito como ele olha para a dor dos outros. Aos poucos, Garcia entende o motivo. Um conto arrepiante, com uma cena de maldade com animal que pode incomodar.",
-  "trecho": "Garcia, em pé, mirava e estalava as unhas; Fortunato, na cadeira de balanço, olhava para o teto; Maria Luísa, perto da janela, concluía um trabalho de agulha. Havia já cinco minutos que nenhum deles dizia nada. Tinham falado do dia, que estivera excelente, — de Catumbi, onde morava o casal Fortunato, e de uma casa de saúde, que adiante se explicará."
+  "trecho": "Garcia, em pé, mirava e estalava as unhas; Fortunato, na cadeira de balanço, olhava para o teto; Maria Luísa, perto da janela, concluía um trabalho de agulha. Havia já cinco minutos que nenhum deles dizia nada. Tinham falado do dia, que estivera excelente, — de Catumbi, onde morava o casal Fortunato, e de uma casa de saúde, que adiante se explicará.",
+  "temas": [
+   "crime",
+   "loucura",
+   "triângulo"
+  ]
  },
  {
   "id": "missa-do-galo",
@@ -260,7 +324,12 @@
   "licenca": "Domínio público",
   "bytes": 47744,
   "sinopse": "Nogueira tem dezessete anos e espera a hora da missa do galo lendo na sala. A casa dorme. Então Conceição, a dona da casa, aparece de roupão e puxa conversa. Falam baixinho sobre livros, quadros, qualquer coisa. Anos depois, ele ainda tenta entender o que foi aquela noite.",
-  "trecho": "Nunca pude entender a conversação que tive com uma senhora, há muitos anos, contava eu dezessete, ela trinta. Era noite de Natal. Havendo ajustado com um vizinho irmos à missa do galo, preferi não dormir; combinei que eu iria acordá-lo à meia-noite."
+  "trecho": "Nunca pude entender a conversação que tive com uma senhora, há muitos anos, contava eu dezessete, ela trinta. Era noite de Natal. Havendo ajustado com um vizinho irmos à missa do galo, preferi não dormir; combinei que eu iria acordá-lo à meia-noite.",
+  "temas": [
+   "natal",
+   "segredo",
+   "memórias"
+  ]
  },
  {
   "id": "pai-contra-mae",
@@ -278,7 +347,12 @@
   "licenca": "Domínio público",
   "bytes": 52572,
   "sinopse": "Cândido Neves não para em emprego nenhum e ganha a vida capturando pessoas escravizadas que fugiram. Quando o filho nasce e falta tudo em casa, ele encontra Arminda, que também tem um filho para proteger. Um dos contos mais fortes de Machado sobre o que a escravidão fazia com todo mundo. Tem cenas de violência.",
-  "trecho": "A escravidão levou consigo ofícios e aparelhos, como terá sucedido a outras instituições sociais. Não cito alguns aparelhos senão por se ligarem a certo ofício. Um deles era o ferro ao pescoço, outro o ferro ao pé; havia também a máscara de folha-de-flandres. A máscara fazia perder o vício da embriaguez aos escravos, por lhes tapar a boca."
+  "trecho": "A escravidão levou consigo ofícios e aparelhos, como terá sucedido a outras instituições sociais. Não cito alguns aparelhos senão por se ligarem a certo ofício. Um deles era o ferro ao pescoço, outro o ferro ao pé; havia também a máscara de folha-de-flandres. A máscara fazia perder o vício da embriaguez aos escravos, por lhes tapar a boca.",
+  "temas": [
+   "escravidão",
+   "dinheiro",
+   "família"
+  ]
  },
  {
   "id": "o-espelho",
@@ -297,7 +371,12 @@
   "licenca": "Domínio público",
   "bytes": 47675,
   "sinopse": "Numa conversa entre amigos, Jacobina defende que cada um de nós tem duas almas: uma que olha de dentro para fora e outra, de fora para dentro. Para provar, conta o que aconteceu quando virou alferes, ficou sozinho num sítio e se olhou no espelho.",
-  "trecho": "Esboço de uma nova teoria da alma humana\nQuatro ou cinco cavalheiros debatiam, uma noite, várias questões de alta transcendência, sem que a disparidade dos votos trouxesse a menor alteração aos espíritos. A casa ficava no morro de Santa Teresa, a sala era pequena, alumiada a velas, cuja luz fundia-se misteriosamente com o luar que vinha de fora."
+  "trecho": "Esboço de uma nova teoria da alma humana\nQuatro ou cinco cavalheiros debatiam, uma noite, várias questões de alta transcendência, sem que a disparidade dos votos trouxesse a menor alteração aos espíritos. A casa ficava no morro de Santa Teresa, a sala era pequena, alumiada a velas, cuja luz fundia-se misteriosamente com o luar que vinha de fora.",
+  "temas": [
+   "identidade",
+   "estranho",
+   "memórias"
+  ]
  },
  {
   "id": "conto-de-escola",
@@ -315,7 +394,12 @@
   "licenca": "Domínio público",
   "bytes": 60110,
   "sinopse": "Numa manhã de sol, Pilar queria matar aula, mas foi para a escola. Lá, o filho do professor oferece uma moeda em troca de ajuda com a lição. Parece um bom negócio, até alguém ver. Um conto curto sobre a primeira vez que a gente descobre a corrupção e a delação.",
-  "trecho": "A escola era na Rua do Costa, um sobradinho de grade de pau. O ano era de 1840. Naquele dia — uma segunda-feira, do mês de maio — deixei-me estar alguns instantes na Rua da Princesa a ver onde iria brincar a manhã. Hesitava entre o morro de S."
+  "trecho": "A escola era na Rua do Costa, um sobradinho de grade de pau. O ano era de 1840. Naquele dia — uma segunda-feira, do mês de maio — deixei-me estar alguns instantes na Rua da Princesa a ver onde iria brincar a manhã. Hesitava entre o morro de S.",
+  "temas": [
+   "infância",
+   "dinheiro",
+   "memórias"
+  ]
  },
  {
   "id": "a-igreja-do-diabo",
@@ -334,7 +418,12 @@
   "licenca": "Domínio público",
   "bytes": 46991,
   "sinopse": "O Diabo cansou de viver de sobras e resolve fundar a própria igreja, onde os pecados viram virtudes. O sucesso é enorme. Até ele notar que alguns fiéis andam fazendo o bem escondido. Um conto divertido sobre como a gente é cheio de contradição.",
-  "trecho": "Conta um velho manuscrito beneditino que o Diabo, em certo dia, teve a idéia de fundar uma igreja. Embora os seus lucros fossem contínuos e grandes, sentia-se humilhado com o papel avulso que exercia desde séculos, sem organização, sem regras, sem cânones, sem ritual, sem nada. Vivia, por assim dizer, dos remanescentes divinos, dos descuidos e obséquios humanos. Nada fixo, nada regular."
+  "trecho": "Conta um velho manuscrito beneditino que o Diabo, em certo dia, teve a idéia de fundar uma igreja. Embora os seus lucros fossem contínuos e grandes, sentia-se humilhado com o papel avulso que exercia desde séculos, sem organização, sem regras, sem cânones, sem ritual, sem nada. Vivia, por assim dizer, dos remanescentes divinos, dos descuidos e obséquios humanos. Nada fixo, nada regular.",
+  "temas": [
+   "sátira",
+   "igreja",
+   "sobrenatural"
+  ]
  },
  {
   "id": "noite-de-almirante",
@@ -353,7 +442,11 @@
   "licenca": "Domínio público",
   "bytes": 51491,
   "sinopse": "Deolindo passou dez meses no mar pensando em Genoveva, que jurou esperar por ele. Volta com um presente e a promessa de uma noite de almirante. Mas ela agora vive com outro, e conta isso com toda a calma do mundo. Um conto delicado sobre juras e o tempo.",
-  "trecho": "Deolindo Venta-Grande (era uma alcunha de bordo) saiu ao Arsenal de Marinha e enfiou pela Rua de Bragança. Batiam três horas da tarde. Era a fina flor dos marujos e, demais, levava um grande ar de felicidade nos olhos. A corveta dele voltou de uma longa viagem de instrução, e Deolindo veio à terra tão depressa alcançou licença. Os companheiros disseram-lhe, rindo:"
+  "trecho": "Deolindo Venta-Grande (era uma alcunha de bordo) saiu ao Arsenal de Marinha e enfiou pela Rua de Bragança. Batiam três horas da tarde. Era a fina flor dos marujos e, demais, levava um grande ar de felicidade nos olhos. A corveta dele voltou de uma longa viagem de instrução, e Deolindo veio à terra tão depressa alcançou licença. Os companheiros disseram-lhe, rindo:",
+  "temas": [
+   "mar",
+   "ciúme"
+  ]
  },
  {
   "id": "um-apologo",
@@ -372,7 +465,11 @@
   "licenca": "Domínio público",
   "bytes": 35040,
   "sinopse": "A agulha e a linha discutem para saber quem é mais importante na costura do vestido da baronesa. Uma abre o caminho, a outra é que vai ao baile. Dá para ler em poucos minutos e lembrar por muitos anos.",
-  "trecho": "Era uma vez uma agulha, que disse a um novelo de linha:\n— Por que está você com esse ar, toda cheia de si, toda enrolada, para fingir que vale alguma coisa neste mundo?\n— Deixe-me, senhora.\n— Que a deixe? Que a deixe, por quê? Porque lhe digo que está com um ar insuportável? Repito que sim, e falarei sempre que me der na cabeça."
+  "trecho": "Era uma vez uma agulha, que disse a um novelo de linha:\n— Por que está você com esse ar, toda cheia de si, toda enrolada, para fingir que vale alguma coisa neste mundo?\n— Deixe-me, senhora.\n— Que a deixe? Que a deixe, por quê? Porque lhe digo que está com um ar insuportável? Repito que sim, e falarei sempre que me der na cabeça.",
+  "temas": [
+   "sátira",
+   "fábula"
+  ]
  },
  {
   "id": "o-cortico",
@@ -394,7 +491,13 @@
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
   "capaClara": false,
-  "texto": 2
+  "texto": 2,
+  "temas": [
+   "dinheiro",
+   "sociedade",
+   "ciúme",
+   "brasil"
+  ]
  },
  {
   "id": "policarpo-quaresma",
@@ -417,7 +520,13 @@
   "trecho": "Como de habito, Polycarpo Quaresma, mais conhecido por major Quaresma, bateu em casa ás 4 e 15 da tarde. Havia mais de vinte annos que isso acontecia. Sahindo do Arsenal de Guerra, onde era sub-secretario, bongava pelas confeitarias algumas fructas, comprava um queijo, ás vezes, e sempre o pão da padaria franceza.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "brasil",
+   "política",
+   "loucura",
+   "sátira"
+  ]
  },
  {
   "id": "iracema",
@@ -440,7 +549,13 @@
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
   "capaClara": true,
-  "texto": 2
+  "texto": 2,
+  "temas": [
+   "indígenas",
+   "brasil",
+   "lenda",
+   "amor proibido"
+  ]
  },
  {
   "id": "minas-de-salomao",
@@ -460,7 +575,12 @@
   "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
   "bytes": 387846,
   "sinopse": "Allan Quatermain, caçador experiente, aceita guiar dois ingleses pelo interior da África atrás de um homem desaparecido e de um tesouro lendário. Eles atravessam o deserto com um mapa antigo e chegam a um reino em guerra. Aventura clássica, em português pela mão de Eça de Queirós, com a escrita e a visão colonial da época.",
-  "trecho": "É bem estranho que n’esta minha idade, aos cincoenta e seis annos feitos, esteja eu aqui, de penna na mão, preparando-me a redigir uma historia!\nNunca imaginei que tão prodigiosa occorrencia se podesse dar na minha vida—vida que me parece bem cheia, e vida que me parece bem longa... Sem duvida, por a ter começado tão cedo!"
+  "trecho": "É bem estranho que n’esta minha idade, aos cincoenta e seis annos feitos, esteja eu aqui, de penna na mão, preparando-me a redigir uma historia!\nNunca imaginei que tão prodigiosa occorrencia se podesse dar na minha vida—vida que me parece bem cheia, e vida que me parece bem longa... Sem duvida, por a ter começado tão cedo!",
+  "temas": [
+   "viagem",
+   "tesouro",
+   "sobrevivência"
+  ]
  },
  {
   "id": "pepper-01",
@@ -487,7 +607,11 @@
   "bytes": 623496,
   "fundo": "pepper-01-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos"
+  ]
  },
  {
   "id": "pepper-02",
@@ -516,7 +640,11 @@
   "bytes": 1366909,
   "fundo": "pepper-02-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos"
+  ]
  },
  {
   "id": "pepper-03",
@@ -547,7 +675,12 @@
   "bytes": 2245984,
   "fundo": "pepper-03-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "viagem"
+  ]
  },
  {
   "id": "pepper-04",
@@ -577,7 +710,11 @@
   "bytes": 1528727,
   "fundo": "pepper-04-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos"
+  ]
  },
  {
   "id": "pepper-05",
@@ -605,7 +742,12 @@
   "bytes": 993394,
   "fundo": "pepper-05-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "natal"
+  ]
  },
  {
   "id": "pepper-06",
@@ -638,7 +780,12 @@
   "bytes": 2775635,
   "fundo": "pepper-06-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "disputa"
+  ]
  },
  {
   "id": "pepper-07",
@@ -667,7 +814,12 @@
   "bytes": 1330567,
   "fundo": "pepper-07-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "destino"
+  ]
  },
  {
   "id": "pepper-08",
@@ -697,7 +849,12 @@
   "bytes": 1732229,
   "fundo": "pepper-08-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "amizade"
+  ]
  },
  {
   "id": "pepper-09",
@@ -728,7 +885,12 @@
   "bytes": 1666078,
   "fundo": "pepper-09-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "amizade"
+  ]
  },
  {
   "id": "pepper-10",
@@ -757,7 +919,12 @@
   "bytes": 1386171,
   "fundo": "pepper-10-fundo.jpg",
   "capaReal": true,
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "bichos",
+   "amizade"
+  ]
  },
  {
   "id": "memorial-de-aires",
@@ -780,7 +947,12 @@
   "bytes": 356500,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "memórias",
+   "família",
+   "casamento"
+  ]
  },
  {
   "id": "historias-sem-data",
@@ -804,7 +976,12 @@
   "bytes": 481514,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "sátira",
+   "sobrenatural",
+   "loucura"
+  ]
  },
  {
   "id": "papeis-avulsos",
@@ -828,7 +1005,12 @@
   "bytes": 388513,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "sátira",
+   "loucura",
+   "identidade"
+  ]
  },
  {
   "id": "reliquias-de-casa-velha",
@@ -851,7 +1033,12 @@
   "bytes": 435641,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "escravidão",
+   "sociedade",
+   "triângulo"
+  ]
  },
  {
   "id": "o-guarani",
@@ -875,7 +1062,13 @@
   "bytes": 706331,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "indígenas",
+   "brasil",
+   "sobrevivência",
+   "amor proibido"
+  ]
  },
  {
   "id": "ubirajara",
@@ -898,7 +1091,13 @@
   "bytes": 236003,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "indígenas",
+   "brasil",
+   "guerra",
+   "lenda"
+  ]
  },
  {
   "id": "a-pata-da-gazela",
@@ -922,7 +1121,12 @@
   "bytes": 258960,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sociedade",
+   "sátira",
+   "triângulo"
+  ]
  },
  {
   "id": "cinco-minutos",
@@ -945,7 +1149,12 @@
   "bytes": 118824,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "segredo",
+   "destino",
+   "viagem"
+  ]
  },
  {
   "id": "a-escrava-isaura",
@@ -968,7 +1177,12 @@
   "bytes": 399522,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "escravidão",
+   "brasil",
+   "amor proibido"
+  ]
  },
  {
   "id": "inocencia",
@@ -991,7 +1205,13 @@
   "bytes": 378097,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sertão",
+   "brasil",
+   "amor proibido",
+   "família"
+  ]
  },
  {
   "id": "a-falencia",
@@ -1014,7 +1234,12 @@
   "bytes": 492324,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "dinheiro",
+   "família",
+   "sociedade"
+  ]
  },
  {
   "id": "a-intrusa",
@@ -1037,7 +1262,12 @@
   "bytes": 390039,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "segredo",
+   "família",
+   "casamento"
+  ]
  },
  {
   "id": "era-uma-vez",
@@ -1060,7 +1290,12 @@
   "bytes": 157136,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "magia",
+   "infância",
+   "fábula"
+  ]
  },
  {
   "id": "lendas-do-sul",
@@ -1080,7 +1315,12 @@
   "acervo": true,
   "sinopse": "A cobra de fogo, o Negrinho do Pastoreio e a princesa encantada numa furna do Jarau. As lendas gaúchas contadas como quem conversa na beira do fogo.",
   "trecho": "Era um dia…,\num dia, um gaúcho pobre, Blau, de nome, guasca de bom porte, mas que só tinha de seu um cavalo gordo, o facão afiado e as estradas reais, estava conchavado de posteiro, ali na entrada do rincão; e nesse dia andava campeando um boi barroso.",
-  "bytes": 122861
+  "bytes": 122861,
+  "temas": [
+   "lenda",
+   "sobrenatural",
+   "brasil"
+  ]
  },
  {
   "id": "os-lusiadas",
@@ -1103,7 +1343,13 @@
   "bytes": 540563,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "mar",
+   "viagem",
+   "guerra",
+   "lenda"
+  ]
  },
  {
   "id": "os-maias",
@@ -1123,7 +1369,13 @@
   "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
   "sinopse": "Carlos da Maia tem tudo: dinheiro, estudo, amigos divertidos. Aí conhece Maria Eduarda. Um retrato afiado de Lisboa e uma história de amor com um segredo terrível no meio.",
   "trecho": "A casa que os Maias vieram habitar em Lisboa, no outono de 1875, era conhecida na visinhança da rua de S. Francisco de Paula, e em todo o bairro das Janellas Verdes, pela casa do Ramalhete ou simplesmente o Ramalhete.",
-  "bytes": 1342082
+  "bytes": 1342082,
+  "temas": [
+   "segredo",
+   "amor proibido",
+   "sociedade",
+   "família"
+  ]
  },
  {
   "id": "o-primo-basilio",
@@ -1146,7 +1398,12 @@
   "bytes": 894115,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "triângulo",
+   "segredo",
+   "sociedade"
+  ]
  },
  {
   "id": "o-crime-do-padre-amaro",
@@ -1169,7 +1426,13 @@
   "bytes": 908729,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "igreja",
+   "amor proibido",
+   "crime",
+   "sociedade"
+  ]
  },
  {
   "id": "a-cidade-e-as-serras",
@@ -1193,7 +1456,12 @@
   "bytes": 540475,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "campo",
+   "sátira",
+   "dinheiro"
+  ]
  },
  {
   "id": "a-reliquia",
@@ -1217,7 +1485,13 @@
   "bytes": 590873,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sátira",
+   "igreja",
+   "viagem",
+   "dinheiro"
+  ]
  },
  {
   "id": "a-ilustre-casa-de-ramires",
@@ -1240,7 +1514,12 @@
   "bytes": 773137,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "família",
+   "política",
+   "guerra"
+  ]
  },
  {
   "id": "o-mandarim",
@@ -1264,7 +1543,13 @@
   "bytes": 305711,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "dinheiro",
+   "sobrenatural",
+   "viagem",
+   "sátira"
+  ]
  },
  {
   "id": "contos-de-eca",
@@ -1283,7 +1568,12 @@
   "acervo": true,
   "sinopse": "Uma moça loura com um hábito esquisito, um palácio cheio de máquinas, uma ama diante da pior escolha. Os contos mais conhecidos do Eça num volume só.",
   "trecho": "Começou por me dizer que o seu caso era simples—e que se chamava Macário...\nDevo contar que conheci êste homem numa estalagem do Minho. Era alto e grosso: tinha uma calva larga, luzidia e lisa, com repas brancas que se lhe erriçavam em redor: e os seus olhos pretos, com a pele em roda engelhada e amarelada, e olheiras papudas, tinham uma singular clareza e rectidão—por trás dos seus óculos redondos com aros de…",
-  "bytes": 448183
+  "bytes": 448183,
+  "temas": [
+   "sátira",
+   "sobrenatural",
+   "sociedade"
+  ]
  },
  {
   "id": "estrada-de-sintra",
@@ -1303,7 +1593,12 @@
   "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
   "sinopse": "Mascarados sequestram um médico na estrada e o levam até um homem morto. Saiu num jornal como se fosse verdade, e muita gente em Lisboa acreditou.",
   "trecho": "Parece-me ás vezes que tudo isto se passou n'uma vida distante como um romance escripto, que me causa saudades e dôr, ou uma velha confidencia de que a minha alma se lembra. Mas de repente a realidade cae arrebatadamente sobre mim, e creio que soffro mais então, por ter a consciencia de que não devia nunca ter deixado de soffrer. Foi bom que me determinasse a esta confissão. Contar uma dôr é consolal-a.",
-  "bytes": 444210
+  "bytes": 444210,
+  "temas": [
+   "crime",
+   "segredo",
+   "triângulo"
+  ]
  },
  {
   "id": "amor-de-perdicao",
@@ -1326,7 +1621,13 @@
   "bytes": 485083,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "amor proibido",
+   "família",
+   "crime",
+   "triângulo"
+  ]
  },
  {
   "id": "amor-de-salvacao",
@@ -1349,7 +1650,12 @@
   "bytes": 431659,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "natal",
+   "casamento",
+   "memórias"
+  ]
  },
  {
   "id": "a-queda-dum-anjo",
@@ -1373,7 +1679,12 @@
   "bytes": 356757,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sátira",
+   "política",
+   "campo"
+  ]
  },
  {
   "id": "a-morgadinha-dos-canaviais",
@@ -1393,7 +1704,12 @@
   "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
   "sinopse": "Henrique vai para a aldeia certo de que está doente. Encontra ar puro, política de vila e Madalena, a morgadinha, que não se impressiona fácil.",
   "trecho": "Ao cair de uma tarde de dezembro, de sincero e genuino dezembro, chuvoso, frio, açoutado do sul e sem contrafeitos sorrisos de primavera, subiam dois viandantes a encosta de um monte por a estreita e sinuosa vereda, que pretenciosamente gosava das honras de estrada, á falta de competidora, em que melhor coubessem.",
-  "bytes": 958786
+  "bytes": 958786,
+  "temas": [
+   "campo",
+   "política",
+   "casamento"
+  ]
  },
  {
   "id": "uma-familia-inglesa",
@@ -1416,7 +1732,12 @@
   "bytes": 814516,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "família",
+   "casamento",
+   "sociedade"
+  ]
  },
  {
   "id": "os-fidalgos-da-casa-mourisca",
@@ -1439,7 +1760,12 @@
   "bytes": 929935,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "campo",
+   "dinheiro",
+   "família"
+  ]
  },
  {
   "id": "viagens-na-minha-terra",
@@ -1463,7 +1789,12 @@
   "bytes": 493780,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "viagem",
+   "guerra",
+   "política"
+  ]
  },
  {
   "id": "frei-luis-de-sousa",
@@ -1486,7 +1817,13 @@
   "bytes": 295883,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "segredo",
+   "família",
+   "destino",
+   "igreja"
+  ]
  },
  {
   "id": "eurico-o-presbitero",
@@ -1510,7 +1847,13 @@
   "bytes": 385646,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "guerra",
+   "igreja",
+   "amor proibido",
+   "segredo"
+  ]
  },
  {
   "id": "humus",
@@ -1533,7 +1876,12 @@
   "bytes": 535351,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "morte",
+   "estranho",
+   "campo"
+  ]
  },
  {
   "id": "a-confissao-de-lucio",
@@ -1556,7 +1904,13 @@
   "bytes": 351358,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "crime",
+   "estranho",
+   "triângulo",
+   "identidade"
+  ]
  },
  {
   "id": "dispersao",
@@ -1578,7 +1932,11 @@
   "bytes": 133732,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "identidade",
+   "melancolia"
+  ]
  },
  {
   "id": "livro-de-magoas",
@@ -1597,7 +1955,11 @@
   "acervo": true,
   "sinopse": "O primeiro livro da Florbela. Sonetos sobre saudade, orgulho e uma tristeza que ela trata pelo nome.",
   "trecho": "Êste livro é de máguas. Desgraçados\nQue no mundo passais, chorae ao lê-lo!\nSòmente a vossa dor de Torturados\nPode, talvez, senti-lo... e compreendê-lo...",
-  "bytes": 47691
+  "bytes": 47691,
+  "temas": [
+   "melancolia",
+   "saudade"
+  ]
  },
  {
   "id": "livro-de-soror-saudade",
@@ -1619,7 +1981,12 @@
   "bytes": 282039,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "saudade",
+   "melancolia",
+   "paixão"
+  ]
  },
  {
   "id": "cesario-verde",
@@ -1642,7 +2009,11 @@
   "bytes": 362216,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "cidade",
+   "campo"
+  ]
  },
  {
   "id": "sonetos-de-antero",
@@ -1665,7 +2036,12 @@
   "bytes": 231494,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "morte",
+   "melancolia",
+   "igreja"
+  ]
  },
  {
   "id": "contos-para-a-infancia",
@@ -1689,7 +2065,12 @@
   "bytes": 424514,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "infância",
+   "fábula",
+   "magia"
+  ]
  },
  {
   "id": "contos-fantasticos",
@@ -1713,7 +2094,12 @@
   "bytes": 315889,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "sobrenatural",
+   "estranho",
+   "morte"
+  ]
  },
  {
   "id": "os-meus-amores",
@@ -1736,7 +2122,12 @@
   "bytes": 293173,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "campo",
+   "bichos",
+   "infância"
+  ]
  },
  {
   "id": "o-culto-do-cha",
@@ -1759,7 +2150,11 @@
   "bytes": 170434,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada (Internet Archive, Wikimedia Commons ou Project Gutenberg)",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "viagem",
+   "oriente"
+  ]
  },
  {
   "id": "da-terra-a-lua",
@@ -1780,7 +2175,12 @@
   "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
   "sinopse": "Acabou a guerra e um clube de artilheiros ficou sem ter o que explodir. A ideia: um canhão gigante, apontado para a Lua, com gente dentro.",
   "trecho": "Durante a guerra federal dos Estados Unidos fundou-se, na cidade de Baltimore, mesmo no centro do Maryland, um novo club de grande influencia.\nÉ notoria a energia com que se desenvolveram os instinctos militares por entre aquella população de armadores, de negociantes e de machinistas.",
-  "bytes": 383418
+  "bytes": 383418,
+  "temas": [
+   "ciência",
+   "espaço",
+   "viagem"
+  ]
  },
  {
   "id": "robur-o-conquistador",
@@ -1804,7 +2204,12 @@
   "bytes": 406520,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "temas": [
+   "ciência",
+   "viagem",
+   "sequestro"
+  ]
  },
  {
   "id": "vamire",
@@ -1823,7 +2228,12 @@
   "acervo": true,
   "sinopse": "Há vinte mil anos, um caçador curioso se afasta demais da sua gente e encontra outros povos, feras e uma moça chamada Elem.",
   "trecho": "Foi há vinte mil anos.\nO pólo Norte defrontava com uma estrela da constelação do Cisne.\nNas planícies da Europa, ia extinguir-se o mamute, as grandes feras emigravam para o pais da Luz; a rena fugia para o setentrião. O auroco, o uro, o veado apascentavam-se na erva das florestas e das planícies. O urso colosso, muitos tempos antes, havia já passado além da região das cavernas.",
-  "bytes": 232706
+  "bytes": 232706,
+  "temas": [
+   "sobrevivência",
+   "pré-história",
+   "viagem"
+  ]
  },
  {
   "id": "os-trabalhadores-do-mar",
@@ -1847,6 +2257,11 @@
   "bytes": 740361,
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "temas": [
+   "mar",
+   "sobrevivência",
+   "destino"
+  ]
  }
 ]

@@ -18,7 +18,8 @@ import { social, iniciar as iniciarSocial, atualizar as atualizarSocial, carrega
 import { cortador, quadroEm, leve } from './cena.js';
 import { desenharMomento, emArquivo, estilos, verMomentos } from './momento.js';
 import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
-import { gostoDe, escolher, parecidos } from './gosto.js';
+import { gostoDe, escolher, parecidos, motivo, vistoNoDestaque } from './gosto.js';
+import { abrirPersonalizar } from './personalizar.js';
 import { fraseDoCroc, primeiroNome } from './frases.js';
 import { convitePara, conviteVolta } from './convites.js';
 import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo } from './nuvem.js';
@@ -186,34 +187,41 @@ const falhou = e => { console.error(e); avisar(e?.name === 'QuotaExceededError' 
 const lerDoCatalogo = (c, aqui) => trazer(c).then(l => { if (livro || !aqui()) return avisar(`“${c.titulo}” está pronto.`, 'Ler agora', () => { if (!livro) lerLivro(l); }, 7000); painel.close(); return lerLivro(l); }, falhou);
 const botaoLer = (c, aqui, curto) => { const l = jaTem(c), nome = l ? (l.lidoEm && !curto ? 'Continuar' : curto ? 'Ler' : 'Ler agora') : curto ? 'Baixar' : 'Baixar e ler agora';
   const b = el('button', { class: !curto && 'forte', 'data-baixa': !l && c.id, 'data-nome': nome, 'data-curto': curto && '1', 'aria-label': curto && !l ? `Baixar e ler ${c.titulo}` : null, onclick: () => lerDoCatalogo(c, aqui) }, icone(l ? 'livro' : 'baixar'), el('span', {}, nome)); return b; };
+const naoQuer = c => !!diario.naoQuero?.includes(c.id);
+function naoQuerer(c) { const era = naoQuer(c); diario.naoQuero = era ? diario.naoQuero.filter(x => x !== c.id) : [...(diario.naoQuero || []), c.id]; guardar(); desenhar(); return !era; }
+const meuGosto = () => gostoDe({ livros: vivos(), catalogo, diario });
+const porqueDe = { amou: 'você amou', leu: 'você leu', curtiu: 'você curtiu', guardou: 'você guardou' };
+function porCausaDe(g, itens, quantas) { const series = new Set(); return g.fontes.filter(f => !f.c.serie || !series.has(f.c.serie) && series.add(f.c.serie)).map(f => [f, parecidos(f.c, itens, catalogo).slice(0, 10)]).filter(x => x[1].length > 2).slice(0, quantas).flatMap(([f, l]) => vitrineDe(`Porque ${porqueDe[f.porque]} ${f.c.serie || f.c.titulo}`, l)); }
 function ficha(c) {
+  (diario.viu ||= {})[c.id] = (diario.viu[c.id] || 0) + 1; delete diario.cansa?.[c.id]; guardar(); const porque = !jaTem(c) && motivo(meuGosto(), c);
   const alvo = el('div', { class: 'acoes' }), arte = fundoDe(c); alvo.append(botaoLer(c, () => painel.open && alvo.isConnected));
-  const iguais = catalogo.filter(x => x !== c && x.tipo === c.tipo && (c.tipo === 'hq' || x.generos.some(g => c.generos.includes(g)))).slice(0, 10);
+  const iguais = parecidos(c, catalogo.filter(x => !naoQuer(x))).slice(0, 10);
   abrirPainel(c.titulo, el('div', { class: 'arte' + (arte ? '' : ' turva'), 'aria-hidden': 'true' }, arte || imagemCatalogo(c)),
     el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCatalogo(c)), el('div', {}, el('p', { class: 'nome-obra' }, c.titulo), el('p', {}, el('b', {}, c.autor)), el('p', { class: 'nota' }, [c.ano, quanto(c), jaTem(c) ? 'já baixado' : peso(c)].join('  ·  ')), el('p', { class: 'marcas' }, ...c.generos.map(g => el('span', {}, g))))),
-    alvo, iconesComNome(c), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
+    alvo, iconesComNome(c), porque && el('p', { class: 'nota porque' }, icone('coracao'), `Combina com ${porque.titulo}, que ${porqueDe[porque.porque]}.`), el('p', { class: 'sinopse-obra' }, c.sinopse || c.sobre),
     c.trecho && bloco('Como começa', el('blockquote', { class: 'amostra' }, ...c.trecho.split('\n').map(p => el('p', {}, p)))),
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
-    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.texto ? ' Texto na ortografia de hoje, sem trocar as palavras da história.' : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : ''))); painel.classList.add('obra'); mostraBaixa(c);
+    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.texto ? ' Texto na ortografia de hoje, sem trocar as palavras da história.' : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : '')),
+    !jaTem(c) && el('button', { class: 'mais nao-quero', onclick: e => { e.currentTarget.textContent = naoQuerer(c) ? 'Voltar a sugerir este' : 'Não é para mim'; } }, naoQuer(c) ? 'Voltar a sugerir este' : 'Não é para mim')); painel.classList.add('obra'); mostraBaixa(c);
 }
 const cartaoCatalogo = (c, n) => { const l = jaTem(c); return el('li', n > 0 ? { class: 'num', style: `--n:"${n}"` } : {}, moldura(c, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c), el('span', { class: 'tem' }, icone(l ? 'certo' : 'baixar')))), el('h3', {}, c.serie ? c.titulo.replace(c.serie + ' ', '') : c.titulo), el('small', {}, quanto(c))); };
 const vitrineDe = (titulo, itens, numeros) => itens.length ? [el('section', { class: 'vitrine' }, el('div', { class: 'cab' }, el('h2', {}, titulo)), correr(el('ul', { class: 'trilho' + (numeros ? ' numerado' : '') }, ...itens.map((c, i) => cartaoCatalogo(c, numeros ? i + 1 : 0)))))] : [];
 // Cada livro cai na primeira fileira que serve: nada repetido.
 const deGenero = (...gs) => c => c.generos.some(g => gs.includes(g));
 const fileiras = [['Para ler com as crianças', deGenero('Infantil')], ['Poesia para abrir em qualquer página', deGenero('Poesia')], ['Cabe em meia hora', c => c.min <= 30], ['Um conto por noite', deGenero('Conto')], ['Para rir de canto de boca', deGenero('Humor')], ['Aventura, mistério e ficção', deGenero('Aventura', 'Mistério', 'Ficção científica', 'Fantasia')], ['Palco e estrada', deGenero('Teatro', 'Viagem')], ['Amores complicados', () => true]];
-function fileirasDe(itens, ordem = x => x) { const usados = new Set(); return fileiras.map(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return [nome, g]; }).sort((a, b) => b[1].length - a[1].length).flatMap(([nome, g]) => vitrineDe(nome, ordem(g))); }
+// Com gosto conhecido, os itens já chegam na ordem dela e a fileira com os melhores colocados sobe.
+function fileirasDe(itens, porGosto) { const usados = new Set(), alto = g => g.slice(0, 3).reduce((s, c) => s + itens.indexOf(c), 0) / Math.min(3, g.length); return fileiras.map(([nome, serve]) => { const g = itens.filter(c => !usados.has(c) && serve(c)); g.forEach(c => usados.add(c)); return [nome, g]; }).filter(x => x[1].length).sort((a, b) => porGosto ? alto(a[1]) - alto(b[1]) : b[1].length - a[1].length).flatMap(([nome, g]) => vitrineDe(nome, g)); }
 
 let genero = '';
 const linhaDe = (img, titulo, texto, abrirFicha, ...botoes) => el('li', {}, el('button', { class: 'alvo', onclick: abrirFicha }, el('span', { class: 'capa' }, img), el('span', {}, el('strong', {}, titulo), el('small', {}, texto))), ...botoes);
 // Explorar: sem nada escrito, sugestões pelo gosto da pessoa; escrevendo, resultados.
 const mosaico = itens => el('ul', { class: 'mosaico' }, ...itens.map((c, i) => el('li', { class: i % 9 === 0 && itens.length - i > 4 ? 'grande' : i % 9 === 5 && itens.length - i > 4 ? 'grande dir' : '' }, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)))));
 function explorar() {
-  const g = gostoDe({ livros: vivos(), catalogo, diario }), novos = catalogo.filter(c => !jaTem(c)), ordem = escolher(g, novos), buscas = diario.buscas || [];
-  const lidos = vivos().filter(l => l.catalogo && (l.progresso > .1 || diario.curtidos?.includes(l.catalogo))).sort((a, b) => b.lidoEm - a.lidoEm).map(l => catalogo.find(c => c.id === l.catalogo)).filter((c, i, t) => c && (!c.serie || t.findIndex(x => x?.serie === c.serie) === i)).slice(0, 2);
+  const g = meuGosto(), ordem = escolher(g, catalogo.filter(c => !jaTem(c)), { popular: social.top }), buscas = diario.buscas || [];
   return [buscas.length ? el('section', {}, el('div', { class: 'cab-ex' }, el('h3', {}, 'Suas buscas'), el('button', { class: 'mais', onclick: () => { diario.buscas = []; guardar(); desenhar(); } }, 'Limpar')), el('div', { class: 'buscas' }, ...buscas.map(b => el('button', { onclick: () => { $('busca').value = b; desenhar(); } }, icone('relogio'), b)))) : '',
     ordem.length ? el('section', {}, el('h3', {}, g.sinais ? 'Do seu gosto' : 'Para começar'), mosaico(ordem.slice(0, 18))) : '',
-    ...lidos.flatMap(c => vitrineDe('Porque você leu ' + (c.serie || c.titulo), parecidos(c, ordem).slice(0, 10))),
+    ...porCausaDe(g, ordem, 3),
     ordem.length > 18 ? el('section', {}, el('h3', {}, 'Mais para fuçar'), mosaico(ordem.slice(18))) : ''];
 }
 // Guarda a busca quando ela deu em alguma coisa: ao abrir um resultado ou apertar Enter.
@@ -276,20 +284,27 @@ function desenharEstantes() { const cs = colecoes(); $('s-colecoes').hidden = !c
 // A arte larga das HQs do catálogo vira fundo de cartaz.
 const fundoDe = x => { const f = (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.fundo; return f && el('img', { src: 'catalogo/' + f, alt: '' }); };
 const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, l.titulo), el('small', {}, andou(l)))); };
+// Quatro sugestões, com pelo menos um livro e uma HQ. Ficam as mesmas enquanto o app estiver aberto; só sai a que foi baixada ou recusada.
+let daVezNoCartaz = [];
+function paraOCartaz(ordem) {
+  const bonita = c => c.capaReal && !c.capaClara, melhores = ordem.slice(0, 12), fila = [...new Set([...melhores.filter(bonita), ...ordem])], v = daVezNoCartaz.map(id => ordem.find(c => c.id === id)).filter(Boolean);
+  const falta = t => !v.some(c => c.tipo === t) && fila.some(c => c.tipo === t); for (const c of fila) { if (v.length > 3) break; if (v.includes(c) || c.serie && v.some(x => x.serie === c.serie)) continue; const outro = c.tipo === 'hq' ? 'livro' : 'hq'; if (v.length === 3 && falta(outro)) continue; v.push(c); }
+  daVezNoCartaz = v.map(c => c.id); return v;
+}
 function desenharInicio() {
   const h = new Date().getHours(), oi = (h < 5 || h >= 18 ? 'Boa noite' : h < 12 ? 'Bom dia' : 'Boa tarde') + (primeiroNome(diario.nome) ? ', ' + primeiroNome(diario.nome) : '');
   const ordem = vivos().sort((a, b) => Math.max(b.lidoEm, b.criado) - Math.max(a.lidoEm, a.criado));
-  const lendo = ordem.filter(l => l.lidoEm && l.progresso < 1), dia = Math.floor(Date.now() / 864e5), roda = l => l.length ? [...l.slice(dia % l.length), ...l.slice(0, dia % l.length)] : l, novos = catalogo.filter(c => !jaTem(c));
-  // O cartaz mistura o que a pessoa está lendo com sugestões do dia: duas HQs e dois livros.
-  const hqs = roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10')), lvs = (l => [...l.filter(c => c.capaReal && !c.capaClara), ...l])(roda(novos.filter(c => c.tipo === 'livro'))), sugeridos = [hqs[0], lvs.find(c => c.min < 120), hqs[1], lvs.find(c => c.min >= 120)].filter(Boolean);
-  const clara = x => (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.capaClara ? ' clara' : '', cena = (convite, x, classe, figura, ...textos) => [el('article', { class: classe, 'data-convite': convite }, figura, el('div', {}, ...textos)), x];
+  const lendo = ordem.filter(l => l.lidoEm && l.progresso < 1), novos = catalogo.filter(c => !jaTem(c));
+  // O cartaz mistura o que a pessoa está lendo com sugestões pelo gosto dela.
+  const gosto = meuGosto(), ordemSua = escolher(gosto, novos, { popular: social.top }), sugeridos = paraOCartaz(ordemSua);
+  const clara = x => (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.capaClara ? ' clara' : '', cena = (convite, x, classe, figura, ...textos) => [el('article', { class: classe, 'data-convite': convite, 'data-obra': figura.dataset.obra || null }, figura, el('div', {}, ...textos)), x];
   const cartaz = [
     ...(!prefs.viuTutorial ? [cena('Que tal um passeio pelo app?', el('img', { src: 'exemplos/guia.jpg', alt: '' }), 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
     ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(conviteVolta(l), f || imagemCapa(l), f ? 'cheio' : 'cheio com-capa' + clara(l), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
-    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(convitePara(c), f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa' + clara(c), el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
+    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(convitePara(c, motivo(gosto, c)), f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa' + clara(c), el('button', { class: 'capa', 'data-obra': c.id, tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
       el('h2', {}, c.serie ? c.titulo.split(': ')[1] : c.titulo), el('p', { class: 'dados' }, [c.serie ? c.titulo.split(': ')[0] : c.autor, quanto(c), c.generos[0]].join('  ·  ')), el('p', { class: 'sinopse' }, c.sobre),
       el('div', { class: 'botoes' }, botaoLer(c, () => aba === 'inicio' && !painel.open), el('button', { onclick: () => ficha(c) }, icone('info'), 'Detalhes'))); })];
   const d = $('destaque'); if (!cartaz.length) cartaz.push([el('article', { class: 'so', 'data-convite': 'Que história vamos abrir hoje?' }, el('div', {}, el('h2', {}, 'Sua estante está esperando'))), el('i')]);
@@ -303,7 +318,7 @@ function desenharInicio() {
   $('numeros').replaceChildren(...[['fogo', r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos'], ['livro', r.p7, r.p7 === 1 ? 'página em 7 dias' : 'páginas em 7 dias'], ['relogio', tempo(r.s7), 'lendo em 7 dias']]
     .map(([i, n, t]) => el('button', { class: 'n-' + i, onclick: painelLeitura }, el('b', {}, String(n)), icone(i), el('span', {}, t))));
   const top = social.top.map(id => catalogo.find(c => c.id === id)).filter(Boolean); // vem do servidor: o que as pessoas leram hoje
-  $('vitrines').replaceChildren(...fileiraPerfil(prontas()[0], 'Ler depois'), ...vitrineDe(top.length >= 3 && `Top ${top.length} de hoje`, top.length >= 3 ? top : [], true), ...vitrineDe('HQs livres', roda(novos.filter(c => c.tipo === 'hq'))),  ...fileirasDe(novos.filter(c => c.tipo === 'livro'), roda));
+  $('vitrines').replaceChildren(...fileiraPerfil(prontas()[0], 'Ler depois'), ...(gosto.sinais ? [...vitrineDe('Escolhidos para você', ordemSua.filter(c => !marcado('curtidos', c) && !marcado('depois', c)).slice(0, 12)), ...porCausaDe(gosto, ordemSua, 2)] : []), ...vitrineDe(top.length >= 3 && `Top ${top.length} de hoje`, top.length >= 3 ? top : [], true), ...vitrineDe('HQs livres', novos.filter(c => c.tipo === 'hq')), ...fileirasDe(ordemSua.filter(c => c.tipo === 'livro'), gosto.sinais > 0));
   $('s-recentes').hidden = !ordem.length;  $('recentes').replaceChildren(...ordem.slice(0, 24).map(cartao));
   for (const [id] of secoesInicio) if (prefs.esconde.includes(id)) $(id).hidden = true; else if (!['s-recentes', 's-continuar'].includes(id)) $(id).hidden = false;
 }
@@ -316,7 +331,7 @@ function dizer(t) { const c = $('convite'); if (c.textContent === t) return; c.t
 function girarHistorias() {
   const d = $('destaque'), onde = d.scrollLeft / (d.clientWidth || 1), i = Math.round(onde);
   [...d.children].forEach((a, k) => { const p = Math.max(-1, Math.min(1, k - onde)); a.style.setProperty('--p', p.toFixed(3)); a.style.setProperty('--q', Math.abs(p).toFixed(3)); $('fundos').children[k]?.style.setProperty('--q', Math.abs(p).toFixed(3)); });
-  [...$('pontos').children].forEach((p, k) => p.setAttribute('aria-current', String(k === i))); if (i !== naVez) { naVez = i; recomecar(); dizer(d.children[i]?.dataset.convite || ''); } $('b-antes').disabled = i <= 0; $('b-depois').disabled = i >= d.children.length - 1;
+  [...$('pontos').children].forEach((p, k) => p.setAttribute('aria-current', String(k === i))); if (i !== naVez) { naVez = i; recomecar(); dizer(d.children[i]?.dataset.convite || ''); const id = d.children[i]?.dataset.obra; if (id && aba === 'inicio' && !document.hidden && vistoNoDestaque(diario, id)) guardar(); } $('b-antes').disabled = i <= 0; $('b-depois').disabled = i >= d.children.length - 1;
 }
 // Passa sozinho, em roda. Para enquanto a pessoa mexe, aponta ou está em outro lugar.
 const VEZ = 8000; let resta = VEZ, segura = 0;
@@ -337,7 +352,7 @@ function desenharEstante() {
   if (colecaoAberta && !col) colecaoAberta = null;
   $('sair-colecao').hidden = !col; $('titulo-aba').textContent = col ? col.nome : hq ? 'HQs' : 'Livros';
   $('b-estante').hidden = !minha || !!minha.pronta; $('titulo-aba').hidden = hq && !col; $('gibi').hidden = !hq || !!col;
-  $('vitrine-aba').replaceChildren(...(col ? [] : hq ? vitrineDe('Leia agora!', catalogo.filter(c => c.tipo === aba && !jaTem(c))) : fileirasDe(catalogo.filter(c => c.tipo === aba && !jaTem(c)))));
+  $('vitrine-aba').replaceChildren(...(col ? [] : hq ? vitrineDe('Leia agora!', catalogo.filter(c => c.tipo === aba && !jaTem(c))) : fileirasDe(escolher(meuGosto(), catalogo.filter(c => c.tipo === aba && !jaTem(c)), { todos: true }), true)));
   if (hq && !col) {
     $('gibi').replaceChildren(el('div', { class: 'capa-gibi' }, el('h2', {}, 'HQs!'), el('p', { class: 'balaozinho', 'aria-live': 'polite' }, falaCroc ||= fraseDoCroc(diario, guardar)), el('button', { class: 'nhac', 'aria-label': 'Crocodilo: nhac! Toque para ele falar outra coisa', onclick: e => { const b = e.currentTarget; b.parentElement.querySelector('.balaozinho').textContent = falaCroc = fraseDoCroc(diario, guardar); som('nhac'); b.classList.remove('morde'); void b.offsetWidth; b.classList.add('morde'); } }, el('img', { src: 'icones/croc-gibi.svg', alt: '' }), el('b', {}, el('span', {}, 'NHAC!'))))); }
   $('cab-colecoes').hidden = $('colecoes-aba').hidden = !!col || !cs.length; $('colecoes-aba').replaceChildren(...(col ? [] : cs.map(cartaoColecao)));
@@ -429,6 +444,9 @@ function editarPerfil() {
     el('form', { class: 'acoes', onsubmit: e => { e.preventDefault(); painel.close(); } }, nome, el('button', { class: 'forte' }, 'Pronto'))); pintarFotos(ver);
 }
 // O nome de verdade, para o app falar com a pessoa. Pergunta uma vez; quem fecha é lembrado dali a uma semana.
+// Conta nova ou primeira vez no app: a pessoa diz do que gosta e o que já leu. Quem já tem isso na conta não é perguntado de novo.
+const verGosto = () => abrirPersonalizar({ el, icone, diario, catalogo, aoMudar: () => { daVezNoCartaz = []; guardar(); sincronizar(); desenhar(); } });
+let perguntando; const personalizar = () => perguntando ||= (async () => { if (contaAtual()) await Promise.race([sincronizar(), new Promise(ok => setTimeout(ok, 4000))]); if (!diario.gosta && !livro && !painel.open && meuGosto().sinais < 4) await verGosto(); })().finally(() => { perguntando = null; });
 async function comoSeChama() {
   if (!contaAtual() || diario.nomeado === contaAtual().email || Date.now() - (diario.pediuNome || 0) < 7 * 864e5) return; await sincronizar();
   if (!contaAtual() || diario.nomeado === contaAtual().email || livro || document.querySelector('dialog[open]')) return; diario.pediuNome = Date.now(); guardar();
@@ -469,7 +487,7 @@ function desenharPerfil() {
   $('a-perfil').replaceChildren(cartaoPerfil(),
     el('section', { class: 'tracos' }, ...[[tempo(r.s), 'lendo'], [r.p, 'páginas'], [vivos().filter(l => l.progresso >= 1).length, 'terminados'], [r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos']].map(([n, t]) => el('div', {}, el('b', {}, String(n)), t))),
     secaoLendo(), ...fileiraPerfil(curtidos, 'Você curtiu'), ...fileiraPerfil(depois, 'Ler depois'),
-    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
+    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
 }
 /* Conta por e-mail: código de 6 números, sem senha para esquecer. */
 
@@ -821,7 +839,7 @@ function contarPagina(e) {
   mexeu = Date.now();
 }
 // O relógio só anda com o livro aberto e a pessoa por perto.
-setInterval(() => { if (livro && !document.hidden && (voz?.falando || Date.now() - mexeu < 180000)) registrar(0, 10); }, 10000);
+setInterval(() => { if (livro && !document.hidden && (voz?.falando || Date.now() - mexeu < 180000)) { registrar(0, 10); livro.segundos = (livro.segundos || 0) + 10; } }, 10000);
 addEventListener('pointerdown', () => { mexeu = Date.now(); }, { passive: true });
 
 let abrindo = false;
@@ -1059,8 +1077,7 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && 
 abertura.pronto();
 if (abertura.inicial) mudarPref('viuIntro', true);
 iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
-ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(comoSeChama, 400); });
-passou.then(() => setTimeout(comoSeChama, 1500));
-passou.then(ensinar); passou.then(() => setTimeout(melhorarCapas, 3000));
+ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).catch(e => console.error(e)); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); comoSeChama(); }, 400); });
+passou.then(async () => { if (abertura.inicial) await personalizar(); ensinar(); setTimeout(comoSeChama, 1500); }); passou.then(() => setTimeout(melhorarCapas, 3000));
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -28,7 +28,8 @@ function sorteia(chave, frases) {
   const outras = frases.filter(f => f !== ja[chave]), f = (outras.length ? outras : frases)[Math.floor(Math.random() * (outras.length || frases.length))];
   ja[chave] = f; try { localStorage.setItem('croco-convites', JSON.stringify(ja)); } catch {} daVez.set(chave, f); return f;
 }
-export const convitePara = c => sorteia(c.id, [...(DE[c.id] || []), ...(TIPO[c.generos?.[0]] || [c.tipo === 'hq' ? 'Que tal ler este gibi agora?' : 'Que tal ler esta obra?'])]);
+const FEZ = { amou: 'amou', leu: 'leu', curtiu: 'curtiu', guardou: 'guardou' };
+export const convitePara = (c, m) => sorteia(c.id, [...(m ? [`Você ${FEZ[m.porque]} ${m.titulo}. Que tal este?`] : []), ...(DE[c.id] || []), ...(TIPO[c.generos?.[0]] || [c.tipo === 'hq' ? 'Que tal ler este gibi agora?' : 'Que tal ler esta obra?'])]);
 export function conviteVolta(l) {
   const f = 100 - Math.floor((l.progresso || 0) * 100), hq = l.tipo === 'hq';
   if (f <= 15) return `${f > 1 ? `Só faltam ${f}%` : 'Está quase no fim'}. Que tal terminar hoje?`;
