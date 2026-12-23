@@ -325,7 +325,9 @@ function desenharEstantes() { const cs = colecoes(); $('s-colecoes').hidden = !c
   $('estantes').replaceChildren(...prontas().map(cartaoEstante), ...estantes().map(cartaoEstante), el('li', {}, el('button', { class: 'pilha nova', onclick: () => novaEstante() }, icone('mais'), el('strong', {}, 'Nova estante')))); }
 // A arte larga das HQs do catálogo vira fundo de cartaz.
 const fundoDe = x => { const f = (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.fundo; return f && el('img', { src: 'catalogo/' + f, alt: '' }); };
-const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l, true), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, l.titulo), el('small', {}, andou(l)))); };
+// Nome de arquivo vem com ano, grupo e outras sobras entre parênteses.
+const nomeLimpo = l => (!l.catalogo && limparTitulo(l.titulo)) || l.titulo;
+const cartaoLargo = l => { const f = fundoDe(l); return el('li', {}, el('button', { class: 'largo', 'aria-label': 'Continuar ' + l.titulo, onclick: () => lerLivro(l) }, el('span', { class: 'cena' + (f ? '' : ' turva') }, f || imagemCapa(l, true), !f && el('span', { class: 'capa' }, imagemCapa(l)), el('i', { class: 'play' }, icone('livro'))), trilha(l), el('strong', {}, nomeLimpo(l)), el('small', {}, andou(l)))); };
 // Quatro sugestões, com pelo menos um livro e uma HQ. Ficam as mesmas enquanto o app estiver aberto; só sai a que foi baixada ou recusada.
 let daVezNoCartaz = [];
 function paraOCartaz(ordem) {
@@ -343,7 +345,7 @@ function desenharInicio() {
   const cartaz = [
     ...(!prefs.viuTutorial ? [cena('Que tal um passeio pelo app?', el('img', { src: 'exemplos/guia.jpg', alt: '' }), 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
-    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(conviteVolta(l), f || imagemCapa(l, true), f ? 'cheio' : 'cheio com-capa' + clara(l), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
+    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(conviteVolta(l), f || imagemCapa(l, true), f ? 'cheio' : 'cheio com-capa' + (clara(l) || (l.tipo === 'hq' ? ' desenho' : '')), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('h2', {}, nomeLimpo(l)), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
     ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(convitePara(c, motivo(gosto, c)), f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa' + clara(c), el('button', { class: 'capa', 'data-obra': c.id, tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
