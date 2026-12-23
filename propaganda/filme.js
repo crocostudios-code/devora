@@ -73,12 +73,12 @@ function logo(x, y, L, { abre = 0, monta = 9 } = {}) {
   let lo = 0, hi = 400; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2, X = 196 + Math.cos(a) * m - 248, Y = Math.sin(a) * m; (X / 192) ** 2 + (Y / 184) ** 2 < 1 ? lo = m : hi = m; } const px = 196 + Math.cos(a) * lo, py = Math.sin(a) * lo;
   for (const [n, s, dentes] of [[3, -1, CIMA], [4, 1, BAIXO]]) peca(n, 160, s * 90, () => {
     q.beginPath(); q.moveTo(152, 256 + s * 184); q.lineTo(248, 256 + s * 184); q.ellipse(248, 256, 192, 184, 0, s * Math.PI / 2, s * Math.atan2(py / 184, (px - 248) / 192), s > 0); q.lineTo(196, 256); q.lineTo(152, 256); q.closePath(); q.fillStyle = g;
-    if (s < 0) { const furo = new Path2D('M276 132L326 146A26 26 0 0 1 276 132Z'); q.fill(); q.save(); q.fillStyle = FUNDO; q.fill(furo); q.restore(); } else q.fill();
+    if (s < 0) { const furo = new Path2D('M276 132L326 146A26 26 0 0 1 276 132Z'); q.fill(); q.save(); q.fillStyle = FUNDO; q.fill(furo); q.restore(); } else { q.fill(); if (monta > 1.2) q.fillRect(152, 253, 43, 6); }
     q.translate(196, 256); q.rotate(s * abre); q.translate(-196, -256); q.fillStyle = TINTA; q.fill(dentes); });
   peca(6, 0, -70, () => { q.fillStyle = TINTA; q.fill(FITA); }); q.restore();
 }
 // Boca: abre, espera e fecha de uma vez, com um repique pequeno.
-const mordida = (t, em) => { const d = t - em; if (d < 0) return .5 * vai((d + .55) / .4); if (d < .07) return mix(.5, -.09, d / .07); return d < .5 ? -.09 * Math.cos((d - .07) * 26) * Math.exp(-(d - .07) * 11) * (d < .4 ? 1 : 0) : 0; };
+const mordida = (t, em) => { const d = t - em; if (d < 0) return .36 * vai((d + .55) / .4); if (d < .07) return mix(.36, -.09, d / .07); return d < .5 ? -.09 * Math.cos((d - .07) * 26) * Math.exp(-(d - .07) * 11) * (d < .4 ? 1 : 0) : 0; };
 const treme = (t, em) => { const d = t - em; return d < 0 || d > .35 ? [0, 0] : [Math.sin(d * 95) * 13 * Math.exp(-d * 13), Math.cos(d * 80) * 9 * Math.exp(-d * 13)]; };
 // Migalhas de papel que voam na mordida.
 function migalhas(t, em, cx, cy, k) { const d = t - em; if (d < 0 || d > 1.1) return; for (let i = 0; i < 16; i++) { const r = n => { const v = Math.sin(i * 91.7 + n * 47.3) * 43758.5; return v - Math.floor(v); }, a = -.9 + 1.8 * r(1), v = (420 + 700 * r(2)) * k; q.save(); q.globalAlpha = 1 - (d / 1.1) ** 2; q.translate(cx + Math.cos(a) * v * d, cy + Math.sin(a) * v * d + 900 * k * d * d); q.rotate(r(3) * 6 + d * 9 * (r(4) - .5)); q.fillStyle = [TINTA, LIMA, TURQ][i % 3]; const l = (7 + 13 * r(5)) * k; q.fillRect(-l / 2, -l / 3, l, l * .66); q.restore(); } }
@@ -111,7 +111,7 @@ const FILME = [
     filma([anda(a.x, t, 4, [6.3, 0, 0, -.08, -.4, .045, 1.24 + pulo], [6.2, 0, 0, -.05, -.26, .025, 1.32 + pulo], [4, 0, -3, 0, -.3, 0, 0]), ...vistos]); fala(t - .5, 'Traga os seus.', 130, 965, 150); }],
   [40, 40.5, () => { q.fillStyle = FUNDO; q.fillRect(0, 0, W, H); }],
   [40.5, 63.5, async t => {
-    const v = vai((t - 4) / .9), m = (a, b) => mix(a, b, v), luz = lim(t / .4); fundo(m(.45, .3), m(.5, .45), 1.1 * luz); const [a, b] = treme(t, .5), L = m(380, 230), dv = 190; q.globalAlpha = lim(t / .15); logo(m(W / 2 - 190, 130) + a, m(150, 150) + b, L, { abre: t < .5 ? .5 : mordida(t, .5) }); q.globalAlpha = 1; migalhas(t, .5, W / 2 + 80, 330, .8);
+    const v = vai((t - 4) / .9), m = (a, b) => mix(a, b, v), luz = lim(t / .4); fundo(m(.45, .3), m(.5, .45), 1.1 * luz); const [a, b] = treme(t, .5), L = m(380, 230), dv = 190; q.globalAlpha = lim(t / .15); logo(m(W / 2 - 190, 130) + a, m(150, 150) + b, L, { abre: t < .5 ? .36 : mordida(t, .5) }); q.globalAlpha = 1; migalhas(t, .5, W / 2 + 80, 330, .8);
     const larg = (s, n, p, e) => { q.font = `${p} ${n}px Sora`; q.letterSpacing = e * n + 'px'; return q.measureText(s).width; };
     fala(t - .9, 'Devora.', m(W / 2 - larg('Devora.', dv, 700, -.035) / 2, 126), m(745, 590), dv); fala(t - 1.9, 'Devore histórias.', m(W / 2 - larg('Devore histórias.', 76, 500, -.02) / 2, 132), m(865, 700), 76, { peso: 500, cor: LEVE, esp: -.02, passo: .12 });
     const c = lim((t - 4.7) / .6); if (c) { q.globalAlpha = c; q.drawImage(await img('/app/icones/croco-studios.svg'), 130, 868, 74, 74); escreve('Crocô Studios', 224, 919, 40, { peso: 600, esp: -.01 }); q.globalAlpha = 1; }
