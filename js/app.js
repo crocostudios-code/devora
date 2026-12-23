@@ -10,7 +10,7 @@ import { importar, agrupar, abrir, nomeRuim, capaDe, capaDoArquivo, VERSAO_CAPA 
 import { LeitorTexto } from './leitor-texto.js';
 import { LeitorPaginas } from './leitor-paginas.js';
 import { Voz } from './voz.js';
-import { catalogo, carregarCatalogo, baixar } from './catalogo.js';
+import { catalogo, carregarCatalogo, baixar, renovar } from './catalogo.js';
 import { fazerCartao, figura as abreImagem } from './cartao.js';
 import { ambiente } from './ambiente.js';
 import { abrirTutorial } from './tutorial.js';
@@ -194,7 +194,7 @@ function ficha(c) {
     c.trecho && bloco('Como começa', el('blockquote', { class: 'amostra' }, ...c.trecho.split('\n').map(p => el('p', {}, p)))),
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
-    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : ''))); painel.classList.add('obra'); mostraBaixa(c);
+    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.texto ? ' Texto na ortografia de hoje, sem trocar as palavras da história.' : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : ''))); painel.classList.add('obra'); mostraBaixa(c);
 }
 const cartaoCatalogo = (c, n) => { const l = jaTem(c); return el('li', n > 0 ? { class: 'num', style: `--n:"${n}"` } : {}, moldura(c, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c), el('span', { class: 'tem' }, icone(l ? 'certo' : 'baixar')))), el('h3', {}, c.serie ? c.titulo.replace(c.serie + ' ', '') : c.titulo), el('small', {}, quanto(c))); };
 const vitrineDe = (titulo, itens, numeros) => itens.length ? [el('section', { class: 'vitrine' }, el('div', { class: 'cab' }, el('h2', {}, titulo)), correr(el('ul', { class: 'trilho' + (numeros ? ' numerado' : '') }, ...itens.map((c, i) => cartaoCatalogo(c, numeros ? i + 1 : 0)))))] : [];
@@ -589,7 +589,7 @@ const telas = {
   },
   apps: () => ['Nossos outros apps', el('div', { class: 'cartao-cfg solto app-irmao' }, el('img', { src: 'icones/croco-cor.svg', alt: '' }), el('div', {}, el('strong', {}, 'Crocord'), el('p', { class: 'nota' }, 'O lugar de conversar com a turma. Mais para a frente, o que você lê aqui vai poder aparecer lá.')))],
   sobre: () => ['Sobre', el('div', { class: 'cartao-cfg sobre-marca' }, el('img', { src: 'icones/devora.svg', alt: '' }), el('strong', {}, 'devora'), el('p', {}, 'Devora. Livros e HQs.'), el('p', { class: 'estudio' }, el('span', {}, el('img', { src: 'icones/croco-studios.svg', alt: '' })), 'Crocô Studios.'), el('button', { onclick: () => abertura.rodar() }, 'Rever a abertura')), el('p', { class: 'nota' }, $('onde').textContent)],
-  creditos: () => ['Créditos das obras', el('div', { class: 'cartao-cfg solto' }, ...catalogo.filter(c => c.credito).map(c => el('p', {}, el('b', {}, c.titulo), el('br'), c.credito)), el('p', {}, el('b', {}, 'Machado de Assis'), el('br'), 'Textos em domínio público, da edição digital do Ministério da Educação.'), el('p', {}, el('b', {}, 'Aluísio Azevedo, José de Alencar, Lima Barreto, Rider Haggard e Eça de Queirós'), el('br'), 'Textos em domínio público.'), el('p', {}, el('b', {}, 'Capas dos livros'), el('br'), 'Crocô Studios.'))],
+  creditos: () => ['Créditos das obras', el('div', { class: 'cartao-cfg solto' }, ...catalogo.filter(c => c.credito).map(c => el('p', {}, el('b', {}, c.titulo), el('br'), c.credito)), el('p', {}, el('b', {}, 'Machado de Assis'), el('br'), 'Textos em domínio público, da edição digital do Ministério da Educação.'), el('p', {}, el('b', {}, 'Aluísio Azevedo, José de Alencar, Lima Barreto, Rider Haggard e Eça de Queirós'), el('br'), 'Textos em domínio público.'), el('p', {}, el('b', {}, 'Capas dos livros'), el('br'), 'Edições antigas em domínio público, digitalizadas pelo Project Gutenberg, Internet Archive e Wikimedia Commons. As desenhadas são da Crocô Studios.'))],
 };
 function desenharConfig() {
   const [titulo, ...corpo] = telas[telaConfig]();
@@ -846,6 +846,7 @@ async function lerLivro(l) {
   telaCheia(); som('abrir'); const voo = voarCapa(l); if (!voo) avisar('Abrindo…', null, null, 60000);
   try {
     if (l.longe) { let v = -1; const diz = f => { const p = Math.floor(f * 20) * 5; if (p !== v) { v = p; avisar(`Trazendo da sua conta… ${p}%`, null, null, 60000); } }; diz(0); await trazerArquivo(l, diz); $('aviso').hidden = true; desenhar(); }
+    if (l.catalogo && !l.longe) await renovar(l, (x, a) => db.adicionar(x, a, true));
     const arq = await db.pegarArquivo(l.id);
     if (!arq) throw new Error('O arquivo não está mais neste aparelho. Adicione de novo.');
     fonte = await abrir(l, arq); livro = l; vista = null; vistas = new Set(); if (fonte.paginas) l.total = fonte.paginas.total; sumarioPag = fonte.paginas ? await fonte.paginas.sumario() : [];

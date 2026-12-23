@@ -14,12 +14,13 @@
   "capa": "dom-casmurro.jpg",
   "min": 316,
   "licenca": "Domínio público",
-  "bytes": 429273,
+  "bytes": 429142,
   "sinopse": "Bentinho estava prometido ao seminário, mas gostava mesmo era de Capitu, a vizinha de “olhos de ressaca”. Já velho e sozinho, ele resolve escrever a própria história para juntar as duas pontas da vida. No meio dela, uma suspeita vai crescendo: Capitu e Escobar, o melhor amigo, teriam o enganado? Só temos a palavra dele, e é aí que mora a graça.",
   "trecho": "Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no trem da Central um rapaz aqui do bairro, que eu conheço de vista e de chapéu. Cumprimentou-me, sentou-se ao pé de mim, falou da Lua e dos ministros, e acabou recitando-me versos. A viagem era curta, e os versos pode ser que não fossem inteiramente maus.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "texto": 2
  },
  {
   "id": "bras-cubas",
@@ -387,13 +388,13 @@
   "capa": "o-cortico.jpg",
   "min": 384,
   "licenca": "Domínio público",
-  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
-  "bytes": 547682,
+  "bytes": 545457,
   "sinopse": "João Romão junta cada tostão para erguer um cortiço no Rio e ficar rico, nem que seja passando por cima de Bertoleza, que trabalha com ele de sol a sol. Entre lavadeiras, operários, festas e brigas, o lugar vai ganhando vida própria. Um retrato cru da cidade no século XIX, com violência e preconceitos da época.",
-  "trecho": "João Romão foi, dos treze aos vinte e cinco annos, empregado de um vendeiro que enriqueceu entre as quatro paredes de uma suja e obscura taverna nos refolhos do bairro de Botafogo; e tanto economisou do pouco que ganhára n'essa duzia de annos, que, ao retirar-se o patrão para a terra, lhe deixou, em pagamento de ordenados vencidos, nem só a venda com o que estava dentro, como ainda um conto e quinhentos em dinheiro.",
+  "trecho": "João Romão foi, dos treze aos vinte e cinco anos, empregado de um vendeiro que enriqueceu entre as quatro paredes de uma suja e obscura taverna nos refolhos do bairro de Botafogo; e tanto economizou do pouco que ganhara nessa dúzia de anos, que, ao retirar-se o patrão para a terra, lhe deixou, em pagamento de ordenados vencidos, nem só a venda com o que estava dentro, como ainda um conto e quinhentos em dinheiro.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": false
+  "capaClara": false,
+  "texto": 2
  },
  {
   "id": "policarpo-quaresma",
@@ -433,13 +434,13 @@
   "capa": "iracema.jpg",
   "min": 107,
   "licenca": "Domínio público",
-  "aviso": "A escrita é a da edição antiga, com palavras como “elle” e “pharmacia”.",
-  "bytes": 184528,
-  "sinopse": "Martim, um guerreiro português, se perde na mata e encontra Iracema, a filha do pajé tabajara, que guarda o segredo da jurema. O amor dos dois a separa do seu povo. José de Alencar conta essa lenda do nascimento do Ceará quase como um poema. A edição usa a escrita antiga da época.",
-  "trecho": "Verdes mares bravios de minha terra natal, onde canta a jandaia nas frondes da carnaúba:\nVerdes mares que brilhaes como liquida esmeralda aos raios do sol nascente, perlongando as alvas praias ensombradas de coqueiros:\nSerenae verdes mares, e alisae docemente a vaga impetuosa para que o barco aventureiro manso resvalle á flôr das aguas.",
+  "bytes": 184207,
+  "sinopse": "Martim, um guerreiro português, se perde na mata e encontra Iracema, a filha do pajé tabajara, que guarda o segredo da jurema. O amor dos dois a separa do seu povo. José de Alencar conta essa lenda do nascimento do Ceará quase como um poema.",
+  "trecho": "Verdes mares bravios de minha terra natal, onde canta a jandaia nas frondes da carnaúba:\nVerdes mares que brilhais como líquida esmeralda aos raios do sol nascente, perlongando as alvas praias ensombradas de coqueiros:\nSerenai verdes mares, e alisai docemente a vaga impetuosa para que o barco aventureiro manso resvale à flor das águas.",
   "capaReal": true,
   "capaFonte": "Edição antiga digitalizada pelo Project Gutenberg",
-  "capaClara": true
+  "capaClara": true,
+  "texto": 2
  },
  {
   "id": "minas-de-salomao",

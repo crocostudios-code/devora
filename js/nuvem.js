@@ -5,7 +5,7 @@ import { api, chamarArquivo, contaAtual, contaAberta } from './conta.js';
 import { diario, guardar } from './leitura.js';
 import { catalogo, baixar } from './catalogo.js';
 import { importar, VERSAO_CAPA } from './formatos.js';
-const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
+const MAIOR = 50 * 1048576, soDaqui = ['id', 'capa', 'imagens', 'nuvem', 'dono', 'foiEm', 'enviado', 'longe', 'ficou', 'capaV', 'capaFoi', 'textoV']; // capaPropria: quando a pessoa trocou a capa (negativo = voltou para a original)
 export const ligada = () => contaAberta() && !!contaAtual() && db.prefs.nuvem !== false && !db.soMemoria;
 export const espaco = async () => (await api('rpc/devora_espaco', { metodo: 'POST', corpo: {} }))[0];
 let app, rodando = null, denovo = false, parado = false, espera, ultima = 0;
@@ -110,6 +110,7 @@ export function trazerArquivo(l, andou = () => {}) {
     }
     if (r.livro.capa && !(l.capaPropria > 0)) { l.capa = r.livro.capa; l.capaV = VERSAO_CAPA; } // a da conta é menor
     for (const k of ['imagens', 'total', 'formato', 'capa']) if (l[k] == null && r.livro[k] != null) l[k] = r.livro[k];
+    if (item) l.textoV = item.texto || 1;
     delete l.longe; await db.adicionar(l, r.arquivo, true); return l;
   } finally { trazendo.delete(l); } })());
   return trazendo.get(l);

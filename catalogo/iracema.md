@@ -4,327 +4,327 @@
 
 Verdes mares bravios de minha terra natal, onde canta a jandaia nas frondes da carnaúba:
 
-Verdes mares que brilhaes como liquida esmeralda aos raios do sol nascente, perlongando as alvas praias ensombradas de coqueiros:
+Verdes mares que brilhais como líquida esmeralda aos raios do sol nascente, perlongando as alvas praias ensombradas de coqueiros:
 
-Serenae verdes mares, e alisae docemente a vaga impetuosa para que o barco aventureiro manso resvalle á flôr das aguas.
+Serenai verdes mares, e alisai docemente a vaga impetuosa para que o barco aventureiro manso resvale à flor das águas.
 
-Onde vae a affouta jangada, que deixa rapida a costa cearense, aberta ao fresco terral a grande vela?
+Onde vai a afouta jangada, que deixa rápida a costa cearense, aberta ao fresco terral a grande vela?
 
-Onde vae como branca alcyone buscando o rochedo patrio nas solidÕes do oceano?
+Onde vai como branca alcíone buscando o rochedo pátrio nas solidões do oceano?
 
-Tres entes respiram sobre o fragil lenho que vae singrando veloce, mar em fora:
+Três entes respiram sobre o frágil lenho que vai singrando veloce, mar em fora:
 
-Um joven guerreiro cuja tez branca não cora o sangue americano: uma creança e um rafeiro que viram a luz no berço das florestas, e brincam irmãos, filhos ambos da mesma terra selvagem.
+Um jovem guerreiro cuja tez branca não cora o sangue americano: uma criança e um rafeiro que viram a luz no berço das florestas, e brincam irmãos, filhos ambos da mesma terra selvagem.
 
-A lufada intermittente traz da praia um écho vibrante, que resôa entre o marulho das vagas:
+A lufada intermitente traz da praia um eco vibrante, que ressoa entre o marulho das vagas:
 
 — Iracema!...
 
-O moço guerreiro, encostado ao mastro, leva os olhos prêsos na sombra fugitiva da terra: a espaços o olhar empanado por tenue lagrima cahe sobre o giráu, onde folgam as duas innocentes creaturas, companheiras de seu infortunio.
+O moço guerreiro, encostado ao mastro, leva os olhos presos na sombra fugitiva da terra: a espaços o olhar empanado por tênue lágrima cai sobre o jirau, onde folgam as duas inocentes criaturas, companheiras de seu infortúnio.
 
-N'esse momento o labio arranca d'alma um agro sorriso.
+Nesse momento o lábio arranca d'alma um agro sorriso.
 
-Que deixára elle na terra do exilio?
+Que deixara ele na terra do exílio?
 
-Uma historia que me contaram nas lindas varzeas onde nasci, á calada da noite, quando a lua passeava no céo argenteando os campos, e a brisa rugitava nos palmares.
+Uma história que me contaram nas lindas várzeas onde nasci, à calada da noite, quando a lua passeava no céu argenteando os campos, e a brisa rugitava nos palmares.
 
 Refresca o vento.
 
-O rullo das vagas precipita. O barco salta sobre as ondas; desapparece no horisonte. Abre-se a immensidade dos mares: e a borrasca enverga, como o condor, as foscas azas sobre o abysmo.
+O rulo das vagas precipita. O barco salta sobre as ondas; desaparece no horizonte. Abre-se a imensidade dos mares: e a borrasca enverga, como o condor, as foscas asas sobre o abismo.
 
-Deus te leve a salvo, brioso e altivo barco, por entre as vagas revoltas, e te poje n'alguma enseada amiga. Soprem para ti as brandas auras: e para ti jaspeie a bonança mares de leite.
+Deus te leve a salvo, brioso e altivo barco, por entre as vagas revoltas, e te poje nalguma enseada amiga. Soprem para ti as brandas auras: e para ti jaspeie a bonança mares de leite.
 
-Em quanto vogas assim á discripção do vento, airoso barco, volva ás brancas areias a saudade, que te acompanha, mas não se parte da terra onde revoa.
+Enquanto vogas assim à discrição do vento, airoso barco, volva às brancas areias a saudade, que te acompanha, mas não se parte da terra onde revoa.
 
 ## Capítulo II
 
-Além, muito além d'aquella serra, que ainda azula no horisonte, nasceu Iracema:
+Além, muito além daquela serra, que ainda azula no horizonte, nasceu Iracema:
 
-Iracema, a virgem dos labios de mel, que tinha os cabellos mais negros que a aza da graúna, e mais longos que seu talhe de palmeira.
+Iracema, a virgem dos lábios de mel, que tinha os cabelos mais negros que a asa da graúna, e mais longos que seu talhe de palmeira.
 
-O favo da jaty não era doce como seu sorriso; nem a baunilha rescendia no bosque como seu halito perfumado.
+O favo da jati não era doce como seu sorriso; nem a baunilha rescendia no bosque como seu hálito perfumado.
 
-Mais rapida que a corsa selvagem, a morena virgem corria o sertão e as matas do Ipú, onde campeava sua guerreira tribu, da grande nação tabajara. O pé gracil e nú, mal rosçando, alisava apenas a verde pellucia que vestia a terra com as primeiras aguas.
+Mais rápida que a corsa selvagem, a morena virgem corria o sertão e as matas do Ipu, onde campeava sua guerreira tribo, da grande nação tabajara. O pé grácil e nu, mal roçando, alisava apenas a verde pelúcia que vestia a terra com as primeiras águas.
 
-Um dia, ao pino do sol, ella repousava em um claro da floresta. Banhava-lhe o corpo a sombra da oitycica, mais fresca do que o orvalho da noite. Os ramos da acacia silvestre esparziam flores sobre seus humidos cabellos. Escondidos na folhagem os passaros ameigavam o canto.
+Um dia, ao pino do sol, ela repousava em um claro da floresta. Banhava-lhe o corpo a sombra da oiticica, mais fresca do que o orvalho da noite. Os ramos da acácia silvestre esparziam flores sobre seus úmidos cabelos. Escondidos na folhagem os pássaros ameigavam o canto.
 
-Iracema sahiu do banho: o aljofar d'agua ainda a roreja, como á dôce mangaba que córou em manhã de chuva. Emquanto repousa empluma das pennas do gará as flechas de seu arco; e concerta com o sabiá da mata pousado no galho proximo, o canto agreste.
+Iracema saiu do banho: o aljôfar d'água ainda a roreja, como à doce mangaba que corou em manhã de chuva. Enquanto repousa empluma das penas do gará as flechas de seu arco; e concerta com o sabiá da mata pousado no galho próximo, o canto agreste.
 
-A graciosa ará, sua companheira e amiga, brinca junto d'ella. Ás vezes sobe aos ramos da arvore e de lá chama a virgem pelo seu nome; outras remexe o urú de palha matisada, onde traz a selvagem seus perfumes, os alvos fios do crautá, as agulhas da jussára com que tece a renda, e as tintas de que matisa o algodão.
+A graciosa ará, sua companheira e amiga, brinca junto dela. Às vezes sobe aos ramos da árvore e de lá chama a virgem pelo seu nome; outras remexe o uru de palha matizada, onde traz a selvagem seus perfumes, os alvos fios do crautá, as agulhas da juçara com que tece a renda, e as tintas de que matiza o algodão.
 
 Rumor suspeito quebra a doce harmonia da sesta. Ergue a virgem os olhos, que o sol não deslumbra; sua vista perturba-se.
 
-Deante d'ella e todo a contemplal-a, está um guerreiro extranho, se é guerreiro e não algum máu espirito da floresta. Tem nas faces o branco das areias que bordam o mar, nos olhos o azul triste das aguas profundas. Ignotas armas e tecidos ignotos cobrem-lhe o corpo.
+Diante dela e todo a contemplá-la, está um guerreiro estranho, se é guerreiro e não algum mau espírito da floresta. Tem nas faces o branco das areias que bordam o mar, nos olhos o azul triste das águas profundas. Ignotas armas e tecidos ignotos cobrem-lhe o corpo.
 
-Foi rapido, como o olhar, o gesto de Iracema. A flecha embebida no arco partiu. Gottas de sangue borbulham na face do desconhecido.
+Foi rápido, como o olhar, o gesto de Iracema. A flecha embebida no arco partiu. Gotas de sangue borbulham na face do desconhecido.
 
-De primeiro impeto, a mão lesta cahiu sobre a cruz da espada; mas logo sorrio. O moço guerreiro aprendeu na religião de sua mãe, onde a mulher é symbolo de ternura e amor. Soffreu mais d'alma, que da ferida.
+De primeiro ímpeto, a mão lesta caiu sobre a cruz da espada; mas logo sorriu. O moço guerreiro aprendeu na religião de sua mãe, onde a mulher é símbolo de ternura e amor. Sofreu mais d'alma, que da ferida.
 
-O sentimento que elle pôz nos olhos e no rosto, não sei eu. Porem a virgem lançou de si o arco e a uiraçaba, e correu para o guerreiro, sentida da magoa que causara. A mão que rapida ferira, estancou mais rapida e compassiva o sangue que gotejava. Depois Iracema quebrou a flecha homicida: deu a haste ao desconhecido, guardando comsigo a ponta farpada.
+O sentimento que ele pôs nos olhos e no rosto, não sei eu. Porém a virgem lançou de si o arco e a uiraçaba, e correu para o guerreiro, sentida da mágoa que causara. A mão que rápida ferira, estancou mais rápida e compassiva o sangue que gotejava. Depois Iracema quebrou a flecha homicida: deu a haste ao desconhecido, guardando consigo a ponta farpada.
 
 O guerreiro falou:
 
-— Quebras commigo a flecha da paz?
+— Quebras comigo a flecha da paz?
 
-— Quem te ensinou, guerreiro branco, a linguagem de meus irmãos? D'onde vieste a estas matas, que nunca viram outro guerreiro como tu?
+— Quem te ensinou, guerreiro branco, a linguagem de meus irmãos? Donde vieste a estas matas, que nunca viram outro guerreiro como tu?
 
-— Venho de bem longe, filha das florestas. Venho das terras que teus irmãos já possuiram, e hoje tem os meus.
+— Venho de bem longe, filha das florestas. Venho das terras que teus irmãos já possuíram, e hoje têm os meus.
 
-— Bemvindo seja o extrangeiro aos campos dos Tabajaras, senhores das aldeias, e á cabana de Araken, pae de Iracema.
+— Bem-vindo seja o estrangeiro aos campos dos Tabajaras, senhores das aldeias, e à cabana de Araquém, pai de Iracema.
 
 ## Capítulo III
 
-O extrangeiro seguiu a virgem através da floresta.
+O estrangeiro seguiu a virgem através da floresta.
 
-Quando o sol descambava sobre a crista dos montes, e a rôla desatava do fundo da mata os primeiros arrulhos, elles descobriram no valle a grande taba: e mais longe, pendurada no rochedo, á sombra dos altos joaseiros, a cabana do Pagé.
+Quando o sol descambava sobre a crista dos montes, e a rola desatava do fundo da mata os primeiros arrulhos, eles descobriram no vale a grande taba: e mais longe, pendurada no rochedo, à sombra dos altos juazeiros, a cabana do Pajé.
 
-O ancião fumava á porta, sentado na esteira de carnaúba, meditando os sagrados ritos de Tupan. O tenue sôpro da brisa carmeava, como frocos de algodão, os compridos e raros cabellos brancos. De immovel que estava, sumia a vida nos olhos cavos e nas rugas profundas.
+O ancião fumava à porta, sentado na esteira de carnaúba, meditando os sagrados ritos de Tupã. O tênue sopro da brisa carmeava, como frocos de algodão, os compridos e raros cabelos brancos. De imóvel que estava, sumia a vida nos olhos cavos e nas rugas profundas.
 
-O Pagé lobrigou os dois vultos que avançavam; cuidou vêr a sombra de uma arvore solitaria que vinha alongando-se pelo valle fora.
+O Pajé lobrigou os dois vultos que avançavam; cuidou ver a sombra de uma árvore solitária que vinha alongando-se pelo vale fora.
 
-Quando os viajantes entraram na densa penumbra do bosque, então seu olhar como o do tigre, feito ás trevas, conheceu Iracema, e viu que a seguia um joven guerreiro, de extranha raça e longes terras.
+Quando os viajantes entraram na densa penumbra do bosque, então seu olhar como o do tigre, feito às trevas, conheceu Iracema, e viu que a seguia um jovem guerreiro, de estranha raça e longes terras.
 
-As tribus tabajaras, d'além Ibyapaba, falavam de uma nova raça de guerreiros, alvos como flôres de borrasca, e vindos de remota plaga ás margens do Mearim. O ancião pensou que fôsse um guerreiro semelhante, aquelle que pisava os campos nativos.
+As tribos tabajaras, dalém Ibiapaba, falavam de uma nova raça de guerreiros, alvos como flores de borrasca, e vindos de remota plaga às margens do Mearim. O ancião pensou que fosse um guerreiro semelhante, aquele que pisava os campos nativos.
 
-Tranquillo, esperou.
+Tranquilo, esperou.
 
-A virgem aponta para o extrangeiro e diz:
+A virgem aponta para o estrangeiro e diz:
 
-— Elle veiu, pae.
+— Ele veio, pai.
 
-— Veiu bem. É Tupan que traz o hospede á cabana de Araken.
+— Veio bem. É Tupã que traz o hóspede à cabana de Araquém.
 
-Assim dizendo, o Pagé passou o cachimbo ao extrangeiro: e entraram ambos na cabana.
+Assim dizendo, o Pajé passou o cachimbo ao estrangeiro: e entraram ambos na cabana.
 
 O mancebo sentou na rede principal, suspensa no centro da habitação.
 
-Iracema accendeu o fogo da hospitalidade; e trouxe o que havia de provisões para satisfazer a fome e a sede: trouxe os restos da caça, a farinha d'agua, os fructos silvestres, os favos de mel e o vinho de cajú e ananaz.
+Iracema acendeu o fogo da hospitalidade; e trouxe o que havia de provisões para satisfazer a fome e a sede: trouxe os restos da caça, a farinha d'água, os frutos silvestres, os favos de mel e o vinho de caju e ananás.
 
-Depois a virgem entrou com a igaçaba, que enchêra na fonte proxima de agua fresca para lavar o rosto e as mãos do extrangeiro.
+Depois a virgem entrou com a igaçaba, que enchera na fonte próxima de água fresca para lavar o rosto e as mãos do estrangeiro.
 
-Quando o guerreiro terminou a refeição, o velho Pagé apagou o cachimbo e falou:
+Quando o guerreiro terminou a refeição, o velho Pajé apagou o cachimbo e falou:
 
 — Vieste?
 
 — Vim: respondeu o desconhecido.
 
-— Bem vieste. O extrangeiro é senhor na cabana de Araken. Os Tabajaras tem mil guerreiros para defendel-o, e mulheres sem conto para servil-o. Dize, e todos te obedecerão.
+— Bem vieste. O estrangeiro é senhor na cabana de Araquém. Os Tabajaras têm mil guerreiros para defendê-lo, e mulheres sem conto para servi-lo. Dize, e todos te obedecerão.
 
-— Pagé eu te agradeço o agasalho que me déste. Logo que o sol nascer deixarei tua cabana e teus campos onde vim perdido; mas não devo deixal-os sem dizer-te quem é o guerreiro, que fizeste amigo.
+— Pajé eu te agradeço o agasalho que me deste. Logo que o sol nascer deixarei tua cabana e teus campos onde vim perdido; mas não devo deixá-los sem dizer-te quem é o guerreiro, que fizeste amigo.
 
-— Foi a Tupan que o Pagé serviu: elle te trouxe, elle te levará. Arake n nada fez pelo hospede; não pergunta d'onde vem, e quando vae. Se queres dormir, desçam sobre ti os sonhos alegres: se queres falar, teu hospede escuta.
+— Foi a Tupã que o Pajé serviu: ele te trouxe, ele te levará. Araquém nada fez pelo hóspede; não pergunta donde vem, e quando vai. Se queres dormir, desçam sobre ti os sonhos alegres: se queres falar, teu hóspede escuta.
 
-O extrangeiro disse:
+O estrangeiro disse:
 
-— Sou dos guerreiros brancos, que levantaram a taba nas margens do Jaguaribe, perto do mar, onde habitam os Pytiguaras, inimigos de tua nação. Meu nome é Martim, que na tua lingua diz como filho de guerreiro; meu sangue o do grande povo que primeiro viu as terras de tua patria. Já meus destroçados companheiros voltaram por mar ás margens do Parahyba, de onde vieram: e o chefe, desamparado dos seus, atravessa agora os vastos sertões do Apody. Só eu de tantos fiquei, porque estava entre os Pytiguaras de Acaraú, na cabana do bravo Poty, irmão de Jacaúna, que plantou commigo a arvore da amizade. Ha tres sóes partimos para a caça; e perdido dos meus vim aos campos dos Tabajaras.
+— Sou dos guerreiros brancos, que levantaram a taba nas margens do Jaguaribe, perto do mar, onde habitam os Pitiguaras, inimigos de tua nação. Meu nome é Martim, que na tua língua diz como filho de guerreiro; meu sangue o do grande povo que primeiro viu as terras de tua pátria. Já meus destroçados companheiros voltaram por mar às margens do Paraíba, de onde vieram: e o chefe, desamparado dos seus, atravessa agora os vastos sertões do Apodi. Só eu de tantos fiquei, porque estava entre os Pitiguaras de Acaraú, na cabana do bravo Poti, irmão de Jacaúna, que plantou comigo a árvore da amizade. Há três sóis partimos para a caça; e perdido dos meus vim aos campos dos Tabajaras.
 
-— Foi algum máu espirito da floresta que cegou o guerreiro branco no escuro da mata: respondeu o ancião.
+— Foi algum mau espírito da floresta que cegou o guerreiro branco no escuro da mata: respondeu o ancião.
 
-A cauâm piou, além. na extrema do valle. Cahia a noite.
+A cauã piou, além. na extrema do vale. Caía a noite.
 
 ## Capítulo IV
 
-O Pagé vibrou a maracá, e sahiu da cabana: porém, o extrangeiro não ficou só.
+O Pajé vibrou a maracá, e saiu da cabana: porém, o estrangeiro não ficou só.
 
-Iracema voltára com as mulheres chamadas para servir o hospede de Araken, e os guerreiros vindos para obedecer-lhe.
+Iracema voltara com as mulheres chamadas para servir o hóspede de Araquém, e os guerreiros vindos para obedecer-lhe.
 
-— Guerreiro branco, disse a virgem, o prazer emballe a tua rêde durante a noite; e o sol traga luz aos teus olhos, alegria á tua alma.
+— Guerreiro branco, disse a virgem, o prazer embale a tua rede durante a noite; e o sol traga luz aos teus olhos, alegria à tua alma.
 
-E assim dizendo Iracema tinha o labio tremulo, e humida a palpebra.
+E assim dizendo Iracema tinha o lábio trêmulo, e úmida a pálpebra.
 
 — Tu me deixas? perguntou Martim.
 
-— As mais bellas mulheres da grande taba comtigo ficam.
+— As mais belas mulheres da grande taba contigo ficam.
 
-— Para ellas a filha de Araken não devia ter conduzido o hospede á cabana do Pagé.
+— Para elas a filha de Araquém não devia ter conduzido o hóspede à cabana do Pajé.
 
-— Extrangeiro, Iracema não pode ser tua serva. É ella que guarda o segredo da jurema e o mysterio do sonho. Sua mão fabrica para o Pagé a bebida de Tupan.
+— Estrangeiro, Iracema não pode ser tua serva. É ela que guarda o segredo da jurema e o mistério do sonho. Sua mão fabrica para o Pajé a bebida de Tupã.
 
-O guerreiro christão atravessou a cabana e sumiu-se na treva.
+O guerreiro cristão atravessou a cabana e sumiu-se na treva.
 
-A grande taba erguia-se no fundo do valle, illuminada pelos faxos da alegria. Rugia o maracá; ao quebro lento do canto selvagem, batia a dança em torno a rude cadencia. O Pagé inspirado conduzia o sagrado tripudio e dizia ao povo crente os segredos de Tupan.
+A grande taba erguia-se no fundo do vale, iluminada pelos fachos da alegria. Rugia o maracá; ao quebro lento do canto selvagem, batia a dança em torno a rude cadência. O Pajé inspirado conduzia o sagrado tripúdio e dizia ao povo crente os segredos de Tupã.
 
-O maior chefe cia nação tabajara, Irapuam, descêra do mais alto da serra Ibyapaba, para levar as tribus do sertão contra o inimigo Pytiguara. Os guerreiros do valle festejam a vinda do chefe e o proximo combate.
+O maior chefe cia nação tabajara, Irapuã, descera do mais alto da serra Ibiapaba, para levar as tribos do sertão contra o inimigo Pitiguara. Os guerreiros do vale festejam a vinda do chefe e o próximo combate.
 
-O mancebo christão viu longe o clarão da festa, e passou além, e olhou o céo azul sem nuvens. A estrella morta que então brilhava sobre a cupula da floresta, guiou seu passo firme para as frescas margens do Acaraú.
+O mancebo cristão viu longe o clarão da festa, e passou além, e olhou o céu azul sem nuvens. A estrela morta que então brilhava sobre a cúpula da floresta, guiou seu passo firme para as frescas margens do Acaraú.
 
-Quando elle transmontou o valle e ia penetrar na matta, o vulto de Iracema surgiu. A virgem seguira o extrangeiro como a brisa subtil que resvalla sem murmurejar por entre a ramagem.
+Quando ele transmontou o vale e ia penetrar na mata, o vulto de Iracema surgiu. A virgem seguira o estrangeiro como a brisa subtil que resvala sem murmurejar por entre a ramagem.
 
-— Porque, disse ella, o extrangeiro abandona a cabana hospedeira sem levar o presente da volta? Quem fez mal ao guerreiro branco na terra dos Tabajaras?
+— Porque, disse ela, o estrangeiro abandona a cabana hospedeira sem levar o presente da volta? Quem fez mal ao guerreiro branco na terra dos Tabajaras?
 
-O christão sentiu quanto era justa a queixa, e achou-se ingrato.
+O cristão sentiu quanto era justa a queixa, e achou-se ingrato.
 
-— Ninguem fez mal ao teu hospede, filha de Araken. Era o desejo de vêr seus amigos que o afastava dos campos dos Tabajaras. Não levava o presente da volta; mas leva em sua alma a lembrança de Iracema.
+— Ninguém fez mal ao teu hóspede, filha de Araquém. Era o desejo de ver seus amigos que o afastava dos campos dos Tabajaras. Não levava o presente da volta; mas leva em sua alma a lembrança de Iracema.
 
-— Se a lembrança de Iracema estivesse na alma do extrangeiro, ella não o deixaria partir. O vento não leva a areia da varzea, quando a areia bebe a agua da chuva.
+— Se a lembrança de Iracema estivesse na alma do estrangeiro, ela não o deixaria partir. O vento não leva a areia da várzea, quando a areia bebe a água da chuva.
 
 — A virgem suspirou:
 
-— Guerreiro branco, espera que Cauby volte da caça. O irmão de Iracema tem o ouvido subtil que pressente a boicininga entre os rumores da matta; e o olhar do oitibó que vê melhor na treva. Elle te guiará ás margens do rio das garças.
+— Guerreiro branco, espera que Caubi volte da caça. O irmão de Iracema tem o ouvido subtil que pressente a boicininga entre os rumores da mata; e o olhar do oitibó que vê melhor na treva. Ele te guiará às margens do rio das garças.
 
-— Quanto tempo se passará antes que o irmão de Iracema esteja de volta na cabana de Araken?
+— Quanto tempo se passará antes que o irmão de Iracema esteja de volta na cabana de Araquém?
 
-— O sol, que vae nascer, tornará com o guerreiro Cauby aos campos do Ipú.
+— O sol, que vai nascer, tornará com o guerreiro Caubi aos campos do Ipu.
 
-— Teu hospede espera, filha de Araken: mas se o sol tornando, não trouxer o irmão de Iracema, elle levará o guerreiro branco á taba dos Pytiguaras.
+— Teu hóspede espera, filha de Araquém: mas se o sol tornando, não trouxer o irmão de Iracema, ele levará o guerreiro branco à taba dos Pitiguaras.
 
-Martim voltou á cabana do Pagé.
+Martim voltou à cabana do Pajé.
 
-A alva rêde que Iracema perfumara com a resina do beijoim guardava-lhe um somno calmo e doce. O christão adormeceu ouvindo suspirar, entre os murmurios da floresta, o canto mavioso da virgem indiana.
+A alva rede que Iracema perfumara com a resina do beijoim guardava-lhe um sono calmo e doce. O cristão adormeceu ouvindo suspirar, entre os murmúrios da floresta, o canto mavioso da virgem indiana.
 
 ## Capítulo V
 
-O gallo da campina ergue a poupa escarlate fora do ninho. Seu limpido trinado annuncia a aproximação do dia.
+O galo da campina ergue a poupa escarlate fora do ninho. Seu límpido trinado anuncia a aproximação do dia.
 
-Ainda a sombra cobre a terra. Já o povo selvagem colhe as redes na grande taba e caminha para o banho. O velho Pagé que velou toda a noite, falando ás estrellas, conjurando os máus espiritos da treva, entra furtivamente na cabana.
+Ainda a sombra cobre a terra. Já o povo selvagem colhe as redes na grande taba e caminha para o banho. O velho Pajé que velou toda a noite, falando às estrelas, conjurando os maus espíritos da treva, entra furtivamente na cabana.
 
-Eis retroa o boré pela amplidão do valle.
+Eis retroa o boré pela amplidão do vale.
 
-Travam das armas os rapidos guerreiros, e correm ao campo. Quando fôram todos na vasta ocára circular, Irapuam, o chefe, soltou o grito de guerra.
+Travam das armas os rápidos guerreiros, e correm ao campo. Quando foram todos na vasta ocara circular, Irapuã, o chefe, soltou o grito de guerra.
 
-— Tupan deu á grande nação tabajara toda esta terra. Nós guardamos as serras, que manam os corregos, com os frescos ipús onde cresce a maniva e o algodão; e abandonamos ao barbaro Potyuara, comedor de camarão, as areias núas do mar, com os sêccos taboleiros sem agua e sem florestas. Agora os pescadores da praia, sempre vencidos, deixam vir pelo mar a raça branca dos guerreiros de fogo, inimigos de Tupan. Já os emboabas estiveram no Jaguaribe; logo estarão em nossos campos; e com elles os Potyuaras. Faremos nós, senhores das aldeias, como a pomba, que se encolhe em seu ninho, quando a serpente enrosca pelos galhos?
+— Tupã deu à grande nação tabajara toda esta terra. Nós guardamos as serras, que manam os córregos, com os frescos ipus onde cresce a maniva e o algodão; e abandonamos ao bárbaro Potiuara, comedor de camarão, as areias nuas do mar, com os secos tabuleiros sem água e sem florestas. Agora os pescadores da praia, sempre vencidos, deixam vir pelo mar a raça branca dos guerreiros de fogo, inimigos de Tupã. Já os emboabas estiveram no Jaguaribe; logo estarão em nossos campos; e com eles os Potiuaras. Faremos nós, senhores das aldeias, como a pomba, que se encolhe em seu ninho, quando a serpente enrosca pelos galhos?
 
-O irado chefe brande o tacape e o arremessa no meio do campo. Derrubando a fronte, cobre o rubido olhar:
+O irado chefe brande o tacape e o arremessa no meio do campo. Derrubando a fronte, cobre o rúbido olhar:
 
-— Irapuam falou; disse.
+— Irapuã falou; disse.
 
 O mais moço dos guerreiros avança:
 
-— O gavião paira nos ares. Quando a nambú levanta, elle cae das nuvens e rasga as entranhas da victima. O guerreiro tabajara, filho da serra, é como o gavião.
+— O gavião paira nos ares. Quando a nambu levanta, ele cai das nuvens e rasga as entranhas da vítima. O guerreiro tabajara, filho da serra, é como o gavião.
 
 Troa e retroa a pocema da guerra.
 
-O joven guerreiro erguera o tacape; e por sua vez o brandio. Girando no ar, rapida e ameaçadora, a arma do chefe passou de mão em mão.
+O jovem guerreiro erguera o tacape; e por sua vez o brandiu. Girando no ar, rápida e ameaçadora, a arma do chefe passou de mão em mão.
 
-O velho Andira, irmão do Pagé, a deixou tombar, e calcou no chão, com o pé agil ainda e firme.
+O velho Andira, irmão do Pajé, a deixou tombar, e calcou no chão, com o pé ágil ainda e firme.
 
-Pasma o povo tabajara da acção desusada. Voto de paz em tão provado e impetuoso guerreiro! É o velho heroe, que cresceu na sanha, crescendo nos annos, é o feroz Andira quem derrubou o tacape, nuncio da proxima lucta?
+Pasma o povo tabajara da ação desusada. Voto de paz em tão provado e impetuoso guerreiro! É o velho herói, que cresceu na sanha, crescendo nos anos, é o feroz Andira quem derrubou o tacape, núncio da próxima luta?
 
 Incertos todos e mudos escutam:
 
-— Andira, o velho Andira, bebeu mais sangue na guerra do que já beberam cauim nas festas de Tupan, todos quantos guerreiros allumia agora a luz de seus olhos. Elle viu mais combates em sua vida do que luas lhe despiram a fronte. Quanto craneo de Potyuara escalpellou sua mão implacavel, antes que o tempo lhe arrancasse o primeiro cabello? E o velho Andira nunca temeu que o inimigo pisasse a terra de seus paes: mas alegrava-se quando elle vinha, e sentia com o faro da guerra a juventude renascer no corpo decrepito, como a arvore sêcca renasce com o sopro do inverno. A nação tabajara é prudente. Ella deve encostar o tacape da lucta para tanger o memby da festa. Celebra, Irapuam, a vinda dos emboabas e deixa que cheguem todos aos nossos campos. Então Andira te promette o banquete da victoria.
+— Andira, o velho Andira, bebeu mais sangue na guerra do que já beberam cauim nas festas de Tupã, todos quantos guerreiros alumia agora a luz de seus olhos. Ele viu mais combates em sua vida do que luas lhe despiram a fronte. Quanto crânio de Potiuara escalpelou sua mão implacável, antes que o tempo lhe arrancasse o primeiro cabelo? E o velho Andira nunca temeu que o inimigo pisasse a terra de seus pais: mas alegrava-se quando ele vinha, e sentia com o faro da guerra a juventude renascer no corpo decrépito, como a árvore seca renasce com o sopro do inverno. A nação tabajara é prudente. Ela deve encostar o tacape da luta para tanger o membi da festa. Celebra, Irapuã, a vinda dos emboabas e deixa que cheguem todos aos nossos campos. Então Andira te promete o banquete da vitória.
 
-Desabriu emfim Irapuam a funda colera:
+Desabriu enfim Irapuã a funda cólera:
 
-— Fica tu, escondido entre as igaçabas de vinho, tica, velho morcego, porque temes a luz do dia, e só bebes o sangue da victima que dorme. Irapuam leva a guerra no punho de seu tacape. O terror que elle inspira voa com o rouco som do boré. O Potyuara já tremeu ouvindo rugir na serra, mais forte que o ribombo do mar.
+— Fica tu, escondido entre as igaçabas de vinho, tica, velho morcego, porque temes a luz do dia, e só bebes o sangue da vítima que dorme. Irapuã leva a guerra no punho de seu tacape. O terror que ele inspira voa com o rouco som do boré. O Potiuara já tremeu ouvindo rugir na serra, mais forte que o ribombo do mar.
 
 ## Capítulo VI
 
-Martim vae a passo e passo por entre os altos joaseiros que cercam a cabana do Pagé.
+Martim vai a passo e passo por entre os altos juazeiros que cercam a cabana do Pajé.
 
-Era o tempo em que o doce aracaty chega do mar, e derrama a deliciosa frescura pelo arido sertão. A planta respira; um dôce arrepio irriça a verde coma da floresta.
+Era o tempo em que o doce aracati chega do mar, e derrama a deliciosa frescura pelo árido sertão. A planta respira; um doce arrepio erriça a verde coma da floresta.
 
-O christão contempla o occaso do sol. A sombra, que desce dos montes e cobre o valle, penetra sua alma. Lembra-se do lugar onde nasceu, dos entes queridos que alli deixou. Sabe elle se tornará a vel-os algum dia?
+O cristão contempla o ocaso do sol. A sombra, que desce dos montes e cobre o vale, penetra sua alma. Lembra-se do lugar onde nasceu, dos entes queridos que ali deixou. Sabe ele se tornará a vê-los algum dia?
 
-Em tôrno carpe a natureza o dia que expira. Soluça a onda trepida e lacrimosa; geme a brisa na folhagem; o mesmo silencio anhela de afflicto.
+Em torno carpe a natureza o dia que expira. Soluça a onda trépida e lacrimosa; geme a brisa na folhagem; o mesmo silêncio anela de aflito.
 
-Iracema parou em face do joven guerreiro:
+Iracema parou em face do jovem guerreiro:
 
-— É a presença de Iracema que perturba a serenidade no rosto do extrangeiro?
+— É a presença de Iracema que perturba a serenidade no rosto do estrangeiro?
 
 Martim pousou brandos olhos na face da virgem:
 
-— Não, filha de Araken: tua presença alegra, como a luz da manhã. Foi a lembrança da patria que trouxe a saudade ao coração presago.
+— Não, filha de Araquém: tua presença alegra, como a luz da manhã. Foi a lembrança da pátria que trouxe a saudade ao coração presago.
 
 — Uma noiva te espera?
 
-O forasteiro desviou os olhos. Iracema dobrou a cabeça sobre a espadua, como a tenra palma da carnaúba, quando a chuva peneira na varsea.
+O forasteiro desviou os olhos. Iracema dobrou a cabeça sobre a espádua, como a tenra palma da carnaúba, quando a chuva peneira na várzea.
 
-— Ella não é mais doce do que Iracema, a virgem dos labios de mel; nem mais formosa! murmurou o extrangeiro.
+— Ela não é mais doce do que Iracema, a virgem dos lábios de mel; nem mais formosa! murmurou o estrangeiro.
 
 — A flor da mata é formosa quando tem rama que a abrigue, e tronco onde se enlace. Iracema não vive n'alma de um guerreiro: nunca sentiu a frescura de seu sorriso.
 
-Emmudeceram ambos, com os olhos no chão, escutando a palpitação dos seios que batiam oppressos.
+Emudeceram ambos, com os olhos no chão, escutando a palpitação dos seios que batiam opressos.
 
-A virgem falou emfim:
+A virgem falou enfim:
 
-— A alegria voltará logo á alma do guerreiro branco; porque Iracema quer que elle veja antes da noite a noiva que o espera.
+— A alegria voltará logo à alma do guerreiro branco; porque Iracema quer que ele veja antes da noite a noiva que o espera.
 
-Martim sorriu do ingenuo desejo da filha do Pagé.
+Martim sorriu do ingênuo desejo da filha do Pajé.
 
 — Vem! disse a virgem.
 
-Atravessaram o bosque e desceram ao valle. Onde morria a falda da collina o arvoredo era basto: densa abobada de folhagem verde-negra cobria o adyto agreste, reservado aos mysterios do rito barbaro.
+Atravessaram o bosque e desceram ao vale. Onde morria a falda da colina o arvoredo era basto: densa abóbada de folhagem verde-negra cobria o ádito agreste, reservado aos mistérios do rito bárbaro.
 
-Era de jurema o bosque sagrado. Em torno corriam os troncos rugosos da arvore de Tupan; dos galhos pendiam occultos pela rama escura os vasos do sacrificio: lastravam o chão as cinzas de extincto fogo, que servira á festa da ultima lua.
+Era de jurema o bosque sagrado. Em torno corriam os troncos rugosos da árvore de Tupã; dos galhos pendiam ocultos pela rama escura os vasos do sacrifício: lastravam o chão as cinzas de extinto fogo, que servira à festa da última lua.
 
-Antes de penetrar o recondito sitio, a virgem que conduzia o guerreiro pela mão, hesitou, inclinando o ouvido subtil aos suspiros da brisa. Todos os ligeiros rumores da mata tinham uma voz para a selvagem filha do sertão. Nada havia porém de suspeito no intenso respiro da floresta.
+Antes de penetrar o recôndito sítio, a virgem que conduzia o guerreiro pela mão, hesitou, inclinando o ouvido subtil aos suspiros da brisa. Todos os ligeiros rumores da mata tinham uma voz para a selvagem filha do sertão. Nada havia porém de suspeito no intenso respiro da floresta.
 
-Iracema fez ao extrangeiro um gesto de espera e silencio, e desappareceu no mais sombrio do bosque. O sol ainda pairava suspenso no viso da serrania: e já noite profunda enchia aquella solidão.
+Iracema fez ao estrangeiro um gesto de espera e silêncio, e desapareceu no mais sombrio do bosque. O sol ainda pairava suspenso no viso da serrania: e já noite profunda enchia aquela solidão.
 
-Quando a virgem tornou, trazia n'uma folha gottas de verde extranho licor vasadas da igaçaba, que acabava de tirar do seio da terra. Apresentou ao guerreiro a taça agreste.
+Quando a virgem tornou, trazia numa folha gotas de verde estranho licor vazadas da igaçaba, que acabava de tirar do seio da terra. Apresentou ao guerreiro a taça agreste.
 
 — Bebe!
 
-Martim sentiu perpassar nos olhos o somno da morte: porém logo a luz inundou os seios d'alma: a fôrça exhuberou no coração. Reviveu os dias passados melhor do que os tinha vivido: fruiu a realidade de suas mais bellas esperanças.
+Martim sentiu perpassar nos olhos o sono da morte: porém logo a luz inundou os seios d'alma: a força exuberou no coração. Reviveu os dias passados melhor do que os tinha vivido: fruiu a realidade de suas mais belas esperanças.
 
-Eil-o que volta á terra natal, abraça sua velha mãe, revê mais lindo e terno o anjo puro dos amores infantis.
+Ei-lo que volta à terra natal, abraça sua velha mãe, revê mais lindo e terno o anjo puro dos amores infantis.
 
-Mas porque, mal de volta ao berço da patria, o joven guerreiro de novo abandona o tecto paterno e demanda o sertão?
+Mas porque, mal de volta ao berço da pátria, o jovem guerreiro de novo abandona o teto paterno e demanda o sertão?
 
-Já atravessa as florestas; já chega aos campos do Ipú. Busca na selva a filha do Pagé. Segue o rastro ligeiro da virgem arisca, soltando á brisa com o crebro suspiro o doce nome:
+Já atravessa as florestas; já chega aos campos do Ipu. Busca na selva a filha do Pajé. Segue o rastro ligeiro da virgem arisca, soltando à brisa com o crebro suspiro o doce nome:
 
 — Iracema! Iracema!...
 
 Já a alcança e cinge-lhe o braço pelo talhe esbelto.
 
-Cedendo á meiga pressão, a virgem reclinou ao peito do guerreiro, e ficou alli tremula e palpitante como a timida perdiz, quando o terno companheiro lhe arrufa com o bico a macia penugem.
+Cedendo à meiga pressão, a virgem reclinou ao peito do guerreiro, e ficou ali trêmula e palpitante como a tímida perdiz, quando o terno companheiro lhe arrufa com o bico a macia penugem.
 
-O labio do guerreiro suspirou mais uma vez o doce nome e soluçou, como se chamara outro labio amante. Iracema sentiu que sua alma se escapava para embeber-se no osculo ardente.
+O lábio do guerreiro suspirou mais uma vez o doce nome e soluçou, como se chamara outro lábio amante. Iracema sentiu que sua alma se escapava para embeber-se no ósculo ardente.
 
-E a fronte reclinava, e a flôr do sorriso desabrochava já para deixar-se colher.
+E a fronte reclinava, e a flor do sorriso desabrochava já para deixar-se colher.
 
-Subito a virgem tremeu; soltando-se rapida do braço que a cingia, travou do arco.
+Súbito a virgem tremeu; soltando-se rápida do braço que a cingia, travou do arco.
 
 ## Capítulo VII
 
-Iracema passou entre as arvores, silenciosa como uma sombra: seu olhar scintillante coava entre as folhas, quaes frouxos raios de estrellas: ella escutava o silencio profundo da noite e aspirava as auras subtis que afflavam.
+Iracema passou entre as árvores, silenciosa como uma sombra: seu olhar cintilante coava entre as folhas, quais frouxos raios de estrelas: ela escutava o silêncio profundo da noite e aspirava as auras subtis que aflavam.
 
-Parou. Uma sombra resvallava entre as ramas; e nas folhas crepitava um passo ligeiro, se não era o roer de algum insecto. A pouco e pouco o tenue rumor foi crescendo e a sombra avultou.
+Parou. Uma sombra resvalava entre as ramas; e nas folhas crepitava um passo ligeiro, se não era o roer de algum inseto. A pouco e pouco o tênue rumor foi crescendo e a sombra avultou.
 
-Era um guerreiro. De um salto a virgem estava em face d'elle, tremula de susto e mais de colera.
+Era um guerreiro. De um salto a virgem estava em face dele, trêmula de susto e mais de cólera.
 
 — Iracema! exclamou o guerreiro recuando.
 
-— Anhanga turvou sem duvida o somno de Irapuam, que o trouxe perdido ao bosque da jurema, onde nenhum guerreiro penetra sem a vontade de Araken.
+— Anhanga turvou sem dúvida o sono de Irapuã, que o trouxe perdido ao bosque da jurema, onde nenhum guerreiro penetra sem a vontade de Araquém.
 
-— Não foi Anhanga, mas a lembrança de Iracema, que turvou o somno do primeiro guerreiro tabajara. Irapuam desceu de seu ninho de aguia para seguir na varzea a garça do rio. As vozes da taba contaram ao ouvido do chefe que um extrangeiro era vindo á cabana de Araken.
+— Não foi Anhanga, mas a lembrança de Iracema, que turvou o sono do primeiro guerreiro tabajara. Irapuã desceu de seu ninho de águia para seguir na várzea a garça do rio. As vozes da taba contaram ao ouvido do chefe que um estrangeiro era vindo à cabana de Araquém.
 
-A virgem estremeceu. O guerreiro cravou n'ella o olhar abrazado:
+A virgem estremeceu. O guerreiro cravou nela o olhar abrasado:
 
-— O coração aqui no peito de Irapuam, ficou tigre. Pulou de raiva. Veio farejando a presa. O extrangeiro está no bosque, e Iracema o acompanhava. Quero beber-lhe o sangue todo: quando o sangue do guerreiro branco correr nas veias do chefe tabajara, talvez o ame a filha de Araken.
+— O coração aqui no peito de Irapuã, ficou tigre. Pulou de raiva. Veio farejando a presa. O estrangeiro está no bosque, e Iracema o acompanhava. Quero beber-lhe o sangue todo: quando o sangue do guerreiro branco correr nas veias do chefe tabajara, talvez o ame a filha de Araquém.
 
-A pupilla negra da virgem scintillou na treva, e de seu labio borbulhou como gottas do leite caustico da euphorbia, um sorriso de despreso:
+A pupila negra da virgem cintilou na treva, e de seu lábio borbulhou como gotas do leite cáustico da eufórbia, um sorriso de desprezo:
 
-— Nunca Iracema daria seu seio, que o espirito de Tupan habita só, ao guerreiro mais vil dos guerreiros tabajaras! Torpe é o morcego porque foge da luz e bebe o sangue da victima adormecida!...
+— Nunca Iracema daria seu seio, que o espírito de Tupã habita só, ao guerreiro mais vil dos guerreiros tabajaras! Torpe é o morcego porque foge da luz e bebe o sangue da vítima adormecida!...
 
-— Filha de Araken! Não assanha o jaguar! O nome de Irapuam voa mais longe que o goaná do lago, quando sente a chuva além das serras. Que o guerreiro branco venha, e o seio de Iracema se abra para o vencedor.
+— Filha de Araquém! Não assanha o jaguar! O nome de Irapuã voa mais longe que o guaná do lago, quando sente a chuva além das serras. Que o guerreiro branco venha, e o seio de Iracema se abra para o vencedor.
 
-— O guerreiro branco é hospede de Araken. A paz o trouxe aos campos do Ipú, a paz o guarda. Quem offender o extrangeiro, offende o Pagé.
+— O guerreiro branco é hóspede de Araquém. A paz o trouxe aos campos do Ipu, a paz o guarda. Quem ofender o estrangeiro, ofende o Pajé.
 
 Rugiu de sanha o chefe tabajara:
 
-— A raiva de Irapuam só ouve agora o grito da vingança. O extrangeiro vae morrer.
+— A raiva de Irapuã só ouve agora o grito da vingança. O estrangeiro vai morrer.
 
-— A filha de Araken é mais forte que o chefe dos guerreiros, disse Iracema travando da inubia. Ella tem aqui a voz de Tupan, que chama o seu povo.
+— A filha de Araquém é mais forte que o chefe dos guerreiros, disse Iracema travando da inúbia. Ela tem aqui a voz de Tupã, que chama o seu povo.
 
-— Mas ella não chamará! respondeu o chefe escarnecendo.
+— Mas ela não chamará! respondeu o chefe escarnecendo.
 
-— Não, porque Irapuam vae ser punido pela mão de Iracema. Seu primeiro passo, é o passo da morte.
+— Não, porque Irapuã vai ser punido pela mão de Iracema. Seu primeiro passo, é o passo da morte.
 
-A virgem retrahiu d'um salto o avanço que tomara, e vibrou o arco. O chefe cerrou ainda o punho do formidavel tacape; mas pela vez primeira sentio que pesava ao braço robusto. O golpe que devia ferir Iracema, ainda não alçado, já lhe trespassava, a elle proprio, o coração.
+A virgem retraiu dum salto o avanço que tomara, e vibrou o arco. O chefe cerrou ainda o punho do formidável tacape; mas pela vez primeira sentiu que pesava ao braço robusto. O golpe que devia ferir Iracema, ainda não alçado, já lhe trespassava, a ele próprio, o coração.
 
 Conheceu quanto o varão forte, é pela sua mesma fortaleza, mais vencido das grandes paixões.
 
-— A sombra de Iracema não esconderá sempre o extrangeiro á vingança de Irapuam. Vil é o guerreiro, que se deixa proteger por uma mulher.
+— A sombra de Iracema não esconderá sempre o estrangeiro à vingança de Irapuã. Vil é o guerreiro, que se deixa proteger por uma mulher.
 
-Dizendo estas palavras, o chefe desappareceu entre as arvores. A virgem sempre alerta volveu para o christão adormecido; e velou o resto da noite a seu lado. As emoções recentes, que agitaram sua alma, a abriram inda mais á doce affeição, que iam filtrando n'ella os olhos do extrangeiro.
+Dizendo estas palavras, o chefe desapareceu entre as árvores. A virgem sempre alerta volveu para o cristão adormecido; e velou o resto da noite a seu lado. As emoções recentes, que agitaram sua alma, a abriram inda mais à doce afeição, que iam filtrando nela os olhos do estrangeiro.
 
-Desejava abrigal-o contra todo o perigo, recolhel-o em si como em um asylo impenetravel. Acompanhado o pensamento, seus braços cingiam a cabeça do guerreiro, e a apertavam ao seio.
+Desejava abrigá-lo contra todo o perigo, recolhê-lo em si como em um asilo impenetrável. Acompanhado o pensamento, seus braços cingiam a cabeça do guerreiro, e a apertavam ao seio.
 
-Mas quando passou a alegria de vêr o extrangeiro salvo dos perigos da noite, entrou-a mais viva a inquietação, com a lembrança dos novos perigos que iam surgir.
+Mas quando passou a alegria de ver o estrangeiro salvo dos perigos da noite, entrou-a mais viva a inquietação, com a lembrança dos novos perigos que iam surgir.
 
-— O amor de Iracema é como o vento dos areaes; mata a flôr das arvores: suspirou a virgem.
+— O amor de Iracema é como o vento dos areais; mata a flor das árvores: suspirou a virgem.
 
 E afastou-se lentamente.
 
@@ -334,29 +334,29 @@ A alvorada abriu o dia e os olhos do guerreiro branco. A luz da manhã dissipou 
 
 Não sabia onde estava.
 
-Á sahida do bosque sagrado encontrou Iracema: a virgem reclinava n'um tronco aspero do arvoredo: tinha os olhos no chão: o sangue fugira das faces; o coração lhe tremia nos labios, como gôtta de orvalho nas folhas do bambú.
+À saída do bosque sagrado encontrou Iracema: a virgem reclinava num tronco áspero do arvoredo: tinha os olhos no chão: o sangue fugira das faces; o coração lhe tremia nos lábios, como gota de orvalho nas folhas do bambu.
 
-Não tinha sorrisos, nem cores, a virgem indiana; não tem borbulhas, nem rosas, a acacia que o sol crestou; não tem azul, nem estrellas, a noite que enluctam os ventos.
+Não tinha sorrisos, nem cores, a virgem indiana; não tem borbulhas, nem rosas, a acácia que o sol crestou; não tem azul, nem estrelas, a noite que enlutam os ventos.
 
-— As flôres da matta já abriram aos raios do sol; as aves já cantaram: disse o guerreiro. Porque só Iracema curva a fronte e emmudece?
+— As flores da mata já abriram aos raios do sol; as aves já cantaram: disse o guerreiro. Por que só Iracema curva a fronte e emudece?
 
-A filha do Pagé estremeceu. Assim estremece a verde palma, quando a haste fragil foi abalada; rorejam do espato as lagrimas da chuva; e os leques ciciam brandamente:
+A filha do Pajé estremeceu. Assim estremece a verde palma, quando a haste frágil foi abalada; rorejam do espato as lágrimas da chuva; e os leques ciciam brandamente:
 
-— O guerreiro Cauby vae chegar á taba de seus irmãos. O extrangeiro poderá partir com o sol que vem nascendo.
+— O guerreiro Caubi vai chegar à taba de seus irmãos. O estrangeiro poderá partir com o sol que vem nascendo.
 
-— Iracema quer vêr o extrangeiro fora dos campos dos Tabajaras; então a alegria voltará ao seu seio.
+— Iracema quer ver o estrangeiro fora dos campos dos Tabajaras; então a alegria voltará ao seu seio.
 
-— A juruty, quando a arvore secca, abandona o ninho em que nasceu. Nunca mais a alegria voltará ao seio de Iracema: ella vae ficar, como o tronco nú, sem ramas, nem sombras.
+— A juruti, quando a árvore seca, abandona o ninho em que nasceu. Nunca mais a alegria voltará ao seio de Iracema: ela vai ficar, como o tronco nu, sem ramas, nem sombras.
 
-Martim amparou o corpo tremulo da virgem; ella reclinou languida sobre o peito do guerreiro, como o tenro pampano da baunilha que enlaça o rijo galho do anjico.
+Martim amparou o corpo trêmulo da virgem; ela reclinou lânguida sobre o peito do guerreiro, como o tenro pâmpano da baunilha que enlaça o rijo galho do angico.
 
 O mancebo murmurou:
 
-— Teu hospede fica, virgem dos olhos negros: elle fica para ver abrir em tuas faces a flôr da alegria e para colher, como a abelha, o mel de teus mimosos labios.
+— Teu hóspede fica, virgem dos olhos negros: ele fica para ver abrir em tuas faces a flor da alegria e para colher, como a abelha, o mel de teus mimosos lábios.
 
 Iracema soltou-se dos braços do mancebo, e olhou-o com tristeza:
 
-— Guerreiro branco, Iracema é filha do Pagé, e guarda o segredo da jurema. O guerreiro que possuisse a virgem de Tupan morreria.
+— Guerreiro branco, Iracema é filha do Pajé, e guarda o segredo da jurema. O guerreiro que possuísse a virgem de Tupã morreria.
 
 — E Iracema?
 
@@ -364,479 +364,479 @@ Iracema soltou-se dos braços do mancebo, e olhou-o com tristeza:
 
 Esta palavra foi sopro de tormenta. A cabeça do mancebo vergou e pendeu sobre o peito: mas logo se ergueu.
 
-— Os guerreiros de meu sangue trazem a morte comsigo, filha dos Tabajaras. Não a temem para si, não a poupam para o inimigo. Mas nunca fóra do combate elles deixaram aberto o camocim da virgem na taba de seu hospede. A verdade falou pela bôcca de Iracema. O extrangeiro deve abandonar os campos dos Tabajaras.
+— Os guerreiros de meu sangue trazem a morte consigo, filha dos Tabajaras. Não a temem para si, não a poupam para o inimigo. Mas nunca fora do combate eles deixaram aberto o camocim da virgem na taba de seu hóspede. A verdade falou pela boca de Iracema. O estrangeiro deve abandonar os campos dos Tabajaras.
 
-— Deve: respondeu a virgem como um ecco.
+— Deve: respondeu a virgem como um eco.
 
 Depois a sua voz suspirou:
 
-— O mel dos labios de Iracema é como o favo que a abelha fabrica no tronco da guabiroba: tem na doçura o veneno. A virgem dos olhos azues e dos cabellos do sol guarda para seu guerreiro na taba dos brancos o mel da assucena.
+— O mel dos lábios de Iracema é como o favo que a abelha fabrica no tronco da guabiroba: tem na doçura o veneno. A virgem dos olhos azuis e dos cabelos do sol guarda para seu guerreiro na taba dos brancos o mel da açucena.
 
-Martim afastou-se rapido, e voltou, mas lentamente, A palavra tremia em seu labio:
+Martim afastou-se rápido, e voltou, mas lentamente, A palavra tremia em seu lábio:
 
-— O extrangeiro partirá para que o socego volte ao seio da virgem.
+— O estrangeiro partirá para que o sossego volte ao seio da virgem.
 
-— Tu levas a luz dos olhos de Iracema, e a flôr de sua alma.
+— Tu levas a luz dos olhos de Iracema, e a flor de sua alma.
 
-Reboa longe na selva um clamor extranho. Os olhos do mancebo alongam-se.
+Reboa longe na selva um clamor estranho. Os olhos do mancebo alongam-se.
 
-— É o grito de alegria do guerreiro Cauby: disse a virgem. O irmão de Iracema annuncia a sua boa chegada aos campos dos Tabajaras.
+— É o grito de alegria do guerreiro Caubi: disse a virgem. O irmão de Iracema anuncia a sua boa chegada aos campos dos Tabajaras.
 
-— Filha de Araken, guia teu hospede á cabana. É tempo de partir.
+— Filha de Araquém, guia teu hóspede à cabana. É tempo de partir.
 
-Elles caminharam par a par como dois jovens cervos ao pôr do sol atravessam a capoeira recolhendo ao aprisco d'onde lhes traz a brisa um faro suspeito.
+Eles caminharam par a par como dois jovens cervos ao pôr do sol atravessam a capoeira recolhendo ao aprisco donde lhes traz a brisa um faro suspeito.
 
-Quando passavam entre os joazeiros, viram que atravessava além o guerreiro Cauby, vergando os hombros robustos ao peso da caça. Iracema caminhou para elle.
+Quando passavam entre os juazeiros, viram que atravessava além o guerreiro Caubi, vergando os ombros robustos ao peso da caça. Iracema caminhou para ele.
 
-O extrangeiro entrou só na cabana.
+O estrangeiro entrou só na cabana.
 
 ## Capítulo IX
 
-O somno da manhã pousava nos olhos do Pagé como nevoas de bonança pairam ao romper do dia sobre as profundas cavernas da montanha.
+O sono da manhã pousava nos olhos do Pajé como névoas de bonança pairam ao romper do dia sobre as profundas cavernas da montanha.
 
-Martim parou indeciso; mas o rumor de seu passo penetrou o ouvido do ancião, e abalou o corpo decrepito.
+Martim parou indeciso; mas o rumor de seu passo penetrou o ouvido do ancião, e abalou o corpo decrépito.
 
-— Araken dorme! murmurou o guerreiro devolvendo o passo.
+— Araquém dorme! murmurou o guerreiro devolvendo o passo.
 
-O velho ficou immovel:
+O velho ficou imóvel:
 
-— O Pagé dorme porque já Tupan voltou o rosto para a terra e a luz correu os máus espiritos da treva. Mas o somno é leve nos olhos de Araken, como o fumo do sapé no cocuruto da serra. Se o extrangeiro veiu para o Pagé, fale; seu ouvido escuta.
+— O Pajé dorme porque já Tupã voltou o rosto para a terra e a luz correu os maus espíritos da treva. Mas o sono é leve nos olhos de Araquém, como o fumo do sapé no cocuruto da serra. Se o estrangeiro veio para o Pajé, fale; seu ouvido escuta.
 
-— O extrangeiro veiu, para te annunciar que parte.
+— O estrangeiro veio, para te anunciar que parte.
 
-— O hospede é senhor na cabana de Araken; todos os caminhos estão abertos para elle. Tupan o leve á taba dos seus.
+— O hóspede é senhor na cabana de Araquém; todos os caminhos estão abertos para ele. Tupã o leve à taba dos seus.
 
-Vieram Cauby e Iracema:
+Vieram Caubi e Iracema:
 
-— Cauby voltou; disse o guerreiro tabajara. Traz a Araken o melhor da sua caça.
+— Caubi voltou; disse o guerreiro tabajara. Traz a Araquém o melhor da sua caça.
 
-— O guerreiro Cauby é um grande caçador de montes e florestas. Os olhos de seu pae gostam de vêl-o.
+— O guerreiro Caubi é um grande caçador de montes e florestas. Os olhos de seu pai gostam de vê-lo.
 
-O velho abriu as palpebras e cerrou-as logo:
+O velho abriu as pálpebras e cerrou-as logo:
 
-— Filha de Araken, escolhe para teu hospede o presente da volta, e prepara o moquem da viagem. Se o extrangeiro precisa de guia, o guerreiro Cauby, senhor do caminho, o acompanhará.
+— Filha de Araquém, escolhe para teu hóspede o presente da volta, e prepara o moquém da viagem. Se o estrangeiro precisa de guia, o guerreiro Caubi, senhor do caminho, o acompanhará.
 
-O somno voltou aos olhos do Pagé.
+O sono voltou aos olhos do Pajé.
 
-Emquanto Cauby pendurava no fumeiro as peças de caça, Iracema colheu a sua alva rede de algodão com franjas de pennas, e accommodou-a dentro do urú de palha trançada.
+Enquanto Caubi pendurava no fumeiro as peças de caça, Iracema colheu a sua alva rede de algodão com franjas de penas, e acomodou-a dentro do uru de palha trançada.
 
-Martim esperava na porta da cabana. A virgem veiu para elle:
+Martim esperava na porta da cabana. A virgem veio para ele:
 
-— Guerreiro, que levas o somno de meus olhos, leva á minha rede tambem. Quando n'ella dormires, falem em tua alma os sonhos de Iracema.
+— Guerreiro, que levas o sono de meus olhos, leva à minha rede também. Quando nela dormires, falem em tua alma os sonhos de Iracema.
 
-— A tua rede, virgem dos Tabajaras, será minha companheira no deserto: venha embora o vento frio da noite, ella guardará para o extrangeiro o calor e o perfume do seio de Iracema.
+— A tua rede, virgem dos Tabajaras, será minha companheira no deserto: venha embora o vento frio da noite, ela guardará para o estrangeiro o calor e o perfume do seio de Iracema.
 
-Cauby sahiu para ir á sua cabana, que ainda não tinha visto depois da volta. Iracema foi preparar o moquem da viagem. Ficaram sós na cabana o Pagé que resonava, e o mancebo com a sua tristeza.
+Caubi saiu para ir à sua cabana, que ainda não tinha visto depois da volta. Iracema foi preparar o moquém da viagem. Ficaram sós na cabana o Pajé que ressonava, e o mancebo com a sua tristeza.
 
-O sol transmontando, já começava a declinar para o occidente, quando o irmão de Iracema tornou da grande taba.
+O sol transmontando, já começava a declinar para o ocidente, quando o irmão de Iracema tornou da grande taba.
 
-— O dia vae ficar triste, disse Cauby. A sombra já caminha para a noite. É tempo de partir.
+— O dia vai ficar triste, disse Caubi. A sombra já caminha para a noite. É tempo de partir.
 
-A virgem pousou a mão de leve no punho da rêde de Araken.
+A virgem pousou a mão de leve no punho da rede de Araquém.
 
-— Elle vae! murmuraram os labios tremulos.
+— Ele vai! murmuraram os lábios trêmulos.
 
-O Pagé levantou-se em pé no meio da cabana e accendeu o cachimbo. Elle e o mancebo trocaram a fumaça da despedida:
+O Pajé levantou-se em pé no meio da cabana e acendeu o cachimbo. Ele e o mancebo trocaram a fumaça da despedida:
 
-— Bem ido seja o hospede, como foi bem vindo á cabana de Araken.
+— Bem ido seja o hóspede, como foi bem vindo à cabana de Araquém.
 
-O velho andou até á porta, para soltar ao vento uma espessa baforada de tabaco: quando o fumo a dissipou no ar, elle murmurou:
+O velho andou até à porta, para soltar ao vento uma espessa baforada de tabaco: quando o fumo a dissipou no ar, ele murmurou:
 
-— Jurupary se esconda para deixar passar o hospede do Pagé.
+— Jurupari se esconda para deixar passar o hóspede do Pajé.
 
-Araken voltou á rêde e dormiu de novo. O mancebo tomou as suas armas mais pesadas que chegando suspendera ás varas da cabana e se dispôz a partir.
+Araquém voltou à rede e dormiu de novo. O mancebo tomou as suas armas mais pesadas que chegando suspendera às varas da cabana e se dispôs a partir.
 
-Adiante seguiu Cauby: a alguma distancia o extrangeiro: logo apóz d'elle Iracema.
+Adiante seguiu Caubi: a alguma distância o estrangeiro: logo após dele Iracema.
 
-Desceram a colina e entraram na matta sombria. O sabiá do sertão, mavioso cantor da tarde, escondido nas moitas espessas da ubaia, soltava já os preludios da suave endeixa.
+Desceram a colina e entraram na mata sombria. O sabiá do sertão, mavioso cantor da tarde, escondido nas moitas espessas da ubaia, soltava já os prelúdios da suave endecha.
 
 A virgem suspirou:
 
-— A tarde é a tristeza do sol. Os dias de Iracema vão ser longas tardes sem manhã, até que venha para ella a grande noite.
+— A tarde é a tristeza do sol. Os dias de Iracema vão ser longas tardes sem manhã, até que venha para ela a grande noite.
 
-O mancebo voltara-se. Seu labio emmudeceu, mas os olhos falaram. Uma lagrima correu pela face guerreira, como as humidades que durante os ardores do estio transudam da escarpa dos rochedos.
+O mancebo voltara-se. Seu lábio emudeceu, mas os olhos falaram. Uma lágrima correu pela face guerreira, como as umidades que durante os ardores do estio transudam da escarpa dos rochedos.
 
-Cauby avançando sempre, sumira-se entre a densa ramagem.
+Caubi avançando sempre, sumira-se entre a densa ramagem.
 
-O seio da filha de Araken arfou, como o ésto da vaga que se franja de espuma, e soluçou. Mas sua alma, negra de tristura, teve ainda um pállido reflexo para illuminar a sêcca flôr das faces. Assim em noite escura vem um fogo fatuo luzir as brancas areias do taboleiro.
+O seio da filha de Araquém arfou, como o esto da vaga que se franja de espuma, e soluçou. Mas sua alma, negra de tristura, teve ainda um pálido reflexo para iluminar a seca flor das faces. Assim em noite escura vem um fogo fátuo luzir as brancas areias do tabuleiro.
 
-— Extrangeiro, toma o ultimo sorriso de Iracema... e foge!
+— Estrangeiro, toma o último sorriso de Iracema... e foge!
 
-A bôcca do guerreiro pousou na bôcca mimosa da virgem. Ficaram ambas assim unidas como dois fructos gemeos do araçá, que sahiram do seio da mesma flôr.
+A boca do guerreiro pousou na boca mimosa da virgem. Ficaram ambas assim unidas como dois frutos gêmeos do araçá, que saíram do seio da mesma flor.
 
-A voz de Cauby chamou o extrangeiro. Iracema abraçou para não cahir o tronco de uma palmeira.
+A voz de Caubi chamou o estrangeiro. Iracema abraçou para não cair o tronco de uma palmeira.
 
 ## Capítulo X
 
-Na cabana silenciosa medita o velho Pagé.
+Na cabana silenciosa medita o velho Pajé.
 
-Iracema está apoiada no tronco rudo, que serve de esteio. Os grandes olhos negros, fitos nos recortes da floresta e rasos de pranto, parece estão n'aquelles olhares longos e tremulos enfiando e desfiando os aljofares das lagrimas, que rorejam as faces.
+Iracema está apoiada no tronco rudo, que serve de esteio. Os grandes olhos negros, fitos nos recortes da floresta e rasos de pranto, parece estão naqueles olhares longos e trêmulos enfiando e desfiando os aljôfares das lágrimas, que rorejam as faces.
 
-A ará, pousada no girau fronteiro, alonga para sua formosa senhora os verdes tristes olhos. Desde que o guerreiro branco pisou a terra dos Tabajaras, Iracema a esqueceu.
+A ará, pousada no jirau fronteiro, alonga para sua formosa senhora os verdes tristes olhos. Desde que o guerreiro branco pisou a terra dos Tabajaras, Iracema a esqueceu.
 
-Os roseos labios da virgem não se abriram mais para que ella colhesse entre elles a polpa da fructa ou a papa do milho verde; nem a dôce mão a affagára uma só vez, alisando a penugem dourada da cabeça.
+Os róseos lábios da virgem não se abriram mais para que ela colhesse entre eles a polpa da fruta ou a papa do milho verde; nem a doce mão a afagara uma só vez, alisando a penugem dourada da cabeça.
 
-Se repetia o mavioso nome da senhora, o sorriso de Iracema já não se voltava para ella, nem o ouvido parecia escutar a voz da companheira e amiga, que d'antes tão suave era ao seu coração.
+Se repetia o mavioso nome da senhora, o sorriso de Iracema já não se voltava para ela, nem o ouvido parecia escutar a voz da companheira e amiga, que dantes tão suave era ao seu coração.
 
-Triste d'ella! A gente tupy a chamava jandaia, porque sempre alegre estrugia os campos com seu canto fremente. Mas agora, triste e muda, desdenhada de sua senhora, não parecia mais a linda jandaia, e sim o feio urutão que sómente sabe gemer.
+Triste dela! A gente tupi a chamava jandaia, porque sempre alegre estrugia os campos com seu canto fremente. Mas agora, triste e muda, desdenhada de sua senhora, não parecia mais a linda jandaia, e sim o feio urutau que somente sabe gemer.
 
-O sol remontou a umbria das serras; seus raios douravam apenas o viso das eminencias.
+O sol remontou a umbria das serras; seus raios douravam apenas o viso das eminências.
 
-A surdina merencoria da tarde, que precede o silencio da noite, começava de velar os crebros rumores do campo. Uma ave nocturna, talvez illudida com a sombra mais espessa do bosque, desatou o estridulo.
+A surdina merencória da tarde, que precede o silêncio da noite, começava de velar os crebros rumores do campo. Uma ave noturna, talvez iludida com a sombra mais espessa do bosque, desatou o estrídulo.
 
 O velho ergueu a fronte calva:
 
-— Foi o canto da inhuma que accordou o ouvido de Araken? disse elle admirado.
+— Foi o canto da inhuma que acordou o ouvido de Araquém? disse ele admirado.
 
-A virgem estremecêra; já fóra da cabana voltou-se para responder á pergunta do Pagé:
+A virgem estremecera; já fora da cabana voltou-se para responder à pergunta do Pajé:
 
-— É o grito de guerra do guerreiro Cauby!
+— É o grito de guerra do guerreiro Caubi!
 
-Quando o segundo pio da inhuma resoou, Iracema corria na matta, como a corça perseguida pelo caçador. Só respirou chegando á campina, que recortava o bosque, como um grande lago.
+Quando o segundo pio da inhuma ressoou, Iracema corria na mata, como a corça perseguida pelo caçador. Só respirou chegando à campina, que recortava o bosque, como um grande lago.
 
-Quem seus olhos primeiro viram, Martim, estava tranquillamente sentado em uma sapopema, olhando o que passava alli. Contra, cem guerreiros tabajaras com Irapuam á frente, formavam arco. O bravo Cauby os affrontava a todos, com o olhar cheio de ira e as armas valentes empunhadas na mão robusta:
+Quem seus olhos primeiro viram, Martim, estava tranquilamente sentado em uma sapopema, olhando o que passava ali. Contra, cem guerreiros tabajaras com Irapuã à frente, formavam arco. O bravo Caubi os afrontava a todos, com o olhar cheio de ira e as armas valentes empunhadas na mão robusta:
 
-O chefe exigira a entrega do extrangeiro, e o guia respondera simplesmente:
+O chefe exigira a entrega do estrangeiro, e o guia respondera simplesmente:
 
-— Matae Cauby, antes.
+— Matai Caubi, antes.
 
-A filha do Pagé passara como uma flecha: eil-a deante de Martim oppondo tambem seu corpo gentil aos golpes dos guerreiros. Irapuam soltou o bramido da onça atacada na furna.
+A filha do Pajé passara como uma flecha: ei-la diante de Martim opondo também seu corpo gentil aos golpes dos guerreiros. Irapuã soltou o bramido da onça atacada na furna.
 
-— Filha do Pagé, disse Cauby em voz baixa. Conduz o extrangeiro á cabana: só Araken pode salval-o.
+— Filha do Pajé, disse Caubi em voz baixa. Conduz o estrangeiro à cabana: só Araquém pode salvá-lo.
 
 Iracema voltou-se para o guerreiro branco:
 
 — Vem!
 
-Elle ficou immovel.
+Ele ficou imóvel.
 
-— Se tu não vens, disse a virgem, Iracema morrerá comtigo.
+— Se tu não vens, disse a virgem, Iracema morrerá contigo.
 
-Martim ergueu-se; mas longe de seguir á virgem, caminhou direito a Irapuam. A sua espada flammejou no ar.
+Martim ergueu-se; mas longe de seguir à virgem, caminhou direito a Irapuã. A sua espada flamejou no ar.
 
-— Os guerreiros do meu sangue, chefe, jamais recusaram combate. Se aquelle que tu vês não foi o primeiro a provocal-o, é porque seus paes lhe ensinaram a não derramar sangue na terra hospedeira.
+— Os guerreiros do meu sangue, chefe, jamais recusaram combate. Se aquele que tu vês não foi o primeiro a provocá-lo, é porque seus pais lhe ensinaram a não derramar sangue na terra hospedeira.
 
-O chefe tabajara rugiu de alegria; sua mão possante brandio o tacape. Mas os dois campeões mal tiveram tempo de medir-se com os olhos; quando fendiam o primeiro golpe, já Cauby e Iracema estavam entre elles.
+O chefe tabajara rugiu de alegria; sua mão possante brandiu o tacape. Mas os dois campeões mal tiveram tempo de medir-se com os olhos; quando fendiam o primeiro golpe, já Caubi e Iracema estavam entre eles.
 
-A filha de Araken debalde rogava ao christão, debalde o cingia em seus braços buscando arrancal-o ao combate. De seu lado Cauby em vão provocava Irapuam para attrahir a si a raiva do chefe.
+A filha de Araquém debalde rogava ao cristão, debalde o cingia em seus braços buscando arrancá-lo ao combate. De seu lado Caubi em vão provocava Irapuã para atrair a si a raiva do chefe.
 
-A um gesto de Irapuam, os guerreiros afastaram os dois irmãos; o combate proseguiu.
+A um gesto de Irapuã, os guerreiros afastaram os dois irmãos; o combate prosseguiu.
 
-De repente o rouco som da inubia reboou pela matta; os filhos da serra estremeceram reconhecendo o estridulo do buzio guerreiro dos Pytiguaras, senhores das praias, encombradas de coqueiros. O ecco vinha da grande taba, que o inimigo talvez assaltava já.
+De repente o rouco som da inúbia reboou pela mata; os filhos da serra estremeceram reconhecendo o estrídulo do búzio guerreiro dos Pitiguaras, senhores das praias, encombradas de coqueiros. O eco vinha da grande taba, que o inimigo talvez assaltava já.
 
-Os guerreiros precipitaram-se, levando por deante o chefe. Com o extrangeiro só ficou a filha de Araken.
+Os guerreiros precipitaram-se, levando por diante o chefe. Com o estrangeiro só ficou a filha de Araquém.
 
 ## Capítulo XI
 
-Os guerreiros tabajaras, acorridos á taba, esperavam o inimigo deante da caiçara.
+Os guerreiros tabajaras, acorridos à taba, esperavam o inimigo diante da caiçara.
 
-Não vindo elles sahiram a buscal-o.
+Não vindo eles saíram a buscá-lo.
 
-Bateram as matas em tôrno e percorreram os campos; nem vestigios encontraram da passagem dos Pytiguaras; mas o conhecido fremito do buzio das praias tinha resoado ao ouvido dos guerreiros da montanha; não havia duvidar.
+Bateram as matas em torno e percorreram os campos; nem vestígios encontraram da passagem dos Pitiguaras; mas o conhecido frêmito do búzio das praias tinha ressoado ao ouvido dos guerreiros da montanha; não havia duvidar.
 
-Suspeitou Irapuam que fosse um ardil da filha de Araken para salvar o extrangeiro; e caminhou direito á cabana do Pagé. Como trota o guará pela orla da mata, quando vae seguindo o rastro da presa escápula, assim estugava o passo o sanhudo guerreiro.
+Suspeitou Irapuã que fosse um ardil da filha de Araquém para salvar o estrangeiro; e caminhou direito à cabana do Pajé. Como trota o guará pela orla da mata, quando vai seguindo o rastro da presa escápula, assim estugava o passo o sanhudo guerreiro.
 
-Araken viu entrar em sua cabana o grande chefe da nação tabajara, e não se moveu. Sentado na rede, com as pernas cruzadas, escutava Iracema. A virgem referia os successos da tarde: avistando a figura sinistra de Irapuam saltou sobre o arco, e uniu-se ao flanco do joven guerreiro branco.
+Araquém viu entrar em sua cabana o grande chefe da nação tabajara, e não se moveu. Sentado na rede, com as pernas cruzadas, escutava Iracema. A virgem referia os sucessos da tarde: avistando a figura sinistra de Irapuã saltou sobre o arco, e uniu-se ao flanco do jovem guerreiro branco.
 
-Martim a affastou docemente de si, e promoveu o passo.
+Martim a afastou docemente de si, e promoveu o passo.
 
-A protecção, de que o cercava a elle guerreiro a virgem tabajara, o desgostava.
+A proteção, de que o cercava a ele guerreiro a virgem tabajara, o desgostava.
 
-— Araken, a vingança dos tabajaras espera o guerreiro branco; Irapuam veiu buscal-o.
+— Araquém, a vingança dos tabajaras espera o guerreiro branco; Irapuã veio buscá-lo.
 
-— O hospede é amigo de Tupan; quem offender o extrangeiro ouvirá o rugir do trovão.
+— O hóspede é amigo de Tupã; quem ofender o estrangeiro ouvirá o rugir do trovão.
 
-— O extrangeiro foi quem offendeu a Tupan, roubando a sua virgem, que guarda os sonhos da jurema.
+— O estrangeiro foi quem ofendeu a Tupã, roubando a sua virgem, que guarda os sonhos da jurema.
 
-— Tua bôcca mente como o ronco da jiboia: exclamou Iracema.
+— Tua boca mente como o ronco da jiboia: exclamou Iracema.
 
 Martim disse:
 
-— Irapuam é vil e indigno de ser chefe de guerreiros valentes!
+— Irapuã é vil e indigno de ser chefe de guerreiros valentes!
 
-O Pagé falou grave e lento:
+O Pajé falou grave e lento:
 
-— Se a virgem abandonou ao guerreiro branco a flôr de seu corpo, ella morrerá; mas o hospede de Tupan é sagrado; ninguem lhe tocará, todos o servirão.
+— Se a virgem abandonou ao guerreiro branco a flor de seu corpo, ela morrerá; mas o hóspede de Tupã é sagrado; ninguém lhe tocará, todos o servirão.
 
-Irapuam bramio; o grito rouco troou nas arcas do peito, como o fremito da sucury na profundeza do rio.
+Irapuã bramiu; o grito rouco troou nas arcas do peito, como o frêmito da sucuri na profundeza do rio.
 
-— A raiva de Irapuam não pode mais ouvir-te, velho Pagé! Caia ella sobre ti, se ousas subtrahir o extrangeiro á vingança dos Tabajaras.
+— A raiva de Irapuã não pode mais ouvir-te, velho Pajé! Caia ela sobre ti, se ousas subtrair o estrangeiro à vingança dos Tabajaras.
 
-O velho Andira, irmão do Pagé, entrou na cabana; trazia no punho o terrivel tacape e nos olhos uma raiva ainda mais terrivel.
+O velho Andira, irmão do Pajé, entrou na cabana; trazia no punho o terrível tacape e nos olhos uma raiva ainda mais terrível.
 
-— O morcego vem te chupar o sangue, se é que tens sangue e não mel nas veias, tu que ameaças em sua cabana o velho Pagé.
+— O morcego vem te chupar o sangue, se é que tens sangue e não mel nas veias, tu que ameaças em sua cabana o velho Pajé.
 
-Araken affastou o irmão:
+Araquém afastou o irmão:
 
-— Paz e silencio, Andira.
+— Paz e silêncio, Andira.
 
-O Pagé desenvolvera a alta e magra estatura, como a caninana assanhada, que se enrista sobre a cauda, para affrontar a victima em face. As rugas affundaram; e repuxando as pelles engelhadas esbugalharam os dentes alvos e afilados:
+O Pajé desenvolvera a alta e magra estatura, como a caninana assanhada, que se enrista sobre a cauda, para afrontar a vítima em face. As rugas afundaram; e repuxando as peles engelhadas esbugalharam os dentes alvos e afilados:
 
-— Ousa um passo mais, e as iras de Tupan te esmagarão sob o peso d'esta mão sêcca e mirrada!
+— Ousa um passo mais, e as iras de Tupã te esmagarão sob o peso desta mão seca e mirrada!
 
-— N'este momento, Tupan não é comtigo! replicou o chefe.
+— Neste momento, Tupã não é contigo! replicou o chefe.
 
-O Pagé rio; e o seu riso sinistro reboou pelo espaço como o regougo da ariranha.
+O Pajé riu; e o seu riso sinistro reboou pelo espaço como o regougo da ariranha.
 
 — Ouve seu trovão, e treme em teu seio, guerreiro, como a terra em sua profundeza.
 
-Araken proferindo essa palavra terrivel, avançou até o meio da cabana; alli ergueu a grande pedra e calcou o pé com fôrça no chão: subito, abriu-se a terra. Do antro profundo sahiu um medonho gemido, que parecia arrancado das entranhas do rochedo.
+Araquém proferindo essa palavra terrível, avançou até o meio da cabana; ali ergueu a grande pedra e calcou o pé com força no chão: súbito, abriu-se a terra. Do antro profundo saiu um medonho gemido, que parecia arrancado das entranhas do rochedo.
 
-Irapuam não tremeu, nem enfiou de susto; mas sentiu turvar-se a luz nos olhos, e a voz nos labios.
+Irapuã não tremeu, nem enfiou de susto; mas sentiu turvar-se a luz nos olhos, e a voz nos lábios.
 
-— O senhor do trovão é por ti; o senhor da guerra será por Irapuam.
+— O senhor do trovão é por ti; o senhor da guerra será por Irapuã.
 
-O torvo guerreiro deixou a cabana; em pouco seu grande vulto mergulhou-se nas sombras do crepusculo.
+O torvo guerreiro deixou a cabana; em pouco seu grande vulto mergulhou-se nas sombras do crepúsculo.
 
-O Pagé e seu irmão travaram a pratica na porta da cabana.
+O Pajé e seu irmão travaram a prática na porta da cabana.
 
-Martim ainda surprêso do que vira, não tirava os olhos da funda cava, que a planta do velho Pagé abrira no chão da cabana. Um surdo sumor, como o echo das ondas quebrando nas praias, ruidava alli.
+Martim ainda surpreso do que vira, não tirava os olhos da funda cava, que a planta do velho Pajé abrira no chão da cabana. Um surdo rumor, como o eco das ondas quebrando nas praias, ruidava ali.
 
-O guerreiro christão scismava; elle não podia crêr que o Deus dos Tabajaras desse ao seu sacerdote tamanho poder.
+O guerreiro cristão cismava; ele não podia crer que o Deus dos Tabajaras desse ao seu sacerdote tamanho poder.
 
-Araken percebendo o que passava n'alma do extrangeiro, accendeu o cachimbo e travou do maracá:
+Araquém percebendo o que passava n'alma do estrangeiro, acendeu o cachimbo e travou do maracá:
 
-— É tempo de applacar as iras de Tupan, e calar a voz do trovão.
+— É tempo de aplacar as iras de Tupã, e calar a voz do trovão.
 
 Disse e partiu da cabana.
 
-Iracema achegou-se então do mancebo; levava os labios em riso, os olhos em jubilo:
+Iracema achegou-se então do mancebo; levava os lábios em riso, os olhos em júbilo:
 
-— O coração de Iracema está como o abaty n'agua do rio. Ninguem fará mal ao guerreiro branco na cabana de Araken.
+— O coração de Iracema está como o abati n'água do rio. Ninguém fará mal ao guerreiro branco na cabana de Araquém.
 
-— Arreda-te do inimigo, virgem dos Tabajaras; respondeu o extrangeiro com asperesa de voz.
+— Arreda-te do inimigo, virgem dos Tabajaras; respondeu o estrangeiro com aspereza de voz.
 
 Voltando brusco para o lado oposto, furtou o semblante aos olhos ternos e queixosos da virgem.
 
-— Que fez Iracema, para que o guerreiro branco desvie seus olhos d'ella, como se fôra o verme da terra?
+— Que fez Iracema, para que o guerreiro branco desvie seus olhos dela, como se fora o verme da terra?
 
-As falas da virgem resoaram docemente no coração de Martim. Assim resoam os murmurios da aragem nas frondes da palmeira. O mancebo sentiu raiva de si, e pena d'ella:
+As falas da virgem ressoaram docemente no coração de Martim. Assim ressoam os murmúrios da aragem nas frondes da palmeira. O mancebo sentiu raiva de si, e pena dela:
 
-Não ouves tu, virgem formosa? exclamou elle apontando para o antro fremente.
+Não ouves tu, virgem formosa? exclamou ele apontando para o antro fremente.
 
-— É a voz do Tupan!
+— É a voz do Tupã!
 
-— Teu Deus falou pela bôcca do Pagé. Se a virgem de Tupan abandonar ao extrangeiro a flôr de seu corpo, ella morrerá!...
+— Teu Deus falou pela boca do Pajé. Se a virgem de Tupã abandonar ao estrangeiro a flor de seu corpo, ela morrerá!...
 
 Iracema pendeu a fronte abatida:
 
-— Não é voz de Tupan que ouve teu coração, guerreiro de longes terras, é o canto da virgem branca que te chama!
+— Não é voz de Tupã que ouve teu coração, guerreiro de longes terras, é o canto da virgem branca que te chama!
 
-O rumor extranho que sahia das profundezas da terra, apagou-se de repente: fez-se na cabana tão grande silencio, que ouvia-se pulsar o sangue na arteria do guerreiro, e tremer o suspiro no labio da virgem.
+O rumor estranho que saía das profundezas da terra, apagou-se de repente: fez-se na cabana tão grande silêncio, que ouvia-se pulsar o sangue na artéria do guerreiro, e tremer o suspiro no lábio da virgem.
 
 ## Capítulo XII
 
-O dia ennegreceu; era noite já.
+O dia enegreceu; era noite já.
 
-O Pagé tornára á cabana; sopesando de novo a grande lage, fechou com ella a bôcca do antro. Cauby chegára tambem da grande taba, onde com seus irmãos guerreiros se recolhera depois que bateram a floresta, em busca do inimigo Pytiguara.
+O Pajé tornara à cabana; sopesando de novo a grande lage, fechou com ela a boca do antro. Caubi chegara também da grande taba, onde com seus irmãos guerreiros se recolhera depois que bateram a floresta, em busca do inimigo Pitiguara.
 
-No meio da cabana, entre as redes armadas em quadro, extendeu Iracema a esteira da carnauba, e sobre ella serviu os restos da caça, e a provisão de vinhos da ultima lua. Sé o guerreiro tabajara achou sabor na ceia, porque o fel do coração que a tristeza expreme não amargava seu labio.
+No meio da cabana, entre as redes armadas em quadro, estendeu Iracema a esteira da carnaúba, e sobre ela serviu os restos da caça, e a provisão de vinhos da última lua. Sé o guerreiro tabajara achou sabor na ceia, porque o fel do coração que a tristeza espreme não amargava seu lábio.
 
-O Pagé bebia no cachimbo o fumo sagrado de Tupan, que lhe enchia as arcas do peito: o extrangeiro respirava, ar ás golfadas para refrescar-lhe o sangue effervescente; a virgem distillava sua alma como o mel de um favo, nos crebros soluços que lhe estalavam entre os labios tremulos.
+O Pajé bebia no cachimbo o fumo sagrado de Tupã, que lhe enchia as arcas do peito: o estrangeiro respirava, ar às golfadas para refrescar-lhe o sangue efervescente; a virgem destilava sua alma como o mel de um favo, nos crebros soluços que lhe estalavam entre os lábios trêmulos.
 
-Já partiu Cauby para a grande taba; o Pagé traga as baforadas do fumo, que prepara o mysterio do sagrado rito.
+Já partiu Caubi para a grande taba; o Pajé traga as baforadas do fumo, que prepara o mistério do sagrado rito.
 
-Levanta-se no resomno da noite um grito vibrante, que remonta ao céo.
+Levanta-se no ressono da noite um grito vibrante, que remonta ao céu.
 
-Martim ergue a fronte e inclina o ouvido. Outro clamor semelhante resoa. O guerreiro murmura, que o ouça a virgem e só ella:
+Martim ergue a fronte e inclina o ouvido. Outro clamor semelhante ressoa. O guerreiro murmura, que o ouça a virgem e só ela:
 
 — Escutou Iracema, cantar a gaivota?
 
-— Iracema escutou o grito de uma ave que ella não conhece.
+— Iracema escutou o grito de uma ave que ela não conhece.
 
-— É a atyaty, a garça do mar, e tu és a virgem da serra, que nunca desceu as alvas praias onde arrebentam as vagas.
+— É a atiati, a garça do mar, e tu és a virgem da serra, que nunca desceu as alvas praias onde arrebentam as vagas.
 
-— As praias são dos Pytiguaras, senhores das Palmeiras.
+— As praias são dos Pitiguaras, senhores das Palmeiras.
 
-Os guerreiros da grande nação que habitava as bordas do mar, se chamavam a si mesmos Pytiguaras, senhores dos valles; mas os Tabajaras, seus inimigos, por escarneo os apellidavam Potyuaras, comedores de camarão.
+Os guerreiros da grande nação que habitava as bordas do mar, se chamavam a si mesmos Pitiguaras, senhores dos vales; mas os Tabajaras, seus inimigos, por escárnio os apelidavam Potiuaras, comedores de camarão.
 
-Iracema não quiz offender o guerreiro branco; por isso falando a respeito dos Pytiguaras, não lhes recusou o nome guerreiro que elles haviam tomado para si.
+Iracema não quis ofender o guerreiro branco; por isso falando a respeito dos Pitiguaras, não lhes recusou o nome guerreiro que eles haviam tomado para si.
 
-O extrangeiro reteve por um instante a palavra no seu labio prudente, emquanto reflectia:
+O estrangeiro reteve por um instante a palavra no seu lábio prudente, enquanto refletia:
 
-— O canto da gaivota é o grito do guerra do valente Poty, amigo de teu hospede!
+— O canto da gaivota é o grito do guerra do valente Poti, amigo de teu hóspede!
 
-A virgem estremeceu por seus irmãos. A fama do bravo Poty, irmão de Jacaúna, subio das ribeiras do mar ás alturas da serra; rara é a cabana onde já não rugiu contra elle o grito da vingança, porque em quasi todas o golpe de seu valido tacape deitou um guerreiro tabajara em seu camocim.
+A virgem estremeceu por seus irmãos. A fama do bravo Poti, irmão de Jacaúna, subiu das ribeiras do mar às alturas da serra; rara é a cabana onde já não rugiu contra ele o grito da vingança, porque em quase todas o golpe de seu válido tacape deitou um guerreiro tabajara em seu camocim.
 
-Iracema cuidou que Poty vinha á frente de seus guerreiros para livrar o amigo. Era elle sem duvida que fizera retroar o buzio das praias, no momento do combate. Foi com um tom misturado de doçura e tristeza que replicou:
+Iracema cuidou que Poti vinha à frente de seus guerreiros para livrar o amigo. Era ele sem dúvida que fizera retroar o búzio das praias, no momento do combate. Foi com um tom misturado de doçura e tristeza que replicou:
 
-— O extrangeiro está salvo; os irmãos de Iracema vão morrer, porque ella não falará.
+— O estrangeiro está salvo; os irmãos de Iracema vão morrer, porque ela não falará.
 
-— Saia essa tristeza de tua alma. O extrangeiro partindo-se de teus campos, virgem tabajara, não deixará n'elles rasto de sangue, como o tigre esfaimado.
+— Saia essa tristeza de tua alma. O estrangeiro partindo-se de teus campos, virgem tabajara, não deixará neles rasto de sangue, como o tigre esfaimado.
 
 Iracema tomou a mão do guerreiro branco e beijou-a.
 
-— Teu sorriso, continúa elle, apagou a lembrança do mal que elles me querem.
+— Teu sorriso, continua ele, apagou a lembrança do mal que eles me querem.
 
 Martim ergueu-se e marchou para a porta.
 
-— Onde vae o guerreiro branco?
+— Onde vai o guerreiro branco?
 
-— Adeante de Poty.
+— Adiante de Poti.
 
-— O hospede de Araken não pode sahir d'esta cabana, porque os guerreiros de Irapuam o matarão.
+— O hóspede de Araquém não pode sair desta cabana, porque os guerreiros de Irapuã o matarão.
 
-— Um guerreiro só deve protecção a Deus e a suas armas. Não carece que o defendam os velhos e as mulheres.
+— Um guerreiro só deve proteção a Deus e a suas armas. Não carece que o defendam os velhos e as mulheres.
 
-— Não vale um guerreiro só contra mil guerreiros; valente e forte é o tamanduá, que mordem os gatos selvagens por serem muitos e o acabam. Tuas armas só chegam até onde mede a sombra de teu corpo; as armas d'elles voam alto e direitos como o anajê.
+— Não vale um guerreiro só contra mil guerreiros; valente e forte é o tamanduá, que mordem os gatos selvagens por serem muitos e o acabam. Tuas armas só chegam até onde mede a sombra de teu corpo; as armas deles voam alto e direitos como o anajê.
 
 — Todo o guerreiro tem seu dia.
 
-— Não queres tu que morra Iracema, e queres que ella te deixe morrer!
+— Não queres tu que morra Iracema, e queres que ela te deixe morrer!
 
 Martim ficou perplexo:
 
-— Iracema irá ao encontro do chefe Pytiguara e trará a seu hospede as falas do guerreiro amigo.
+— Iracema irá ao encontro do chefe Pitiguara e trará a seu hóspede as falas do guerreiro amigo.
 
-O Pagé sahiu emfim de sua contemplação. O maracá rugiu-lhe na dextra; tiniram os guisos com o passo hirto e lento.
+O Pajé saiu enfim de sua contemplação. O maracá rugiu-lhe na destra; tiniram os guizos com o passo hirto e lento.
 
-Chamou elle a filha de parte:
+Chamou ele a filha de parte:
 
-— Se os guerreiros de Irapuam vierem contra a cabana, levanta a pedra e esconde o extrangeiro no seio da terra.
+— Se os guerreiros de Irapuã vierem contra a cabana, levanta a pedra e esconde o estrangeiro no seio da terra.
 
-— O hospede não deve ficar só; espera que volte Iracema. Ainda não cantou a inhuma.
+— O hóspede não deve ficar só; espera que volte Iracema. Ainda não cantou a inhuma.
 
 Tornou a sentar-se na rede o velho. A virgem partiu, cerrando a porta da cabana.
 
 ## Capítulo XIII
 
-Avança a filha de Araken nas trevas; pára e escuta.
+Avança a filha de Araquém nas trevas; para e escuta.
 
-O grito da gaivota terceira vez resôa ao seu ouvido; ella vae direito ao logar d'onde partiu; chega á borda de um tanque; seu olhar investiga a escuridão, e nada vê do que busca.
+O grito da gaivota terceira vez ressoa ao seu ouvido; ela vai direito ao lugar donde partiu; chega à borda de um tanque; seu olhar investiga a escuridão, e nada vê do que busca.
 
-A voz maviosa, debil como susurro de colibri, resôa no silencio.
+A voz maviosa, débil como sussurro de colibri, ressoa no silêncio.
 
-— Guerreiro Poty, teu irmão branco te chama pela bôcca de Iracema.
+— Guerreiro Poti, teu irmão branco te chama pela boca de Iracema.
 
-Só o ecco lhe respondeu.
+Só o eco lhe respondeu.
 
-— A filha de teus inimigos vem a ti, porque o extrangeiro te ama, e ella ama o extrangeiro.
+— A filha de teus inimigos vem a ti, porque o estrangeiro te ama, e ela ama o estrangeiro.
 
 A lisa lace do lago fendeu-se; e um vulto se mostra, que nada para a margem, e surge fora.
 
-— Foi Martim quem te mandou, pois tu sabes o nome de Poty, seu irmão na guerra.
+— Foi Martim quem te mandou, pois tu sabes o nome de Poti, seu irmão na guerra.
 
-— Fala, chefe Pytiguara; o guerreiro branco espera.
+— Fala, chefe Pitiguara; o guerreiro branco espera.
 
-— Torna a elle e diz que Poty é chegado para o salvar.
+— Torna a ele e diz que Poti é chegado para o salvar.
 
-— Elle sabe, mandou-me para te ouvir.
+— Ele sabe, mandou-me para te ouvir.
 
-— As falas de Poty sahirão de sua bôcca para o ouvido de seu irmão branco.
+— As falas de Poti sairão de sua boca para o ouvido de seu irmão branco.
 
-— Espera então que Araken parta e a cabana fique deserta; eu te guiarei á presença do extrangeiro.
+— Espera então que Araquém parta e a cabana fique deserta; eu te guiarei à presença do estrangeiro.
 
-— Nunca, filha dos Tabajaras, um guerreiro Pytiguara passou a soleira da cabana inimiga, se não foi como vencedor. Conduz aqui o guerreiro do mar.
+— Nunca, filha dos Tabajaras, um guerreiro Pitiguara passou a soleira da cabana inimiga, se não foi como vencedor. Conduz aqui o guerreiro do mar.
 
-— A vingança de Irapuam fareja em roda da cabana de Araken. Trouxe o irmão do extrangeiro bastantes guerreiros Pytiguaras para o deffender e salvar?
+— A vingança de Irapuã fareja em roda da cabana de Araquém. Trouxe o irmão do estrangeiro bastantes guerreiros Pitiguaras para o defender e salvar?
 
-Poty reflectiu:
+Poti refletiu:
 
-— Conta, virgem das serras, o que aconteceu em teus campos depois que a elles chegou o guerreiro do mar.
+— Conta, virgem das serras, o que aconteceu em teus campos depois que a eles chegou o guerreiro do mar.
 
-Iracema referiu como a colera de Irapuam se havia assanhado contra o extrangeiro, até que a voz de Tupan, chamada pelo Pagé, tinha apasiguado seu furor.
+Iracema referiu como a cólera de Irapuã se havia assanhado contra o estrangeiro, até que a voz de Tupã, chamada pelo Pajé, tinha apaziguado seu furor.
 
-— A raiva de Irapuam é como a andira; foge da luz e voa na treva.
+— A raiva de Irapuã é como a andira; foge da luz e voa na treva.
 
-A mão de Poty cerrou súbito os labios da virgem; sua fala parecia um sopro.
+A mão de Poti cerrou súbito os lábios da virgem; sua fala parecia um sopro.
 
 — Suspende a voz e o respiro, virgem das florestas; o ouvido inimigo escuta na sombra.
 
-As folhas crepitavam de manso, como se por ellas passasse a fragueira nambú. O rumor partido da orla da matta, vinha discorrendo pelo valle.
+As folhas crepitavam de manso, como se por elas passasse a fragueira nambu. O rumor partido da orla da mata, vinha discorrendo pelo vale.
 
-O valente Poty, resvallando pela relva, como o ligeiro camarão. de que elle tomara o nome e a viveza, desappareceu no lago profundo. A agua não soltou um murmurio, e cerrou sobre elle sua limpida onda.
+O valente Poti, resvalando pela relva, como o ligeiro camarão. de que ele tomara o nome e a viveza, desapareceu no lago profundo. A água não soltou um murmúrio, e cerrou sobre ele sua límpida onda.
 
-Iracema voltou á cabana; em meio do caminho seus olhos perceberam as sombras de muitos guerreiros que rojavam pelo chão, como a intanha.
+Iracema voltou à cabana; em meio do caminho seus olhos perceberam as sombras de muitos guerreiros que rojavam pelo chão, como a intanha.
 
-Araken vendo-a entrar, partiu.
+Araquém vendo-a entrar, partiu.
 
-A virgem tabajara contou a Martim o que ouvira de Poty; o guerreiro christão ergueu-se de um impeto para correr á defeza de seu irmão Pytiguara. Cingiu-lhe o collo Iracema com os lindos braços:
+A virgem tabajara contou a Martim o que ouvira de Poti; o guerreiro cristão ergueu-se de um ímpeto para correr à defesa de seu irmão Pitiguara. Cingiu-lhe o colo Iracema com os lindos braços:
 
-— O chefe não carece de ti; elle é filho das aguas; as aguas o protegem. Mais tarde o extrangeiro ouvirá em seus ouvidos as falas amigas.
+— O chefe não carece de ti; ele é filho das águas; as águas o protegem. Mais tarde o estrangeiro ouvirá em seus ouvidos as falas amigas.
 
-— Iracema, é tempo que teu hospede deixe a cabana do Pagé e os campos dos Tabajaras. Elle não tem medo dos guerreiros de Irapuam, tem medo dos olhos da virgem de Tupan.
+— Iracema, é tempo que teu hóspede deixe a cabana do Pajé e os campos dos Tabajaras. Ele não tem medo dos guerreiros de Irapuã, tem medo dos olhos da virgem de Tupã.
 
-— Elles fugirão de ti.
+— Eles fugirão de ti.
 
-— Fuja d'elles o extrangeiro, como o oitibó da estrella da manhã.
+— Fuja deles o estrangeiro, como o oitibó da estrela da manhã.
 
 Martim promoveu o passo.
 
-— Vae, guerreiro ingrato; vae matar teu irmão primeiro, depois a ti. Iracema te seguirá até aos campos alegres onde vão as sombras dos que foram.
+— Vai, guerreiro ingrato; vai matar teu irmão primeiro, depois a ti. Iracema te seguirá até aos campos alegres onde vão as sombras dos que foram.
 
 — Matar meu irmão, dizes tu, virgem cruel?
 
-— Teu rasto guiará o inimigo aonde elle se occulta.
+— Teu rasto guiará o inimigo aonde ele se oculta.
 
-O christão estacou em meio da cabana; e alli permaneceu mudo e quedo. Iracema receosa de fital-o, tinha os olhos postos na sombra do guerreiro, que a chamma do fogo projectava na vetusta parede da cabana.
+O cristão estacou em meio da cabana; e ali permaneceu mudo e quedo. Iracema receosa de fitá-lo, tinha os olhos postos na sombra do guerreiro, que a chama do fogo projetava na vetusta parede da cabana.
 
-O cão felpudo, deitado no borralho, deu signal de que se approximava gente amiga. A porta entretecida dos talos de carnaúba foi aberta por fora. Cauby entrou.
+O cão felpudo, deitado no borralho, deu sinal de que se aproximava gente amiga. A porta entretecida dos talos de carnaúba foi aberta por fora. Caubi entrou.
 
-— O cauim perturbou o espirito dos guerreiros; elles vem contra o extrangeiro.
+— O cauim perturbou o espírito dos guerreiros; eles vêm contra o estrangeiro.
 
-A virgem ergue-se de um impeto.
+A virgem ergue-se de um ímpeto.
 
-— Levanta a pedra que fecha a garganta de Tupan, para que ella esconda o extrangeiro.
+— Levanta a pedra que fecha a garganta de Tupã, para que ela esconda o estrangeiro.
 
 O guerreiro tabajara, sopesando a lage enorme, emborcou-a no chão.
 
-— Filho de Araken, deita na porta da cabana, e nunca mais te levantes da terra, se um guerreiro passar por cima do teu corpo.
+— Filho de Araquém, deita na porta da cabana, e nunca mais te levantes da terra, se um guerreiro passar por cima do teu corpo.
 
-Cauby obedeceu: a virgem cerrou a porta.
+Caubi obedeceu: a virgem cerrou a porta.
 
-Decorreu breve trato. Resoa perto o estrupido dos guerreiros; travam-se as vozes iradas de Irapuam e Cauby.
+Decorreu breve trato. Ressoa perto o estrupido dos guerreiros; travam-se as vozes iradas de Irapuã e Caubi.
 
-— Elles vêm; mas Tupan salvará seu hospede.
+— Eles vêm; mas Tupã salvará seu hóspede.
 
-N'esse instante, como se o Deus do trovão ouvisse as palavras de sua virgem, o antro mudo em principio retroou surdamente.
+Nesse instante, como se o Deus do trovão ouvisse as palavras de sua virgem, o antro mudo em princípio retroou surdamente.
 
-— Ouve! É a voz de Tupan.
+— Ouve! É a voz de Tupã.
 
-Iracema cerra a mão do guerreiro, e o leva á borda do antro. Somem-se ambos nas entranhas da terra.
+Iracema cerra a mão do guerreiro, e o leva à borda do antro. Somem-se ambos nas entranhas da terra.
 
 ## Capítulo XIV
 
-Os guerreiros tabajaras, excitados com as copiosas libações do espumante cauim, se inflammam á voz de Irapuam, que tantas vezes os guiou ao combate, quantas á victoria.
+Os guerreiros tabajaras, excitados com as copiosas libações do espumante cauim, se inflamam à voz de Irapuã, que tantas vezes os guiou ao combate, quantas à vitória.
 
-Aplaca o vinho a sêde do corpo; accende outra sêde maior na alma feroz. Rugem vingança contra o extrangeiro audaz que affrontando suas armas offende o Deus de seus paes, e o chefe da guerra, o primeiro varão tabajara.
+Aplaca o vinho a sede do corpo; acende outra sede maior na alma feroz. Rugem vingança contra o estrangeiro audaz que afrontando suas armas ofende o Deus de seus pais, e o chefe da guerra, o primeiro varão tabajara.
 
-Lá tripudiam de furor, e arremettem pelas sombras; a luz vermelha do ubiratan, que brilha ao longe, os guia á cabana de Araken. De espaço em espaço erguem-se do chão os que primeiro vieram para vigiar o inimigo.
+Lá tripudiam de furor, e arremetem pelas sombras; a luz vermelha do ubiratan, que brilha ao longe, os guia à cabana de Araquém. De espaço em espaço erguem-se do chão os que primeiro vieram para vigiar o inimigo.
 
-— O Pagé está na floresta! murmuram elles.
+— O Pajé está na floresta! murmuram eles.
 
-— O extrangeiro? pergunta Irapuam.
+— O estrangeiro? pergunta Irapuã.
 
 — Na cabana com Iracema.
 
-O grande chefe lança o terrivel salto; já é chegado á porta da cabana, e com elle seus valentes guerreiros.
+O grande chefe lança o terrível salto; já é chegado à porta da cabana, e com ele seus valentes guerreiros.
 
-O vulto de Cauby enche o vão da porta; suas armas guardam deante d'elle o espaço de um bote do maracajá.
+O vulto de Caubi enche o vão da porta; suas armas guardam diante dele o espaço de um bote do maracajá.
 
-— Vis guerreiros são aquelles que atacam em bando como os caetetús. O jaguar, senhor da floresta, e o anajê, senhor das nuvens, combatem só o inimigo.
+— Vis guerreiros são aqueles que atacam em bando como os caetetus. O jaguar, senhor da floresta, e o anajê, senhor das nuvens, combatem só o inimigo.
 
-— Morda o pó a bocca torpe que levanta a voz contra o mais valente guerreiro dos guerreiros tabajaras.
+— Morda o pó a boca torpe que levanta a voz contra o mais valente guerreiro dos guerreiros tabajaras.
 
-Proferidas estas palavras, ergue o braço de Irapuam o rigido tacape, mas estaca no ar; as entranhas da terra outra vez rugem, como rugiram, quando Araken accordou a voz tremenda de Tupan.
+Proferidas estas palavras, ergue o braço de Irapuã o rígido tacape, mas estaca no ar; as entranhas da terra outra vez rugem, como rugiram, quando Araquém acordou a voz tremenda de Tupã.
 
-Levantam os guerreiros medonho alarido; e cercando seu chefe o arrebatam ao funesto lugar e á colera de Tupan, contra elles concitado.
+Levantam os guerreiros medonho alarido; e cercando seu chefe o arrebatam ao funesto lugar e à cólera de Tupã, contra eles concitado.
 
-Cauby extende-se de novo na soleira da porta; seus olhos adormecem; mas seu ouvido vella no somno.
+Caubi estende-se de novo na soleira da porta; seus olhos adormecem; mas seu ouvido vela no sono.
 
-A voz de Tupan emmudeceu.
+A voz de Tupã emudeceu.
 
-Iracema e o christão perdidos nas entranhas da terra, descem a gruta profunda. Subito uma voz que vinha reboando pela crasta, encheu seus ouvidos:
+Iracema e o cristão perdidos nas entranhas da terra, descem a gruta profunda. Súbito uma voz que vinha reboando pela crasta, encheu seus ouvidos:
 
-— O guerreiro do mar escuta a falla de seu irmão?
+— O guerreiro do mar escuta a fala de seu irmão?
 
-— É Poty, o amigo de teu hospede: disse o christão para a virgem.
+— É Poti, o amigo de teu hóspede: disse o cristão para a virgem.
 
 Iracema estremeceu:
 
-— Elle fala pela bôcca de Tupan.
+— Ele fala pela boca de Tupã.
 
-Martim respondeu emfim ao Pytiguara.
+Martim respondeu enfim ao Pitiguara.
 
-— As falas de Poty entram n'alma de seu irmão.
+— As falas de Poti entram n'alma de seu irmão.
 
 — Nenhum outro ouvido escuta?
 
@@ -846,619 +846,619 @@ Martim respondeu emfim ao Pytiguara.
 
 Iracema suspirou: e pousou a cabeça no peito do mancebo:
 
-— Senhor de Iracema, cerra seus ouvidos, para que ella não ouça.
+— Senhor de Iracema, cerra seus ouvidos, para que ela não ouça.
 
-Martim repelliu docemente a gentil fronte:
+Martim repeliu docemente a gentil fronte:
 
-— Falle o chefe Pytiguara; só o escutam ouvidos amigos e fieis.
+— Fale o chefe Pitiguara; só o escutam ouvidos amigos e fiéis.
 
-— Tu ordenas, Poty fala. Antes que o sol se levante na serra, o guerreiro do mar deve partir para as margens do ninho das garças; a estrella morta o guiará ás alvas praias. Nenhum tabajara o seguirá, porque a inubia dos Pytiguaras rugirá da banda da serra.
+— Tu ordenas, Poti fala. Antes que o sol se levante na serra, o guerreiro do mar deve partir para as margens do ninho das garças; a estrela morta o guiará às alvas praias. Nenhum tabajara o seguirá, porque a inúbia dos Pitiguaras rugirá da banda da serra.
 
-— Quantos guerreiros Pytiguaras acompanham seu chefe valente?
+— Quantos guerreiros Pitiguaras acompanham seu chefe valente?
 
-— Nenhum; Poty veiu só, com suas armas. Quando os espiritos máus da floresta separaram o guerreiro do mar de seu irmão, Poty veiu em seguimento do rastro. Seu coração não deixou que voltasse para chamar os guerreiros da sua taba; mas expediu seu cão fiel ao grande Jacaúna.
+— Nenhum; Poti veio só, com suas armas. Quando os espíritos maus da floresta separaram o guerreiro do mar de seu irmão, Poti veio em seguimento do rastro. Seu coração não deixou que voltasse para chamar os guerreiros da sua taba; mas expediu seu cão fiel ao grande Jacaúna.
 
-— O chefe Pytiguara está só; não deve rugir a inubia que chamará contra si todos os guerreiros tabajaras.
+— O chefe Pitiguara está só; não deve rugir a inúbia que chamará contra si todos os guerreiros tabajaras.
 
-— É preciso para salvar o irmão branco; Poty zombará de Irapuam, como zombou quando combatiam cem contra ti.
+— É preciso para salvar o irmão branco; Poti zombará de Irapuã, como zombou quando combatiam cem contra ti.
 
-A filha do Pagé, que ouvira callada, debruçou-se ao ouvido do christão:
+A filha do Pajé, que ouvira calada, debruçou-se ao ouvido do cristão:
 
-— Iracema quer-te salvar e a teu irmão; ella tem seu pensamento. O chefe Pytiguara é valente e audaz; Irapuam é manhoso e traiçoeiro como a acauan. Antes que chegues á floresta, cahirás; e teu irmão da outra banda cahirá comtigo.
+— Iracema quer-te salvar e a teu irmão; ela tem seu pensamento. O chefe Pitiguara é valente e audaz; Irapuã é manhoso e traiçoeiro como a acauan. Antes que chegues à floresta, cairás; e teu irmão da outra banda caíra contigo.
 
-— Que fará a virgem tabajara para salvar o extrangeiro e seu irmão? perguntou Martim.
+— Que fará a virgem tabajara para salvar o estrangeiro e seu irmão? perguntou Martim.
 
-— Mais um sol e outro, e a lua das flores vae nascer. É o tempo da festa, em que os guerreiros tabajaras passam a noite no bosque sagrado, e recebem do Pagé os sonhos alegres. Quando estiverem todos adormecidos, o guerreiro branco deixará os campos do Ipú, e os olhos de Iracema, mas não sua alma.
+— Mais um sol e outro, e a lua das flores vai nascer. É o tempo da festa, em que os guerreiros tabajaras passam a noite no bosque sagrado, e recebem do Pajé os sonhos alegres. Quando estiverem todos adormecidos, o guerreiro branco deixará os campos do Ipu, e os olhos de Iracema, mas não sua alma.
 
-Martim estreitou a virgem ao seio; mas logo a repelliu. O toque de seu corpo, doce como a assucena da mata, e quente como o ninho do beija flôr, espinhou seu coração; porque lhe recordou as palavras terriveis do Pagé.
+Martim estreitou a virgem ao seio; mas logo a repeliu. O toque de seu corpo, doce como a açucena da mata, e quente como o ninho do beija flor, espinhou seu coração; porque lhe recordou as palavras terríveis do Pajé.
 
-A voz do christão disse a Poty o pensamento de Iracema; o chefe Pytiguara, prudente como o tamanduá, pensou e respondeu:
+A voz do cristão disse a Poti o pensamento de Iracema; o chefe Pitiguara, prudente como o tamanduá, pensou e respondeu:
 
-— A sabedoria fallou pela bôcca da virgem tabajara Poty espera o nascimento da lua.
+— A sabedoria falou pela boca da virgem tabajara Poti espera o nascimento da lua.
 
 ## Capítulo XV
 
 Nasceu o dia e expirou.
 
-Já brilha na cabana de Araken o fogo, companheiro da noite. Correm lentas e silenciosas no azul do céo, as estrellas, filhas da lua, que esperam a volta da sua mãe ausente.
+Já brilha na cabana de Araquém o fogo, companheiro da noite. Correm lentas e silenciosas no azul do céu, as estrelas, filhas da lua, que esperam a volta da sua mãe ausente.
 
-Martim se emballa docemente; e como a alva rêde que vae e vem, sua vontade oscilla de um a outro pensamento. Lá o espera a virgem loura dos castos affectos; aqui lhe sorri a virgem morena dos ardentes amores.
+Martim se embala docemente; e como a alva rede que vai e vem, sua vontade oscila de um a outro pensamento. Lá o espera a virgem loura dos castos afetos; aqui lhe sorri a virgem morena dos ardentes amores.
 
-Iracema recosta-se langue ao punho da rêde; seus olhos negros e fulgidos, ternos olhos de sabiá, buscam o extrangeiro, e lhe entram n'alma. O christão sorri; a virgem palpita; como o sahy, fascinado pela serpente, vae declinando o lascivo talhe, que se prostra sobre o peito do guerreiro.
+Iracema recosta-se langue ao punho da rede; seus olhos negros e fúlgidos, ternos olhos de sabiá, buscam o estrangeiro, e lhe entram n'alma. O cristão sorri; a virgem palpita; como o saí, fascinado pela serpente, vai declinando o lascivo talhe, que se prostra sobre o peito do guerreiro.
 
-Já o extrangeiro a prime ao seio; e o labio avido busca o labio que o espera, para celebrar n'esse adyto d'alma, o hymineo do amor.
+Já o estrangeiro a prime ao seio; e o lábio ávido busca o lábio que o espera, para celebrar nesse ádito d'alma, o himeneu do amor.
 
-No recanto escuro o velho Pagé, immerso em sua contemplação e alheio ás cousas d'este mundo, soltou um gemido doloroso. Pressentira o coração o que não viram os olhos? Ou foi algum funesto presagio para a raça de seus filhos, que assim echoou n'alma de Araken?
+No recanto escuro o velho Pajé, imerso em sua contemplação e alheio às coisas deste mundo, soltou um gemido doloroso. Pressentira o coração o que não viram os olhos? Ou foi algum funesto presságio para a raça de seus filhos, que assim ecoou n'alma de Araquém?
 
-Ninguem o soube.
+Ninguém o soube.
 
-O christão repelliu do seio a virgem indiana. Elle não deixará o rastro da desgraça na cabana hospedeira. Cerra os olhos para não vêr; e enche sua alma com o nome e a veneração do seu Deus:
+O cristão repeliu do seio a virgem indiana. Ele não deixará o rastro da desgraça na cabana hospedeira. Cerra os olhos para não ver; e enche sua alma com o nome e a veneração do seu Deus:
 
-— Christo!... Christo!...
+— Cristo!... Cristo!...
 
-A serenidade volta ao seio do guerreiro branco, mas todas as vezes que seu olhar pousa sobre a virgem tabajara, elle sente correr-lhe pelas veias uma scentelha de ardente chamma. Assim quando a creança imprudente revolve o brasido de intenso fogo, saltam as faúlhas inflammadas que lhe queimam o corpo.
+A serenidade volta ao seio do guerreiro branco, mas todas as vezes que seu olhar pousa sobre a virgem tabajara, ele sente correr-lhe pelas veias uma centelha de ardente chama. Assim quando a criança imprudente revolve o brasido de intenso fogo, saltam as faúlhas inflamadas que lhe queimam o corpo.
 
-Fecha os olhos o christão, mas na sombra de seu pensamento surge a imagem da virgem, talvez mais bella. Em balde chama elle o somno ás palpebras fatigadas; ellas se abrem, máu grado seu.
+Fecha os olhos o cristão, mas na sombra de seu pensamento surge a imagem da virgem, talvez mais bela. Em balde chama ele o sono às pálpebras fatigadas; elas se abrem, mau grado seu.
 
-Desce-lhe do céo ao atribulado pensamento uma inspiração:
+Desce-lhe do céu ao atribulado pensamento uma inspiração:
 
-— Virgem formosa do sertão, esta é a ultima noite que teu hospede dorme na cabana de Araken, onde nunca viera, para teu bem e seu. Faze que seu somno seja alegre e feliz.
+— Virgem formosa do sertão, esta é a última noite que teu hóspede dorme na cabana de Araquém, onde nunca viera, para teu bem e seu. Faze que seu sono seja alegre e feliz.
 
-— Manda; Iracema te obedece. Que pode ella para tua alegria?
+— Manda; Iracema te obedece. Que pode ela para tua alegria?
 
-O christão falou submisso, para que não o ouvisse o velho Pagé:
+O cristão falou submisso, para que não o ouvisse o velho Pajé:
 
-— A virgem de Tupan guarda os sonhos da jurema que são doces e saborosos!
+— A virgem de Tupã guarda os sonhos da jurema que são doces e saborosos!
 
-Um triste sorriso pungiu os labios de Iracema:
+Um triste sorriso pungiu os lábios de Iracema:
 
-— O extrangeiro vae viver para sempre á cintura da virgem branca; nunca mais seus olhos verão a filha de Araken; e elle quer que o somno já feche suas palpebras, e o sonho o leve á terra de seus irmãos!
+— O estrangeiro vai viver para sempre à cintura da virgem branca; nunca mais seus olhos verão a filha de Araquém; e ele quer que o sono já feche suas pálpebras, e o sonho o leve à terra de seus irmãos!
 
-— O somno é o descanço do guerreiro, disse Martim; e o sonho a alegria d'alma. O extrangeiro não quer levar comsigo a tristeza da terra hospedeira, nem deixal-a no coração de Iracema!
+— O sono é o descanso do guerreiro, disse Martim; e o sonho a alegria d'alma. O estrangeiro não quer levar consigo a tristeza da terra hospedeira, nem deixá-la no coração de Iracema!
 
-A virgem ficou immovel.
+A virgem ficou imóvel.
 
-— Vae e torna com o vinho de Tupan.
+— Vai e torna com o vinho de Tupã.
 
-Quando Iracema foi de volta, já o Pagé não estava na cabana; tirou do seio o vaso que alli trazia occulto sob a carioba de algodão entretecida de pennas. Martim lh'o arrebatou das mãos, e libou as gottas poucas do verde e amargo licor. Não tardou que a rede recebesse seu corpo desfallecido.
+Quando Iracema foi de volta, já o Pajé não estava na cabana; tirou do seio o vaso que ali trazia oculto sob a carioba de algodão entretecida de penas. Martim lho arrebatou das mãos, e libou as gotas poucas do verde e amargo licor. Não tardou que a rede recebesse seu corpo desfalecido.
 
-Agora podia viver com Iracema, e colher nos seus labios o beijo, que alli viçava entre sorrisos, como o fructo na corolla da flor. Podia amal-a, e sugar d'esse amor o mel e o perfume, sem deixar veneno no seio da virgem.
+Agora podia viver com Iracema, e colher nos seus lábios o beijo, que ali viçava entre sorrisos, como o fruto na corola da flor. Podia amá-la, e sugar desse amor o mel e o perfume, sem deixar veneno no seio da virgem.
 
-O goso era vida, pois o sentia mais vivo e intenso; o mal era sonho e illusão, que da virgem elle não possuia mais que a imagem.
+O gozo era vida, pois o sentia mais vivo e intenso; o mal era sonho e ilusão, que da virgem ele não possuía mais que a imagem.
 
-Iracema se affastara oppressa e suspirosa.
+Iracema se afastara opressa e suspirosa.
 
-Abriram-se os braços do guerreiro e seus labios; o nome da virgem resoou docemente.
+Abriram-se os braços do guerreiro e seus lábios; o nome da virgem ressoou docemente.
 
-A juruty, que divaga pela floresta, ouve o terno arrulho do companheiro; bate as azas e vôa a conchegar-se ao tepido ninho. Assim a virgem do sertão, aninhou-se nos braços do guerreiro.
+A juruti, que divaga pela floresta, ouve o terno arrulho do companheiro; bate as asas e voa a conchegar-se ao tépido ninho. Assim a virgem do sertão, aninhou-se nos braços do guerreiro.
 
-Quando veiu a manhã, ainda achou Iracema ali debruçada, qual borboleta que dormiu no seio do formoso cacto. Em seu lindo semblante accendia o pejo vivos rubores; e como entre os arrebões da manhã scintilla o primeiro raio do sol, em suas faces incendidas rutilava o primeiro sorriso da esposa, aurora de fruido amor.
+Quando veio a manhã, ainda achou Iracema ali debruçada, qual borboleta que dormiu no seio do formoso cacto. Em seu lindo semblante acendia o pejo vivos rubores; e como entre os arrebóis da manhã cintila o primeiro raio do sol, em suas faces incendidas rutilava o primeiro sorriso da esposa, aurora de fruído amor.
 
-Martim vendo a virgem unida ao seu coração, cuidou que o sonho continuava; cerrou os olhos para tornal-os a abrir.
+Martim vendo a virgem unida ao seu coração, cuidou que o sonho continuava; cerrou os olhos para torná-los a abrir.
 
-A pocema dos guerreiros, troando pelo valle, o arrancou ao doce engano; sentiu que já não sonhava, mas vivia. Sua mão cruel abafou nos labios da virgem o beijo que alli se espanejava.
+A pocema dos guerreiros, troando pelo vale, o arrancou ao doce engano; sentiu que já não sonhava, mas vivia. Sua mão cruel abafou nos lábios da virgem o beijo que ali se espanejava.
 
-— Os beijos de Iracema são doces no sonho; o guerreiro branco encheu d'elles sua alma. Na vida, os labios da virgem de Tupan, amargam e doem como o espinho da jurema.
+— Os beijos de Iracema são doces no sonho; o guerreiro branco encheu deles sua alma. Na vida, os lábios da virgem de Tupã, amargam e doem como o espinho da jurema.
 
-A filha de Araken escondeu no coração a sua alegria. Ficou timida e inquieta, como a ave que presente a borrasca no horisonte. Affastou-se rapida, e partiu.
+A filha de Araquém escondeu no coração a sua alegria. Ficou tímida e inquieta, como a ave que presente a borrasca no horizonte. Afastou-se rápida, e partiu.
 
-As aguas do rio depuraram o corpo casto da recente esposa.
+As águas do rio depuraram o corpo casto da recente esposa.
 
-A jandaia não tornou á cabana.
+A jandaia não tornou à cabana.
 
-Tupan já não tinha sua virgem na terra dos Tabajaras.
+Tupã já não tinha sua virgem na terra dos Tabajaras.
 
 ## Capítulo XVI
 
-O alvo disco da lua surgiu no horisonte.
+O alvo disco da lua surgiu no horizonte.
 
-A luz brilhante do sol empallidece a virgem do céo como o amor do guerreiro desmaia a face da esposa.
+A luz brilhante do sol empalidece a virgem do céu como o amor do guerreiro desmaia a face da esposa.
 
-— Jacy!... Mãe nossa!... exclamaram os guerreiros tabajaras.
+— Jaci!... Mãe nossa!... exclamaram os guerreiros tabajaras.
 
-E brandindo os arcos lançaram ao céo com a chuva das flechas o canto da lua nova:
+E brandindo os arcos lançaram ao céu com a chuva das flechas o canto da lua nova:
 
-"Veiu no céo a mãe dos guerreiros; já volta o rosto para vêr seus filhos. Ella traz as aguas, que enchem os rios e a polpa do cajú.
+"Veio no céu a mãe dos guerreiros; já volta o rosto para ver seus filhos. Ela traz as águas, que enchem os rios e a polpa do caju.
 
-"Já veiu a esposa do sol; já sorri ás virgens da terra filhas suas. A doce luz accende O amor no coração dos guerreiros e fecunda o seio da joven mãe."
+"Já veio a esposa do sol; já sorri às virgens da terra filhas suas. A doce luz acende O amor no coração dos guerreiros e fecunda o seio da jovem mãe."
 
-Cae a tarde.
+Cai a tarde.
 
-Folgam as mulheres e os meninos na vasta ocara; os mancebos, que ainda não ganharam nome de guerra por algum feito brilhante, discorrem no valle.
+Folgam as mulheres e os meninos na vasta ocara; os mancebos, que ainda não ganharam nome de guerra por algum feito brilhante, discorrem no vale.
 
-Os guerreiros seguem Irapuam ao bosque sagrado, onde os espera o Pagé e sua filha para o mysterio da jurema. Iracema já accendeu os fogos da alegria. Araken está immovel e extactico no seio de uma nuvem de fumo.
+Os guerreiros seguem Irapuã ao bosque sagrado, onde os espera o Pajé e sua filha para o mistério da jurema. Iracema já acendeu os fogos da alegria. Araquém está imóvel e extático no seio de uma nuvem de fumo.
 
-Cada guerreiro que chega depõe a seus pés uma offerenda a Tupan. Traz um a succulenta caça; outro a farinha d'agua; aquelle, o saboroso piracem da trahira. O velho Pagé, para quem são estas dadivas, as recebe com desdem.
+Cada guerreiro que chega depõe a seus pés uma oferenda a Tupã. Traz um a suculenta caça; outro a farinha d'água; aquele, o saboroso piracém da traíra. O velho Pajé, para quem são estas dádivas, as recebe com desdém.
 
-Quando foram todos sentados em torno do grande fogo, o ministro de Tupan ordena o silencio com um gesto, e tres vezes clamando o nome terrivel, enche-se do Deus, que o habita:
+Quando foram todos sentados em torno do grande fogo, o ministro de Tupã ordena o silêncio com um gesto, e três vezes clamando o nome terrível, enche-se do Deus, que o habita:
 
-— Tupan!... Tupan!... Tupan!...
+— Tupã!... Tupã!... Tupã!...
 
-Tres vezes o echo ao longe repercutio.
+Três vezes o eco ao longe repercutiu.
 
 Vem Iracema com a igaçaba cheia do verde licor.
 
-Araken decreta os sonhos a cada guerreiro, e destribue o vinho da jurema, que transporta ao céo o valente tabajara.
+Araquém decreta os sonhos a cada guerreiro, e distribui o vinho da jurema, que transporta ao céu o valente tabajara.
 
-Este, grande caçador, sonha que os veados e as pacas correm ao deante de suas flechas paras e traspassarem nellas; fatigado alfim de ferir, cava na terra o bucan, e assa tamanha quantidade de caça, que mil guerreiros em um anno não acabarão.
+Este, grande caçador, sonha que os veados e as pacas correm ao diante de suas flechas paras e traspassarem nelas; fatigado alfim de ferir, cava na terra o bucã, e assa tamanha quantidade de caça, que mil guerreiros em um ano não acabarão.
 
-Outro, fogoso em amores, sonha que as mais bellas virgens dos tabajaras deixam a cabana de seus paes e o seguem captivas do seu querer. Nunca a rêde de chefe algum embalou mais voluptuosas caricias, que elle as frue n'aquelle extase.
+Outro, fogoso em amores, sonha que as mais belas virgens dos tabajaras deixam a cabana de seus pais e o seguem cativas do seu querer. Nunca a rede de chefe algum embalou mais voluptuosas carícias, que ele as frui naquele êxtase.
 
-O heroe sonha tremendas lutas, e horriveis combates de que sahe vencedor, cheio de gloria e fama. O velho renasce, na prole numerosa, e como o secco tronco donde rebenta nova e robusta sebe, cobre-se ainda de flôres.
+O herói sonha tremendas lutas, e horríveis combates de que sai vencedor, cheio de glória e fama. O velho renasce, na prole numerosa, e como o seco tronco donde rebenta nova e robusta sebe, cobre-se ainda de flores.
 
-Todos sentem a felicidade tão viva e continua, que no espaço da noite cuidam viver muitas luas. As boccas murmuram; o gesto falla; e o Pagé, que tudo escuta e vê, colhe o segredo das almas desnudas.
+Todos sentem a felicidade tão viva e contínua, que no espaço da noite cuidam viver muitas luas. As bocas murmuram; o gesto fala; e o Pajé, que tudo escuta e vê, colhe o segredo das almas desnudas.
 
-Iracema, depois que offereceu aos guerreiros o licor de Tupan, sahio do bosque. Não permittia o rito que ella assistisse ao somno dos guerreiros e ouvisse falar os sonhos.
+Iracema, depois que ofereceu aos guerreiros o licor de Tupã, saiu do bosque. Não permitia o rito que ela assistisse ao sono dos guerreiros e ouvisse falar os sonhos.
 
-Foi d'ali direito á cabana, onde a esperava Martim.
+Foi dali direito à cabana, onde a esperava Martim.
 
 — Toma as tuas armas, guerreiro branco. É tempo de partir.
 
-— Leva-me onde está Poty, meu irmão.
+— Leva-me onde está Poti, meu irmão.
 
-A virgem caminhou para o valle; o christão a seguio. Chegaram á falda do rochedo, que ia morrer á beira do tanque, em um massiço de verdura.
+A virgem caminhou para o vale; o cristão a seguiu. Chegaram à falda do rochedo, que ia morrer à beira do tanque, em um maciço de verdura.
 
 — Chama teu irmão!
 
-Martim soltou o grito da gaivota. A pedra que fechava a entrada da gruta cahio; e o vulto do guerreiro Poty appareceu na sombra.
+Martim soltou o grito da gaivota. A pedra que fechava a entrada da gruta caio; e o vulto do guerreiro Poti apareceu na sombra.
 
 Os dois irmãos encostaram a fronte na fronte e o peito no peito, para exprimir que não tinham ambos mais que uma cabeça e um coração.
 
-— Poty está contente porque vê seu irmão, que o máo espirito da floresta arrebatou de seus olhos.
+— Poti está contente porque vê seu irmão, que o mau espírito da floresta arrebatou de seus olhos.
 
-— Feliz é o guerreiro que tem ao flanco um amigo como o bravo Poty; todos os guerreiros o invejarão.
+— Feliz é o guerreiro que tem ao flanco um amigo como o bravo Poti; todos os guerreiros o invejarão.
 
-Iracema suspirou, pensando que a affeição do Pytiguara bastava á felicidade do extrangeiro:
+Iracema suspirou, pensando que a afeição do Pitiguara bastava à felicidade do estrangeiro:
 
-— Os guerreiros tabajaras dormem. A filha de Araken vae guiar os extrangeiros.
+— Os guerreiros tabajaras dormem. A filha de Araquém vai guiar os estrangeiros.
 
-A virgem seguio adeante; os dois guerreiros apóz. Quando tinham andado o espaço que transpõe a garça de um vôo, o chefe Pytiguara tornou-se inquieto, e murmurou ao ouvido do christão:
+A virgem seguiu adiante; os dois guerreiros após. Quando tinham andado o espaço que transpõe a garça de um voo, o chefe Pitiguara tornou-se inquieto, e murmurou ao ouvido do cristão:
 
-— Manda á filha do Pagé que volte á cabana de seu pae. Ella demora a marcha dos guerreiros.
+— Manda à filha do Pajé que volte à cabana de seu pai. Ela demora a marcha dos guerreiros.
 
-Martim entristeceu; mas a voz da prudencia e da amizade penetrou em seu coração. Avançou para Iracema; e tirou do seio uma voz doce para acalentar a saudade da virgem:
+Martim entristeceu; mas a voz da prudência e da amizade penetrou em seu coração. Avançou para Iracema; e tirou do seio uma voz doce para acalentar a saudade da virgem:
 
-— Mais affunda a raiz da planta na terra, mais custa arrancal-a. Cada passo de Iracema no caminho da partida, é uma raiz que lança no coração de seu hospede.
+— Mais afunda a raiz da planta na terra, mais custa arrancá-la. Cada passo de Iracema no caminho da partida, é uma raiz que lança no coração de seu hóspede.
 
-— Iracema quer-te acompanhar até onde acabam os campos dos Tabajaras, para voltar com o socego em seu peito.
+— Iracema quer-te acompanhar até onde acabam os campos dos Tabajaras, para voltar com o sossego em seu peito.
 
-Martim não respondeu. Continuaram a caminhar, e com elles caminhava a noite; as estrellas desmaiaram e a frescura da alvorada alegrou a floresta. As roupas da manhã, alvas como o algodão, appareceram no céo.
+Martim não respondeu. Continuaram a caminhar, e com eles caminhava a noite; as estrelas desmaiaram e a frescura da alvorada alegrou a floresta. As roupas da manhã, alvas como o algodão, apareceram no céu.
 
-Poty olhou a mata e parou. Martim comprehendeu e disse a Iracema:
+Poti olhou a mata e parou. Martim compreendeu e disse a Iracema:
 
-— Teu hospede já não pisa os campos dos Tabajaras. É o instante de separar-te d'elle.
+— Teu hóspede já não pisa os campos dos Tabajaras. É o instante de separar-te dele.
 
 ## Capítulo XVII
 
 Iracema pousou a mão no peito do guerreiro branco:
 
-— A filha dos Tabajaras já deixou os campos de seus paes; agora pode falar.
+— A filha dos Tabajaras já deixou os campos de seus pais; agora pode falar.
 
 — Que guardas tu em teu seio, virgem formosa do sertão?
 
-Ella pôz os olhos cheios no christão:
+Ela pôs os olhos cheios no cristão:
 
-— Iracema não pode mais separar-se do extrangeiro.
+— Iracema não pode mais separar-se do estrangeiro.
 
-— Assim é preciso, filha de Araken. Torna á cabana de teu velho pae, que te espera.
+— Assim é preciso, filha de Araquém. Torna à cabana de teu velho pai, que te espera.
 
-— Araken já não tem filha.
+— Araquém já não tem filha.
 
 Martim tornou com gesto rudo e severo:
 
-— Um guerreiro da minha raça jamais deixou a cabana do hospede, viuva de sua alegria. Araken abraçará sua filha, para não amaldiçoar o extrangeiro ingrato.
+— Um guerreiro da minha raça jamais deixou a cabana do hóspede, viúva de sua alegria. Araquém abraçará sua filha, para não amaldiçoar o estrangeiro ingrato.
 
-A virgem pendeu a fronte; velando-se com as longas tranças negras que se esparziam pelo collo, cruzando ao gremio os lindos braços, recolheu em seu pudor. Assim o roseo cacto, que já desabrochou em formosa flôr, cerra em botão o seio perfumado.
+A virgem pendeu a fronte; velando-se com as longas tranças negras que se esparziam pelo colo, cruzando ao grêmio os lindos braços, recolheu em seu pudor. Assim o róseo cacto, que já desabrochou em formosa flor, cerra em botão o seio perfumado.
 
 — Tua escrava te acompanhará, guerreiro branco: porque teu sangue dorme em seu seio.
 
 Martim estremeceu.
 
-— Os máos espiritos da noite turbaram o espirito de Iracema.
+— Os maus espíritos da noite turbaram o espírito de Iracema.
 
-— O guerreiro branco sonhava, quando Tupan abandonou sua virgem, porque ella trahio o segredo da jurema.
+— O guerreiro branco sonhava, quando Tupã abandonou sua virgem, porque ela traiu o segredo da jurema.
 
-O christão escondeu as faces á luz.
+O cristão escondeu as faces à luz.
 
-— Deus!... clamou seu labio tremulo.
+— Deus!... clamou seu lábio trêmulo.
 
 Permaneceram ambos mudos e quedos.
 
-Afinal disse Poty:
+Afinal disse Poti:
 
 — Os guerreiros tabajaras despertam.
 
-O coração da virgem como o do extrangeiro, ficou surdo á voz da prudencia. O sol levantou-se no horisonte; e seu olhar magestoso desceu dos montes á floresta. Poty de pé como um tronco decepado esperou que seu irmão quizesse partir.
+O coração da virgem como o do estrangeiro, ficou surdo à voz da prudência. O sol levantou-se no horizonte; e seu olhar majestoso desceu dos montes à floresta. Poti de pé como um tronco decepado esperou que seu irmão quisesse partir.
 
 Foi Iracema quem primeiro falou:
 
-— Vem: emquanto não pisares as praias dos Pytiguaras, tua vida corre perigo.
+— Vem: enquanto não pisares as praias dos Pitiguaras, tua vida corre perigo.
 
-Martim seguiu silencioso a virgem, que fugia entre as arvores, como a selvagem acoty. A tristeza lhe roia o coração; mas a onda de perfumes que deixava na brisa a passagem da formosa tabajara, açulava o amor no seio do guerreiro. Seu passo era tardo, o peito lhe offegava.
+Martim seguiu silencioso a virgem, que fugia entre as árvores, como a selvagem acuti. A tristeza lhe roía o coração; mas a onda de perfumes que deixava na brisa a passagem da formosa tabajara, açulava o amor no seio do guerreiro. Seu passo era tardo, o peito lhe ofegava.
 
-Poty scismava. Em sua cabeça de mancebo morava o espirito de um abaeté. O chefe pytiguara pensava que o amor é como o cauim, o qual bebido com moderação fortalece o guerreiro, e tomado em excesso abate a coragem do heroe. Elle sabia quanto veloz era o pé do tabajara; e esperava o momento de morrer defendendo o amigo.
+Poti cismava. Em sua cabeça de mancebo morava o espírito de um abaeté. O chefe pitiguara pensava que o amor é como o cauim, o qual bebido com moderação fortalece o guerreiro, e tomado em excesso abate a coragem do herói. Ele sabia quanto veloz era o pé do tabajara; e esperava o momento de morrer defendendo o amigo.
 
-Quando as sombras da tarde entristeciam o dia, o christão parou no meio da mata. Poty accendeu o fogo da hospitalidade. A virgem desdobrou a alva rêde de algodão franjada de pennas de tucano e suspendeu-a aos ramos de arvore.
+Quando as sombras da tarde entristeciam o dia, o cristão parou no meio da mata. Poti acendeu o fogo da hospitalidade. A virgem desdobrou a alva rede de algodão franjada de penas de tucano e suspendeu-a aos ramos de árvore.
 
-— Esposo de Iracema, tua rêde te espera.
+— Esposo de Iracema, tua rede te espera.
 
-A filha de Araken foi sentar-se longe, na raiz de uma arvore, como a cerva solitaria, que o ingrato companheiro afugentou do aprisco. O guerreiro pytiguara desappareceu na espessura da folhagem.
+A filha de Araquém foi sentar-se longe, na raiz de uma árvore, como a cerva solitária, que o ingrato companheiro afugentou do aprisco. O guerreiro pitiguara desapareceu na espessura da folhagem.
 
-Martim ficou mudo e triste, semelhante ao tronco d'arvore a que o vento arrancou o lindo cipó que o entrelaçava. A brisa perpassando levou um murmurio:
+Martim ficou mudo e triste, semelhante ao tronco d'árvore a que o vento arrancou o lindo cipó que o entrelaçava. A brisa perpassando levou um murmúrio:
 
 — Iracema!
 
 Era o balido do companheiro; a cerva arrufando-se ganhou o doce aprisco.
 
-A floresta distillava suave fragrancia e exhalava harmoniosos arpejos; os suspiros do coração se difundiram nos murmures do deserto. Foi a festa do amor e o canto do hymeneo.
+A floresta destilava suave fragrância e exalava harmoniosos arpejos; os suspiros do coração se difundiram nos múrmures do deserto. Foi a festa do amor e o canto do himeneu.
 
-Já a luz da manhã coou na selva densa. A voz grave e sonora de Poty repercutio no susurro da mata:
+Já a luz da manhã coou na selva densa. A voz grave e sonora de Poti repercutiu no sussurro da mata:
 
 — O povo tabajara caminha na floresta!
 
-Iracema arrancou-se dos braços que a cingiam e mais do labio que a tinha captiva: saltando da rede como a rapida zabelé, travou das armas do esposo, e levou-o atravez da mata.
+Iracema arrancou-se dos braços que a cingiam e mais do lábio que a tinha cativa: saltando da rede como a rápida zabelê, travou das armas do esposo, e levou-o através da mata.
 
-De espaço a espaço o prudente Poty escutava as entranhas da terra; sua cabeça movia-se pesada de um a outro lado, como a nuvem que se embalança no cocuruto do rochedo, aos varios lufos da proxima borrasca.
+De espaço a espaço o prudente Poti escutava as entranhas da terra; sua cabeça movia-se pesada de um a outro lado, como a nuvem que se embalança no cocuruto do rochedo, aos vários lofos da próxima borrasca.
 
-— O que escuta o ouvido do guerreiro Poty?
+— O que escuta o ouvido do guerreiro Poti?
 
-— Escuta o passo veloz do povo tabajara. Elle vem como o tapyr, rompendo a floresta.
+— Escuta o passo veloz do povo tabajara. Ele vem como o tapir, rompendo a floresta.
 
-— O guerreiro pytiguara é a ema que vôa sobre a terra; nós o seguiremos, como suas azas; disse Iracema.
+— O guerreiro pitiguara é a ema que voa sobre a terra; nós o seguiremos, como suas asas; disse Iracema.
 
-O chefe sacudio de novo a fronte:
+O chefe sacudiu de novo a fronte:
 
-— Emquanto o guerreiro do mar dormia, o inimigo correu. Os que primeiro partiram já avançam além como as pontas do arco.
+— Enquanto o guerreiro do mar dormia, o inimigo correu. Os que primeiro partiram já avançam além como as pontas do arco.
 
 A vergonha mordeu o coração de Martim.
 
-— Fuja o chefe Poty e salve Iracema. Só deve morrer o guerreiro máo, que não escutou a voz de seu irmão e o pedido de sua esposa.
+— Fuja o chefe Poti e salve Iracema. Só deve morrer o guerreiro mau, que não escutou a voz de seu irmão e o pedido de sua esposa.
 
-Martim arripiou o passo.
+Martim arrepiou o passo.
 
-— A alma do guerreiro branco não escutou sua bocca Poty e seu irmão só tem uma vida.
+— A alma do guerreiro branco não escutou sua boca Poti e seu irmão só têm uma vida.
 
-O labio de Iracema não fallou: sorrio.
+O lábio de Iracema não falou: sorriu.
 
 ## Capítulo XVIII
 
 Treme a selva com o estrupido da carreira do povo tabajara.
 
-O grande Irapuam, primeiro, assoma entre as arvores. Seu olhar rubido viu o guerreiro branco entre nuvens de sangue; o grito rouco do tigre rompe de seu peito cavernoso. O chefe tabajara e seu povo, vão precipitar-se sobre os fugitivos, como a vaga encapelada que rebenta no Mocoribe.
+O grande Irapuã, primeiro, assoma entre as árvores. Seu olhar rúbido viu o guerreiro branco entre nuvens de sangue; o grito rouco do tigre rompe de seu peito cavernoso. O chefe tabajara e seu povo, vão precipitar-se sobre os fugitivos, como a vaga encapelada que rebenta no Mocoribe.
 
 Eis late o cão selvagem.
 
-Poty solta o grito da alegria:
+Poti solta o grito da alegria:
 
-— O cão de Poty guia os guerreiros de sua taba em soccorro teu.
+— O cão de Poti guia os guerreiros de sua taba em socorro teu.
 
-O rouco buzio dos Pytiguaras estruge pela floresta. O grande Jacaúna, senhor das praias do mar, chegava do rio das garças com seus melhores guerreiros.
+O rouco búzio dos Pitiguaras estruge pela floresta. O grande Jacaúna, senhor das praias do mar, chegava do rio das garças com seus melhores guerreiros.
 
-Os Pytiguaras recebem o primeiro impeto do inimigo nas pontas erriçadas de suas flechas, que elles despedem do arco aos molhos, como o coandú os espinhos do seu corpo. Logo apóz sôa a pocema, estreita-se o espaço, e a luta se trava face a face.
+Os Pitiguaras recebem o primeiro ímpeto do inimigo nas pontas erriçadas de suas flechas, que eles despedem do arco aos molhos, como o coandu os espinhos do seu corpo. Logo após soa a pocema, estreita-se o espaço, e a luta se trava face a face.
 
-Jacaúna atacou Irapuam. Prosegue o horrivel combate que bastára a dez bravos, e não esgotou ainda a força dos grandes chefes. Quando os dois tacapes se encontram, a batalha toda estremece como um só guerreiro até ás entranhas.
+Jacaúna atacou Irapuã. Prossegue o horrível combate que bastara a dez bravos, e não esgotou ainda a força dos grandes chefes. Quando os dois tacapes se encontram, a batalha toda estremece como um só guerreiro até às entranhas.
 
-O irmão de Iracema veio direito ao extrangeiro, que arrancara a filha de Araken á cabana hospedeira; o faro da vingança o guia; a vista da irmã assanha a raiva em seu peito. O guerreiro Cauby assalta com furor o inimigo.
+O irmão de Iracema veio direito ao estrangeiro, que arrancara a filha de Araquém à cabana hospedeira; o faro da vingança o guia; a vista da irmã assanha a raiva em seu peito. O guerreiro Caubi assalta com furor o inimigo.
 
-Iracema, unida ao flanco de seu guerreiro e esposo, vio de longe Cauby e fallou assim:
+Iracema, unida ao flanco de seu guerreiro e esposo, viu de longe Caubi e falou assim:
 
-— Senhor de Iracema, ouve o rogo de tua escrava; não derrama o sangue do filho de Araken. Se o guerreiro Cauby tem de morrer, morra elle por esta mão, não pela tua.
+— Senhor de Iracema, ouve o rogo de tua escrava; não derrama o sangue do filho de Araquém. Se o guerreiro Caubi tem de morrer, morra ele por esta mão, não pela tua.
 
-Martim pôz no rosto da selvagem olhos de horror:
+Martim pôs no rosto da selvagem olhos de horror:
 
 — Iracema matará seu irmão?
 
-— Iracema antes quer que o sangue de Cauby tinja sua mão que a tua; porque os olhos de Iracema vêem a ti, e a ella não.
+— Iracema antes quer que o sangue de Caubi tinja sua mão que a tua; porque os olhos de Iracema veem a ti, e a ela não.
 
-Travam a luta os guerreiros. Cauby combate com furor, o christão defende-se apenas; mas a seta embebida no arco da esposa guarda a vida do guerreiro contra os botes do inimigo.
+Travam a luta os guerreiros. Caubi combate com furor, o cristão defende-se apenas; mas a seta embebida no arco da esposa guarda a vida do guerreiro contra os botes do inimigo.
 
-Poty já prostrou o velho Andira e quantos guerreiros topou na luta seu valido tacape. Martim lhe abandona o filho de Araken, e corre sobre Irapuam.
+Poti já prostrou o velho Andira e quantos guerreiros topou na luta seu válido tacape. Martim lhe abandona o filho de Araquém, e corre sobre Irapuã.
 
-— Jacaúna é um grande chefe; seu collar de guerra dá tres voltas ao peito. O tabajara pertence ao guerreiro branco.
+— Jacaúna é um grande chefe; seu colar de guerra dá três voltas ao peito. O tabajara pertence ao guerreiro branco.
 
-— A vingança é a honra do guerreiro, e Jacaúna ama o amigo de Poty.
+— A vingança é a honra do guerreiro, e Jacaúna ama o amigo de Poti.
 
-O grande chefe Pytiguara levou além o formidavel tacape. O combate renhio-se entre Irapuam e Martim. A espada do christão. batendo na clava do selvagem fez-se pedaços. O chefe tabajara avançou contra o peito inerme do adversario.
+O grande chefe Pitiguara levou além o formidável tacape. O combate renhiu-se entre Irapuã e Martim. A espada do cristão. batendo na clava do selvagem fez-se pedaços. O chefe tabajara avançou contra o peito inerme do adversário.
 
-Iracema silvou como a boicininga, e se arremessou ante a furia do guerreiro tabajara. A arma rigida tremeu na dextra possante e o braço cahio desfallecido.
+Iracema silvou como a boicininga, e se arremessou ante a fúria do guerreiro tabajara. A arma rígida tremeu na destra possante e o braço caio desfalecido.
 
-Soava a pocema da victoria. Os guerreiros pytiguaras conduzidos por Jacaúna e Poty varriam a floresta. Os tabajaras, fugindo, arrebataram seu chefe ao odio da filha de Araken que o podia abater, como a jandaia abate o procero coqueiro roendo-lhe o cerne.
+Soava a pocema da vitória. Os guerreiros pitiguaras conduzidos por Jacaúna e Poti varriam a floresta. Os tabajaras, fugindo, arrebataram seu chefe ao ódio da filha de Araquém que o podia abater, como a jandaia abate o procero coqueiro roendo-lhe o cerne.
 
-Os olhos de Iracema estendidos pela floresta, viram o chão juncado de cadaveres de seus irmãos; e longe o bando dos guerreiros tabajaras que fugiam em nuvem negra de pó. Aquelle sangue que enrubecia a terra era o mesmo sangue brioso que lhe ardia as faces de vergonha.
+Os olhos de Iracema estendidos pela floresta, viram o chão juncado de cadáveres de seus irmãos; e longe o bando dos guerreiros tabajaras que fugiam em nuvem negra de pó. Aquele sangue que enrubescia a terra era o mesmo sangue brioso que lhe ardia as faces de vergonha.
 
 O pranto orvalhou seu lindo semblante.
 
-Martim affastou-se para não envergonhar a tristeza de Iracema. Deixou que sua dor núa se banhasse nas lagrimas.
+Martim afastou-se para não envergonhar a tristeza de Iracema. Deixou que sua dor nua se banhasse nas lágrimas.
 
 ## Capítulo XIX
 
-Poty voltou de perseguir o inimigo. Seus olhos se encheram de alegria vendo salvo o guerreiro branco.
+Poti voltou de perseguir o inimigo. Seus olhos se encheram de alegria vendo salvo o guerreiro branco.
 
-O cão fiel o seguia de perto, lambendo ainda nos pellos do focinho, a marugem do sangue tabajara de que se fartára; o senhor o acariciava satisfeito de sua coragem e dedicação. Fora elle quem salvara Martim, alli trazendo com tanta deligencia os guerreiros de Jacaúna.
+O cão fiel o seguia de perto, lambendo ainda nos pelos do focinho, a marugem do sangue tabajara de que se fartara; o senhor o acariciava satisfeito de sua coragem e dedicação. Fora ele quem salvara Martim, ali trazendo com tanta diligência os guerreiros de Jacaúna.
 
-— Os máos espiritos da floresta podem separar outra vez o guerreiro branco de seu irmão Pytiguara. O cão te seguirá d'aqui em deante, para que mesmo de longe Poty acuda a teu chamado.
+— Os maus espíritos da floresta podem separar outra vez o guerreiro branco de seu irmão Pitiguara. O cão te seguirá daqui em diante, para que mesmo de longe Poti acuda a teu chamado.
 
 — Mas o cão é teu companheiro e amigo fiel.
 
-— Mais amigo e companheiro será de Poty, servindo a seu irmão que a elle. Tu o chamarás Japy, e elle será o pé ligeiro com que de longe corramos um para o outro.
+— Mais amigo e companheiro será de Poti, servindo a seu irmão que a ele. Tu o chamarás Japi, e ele será o pé ligeiro com que de longe corramos um para o outro.
 
-Jacaúna deu o signal da partida.
+Jacaúna deu o sinal da partida.
 
-Os guerreiros pytiguaras caminharam para as margens alegres do rio onde bebem as garças: alli se erguia a grande taba dos senhores das varzeas.
+Os guerreiros pitiguaras caminharam para as margens alegres do rio onde bebem as garças: ali se erguia a grande taba dos senhores das várzeas.
 
-O sol deitou-se, e de novo se levantou no céo. Os guerreiros chegaram aonde a serra quebrava para o sertão; já tinham passado aquella parte da montanha, que por ser despida de arvoredo e tosquiada corno a capivara, a gente de Tupan chamava Ibyapina.
+O sol deitou-se, e de novo se levantou no céu. Os guerreiros chegaram aonde a serra quebrava para o sertão; já tinham passado aquela parte da montanha, que por ser despida de arvoredo e tosquiada corno a capivara, a gente de Tupã chamava Ibiapina.
 
-Poty levou o christão aonde crescia um frondoso jatobá, que affrontava as arvores do mais alto pincaro da serrania, e quando batido pela rajada parecia varrer o céo com a immensa copa.
+Poti levou o cristão aonde crescia um frondoso jatobá, que afrontava as árvores do mais alto píncaro da serrania, e quando batido pela rajada parecia varrer o céu com a imensa copa.
 
-— N'este logar nasceu teu irmão, disse o pytiguara: Martim estreitou o peito ao tronco enorme:
+— Neste lugar nasceu teu irmão, disse o pitiguara: Martim estreitou o peito ao tronco enorme:
 
-— Jatobá, que viste nascer meu irmão Poty, o extrangeiro te abraça.
+— Jatobá, que viste nascer meu irmão Poti, o estrangeiro te abraça.
 
-— O raio te decepe arvore do guerreiro Poty, quando seu irmão o abandonar.
+— O raio te decepe árvore do guerreiro Poti, quando seu irmão o abandonar.
 
 Depois o chefe assim falou:
 
-— Ainda Jacaúna não era um guerreiro, Jatobá, o maior chefe, conduzia os Pytiguaras á victoria. Logo que as grandes aguas correram, elle caminhou para a serra. Aqui chegando, mandou levantar a taba, para estar perto do inimigo e vencêl-o mais vezes. A mesma lua que o vio chegar, alumiou a rêde onde Sahy sua esposa, lhe deu mais um guerreiro de seu sangue. O luar passava por entre as folhas do jatobá; e o sorriso pelos labios do varão possante, que tomara seu nome e robustez.
+— Ainda Jacaúna não era um guerreiro, Jatobá, o maior chefe, conduzia os Pitiguaras à vitória. Logo que as grandes águas correram, ele caminhou para a serra. Aqui chegando, mandou levantar a taba, para estar perto do inimigo e vencê-lo mais vezes. A mesma lua que o viu chegar, alumiou a rede onde Saí sua esposa, lhe deu mais um guerreiro de seu sangue. O luar passava por entre as folhas do jatobá; e o sorriso pelos lábios do varão possante, que tomara seu nome e robustez.
 
 Iracema aproximou-se.
 
-A rôla, que marisca na areia, se o companheiro se afasta, adeja inquieta de ramo em ramo e arrulla para que lhe responda o ausente amigo. Assim a filha da floresta errara pela encosta, modulando o singelo canto mavioso.
+A rola, que marisca na areia, se o companheiro se afasta, adeja inquieta de ramo em ramo e arrula para que lhe responda o ausente amigo. Assim a filha da floresta errara pela encosta, modulando o singelo canto mavioso.
 
-Martim a recebeu com a alma no semblante; e levando a esposa do lado do coração e o amigo do lado da força, voltou ao rancho dos pytiguaras.
+Martim a recebeu com a alma no semblante; e levando a esposa do lado do coração e o amigo do lado da força, voltou ao rancho dos pitiguaras.
 
 ## Capítulo XX
 
 A lua cresceu.
 
-Tres sóes havia que Martim e Iracema estavam nas terras dos Pytiguaras, senhores das margens do Camocim e Acaraú. Os extrangeiros tinham sua rêde na vasta cabana do grande Jacaúna. O valente chefe guardou para si a alegria de hospedar o guerreiro branco.
+Três sóis havia que Martim e Iracema estavam nas terras dos Pitiguaras, senhores das margens do Camocim e Acaraú. Os estrangeiros tinham sua rede na vasta cabana do grande Jacaúna. O valente chefe guardou para si a alegria de hospedar o guerreiro branco.
 
-Poty abandonou sua taba, para acompanhar seu irmão de guerra na cabana de seu irmão de sangue, e gosar dos instantes que sobejavam do amor de Iracema para a amisade, no coração do guerreiro do mar.
+Poti abandonou sua taba, para acompanhar seu irmão de guerra na cabana de seu irmão de sangue, e gozar dos instantes que sobejavam do amor de Iracema para a amizade, no coração do guerreiro do mar.
 
-A sombra já se retirou da face da terra: e Martim vio que ella não se retirara ainda da face da esposa, desde o dia do combate.
+A sombra já se retirou da face da terra: e Martim viu que ela não se retirara ainda da face da esposa, desde o dia do combate.
 
 — A tristeza mora na alma de Iracema!
 
-— A alegria para a esposa só vem de ti; quando teus olhos a deixam as lagrimas enchem os seus.
+— A alegria para a esposa só vem de ti; quando teus olhos a deixam as lágrimas enchem os seus.
 
-— Porque chora a filha dos Tabajaras?
+— Por que chora a filha dos Tabajaras?
 
-— Esta é a taba dos Pytiguaras, inimigos do meu povo. A vista de Iracema já conheceu o craneo de seus irmãos espetado na caiçara; o ouvido já escutou o canto de morte dos captivos tabajaras; a mão já tocou as armas tintas do sangue de seus paes.
+— Esta é a taba dos Pitiguaras, inimigos do meu povo. A vista de Iracema já conheceu o crânio de seus irmãos espetado na caiçara; o ouvido já escutou o canto de morte dos cativos tabajaras; a mão já tocou as armas tintas do sangue de seus pais.
 
-A esposa pousou as duas mãos nos hombros do guerreiro, e reclinou ao peito d'elle:
+A esposa pousou as duas mãos nos ombros do guerreiro, e reclinou ao peito dele:
 
-— Iracema tudo soffre por seu guerreiro e senhor. A ata é doce e saborosa; quando a machucam azeda. Tua esposa não quer que seu amor azede teu coração; mas que te encha das doçuras do mel.
+— Iracema tudo sofre por seu guerreiro e senhor. A ata é doce e saborosa; quando a machucam azeda. Tua esposa não quer que seu amor azede teu coração; mas que te encha das doçuras do mel.
 
-— Volte o socego ao seio da filha dos Tabajaras; ella vae deixar a taba dos inimigos de seu povo.
+— Volte o sossego ao seio da filha dos Tabajaras; ela vai deixar a taba dos inimigos de seu povo.
 
-O christão caminhou para a cabana de Jacaúna. O grande chefe alegrou-se vendo chegar seu hospede; mas a alegria fugio logo de sua fronte guerreira. Martim dissera:
+O cristão caminhou para a cabana de Jacaúna. O grande chefe alegrou-se vendo chegar seu hóspede; mas a alegria fugiu logo de sua fronte guerreira. Martim dissera:
 
 — O guerreiro branco parte de tua cabana, grande chefe.
 
-— Alguma cousa te faltou na taba de Jacaúna?
+— Alguma coisa te faltou na taba de Jacaúna?
 
-— Nada faltou a teu hospede. Elle era feliz aqui; mas a voz do coração o chama a outros sitios.
+— Nada faltou a teu hóspede. Ele era feliz aqui; mas a voz do coração o chama a outros sítios.
 
-— Então parte, e leva o que é preciso para a viagem. Tupan te fortaleça, e traga outra vez á cabana de Jacaúna, para que elle festeje tua boa vinda.
+— Então parte, e leva o que é preciso para a viagem. Tupã te fortaleça, e traga outra vez à cabana de Jacaúna, para que ele festeje tua boa vinda.
 
-Poty chegou: sabendo que o guerreiro do mar ia partir, falou:
+Poti chegou: sabendo que o guerreiro do mar ia partir, falou:
 
 — Teu irmão te acompanha.
 
-— Os guerreiros de Poty precisam de seu chefe.
+— Os guerreiros de Poti precisam de seu chefe.
 
-— Se tu não queres que elles vão com Poty, Jacaúna os conduzira á victoria.
+— Se tu não queres que eles vão com Poti, Jacaúna os conduzira à vitória.
 
-— A cabana de Poty ficará deserta e triste.
+— A cabana de Poti ficará deserta e triste.
 
 — Deserto e triste será o coração de teu irmão longe de ti.
 
-O guerreiro do mar deixou as margens do rio das garças, e caminhou para as terras onde o sol se deita. A esposa e o amigo seguem sua marcha. Passaram além da fertil montanha, onde a abundancia dos fructos creava grande quantidade de mosca, do que lhe veio o nome de Meruoca.
+O guerreiro do mar deixou as margens do rio das garças, e caminhou para as terras onde o sol se deita. A esposa e o amigo seguem sua marcha. Passaram além da fértil montanha, onde a abundância dos frutos criava grande quantidade de mosca, do que lhe veio o nome de Meruoca.
 
-Atravessam os corregos que levam suas aguas ao rio das garças, e avistam longe rio horisonte uma alta serrania. Expira o dia; nuvem negra voa das bandas do mar: são os urubus que pastam nas praias a carniça que o oceano arroja, e com a noite tornam ao ninho.
+Atravessam os córregos que levam suas águas ao rio das garças, e avistam longe rio horizonte uma alta serrania. Expira o dia; nuvem negra voa das bandas do mar: são os urubus que pastam nas praias a carniça que o oceano arroja, e com a noite tornam ao ninho.
 
-Os viajantes dormem em Uruburetama. Quando o sol voltou, chegaram ás margens do rio, que nasce na quebrada da serra e desce a planicie enroscando-se como uma cobra. Suas voltas continuas enganam a cada passo o peregrino, que vae seguindo o tortuoso curso: por isso foi chamado Mundahú.
+Os viajantes dormem em Uruburetama. Quando o sol voltou, chegaram às margens do rio, que nasce na quebrada da serra e desce a planície enroscando-se como uma cobra. Suas voltas contínuas enganam a cada passo o peregrino, que vai seguindo o tortuoso curso: por isso foi chamado Mundaú.
 
-Perlongando as frescas margens, viu Martim no seguinte sol os verdes mares e as alvas praias onde as ondas murmurosas, ás vezes soluçam e outras raivam de furia, rebentando em frocos de espuma.
+Perlongando as frescas margens, viu Martim no seguinte sol os verdes mares e as alvas praias onde as ondas murmurosas, às vezes soluçam e outras raivam de fúria, rebentando em frocos de espuma.
 
-Os olhos do guerreiro branco se dilataram pela vasta immensidade; seu peito suspirou. Esse mar beijava tambem as brancas areias do Potengi, seu berço natal, onde elle vira a luz americana. Arrojou-se nas ondas e pensou banhar seu corpo nas aguas da patria, como banhara sua alma nas saudades d'ella.
+Os olhos do guerreiro branco se dilataram pela vasta imensidade; seu peito suspirou. Esse mar beijava também as brancas areias do Potengi, seu berço natal, onde ele vira a luz americana. Arrojou-se nas ondas e pensou banhar seu corpo nas águas da pátria, como banhara sua alma nas saudades dela.
 
 Iracema sentiu chorar-lhe o coração; mas não tardou que o sorriso de seu guerreiro o acalentasse.
 
-Entretanto Poty, do alto do coqueiro, flexava o saboroso camoropim que brincava na pequena bahia do Mundahú; e preparava o moquem para a refeição.
+Entretanto Poti, do alto do coqueiro, flechava o saboroso camoropim que brincava na pequena baía do Mundaú; e preparava o moquém para a refeição.
 
 ## Capítulo XXI
 
-Já descia o sol das alturas do céo.
+Já descia o sol das alturas do céu.
 
-Chegam os viajantes á foz do rio onde se criam em grande abundancia as saborosas trahiras; suas praias são povoadas pela tribu dos pescadores, da grande nação dos Pytiguaras.
+Chegam os viajantes à foz do rio onde se criam em grande abundância as saborosas traíras; suas praias são povoadas pela tribo dos pescadores, da grande nação dos Pitiguaras.
 
-Elles receberam os extrangeiros com a hospitalidade generosa, que era uma lei de sua religião; e Poty com o respeito que merecia tão grande guerreiro, irmão de Jacaúna, maior chefe da forte gente pytiguara.
+Eles receberam os estrangeiros com a hospitalidade generosa, que era uma lei de sua religião; e Poti com o respeito que merecia tão grande guerreiro, irmão de Jacaúna, maior chefe da forte gente pitiguara.
 
-Para repousar os viajantes, e acompanhal-os na despedida, o chefe da tribu recebeu Martim, Iracema e Poty na jangada, e abrindo a vela á brisa, levou-os até muito longe na costa. Todos os pescadores em suas jangadas seguiam o chefe e atroavam os ares com o canto de saudade, e os murmures do uraçá, que imita os soluços do vento.
+Para repousar os viajantes, e acompanhá-los na despedida, o chefe da tribo recebeu Martim, Iracema e Poti na jangada, e abrindo a vela à brisa, levou-os até muito longe na costa. Todos os pescadores em suas jangadas seguiam o chefe e atroavam os ares com o canto de saudade, e os múrmures do uraçá, que imita os soluços do vento.
 
-Além da tribu dos pescadores estava mais entrada para as serras a tribu dos caçadores. Elles occupavam as margens do Soipé, cobertas de matas, onde os veados, as gordas pacas e os macios jacús abundavam. Assim os habitadores d'essas margens lhe deram o nome de paiz da caça.
+Além da tribo dos pescadores estava mais entrada para as serras a tribo dos caçadores. Eles ocupavam as margens do Soipé, cobertas de matas, onde os veados, as gordas pacas e os macios jacus abundavam. Assim os habitadores dessas margens lhe deram o nome de país da caça.
 
-O chefe dos caçadores, Jaguarassú, tinha sua cabana á beira do lago, que forma o rio perto do mar. Ahi acharam os viajantes o mesmo agasalho que haviam recebido dos pescadores.
+O chefe dos caçadores, Jaguaraçu, tinha sua cabana à beira do lago, que forma o rio perto do mar. Aí acharam os viajantes o mesmo agasalho que haviam recebido dos pescadores.
 
-Depois que partiram do Soipé, os viajantes atravessaram o rio Pacoty, em cujas margens cresciam as frondosas bananeiras balançando os verdes pennachos; mais longe o Iguape, onde a agua faz cintura em torno dos comoros de areia.
+Depois que partiram do Soipé, os viajantes atravessaram o rio Pacoti, em cujas margens cresciam as frondosas bananeiras balançando os verdes penachos; mais longe o Iguape, onde a água faz cintura em torno dos cômoros de areia.
 
-Além assomou no horisonte um alto morro de areia que tinha a alvura da espuma do mar. O cabo sobranceiro aos coqueiros parece a cabeça calva do condor, esperando alli a borrasca, que vem dos confins do oceano.
+Além assomou no horizonte um alto morro de areia que tinha a alvura da espuma do mar. O cabo sobranceiro aos coqueiros parece a cabeça calva do condor, esperando ali a borrasca, que vem dos confins do oceano.
 
-— Poty conhece o grande morro das areias? perguntou o christão.
+— Poti conhece o grande morro das areias? perguntou o cristão.
 
-— Poty conhece toda a terra que tem os Pytiguaras desde as margens do grande rio, que forma um braço do mar, até á margem do rio onde habita o jaguar. Elle já esteve no alto do Mocoribe, e de lá viu correr no mar as grandes igaras dos guerreiros brancos, teus inimigos, que está o no Mearim.
+— Poti conhece toda a terra que têm os Pitiguaras desde as margens do grande rio, que forma um braço do mar, até à margem do rio onde habita o jaguar. Ele já esteve no alto do Mocoribe, e de lá viu correr no mar as grandes igaras dos guerreiros brancos, teus inimigos, que está o no Mearim.
 
-— Porque chamas tu Mocoribe, o grande morro das areias?
+— Por que chamas tu Mocoribe, o grande morro das areias?
 
-— O pescador da praia, que vae nas jangadas, lá onde voa a aty, fica triste, longe da terra e de sua cabana, onde dormem os filhos de seu sangue. Quando elle volta e que seus olhos primeiro avistam o morro das areias, a alegria volta ao seio do homem. Então elle diz que o morro das areias dá alegria!
+— O pescador da praia, que vai nas jangadas, lá onde voa a ati, fica triste, longe da terra e de sua cabana, onde dormem os filhos de seu sangue. Quando ele volta e que seus olhos primeiro avistam o morro das areias, a alegria volta ao seio do homem. Então ele diz que o morro das areias dá alegria!
 
-— O pescador diz bem; porque teu irmão ficou contente como elle, vendo o monte das areias.
+— O pescador diz bem; porque teu irmão ficou contente como ele, vendo o monte das areias.
 
-Martim subiu com Poty ao cimo do Mocoribe. Iracema seguindo com os olhos o esposo, divagava como a jaçanan em tôrno do lindo seio, que alli fez a terra para receber o mar. De passagem ella colhia os doces cajús, que aplacam a sede aos guerreiros, e apanhava as mimosas conchas para ornar seu collo.
+Martim subiu com Poti ao cimo do Mocoribe. Iracema seguindo com os olhos o esposo, divagava como a jaçanã em torno do lindo seio, que ali fez a terra para receber o mar. De passagem ela colhia os doces cajus, que aplacam a sede aos guerreiros, e apanhava as mimosas conchas para ornar seu colo.
 
-Os viajantes estiveram em Mocoribe tres sóes. Depois Martim levou seus passos além. A esposa e o amigo o seguiram até á embocadura de um rio cujas margens eram alagadas e cobertas de mangue. O mar entrando por elle formava uma bacia de agua christalina, que parecia cavada na pedra como um camocim.
+Os viajantes estiveram em Mocoribe três sóis. Depois Martim levou seus passos além. A esposa e o amigo o seguiram até à embocadura de um rio cujas margens eram alagadas e cobertas de mangue. O mar entrando por ele formava uma bacia de água cristalina, que parecia cavada na pedra como um camocim.
 
-O guerreiro christão. ao percorrer essa paragem, começou de scismar. Até alli elle caminhava sem destino, movendo seus passos ao acaso; não tinha outra intenção mais que affastar-se das tabas dos Pytiguaras para arrancar a tristeza do coração de Iracema. O christão sabia por experiencia que a viagem acalenta a saudade, porque a alma pára emquanto o corpo se move. Agora sentado na praia pensava.
+O guerreiro cristão. ao percorrer essa paragem, começou de cismar. Até ali ele caminhava sem destino, movendo seus passos ao acaso; não tinha outra intenção mais que afastar-se das tabas dos Pitiguaras para arrancar a tristeza do coração de Iracema. O cristão sabia por experiência que a viagem acalenta a saudade, porque a alma para enquanto o corpo se move. Agora sentado na praia pensava.
 
-Poty veiu:
+Poti veio:
 
 — O guerreiro branco pensa; o seio do irmão está aberto para receber seu pensamento.
 
-— Teu irmão pensa que este lugar é melhor do que as margens do Jaguaribe para a taba dos guerreiros de sua raça. N'estas aguas as grandes igaras que vem de longes terras se esconderiam do vento e do mar; d'aqui ellas iriam ao Mearim destruir os brancos tapuias alliados dos Tabajaras, inimigos de tua nação.
+— Teu irmão pensa que este lugar é melhor do que as margens do Jaguaribe para a taba dos guerreiros de sua raça. Nestas águas as grandes igaras que vêm de longes terras se esconderiam do vento e do mar; daqui elas iriam ao Mearim destruir os brancos tapuias aliados dos Tabajaras, inimigos de tua nação.
 
-O chefe pytiguara meditou e respondeu:
+O chefe pitiguara meditou e respondeu:
 
-— Vae buscar teus guerreiros. Poty plantará sua taba junto da mayr de seu irmão.
+— Vai buscar teus guerreiros. Poti plantará sua taba junto da mair de seu irmão.
 
-Aproximava-se Iracema. O christão mandou com um gesto o silencio ao chefe Pytiguara.
+Aproximava-se Iracema. O cristão mandou com um gesto o silêncio ao chefe Pitiguara.
 
-— A voz do esposo se calla, e seus olhos se abaixam quando chega Iracema. Queres tu que ella se affaste?
+— A voz do esposo se cala, e seus olhos se abaixam quando chega Iracema. Queres tu que ela se afaste?
 
 — Quer teu esposo, que chegues mais perto, para que sua voz e seus olhos penetrem mais dentro de tua alma.
 
-A formosa selvagem desfez-se em risos como se desfaz a flor do fructo que desponta, e foi debruçar-se na espadua do guerreiro.
+A formosa selvagem desfez-se em risos como se desfaz a flor do fruto que desponta, e foi debruçar-se na espádua do guerreiro.
 
 — Iracema te escuta.
 
-— Estes campos são alegres, e mais serão quando Iracema n'elles habitar. Que diz teu coração?
+— Estes campos são alegres, e mais serão quando Iracema neles habitar. Que diz teu coração?
 
 — O coração da esposa está sempre alegre junto de seu senhor e guerreiro.
 
-O christão, seguindo pela margem do rio, escolheu o logar para levantar a cabana. Poty cortou esteios dos troncos da carnaúba; a filha de Araken ligava os leques da palmeira para vestir o tecto e as paredes: Martim cavou a terra com a espada e fabricou a porta das fasquias da taquára.
+O cristão, seguindo pela margem do rio, escolheu o lugar para levantar a cabana. Poti cortou esteios dos troncos da carnaúba; a filha de Araquém ligava os leques da palmeira para vestir o teto e as paredes: Martim cavou a terra com a espada e fabricou a porta das fasquias da taquara.
 
-Quando veiu a noite os dois esposos armaram a rede em sua nova cabana; e o amigo no copiar que olhava para o nascente.
+Quando veio a noite os dois esposos armaram a rede em sua nova cabana; e o amigo no copiar que olhava para o nascente.
 
 ## Capítulo XXII
 
-Poty saudou o amigo e faltou assim:
+Poti saudou o amigo e faltou assim:
 
-— Antes que o pae de Jacaúna e Poty, o valente guerreiro Jatobá, mandasse a todos os guerreiros pytiguaras, o grande tacape da nação estava na dextra de Batuireté, o maior chefe, pae de Jatobá. Foi elle que veiu pelas praias do mar até o rio do jaguar, e expulsou os tabajaras para dentro das terras, marcando a cada tribu seu logar; depois entrou pelo sertão até á serra que tomou seu nome.
+— Antes que o pai de Jacaúna e Poti, o valente guerreiro Jatobá, mandasse a todos os guerreiros pitiguaras, o grande tacape da nação estava na destra de Batuireté, o maior chefe, pai de Jatobá. Foi ele que veio pelas praias do mar até o rio do jaguar, e expulsou os tabajaras para dentro das terras, marcando a cada tribo seu lugar; depois entrou pelo sertão até à serra que tomou seu nome.
 
-Quando suas estrellas eram muitas, e tantas que em seu camocim já não cabiam as castanhas que marcavam o numero, o corpo vergou para a terra, o braço endureceu como o galho do ubiratan que não verga; seus olhos se escureceram.
+Quando suas estrelas eram muitas, e tantas que em seu camocim já não cabiam as castanhas que marcavam o número, o corpo vergou para a terra, o braço endureceu como o galho do ubiratan que não verga; seus olhos se escureceram.
 
-Chamou então o guerreiro Jatobá e disse:—Filho, toma o tacape da nação pytiguara. Tupan não quer que Batuireté o leve mais á guerra, pois tirou a força de seu corpo, o movimento do seu braço e a luz de seus olhos. Mas Tupan foi bom para elle, pois lhe deu um filho como o guerreira Jatobá.
+Chamou então o guerreiro Jatobá e disse:—Filho, toma o tacape da nação pitiguara. Tupã não quer que Batuireté o leve mais à guerra, pois tirou a força de seu corpo, o movimento do seu braço e a luz de seus olhos. Mas Tupã foi bom para ele, pois lhe deu um filho como o guerreira Jatobá.
 
-Jatobá empunhou o tacape dos Pytiguaras. Batuireté tornou o bordão de sua velhice e caminhou. Foi atravessando os vastos sertões, até os campos viçosos onde correm as aguas que vem das bandas da noite. Quando o velho guerreiro arrastava o passo pelas margens, e a sombra de seus olhos não lhe deixava que visse mais os fructos nas arvores ou os passaros no ar, elle dizia em sua tristeza:—Ah! meus tempos passados!
+Jatobá empunhou o tacape dos Pitiguaras. Batuireté tornou o bordão de sua velhice e caminhou. Foi atravessando os vastos sertões, até os campos viçosos onde correm as águas que vêm das bandas da noite. Quando o velho guerreiro arrastava o passo pelas margens, e a sombra de seus olhos não lhe deixava que visse mais os frutos nas árvores ou os pássaros no ar, ele dizia em sua tristeza:—Ah! meus tempos passados!
 
-A gente que o ouvia chorava a ruina do grande chefe; e desde então passando por aquelles logares repetia suas palavras; d'onde veiu chamar-se o rio e os campos, Quixeramobim.
+A gente que o ouvia chorava a ruína do grande chefe; e desde então passando por aqueles lugares repetia suas palavras; donde veio chamar-se o rio e os campos, Quixeramobim.
 
-Batuireté veiu pelo caminho das garças até áquella serra que tu vês longe, onde primeiro habitou. Lá no pincaro o velho guerreiro fez seu ninho alto como o gavião, para encher o resto de seus dias, conversando com Tupan. Seu filho já dorme embaixo da terra, e elle ainda na outra lua scismava na porta de sua cabana, esperando a noite que traz o grande somno. Todos os chefes Pytiguaras, quando acordam á voz da guerra, vão pedir ao velho que lhes ensine a vencer, porque nenhum outro guerreiro jamais soube como elle combater. Assim as tribus não o chamam mais pelo nome, senão o grande sabedor da guerra, Maranguab.
+Batuireté veio pelo caminho das garças até àquela serra que tu vês longe, onde primeiro habitou. Lá no píncaro o velho guerreiro fez seu ninho alto como o gavião, para encher o resto de seus dias, conversando com Tupã. Seu filho já dorme embaixo da terra, e ele ainda na outra lua cismava na porta de sua cabana, esperando a noite que traz o grande sono. Todos os chefes Pitiguaras, quando acordam à voz da guerra, vão pedir ao velho que lhes ensine a vencer, porque nenhum outro guerreiro jamais soube como ele combater. Assim as tribos não o chamam mais pelo nome, senão o grande sabedor da guerra, Maranguab.
 
-O chefe Poty vae á serra vêr seu grande avô; mas antes que o dia morra elle estará de volta na cabana de teu irmão. Teus tu outra vontade?
+O chefe Poti vai à serra ver seu grande avô; mas antes que o dia morra ele estará de volta na cabana de teu irmão. Teus tu outra vontade?
 
-— O guerreiro branco te acompanha. Elle quer abraçar o grande chefe dos Pytiguaras, avô de seu irmão; e dizer ao velho que renasce em seu neto.
+— O guerreiro branco te acompanha. Ele quer abraçar o grande chefe dos Pitiguaras, avô de seu irmão; e dizer ao velho que renasce em seu neto.
 
-Martim chamou Iracema; e partiram ambos guiados pelo Pytiguara para a serra, do Maranguab, que se levantava no horisonte. Foram seguindo o curso do rio até onde n'elle entrava o ribeiro da Pirapora.
+Martim chamou Iracema; e partiram ambos guiados pelo Pitiguara para a serra, do Maranguab, que se levantava no horizonte. Foram seguindo o curso do rio até onde nele entrava o ribeiro da Pirapora.
 
-A cabana do velho guerreiro estava junto das formosas cascatas, onde salta o peixe no meio dos borbotões de espuma. As aguas alli são frescas e macias, como a brisa do mar, que passa entre as palmas dos coqueiros, nas horas da calma.
+A cabana do velho guerreiro estava junto das formosas cascatas, onde salta o peixe no meio dos borbotões de espuma. As águas ali são frescas e macias, como a brisa do mar, que passa entre as palmas dos coqueiros, nas horas da calma.
 
-Batuireté estava sentado sobre uma das lapas da cascata; e o sol ardente cahia sobre sua cabeça núa de cabellos e cheia de rugas como o genipapo. Assim dorme o jaburú na borda do lago.
+Batuireté estava sentado sobre uma das lapas da cascata; e o sol ardente caía sobre sua cabeça nua de cabelos e cheia de rugas como o jenipapo. Assim dorme o jaburu na borda do lago.
 
-— Poty é chegado á cabana do grande Maranguab, pae de Jatobá, e trouxe seu irmão branco para vêr o maior guerreiro das nações.
+— Poti é chegado à cabana do grande Maranguab, pai de Jatobá, e trouxe seu irmão branco para ver o maior guerreiro das nações.
 
-O velho soabriu as pesadas palpebras, e passou do neto ao extrangeiro um olhar baço. Depois o peito arquejou e os labios murmuraram:
+O velho soabriu as pesadas pálpebras, e passou do neto ao estrangeiro um olhar baço. Depois o peito arquejou e os lábios murmuraram:
 
-— Tupan quiz que estes olhos vissem antes de se apagarem o gavião branco junto da narseja.
+— Tupã quis que estes olhos vissem antes de se apagarem o gavião branco junto da narceja.
 
 O abaeté derrubou a fronte aos peitos, e não falou mais, nem mais se moveu.
 
-Poty e Martim julgaram que elle dormia e se afastaram com respeito para não perturbar o repouso de quem tanto obrára na longa vida. Iracema que se banhava na proxima cachoeira, veiu-lhes ao encontro, trazendo na folha da taioba favos do mel purissimo.
+Poti e Martim julgaram que ele dormia e se afastaram com respeito para não perturbar o repouso de quem tanto obrara na longa vida. Iracema que se banhava na próxima cachoeira, veio-lhes ao encontro, trazendo na folha da taioba favos do mel puríssimo.
 
-Discorreram os amigos pelas floridas encostas até que as sombras da montanha se extenderam pelo valle. Tornaram então ao logar onde tinham deixado o Maranguab.
+Discorreram os amigos pelas floridas encostas até que as sombras da montanha se estenderam pelo vale. Tornaram então ao lugar onde tinham deixado o Maranguab.
 
-O velho ainda lá estava na mesma attitude, com a cabeça derrubada ao peito e os joelhos encostados á fronte. As formigas subiam pelo seu corpo; e os tuins adejavam em torno e pousavam-lhe na calva.
+O velho ainda lá estava na mesma atitude, com a cabeça derrubada ao peito e os joelhos encostados à fronte. As formigas subiam pelo seu corpo; e os tuins adejavam em torno e pousavam-lhe na calva.
 
-Poty poz a mão no craneo do velho e conheceu que era finado: morrera de velhice. Então o chefe pytiguara entoou o canto da morte; e depois foi á cabana buscar o camocim, que transbordava com as castanhas do cajú. Martim contou cinco vezes cinco mãos.
+Poti pôs a mão no crânio do velho e conheceu que era finado: morrera de velhice. Então o chefe pitiguara entoou o canto da morte; e depois foi à cabana buscar o camocim, que transbordava com as castanhas do caju. Martim contou cinco vezes cinco mãos.
 
-Entanto Iracema colhia na floresta a andiroba, de que foi ungido o corpo do velho no camocim, onde a mão piedosa do neto o encerrou. O vaso funebre ficou suspenso ao tecto da cabana.
+Entanto Iracema colhia na floresta a andiroba, de que foi ungido o corpo do velho no camocim, onde a mão piedosa do neto o encerrou. O vaso fúnebre ficou suspenso ao teto da cabana.
 
-Depois que plantou ortiga em frente á porta, para deffender contra os animaes a oca abandonada, Poty despediu-se triste d'aquelles logares, e tornou com seus companheiros á borda do mar.
+Depois que plantou ortiga em frente à porta, para defender contra os animais a oca abandonada, Poti despediu-se triste daqueles lugares, e tornou com seus companheiros à borda do mar.
 
 ## Capítulo XXIII
 
-Quatro luas tinham alumiado o ceu depois que Iracema deixara os campos do Ipú; e tres depois que ella habitava nas praias do mar a cabana de seu esposo.
+Quatro luas tinham alumiado o céu depois que Iracema deixara os campos do Ipu; e três depois que ela habitava nas praias do mar a cabana de seu esposo.
 
-A alegria morava em sua alma. A filha dos sertões era feliz, como a andorinha, que abandona o ninho de seus paes, e emigra para fabricar novo ninho no paiz onde começa a estação das flôres. Tambem Iracema achara ali nas praias do mar um ninho do amor, nova patria para o coração. Ella discorria as amenas campinas, como o colibri borboleteando entre as flôres da acacia. A luz da manhã já a encontrava suspensa ao hombro do esposo e sorrindo, como a enrediça, que entrelaça o tronco e todas as manhãs o coroa de nova grinalda.
+A alegria morava em sua alma. A filha dos sertões era feliz, como a andorinha, que abandona o ninho de seus pais, e emigra para fabricar novo ninho no país onde começa a estação das flores. Também Iracema achara ali nas praias do mar um ninho do amor, nova pátria para o coração. Ela discorria as amenas campinas, como o colibri borboleteando entre as flores da acácia. A luz da manhã já a encontrava suspensa ao ombro do esposo e sorrindo, como a enrediça, que entrelaça o tronco e todas as manhãs o coroa de nova grinalda.
 
-Martim partia para a caça com Poty. Ella separava-se então d'elle, para mais sentir o desejo de tornar a elle.
+Martim partia para a caça com Poti. Ela separava-se então dele, para mais sentir o desejo de tornar a ele.
 
-Perto havia uma formosa lagoa no meio de verde campina. Para lá volvia a selvagem o ligeiro passo. Era a hora do banho da manhã; atirava-se á agua, e nadava com as garças brancas e as vermelhas jaçanans. Os guerreiros pytiguaras, que appareciam por aquellas paragens chamavam essa lagoa da belleza, porque n'ella se banhava Iracema, a mais bella filha da raça de Tupan.
+Perto havia uma formosa lagoa no meio de verde campina. Para lá volvia a selvagem o ligeiro passo. Era a hora do banho da manhã; atirava-se à água, e nadava com as garças brancas e as vermelhas jaçanãs. Os guerreiros pitiguaras, que apareciam por aquelas paragens chamavam essa lagoa da beleza, porque nela se banhava Iracema, a mais bela filha da raça de Tupã.
 
-E desde esse tempo as mães vinham de longe mergulhar suas filhas nas aguas da Porangaba que tinham a virtude de tornar as virgens formosas e amadas pelos guerreiros.
+E desde esse tempo as mães vinham de longe mergulhar suas filhas nas águas da Porangaba que tinham a virtude de tornar as virgens formosas e amadas pelos guerreiros.
 
-Depois do banho Iracema discorria até ás faldas da serra do Maranguab, onde nascia o ribeiro das marrecas. Ali cresciam na frescura e sombra as fructas mais saborosas de todo o paiz; d'ellas fazia copiosa provisão, e esperava, embalando-se nas ramas do maracujá, que Martim tornasse da caça.
+Depois do banho Iracema discorria até às faldas da serra do Maranguab, onde nascia o ribeiro das marrecas. Ali cresciam na frescura e sombra as frutas mais saborosas de todo o país; delas fazia copiosa provisão, e esperava, embalando-se nas ramas do maracujá, que Martim tornasse da caça.
 
-Outras vezes não era a Jererahú que a levava sua vontade, mas do opposto lado, junto da lagoa da Sapiranga, cujas aguas diziam que inflammavam os olhos. Cerca d'ahi havia um bosque frondoso de muritys, que formavam no meio do taboleiro uma grande ilha de formosas palmeiras. Iracema gostava do Murityapuá, onde o vento suspirava docemente; ali espolpava ella o vermelho côco, para fabricar a bebida refrigerante, endossada com o mel da abelha, que os guerreiros amavam durante a maior calma do dia.
+Outras vezes não era a Jereraú que a levava sua vontade, mas do oposto lado, junto da lagoa da Sapiranga, cujas águas diziam que inflamavam os olhos. Cerca daí havia um bosque frondoso de muritis, que formavam no meio do tabuleiro uma grande ilha de formosas palmeiras. Iracema gostava do Muritiapuá, onde o vento suspirava docemente; ali espolpava ela o vermelho coco, para fabricar a bebida refrigerante, endossada com o mel da abelha, que os guerreiros amavam durante a maior calma do dia.
 
-Uma manhã Poty guiou Martim á caça. Caminharam para uma serra, que se levanta ao lado da outra do Maranguab sua irmã. O alto cabeço se curva á semelhança do bico adunco da arara; pelo que os guerreiros a chamaram Aratanha. Elles subiram pela encosta da Guaiuba por onde as aguas descem para o valle, e foram até o corrego habitado pelas pacas.
+Uma manhã Poti guiou Martim à caça. Caminharam para uma serra, que se levanta ao lado da outra do Maranguab sua irmã. O alto cabeço se curva à semelhança do bico adunco da arara; pelo que os guerreiros a chamaram Aratanha. Eles subiram pela encosta da Guaiuba por onde as águas descem para o vale, e foram até o córrego habitado pelas pacas.
 
-Só havia sol no bico da arara quando os caçadores desceram de Pacatuba ao taboleiro. De longe viram Iracema, que viera esperal-os á margem de sua lagoa da Porangaba. Caminhou para elles com o passo altivo da garça que passeia á beira d'agua: por cima da cariola trazia uma cintura das flores da maniva que era o simbolo da fecundidade. Collar das mesmas cingia-lhe o collo e ornava os rijos seios palpitantes.
+Só havia sol no bico da arara quando os caçadores desceram de Pacatuba ao tabuleiro. De longe viram Iracema, que viera esperá-los à margem de sua lagoa da Porangaba. Caminhou para eles com o passo altivo da garça que passeia à beira d'água: por cima da carriola trazia uma cintura das flores da maniva que era o símbolo da fecundidade. Colar das mesmas cingia-lhe o colo e ornava os rijos seios palpitantes.
 
-Travou da mão do esposo, e a impoz no regaço:
+Travou da mão do esposo, e a impôs no regaço:
 
-— Teu sangue já vive no seio de Iracema. Ella será mãe de teu filho!
+— Teu sangue já vive no seio de Iracema. Ela será mãe de teu filho!
 
-— Filho, dizes tu? exclamou o christão em jubilo.
+— Filho, dizes tu? exclamou o cristão em júbilo.
 
 Ajoelhou ali e cingindo-o com os braços, beijou o ventre fecundo da esposa.
 
-Quando se ergueu, Poty falou:
+Quando se ergueu, Poti falou:
 
-A felicidade do mancebo é a esposa e o amigo, a primeira dá alegria; o segundo dá força: o guerreiro sem a esposa é como a arvore sem folhas nem dores; nunca ella verá o fructo: o guerreiro sem amigo é como a arvore solitaria no meio do campo que o vento embalança; o fructo d'ella nunca amadura. A felicidade do varão é a prole, que nasce d'elle e faz seu orgulho; cada guerreiro que sahe de suas veias é mais um galho que leva seu nome ás nuvens, como a grimpa do cedro. Amado de Tupan é o guerreiro que tem uma esposa, um amigo e muitos filhos; elle nada mais deseja senão a morte gloriosa.
+A felicidade do mancebo é a esposa e o amigo, a primeira dá alegria; o segundo dá força: o guerreiro sem a esposa é como a árvore sem folhas nem dores; nunca ela verá o fruto: o guerreiro sem amigo é como a árvore solitária no meio do campo que o vento embalança; o fruto dela nunca amadura. A felicidade do varão é a prole, que nasce dele e faz seu orgulho; cada guerreiro que sai de suas veias é mais um galho que leva seu nome às nuvens, como a grimpa do cedro. Amado de Tupã é o guerreiro que tem uma esposa, um amigo e muitos filhos; ele nada mais deseja senão a morte gloriosa.
 
-Martim unio o peito ao peito de Poty.
+Martim uniu o peito ao peito de Poti.
 
-— O coração do esposo e do amigo falou por tua boca. O guerreiro branco é feliz, chefe dos Pytiguaras, senhores das praias do mar; e a felicidade nasceu para elle na terra das palmeiras, onde reacende a baunilha, e foi gerada do sangue de tua raça, que tem no rosto a côr do sol. O guerreiro branco não quer mais outra patria, senão a patria de seu filho e de seu coração.
+— O coração do esposo e do amigo falou por tua boca. O guerreiro branco é feliz, chefe dos Pitiguaras, senhores das praias do mar; e a felicidade nasceu para ele na terra das palmeiras, onde reacende a baunilha, e foi gerada do sangue de tua raça, que tem no rosto a cor do sol. O guerreiro branco não quer mais outra pátria, senão a pátria de seu filho e de seu coração.
 
-Ao romper d'alva Poty partiu para colher as sementes de crajurú que dão a mais bella tinta vermelha, e a casca do angico de onde sae a cor negra mais lustrosa. De caminho sua flecha certeira abateu o pato selvagem que planeava nos ares: e elle arrancou das azas as longas penas. Subindo ao Mocoribe, rugiu a inubia. A refega que vinha do mar levou longe o ronco som. O buzio dos pescadores do Trahiry, e a trombeta dos caçadores do Soipé, responderam.
+Ao romper d'alva Poti partiu para colher as sementes de crajuru que dão a mais bela tinta vermelha, e a casca do angico de onde sai a cor negra mais lustrosa. De caminho sua flecha certeira abateu o pato selvagem que planeava nos ares: e ele arrancou das asas as longas penas. Subindo ao Mocoribe, rugiu a inúbia. A refega que vinha do mar levou longe o ronco som. O búzio dos pescadores do Trairi, e a trombeta dos caçadores do Soipé, responderam.
 
-Martim banhou-se na agua do rio, e passeou na praia para secar o corpo ao vento e ao sol. Ao seu lado ia Iracema e apanhava o ambar amarello que o mar arrojava. Todas as noites a esposa perfumava seu corpo e a alva rede, para que o amor do guerreiro se deleitasse n'ella.
+Martim banhou-se na água do rio, e passeou na praia para secar o corpo ao vento e ao sol. Ao seu lado ia Iracema e apanhava o âmbar amarelo que o mar arrojava. Todas as noites a esposa perfumava seu corpo e a alva rede, para que o amor do guerreiro se deleitasse nela.
 
-Voltou Poty.
+Voltou Poti.
 
 ## Capítulo XXIV
 
-Foi costume da raça, filha de Tupan, que o guerreiro trouxesse no corpo as cores de sua nação. Traçavam em principio negras riscas, sobre o corpo, á semelhança do pello do coaty de onde procedeu o nome d'essa arte da pintura guerreira. Depois variaram as cores; e muitos e muitos guerreiros costumaram escrever os emblemas de seus feitos.
+Foi costume da raça, filha de Tupã, que o guerreiro trouxesse no corpo as cores de sua nação. Traçavam em princípio negras riscas, sobre o corpo, à semelhança do pelo do coati de onde procedeu o nome dessa arte da pintura guerreira. Depois variaram as cores; e muitos e muitos guerreiros costumaram escrever os emblemas de seus feitos.
 
-O extrangeiro tendo adoptado a patria da esposa e do amigo, devia passar por aquella ceremonia, para tornar-se um guerreiro vermelho, filho de Tupan. N'essa intenção fora Poty prover-se dos objectos necessarios.
+O estrangeiro tendo adotado a pátria da esposa e do amigo, devia passar por aquela cerimônia, para tornar-se um guerreiro vermelho, filho de Tupã. Nessa intenção fora Poti prover-se dos objetos necessários.
 
-Iracema preparou as tintas. O chefe, embebendo as ramas da pluma, traçou pelo corpo os riscos vermelhos e pretos, que ornavam a grande nação pytiguara. Depois pintou na fronte uma flecha e disse:
+Iracema preparou as tintas. O chefe, embebendo as ramas da pluma, traçou pelo corpo os riscos vermelhos e pretos, que ornavam a grande nação pitiguara. Depois pintou na fronte uma flecha e disse:
 
 — Assim como a seta traspassa o duro tronco, assim o olhar do guerreiro penetra n'alma dos povos.
 
 No braço um gavião:
 
-— Assim como o anajê cahe das nuvens, assim cae o braço do guerreiro sobre o inimigo.
+— Assim como o anajê cai das nuvens, assim cai o braço do guerreiro sobre o inimigo.
 
 No pé esquerdo a raiz do coqueiro.
 
 — Assim como a pequena raiz agarra na terra o alto coqueiro, o pé firme do guerreiro sustenta seu corpo.
 
-No pé direito pintou uma aza:
+No pé direito pintou uma asa:
 
-— Assim como a aza da majoy rompe os ares o pé veloz do guerreirro não tem igual na corrida.
+— Assim como a asa da majoí rompe os ares o pé veloz do guerreiro não tem igual na corrida.
 
-Iracema tomou a rama da penna e pintou uma folha com uma abelha sobre: sua voz resoou entre sorrisos:
+Iracema tomou a rama da pena e pintou uma folha com uma abelha sobre: sua voz ressoou entre sorrisos:
 
 — Assim como a abelha fabrica mel no coração negro do jacarandá, a doçura está no peito do mais valente guerreiro.
 
-Martim abriu os braços e os labios para receber corpo e alma da esposa,
+Martim abriu os braços e os lábios para receber corpo e alma da esposa,
 
-— Meu irmão é um grande guerreiro da nação pytiguara; elle precisa de um nome na lingua de sua nação.
+— Meu irmão é um grande guerreiro da nação pitiguara; ele precisa de um nome na língua de sua nação.
 
-— O nome de teu irmão está em seu corpo, onde o poz tua mão.
+— O nome de teu irmão está em seu corpo, onde o pôs tua mão.
 
-— Coatiyabo! exclamou Iracema.
+— Coatiabo! exclamou Iracema.
 
 — Tu disseste; eu sou o guerreiro pintado; o guerreiro da esposa e do amigo.
 
-Poty deu a seu irmão o arco e o tacape, que são as armas nobres do guerreiro. Iracema havia tecido para ella o cocar e a arassoia, ornatos dos chefes illustres.
+Poti deu a seu irmão o arco e o tacape, que são as armas nobres do guerreiro. Iracema havia tecido para ela o cocar e a araçoia, ornatos dos chefes ilustres.
 
-A filha de Araken foi buscar á cabana as iguarias do festim e os vinhos de genipapo e mandioca. Os guerreiros beberam copiosamente e trançaram as dansas alegres. Durante que volviam em torno dos fogos da alegria, resoavam as canções.
+A filha de Araquém foi buscar à cabana as iguarias do festim e os vinhos de jenipapo e mandioca. Os guerreiros beberam copiosamente e trançaram as danças alegres. Durante que volviam em torno dos fogos da alegria, ressoavam as canções.
 
-Poty cantava:
+Poti cantava:
 
-— Como a cobra que tem duas cabeças em um só corpo, assim é a amisade de Coatyabo e Poty.
+— Como a cobra que tem duas cabeças em um só corpo, assim é a amizade de Coatiabo e Poti.
 
 Acudiu Iracema.
 
@@ -1466,433 +1466,433 @@ Acudiu Iracema.
 
 Os guerreiros disseram:
 
-— Como o jatobá na floresta, assim é o guerreiro Coatyabo entre o irmão e a esposa: seus ramos abraçam os ramos do ubiratan, e sua sombra protege a relva humilde.
+— Como o jatobá na floresta, assim é o guerreiro Coatiabo entre o irmão e a esposa: seus ramos abraçam os ramos do ubiratan, e sua sombra protege a relva humilde.
 
-Os fogos da alegria arderam até que veio a manhã; e com elles durou o festim dos guerreiros.
+Os fogos da alegria arderam até que veio a manhã; e com eles durou o festim dos guerreiros.
 
 ## Capítulo XXV
 
-A alegria ainda morou na cabana, todo o tempo que as espigas de milho levaram a amarellecer.
+A alegria ainda morou na cabana, todo o tempo que as espigas de milho levaram a amarelecer.
 
-Uma alvorada, caminhava o christão pela borda do mar. Sua alma estava cançada.
+Uma alvorada, caminhava o cristão pela borda do mar. Sua alma estava cansada.
 
-O colibri sacia-se de mel e perfume; depois adormece em seu branco ninho de cotão até que volta rio outro anno a lua das flores. Como o colibri, a alma do guerreiro tambem se satura de felicidade, e carece de somno e repouso.
+O colibri sacia-se de mel e perfume; depois adormece em seu branco ninho de cotão até que volta rio outro ano a lua das flores. Como o colibri, a alma do guerreiro também se satura de felicidade, e carece de sono e repouso.
 
-A caça e as excursões pelas montanhas em companhia do amigo, as caricias da terna esposa que o esperavam na volta, o doce carbeto no copiar da cabana já não acordavam n'elle as emoções d'outrora. Seu coração resonava.
+A caça e as excursões pelas montanhas em companhia do amigo, as carícias da terna esposa que o esperavam na volta, o doce carbeto no copiar da cabana já não acordavam nele as emoções doutrora. Seu coração ressonava.
 
-Iracema brincava pela praia: os olhos d'elle tiravam-se d'ella para se estenderem pela immensidade dos mares.
+Iracema brincava pela praia: os olhos dele tiravam-se dela para se estenderem pela imensidade dos mares.
 
-Viram umas azas brancas, que adejavam pelos campos azues. Conheceu o christão que era uma grande igara de muitas velas, como construiam seus irmãos; e a saudade da patria apertou em seu seio.
+Viram umas asas brancas, que adejavam pelos campos azuis. Conheceu o cristão que era uma grande igara de muitas velas, como construíam seus irmãos; e a saudade da pátria apertou em seu seio.
 
-Alto ia o sol; e o guerreiro, na praia seguia com os olhos as azas brancas que fugiam. Debalde a esposa o chamou á cabana, debalde offereceu a seus olhos, as graças d'ella e os fructos melhores do campo. Não se moveu o guerreiro, senão quando a vella se sumiu no horisonte.
+Alto ia o sol; e o guerreiro, na praia seguia com os olhos as asas brancas que fugiam. Debalde a esposa o chamou à cabana, debalde ofereceu a seus olhos, as graças dela e os frutos melhores do campo. Não se moveu o guerreiro, senão quando a vela se sumiu no horizonte.
 
-Poty voltou da serra, onde pela vez primeira fora só. Tinha deixado a serenidade na fronte de seu irmão e achava alli a tristeza. Martim saiu-lhe ao encontro:
+Poti voltou da serra, onde pela vez primeira fora só. Tinha deixado a serenidade na fronte de seu irmão e achava ali a tristeza. Martim saiu-lhe ao encontro:
 
-— A igara grande do branco tapuia passou no mar. Os olhos de teu irmão a viram voar para as margens do Mearim, alliados dos Tupinambás, inimigos de tua e minha raça.
+— A igara grande do branco tapuia passou no mar. Os olhos de teu irmão a viram voar para as margens do Mearim, aliados dos Tupinambás, inimigos de tua e minha raça.
 
-— Poty é senhor de mil arcos; se é teu desejo elle te acompanhará com seus guerreiros ás margens do Mearim para vencer o Tapuytinga e seu amigo o traidor Tupinambá.
+— Poti é senhor de mil arcos; se é teu desejo ele te acompanhará com seus guerreiros às margens do Mearim para vencer o Tapuitinga e seu amigo o traidor Tupinambá.
 
 — Quando for tempo teu irmão te dirá.
 
-Os guerreiros entraram na cabana, onde estava Iracema. A maviosa canção n'esse dia tinha emudecido nos labios da esposa. Ella tecia suspirando a franja da rede materna, mais larga e espessa que a rede do hymeneo.
+Os guerreiros entraram na cabana, onde estava Iracema. A maviosa canção nesse dia tinha emudecido nos lábios da esposa. Ela tecia suspirando a franja da rede materna, mais larga e espessa que a rede do himeneu.
 
-Poty, que a viu tão occupada, fallou:
+Poti, que a viu tão ocupada, falou:
 
-— Quando a sabiá canta é o tempo do amor; quando emmudece, fabrica o ninho para sua prole; é o tempo do trabalho.
+— Quando a sabiá canta é o tempo do amor; quando emudece, fabrica o ninho para sua prole; é o tempo do trabalho.
 
-— Meu irmão falla como a ran quando annuncia a chuva; mas a sabiá que faz seu ninho, não sabe se dormirá n'elle.
+— Meu irmão fala como a rã quando anuncia a chuva; mas a sabiá que faz seu ninho, não sabe se dormirá nele.
 
-A voz de Iracema gemia. Seu olhar buscou o esposo. Martim pensava: as palavras de Iracema passaram por elle, como a brisa pela face lisa da rocha, sem echo nem rumores.
+A voz de Iracema gemia. Seu olhar buscou o esposo. Martim pensava: as palavras de Iracema passaram por ele, como a brisa pela face lisa da rocha, sem eco nem rumores.
 
-O sol brilhava sempre sobre as praias do mar, e as areias reflectiam os raios ardentes; mas nem a luz que vinha do ceu, nem a luz que ia da terra, espancaram a sombra n'alma do christão. Cada vez o crepusculo era maior em sua fronte.
+O sol brilhava sempre sobre as praias do mar, e as areias refletiam os raios ardentes; mas nem a luz que vinha do céu, nem a luz que ia da terra, espancaram a sombra n'alma do cristão. Cada vez o crepúsculo era maior em sua fronte.
 
-Chegou das margens do Acaraú um guerreiro pytiguara, mandado por Jacaúna a seu irmão Poty. Elle veio seguindo o rastro dos viajantes até o Trahiry, onde os pescadores o guiaram á cabana.
+Chegou das margens do Acaraú um guerreiro pitiguara, mandado por Jacaúna a seu irmão Poti. Ele veio seguindo o rastro dos viajantes até o Trairi, onde os pescadores o guiaram à cabana.
 
-Poty estava só no copiar; ergueu-se e abaixou a fronte para escutar com respeito e gravidade as palavras que lhe mandava seu irmão pela boca do mensageiro.
+Poti estava só no copiar; ergueu-se e abaixou a fronte para escutar com respeito e gravidade as palavras que lhe mandava seu irmão pela boca do mensageiro.
 
-— O Tapuytinga, que estava no Mearim, veio pelas matas até o principio da Ibyapaba, onde fez alliança com Irapuam, para combater a nação pytiguara. Elles vão descer da serra ás margens do rio em que bebem as garças, e onde tu levantaste a taba de teus guerreiros. Jacaúna te chama para deffender os campos de nossos paes: e teu povo carece de seu maior guerreiro.
+— O Tapuitinga, que estava no Mearim, veio pelas matas até o princípio da Ibiapaba, onde fez aliança com Irapuã, para combater a nação pitiguara. Eles vão descer da serra às margens do rio em que bebem as garças, e onde tu levantaste a taba de teus guerreiros. Jacaúna te chama para defender os campos de nossos pais: e teu povo carece de seu maior guerreiro.
 
-— Volta ás margens do Acaraú o teu pé não descance emquanto não pisar o chão da cabana de Jacaúna. Quando ahi estiveres dize ao grande chefe:—"Teu irmão é chegado á taba de seus guerreiros." E tu não mentirás.
+— Volta às margens do Acaraú o teu pé não descanse enquanto não pisar o chão da cabana de Jacaúna. Quando aí estiveres dize ao grande chefe:—"Teu irmão é chegado à taba de seus guerreiros." E tu não mentirás.
 
 O mensageiro partiu.
 
-Poty vestiu suas armas, e caminhou para a varzea, guiado pelo passo de Coatyabo. Elle o encontrou muito além, vagando entre os canaviaes que bordam as margens de Jacarehy.
+Poti vestiu suas armas, e caminhou para a várzea, guiado pelo passo de Coatiabo. Ele o encontrou muito além, vagando entre os canaviais que bordam as margens de Jacareí.
 
-— O branco tapuia, está na Ibyapaba para ajudar os Tabajaras a combater contra Jacaúna. Teu irmão corre a deffender a terra de seus filhos, e a taba onde dormem os camocins de seus paes. Elle saberá vencer depressa para voltar á tua presença.
+— O branco tapuia, está na Ibiapaba para ajudar os Tabajaras a combater contra Jacaúna. Teu irmão corre a defender a terra de seus filhos, e a taba onde dormem os camocins de seus pais. Ele saberá vencer depressa para voltar à tua presença.
 
-— Teu irmão parte contigo. Nada separa dois guerreiros amigos quando troa a inubia da guerra.
+— Teu irmão parte contigo. Nada separa dois guerreiros amigos quando troa a inúbia da guerra.
 
-— Tu és grande, como o mar e bom como o céo.
+— Tu és grande, como o mar e bom como o céu.
 
 Os dois amigos abraçaram-se; e seguiram com o rosto para as bandas do nascente.
 
 ## Capítulo XXVI
 
-Caminhando, caminhando, chegaram os guerreiros á margem de um lago, que havia nos taboleiros.
+Caminhando, caminhando, chegaram os guerreiros à margem de um lago, que havia nos tabuleiros.
 
-O christão parou de repente e voltou o rosto para as bandas do mar: a tristeza sahiu de seu coração e subiu á fronte.
+O cristão parou de repente e voltou o rosto para as bandas do mar: a tristeza saiu de seu coração e subiu à fronte.
 
-— Meu irmão, disse o chefe, teu pé creou raiz na terra do amor; fica, Poty voltará breve.
+— Meu irmão, disse o chefe, teu pé criou raiz na terra do amor; fica, Poti voltará breve.
 
-— Teu irmão te acompanha; elle disse, e sua palavra é como a seta de teu arco; quando soa, é chegada.
+— Teu irmão te acompanha; ele disse, e sua palavra é como a seta de teu arco; quando soa, é chegada.
 
-— Queres tu que Iracema te acompanhe ás margens do Acaraú?
+— Queres tu que Iracema te acompanhe às margens do Acaraú?
 
-— Nós vamos combater seus irmãos. A taba dos Pytiguaras não terá para ella mais que tristeza e dôr. A filha dos Tabajaras deve ficar.
+— Nós vamos combater seus irmãos. A taba dos Pitiguaras não terá para ela mais que tristeza e dor. A filha dos Tabajaras deve ficar.
 
 — Que esperas tu então?
 
-— Teu irmão se afflige porque a filha dos Tabajaras pode ficar triste e abandonar a cabana, sem esperar pela sua volta. Antes de partir elle queria socegar o espirito da esposa.
+— Teu irmão se aflige porque a filha dos Tabajaras pode ficar triste e abandonar a cabana, sem esperar pela sua volta. Antes de partir ele queria sossegar o espírito da esposa.
 
-Poty reflectia:
+Poti refletia:
 
-— As lagrimas da mulher amollecem o coração do guerreiro, como o orvalho da manhã amollece a terra.
+— As lágrimas da mulher amolecem o coração do guerreiro, como o orvalho da manhã amolece a terra.
 
 — Meu irmão é um grande sabedor. O esposo deve partir sem ver Iracema.
 
-O christão avançou. Poty mandou-lhe que esperasse; da alvaja do setas que Iracema emplumara de pennas vermelhas e preta e suspendera aos hombros do esposo, tirou uma.
+O cristão avançou. Poti mandou-lhe que esperasse; da aljava de setas que Iracema emplumara de penas vermelhas e preta e suspendera aos ombros do esposo, tirou uma.
 
-O chefe pytiguar vibrou o arco: a seta rapida atravessou um goiamum que discorria pelas margens do lago, e só parou onde a pluma não a deixou mais entrar.
+O chefe pitiguar vibrou o arco: a seta rápida atravessou um goiamum que discorria pelas margens do lago, e só parou onde a pluma não a deixou mais entrar.
 
-Fincou o guerreiro no chão a flecha, com a presa atravessada e tornou para Coatyabo.
+Fincou o guerreiro no chão a flecha, com a presa atravessada e tornou para Coatiabo.
 
-— Tu podes partir agora. Iracema seguirá teu rastro; chegando aqui verá tua seta, e obedecerá á tua vontade.
+— Tu podes partir agora. Iracema seguirá teu rastro; chegando aqui verá tua seta, e obedecerá à tua vontade.
 
-Martim sorriu; e quebrando um ramo do maracujá, a flôr da lembrança, o entrelaçou na haste da seta, e partiu alfim seguido por Poty.
+Martim sorriu; e quebrando um ramo do maracujá, a flor da lembrança, o entrelaçou na haste da seta, e partiu alfim seguido por Poti.
 
-Breve desappareceram os dois guerreiros entre as arvores. O calor do sol já tinha seccado seus passos na beira do lago. Iracema inquieta veio pela varzea seguindo o rastro do esposo até o tabuleiro. As sombras doces vestiam os campos quando ella chegou á beira do lago.
+Breve desapareceram os dois guerreiros entre as árvores. O calor do sol já tinha secado seus passos na beira do lago. Iracema inquieta veio pela várzea seguindo o rastro do esposo até o tabuleiro. As sombras doces vestiam os campos quando ela chegou à beira do lago.
 
 Seus olhos viram a seta do esposo fincada no chão, o goiamum trespassado, o ramo partido, e encheram-se de pranto.
 
-— Elle manda que Iracema ande para traz, como o goiamum, e guarde sua lembrança, como o maracujá guarda sua flôr todo o tempo até morrer.
+— Ele manda que Iracema ande para trás, como o goiamum, e guarde sua lembrança, como o maracujá guarda sua flor todo o tempo até morrer.
 
-A filha dos Tabajaras retrahiu os passos lentamente, sem volver o corpo, nem tirar os olhos da seta de seu esposo, e tornou á cabana. Ahi sentada á soleira, com a fronte nos joelhos esperou, até que o somno acalentou a dôr em seu peito.
+A filha dos Tabajaras retraiu os passos lentamente, sem volver o corpo, nem tirar os olhos da seta de seu esposo, e tornou à cabana. Aí sentada à soleira, com a fronte nos joelhos esperou, até que o sono acalentou a dor em seu peito.
 
-Apenas alvorou o dia, ella moveu o passo rapido para a lagoa, e chegou á margem. A flecha lá estava como na vespera: o esposo não tinha voltado.
+Apenas alvorou o dia, ela moveu o passo rápido para a lagoa, e chegou à margem. A flecha lá estava como na véspera: o esposo não tinha voltado.
 
-Desde então á hora do banho, em vez de buscar a lagoa da belleza, onde outrora tanto gostara de nadar; caminhava para aquella, que vira seu esposo abandonal-a. Sentava-se junto á flecha, até que descia a noite, então recolhia á cabana.
+Desde então à hora do banho, em vez de buscar a lagoa da beleza, onde outrora tanto gostara de nadar; caminhava para aquela, que vira seu esposo abandoná-la. Sentava-se junto à flecha, até que descia a noite, então recolhia à cabana.
 
-Tão rapida partia de manhã, como lenta voltava á tarde. Os mesmos guerreiros que a tinham visto alegre nas aguas da Porangaba, agora encontrando-a triste e só, como a garça viuva, na margem do rio, chamavam aquelle sitio da Mocejana, a abandonada.
+Tão rápida partia de manhã, como lenta voltava à tarde. Os mesmos guerreiros que a tinham visto alegre nas águas da Porangaba, agora encontrando-a triste e só, como a garça viúva, na margem do rio, chamavam aquele sítio da Mocejana, a abandonada.
 
-Uma vez que a formosa filha de Araken se lamentava á beira da lagoa da Mocejana, uma voz estridente gritou seu nome do alto da carnaúba:
+Uma vez que a formosa filha de Araquém se lamentava à beira da lagoa da Mocejana, uma voz estridente gritou seu nome do alto da carnaúba:
 
 — Iracema! Iracema!...
 
-Ergueu ella os olhos e viu entre as folhas da palmeira sua linda jandaia, que batia as azas, e arrufava as pennas com o prazer de vêl-a.
+Ergueu ela os olhos e viu entre as folhas da palmeira sua linda jandaia, que batia as asas, e arrufava as penas com o prazer de vê-la.
 
-A lembrança da patria, apagada pelo amor, resurgiu em seu pensamento. Viu os formosos campos do Ipú; as encostas da serra onde nascera, a cabana de Araken; e teve saudades; mas ainda n'aquelle instante, não se arrependeu de os ter abandonado.
+A lembrança da pátria, apagada pelo amor, ressurgiu em seu pensamento. Viu os formosos campos do Ipu; as encostas da serra onde nascera, a cabana de Araquém; e teve saudades; mas ainda naquele instante, não se arrependeu de os ter abandonado.
 
-Seu labio gaseou em canto. A jandaia abrindo as azas, esvoaçou-lhe em torno e pousou no hombro. Alongando fagueira o collo, com o negro bico alisou-lhe os cabellos e beliscou a bocca vermelha como uma pitanga.
+Seu lábio gazeou em canto. A jandaia abrindo as asas, esvoaçou-lhe em torno e pousou no ombro. Alongando fagueira o colo, com o negro bico alisou-lhe os cabelos e beliscou a boca vermelha como uma pitanga.
 
-Iracema lembrou-se que tinha sido ingrata para a jandaia esquecendo-a no tempo da felicidade; e agora ella vinha para a consolar no tempo da desventura.
+Iracema lembrou-se que tinha sido ingrata para a jandaia esquecendo-a no tempo da felicidade; e agora ela vinha para a consolar no tempo da desventura.
 
-Essa tarde não voltou só á cabana. Durante o dia seus dedos ágeis teceram o formoso urú de palha que forrou da felpa macia da monguba para agasalhar sua companheira e amiga.
+Essa tarde não voltou só à cabana. Durante o dia seus dedos ágeis teceram o formoso uru de palha que forrou da felpa macia da monguba para agasalhar sua companheira e amiga.
 
-Na seguinte alvorada foi a voz da jandaia que a despertou. A linda ave não deixou mais sua senhora; ou porque depois da longa ausencia não se fartasse de a vêr, ou porque advinhasse que ella tinha necessidade de quem a acompanhasse em sua triste solidão.
+Na seguinte alvorada foi a voz da jandaia que a despertou. A linda ave não deixou mais sua senhora; ou porque depois da longa ausência não se fartasse de a ver, ou porque adivinhasse que ela tinha necessidade de quem a acompanhasse em sua triste solidão.
 
 ## Capítulo XXVII
 
 Uma tarde Iracema viu de longe dois guerreiros que avançavam pelas praias do mar. Seu coração palpitou mais apressado.
 
-Instantes depois ella esquecia nos braços do esposo tantos dias de saudade, e abandono que passara na solitaria cabana. Outra vez sua graça encheu os olhos do christão; a alegria voltou a habitar em sua alma.
+Instantes depois ela esquecia nos braços do esposo tantos dias de saudade, e abandono que passara na solitária cabana. Outra vez sua graça encheu os olhos do cristão; a alegria voltou a habitar em sua alma.
 
-Como a secca varzea, com a vinda do nevoeiro, reverdece e matisa-se de flôres, a formosa filha do sertão com a volta do esposo reanimou-se; e sua belleza esmaltou-se de meigos e ternos sorrisos.
+Como a seca várzea, com a vinda do nevoeiro, reverdece e matiza-se de flores, a formosa filha do sertão com a volta do esposo reanimou-se; e sua beleza esmaltou-se de meigos e ternos sorrisos.
 
-Martim e seu irmão haviam chegado á taba de Jacaúna, quando soava a inubia; elles guiaram ao combate os mil arcos de Poty. Ainda d'essa vez os Tabajaras, apesar da alliança dos brancos tapuias do Mearim, foram levados de vencida pelos valentes Pytiguaras.
+Martim e seu irmão haviam chegado à taba de Jacaúna, quando soava a inúbia; eles guiaram ao combate os mil arcos de Poti. Ainda dessa vez os Tabajaras, apesar da aliança dos brancos tapuias do Mearim, foram levados de vencida pelos valentes Pitiguaras.
 
-Nunca tão disputada victoria e tão renhida pugna, se pelejou nos campos que regam o Acaraú e o Camocim; o valor era igual de parte a parte, e nenhum dos dois povos fora vencido, se o Deus da guerra não tivesse decidido dar estas plagas á raça do guerreiro branco, alliada dos Pytiguaras.
+Nunca tão disputada vitória e tão renhida pugna, se pelejou nos campos que regam o Acaraú e o Camocim; o valor era igual de parte a parte, e nenhum dos dois povos fora vencido, se o Deus da guerra não tivesse decidido dar estas plagas à raça do guerreiro branco, aliada dos Pitiguaras.
 
-Logo apóz a victoria o christão tornára ás praias do mar, onde construira sua cabana. De novo sentiu em sua alma a sede do amor; e tremia de pensar que Iracema houvesse partido, deixando ermo aquelle sitio tão povoado outrora pela felicidade.
+Logo após a vitória o cristão tornara às praias do mar, onde construíra sua cabana. De novo sentiu em sua alma a sede do amor; e tremia de pensar que Iracema houvesse partido, deixando ermo aquele sítio tão povoado outrora pela felicidade.
 
-O christão amou outra vez a filha do sertão, como da primeira vez, quando parece que o tempo não poderá exhaurir o coração. Mas breves sóes bastaram para murchar aquellas flôres de um coração exilado da patria.
+O cristão amou outra vez a filha do sertão, como da primeira vez, quando parece que o tempo não poderá exaurir o coração. Mas breves sóis bastaram para murchar aquelas flores de um coração exilado da pátria.
 
-O imbú, filho da serra, se nasceu na varzea porque o vento ou as aves trouxeram a semente, vingou, achando boa terra e fresca sombra; talvez um dia copou a verde folhagem e enflorou. Mas basta um sopro do mar, para tudo murchar. As folhas lastram o chão; as flôres leva-as a brisa.
+O imbu, filho da serra, se nasceu na várzea porque o vento ou as aves trouxeram a semente, vingou, achando boa terra e fresca sombra; talvez um dia copou a verde folhagem e enflorou. Mas basta um sopro do mar, para tudo murchar. As folhas lastram o chão; as flores leva-as a brisa.
 
-Iracema tambem foge dos olhos do esposo, porque já percebeu que esses olhos tão amados se turbam com a vista d'ella, e em vez de se encherem de sua belleza como outrora, a despedem de si. Mas seus olhos d'ella não se cançam de acompanhar á parte e de longe o guerreiro senhor, que os fez captivos.
+Iracema também foge dos olhos do esposo, porque já percebeu que esses olhos tão amados se turbam com a vista dela, e em vez de se encherem de sua beleza como outrora, a despedem de si. Mas seus olhos dela não se cansam de acompanhar à parte e de longe o guerreiro senhor, que os fez cativos.
 
-Ai d'ella!... Sentiu já o golpe no coração e como a copaiba ferida no amago, distilla lagrimas em fio.
+Ai dela!... Sentiu já o golpe no coração e como a copaíba ferida no âmago, destila lágrimas em fio.
 
 ## Capítulo XXVIII
 
-Uma vez o christão ouviu dentro em sua alma o soluço de Iracema: seus olhos buscaram em torno e não a viram.
+Uma vez o cristão ouviu dentro em sua alma o soluço de Iracema: seus olhos buscaram em torno e não a viram.
 
-A filha de Araken estava além, entre as verdes moitas de ubaia, sentada na relva. O pranto desfiava de seu bello semblante; e as gotas que rolavam a uma e uma cabiam sobre o regaço, onde já palpitava e crescia o filho do amor. Assim cahem as folhas da arvore viçosa antes que amadureça o fructo.
+A filha de Araquém estava além, entre as verdes moitas de ubaia, sentada na relva. O pranto desfiava de seu belo semblante; e as gotas que rolavam a uma e uma cabiam sobre o regaço, onde já palpitava e crescia o filho do amor. Assim caem as folhas da árvore viçosa antes que amadureça o fruto.
 
-— O que espreme as lagrimas do coração de Iracema!
+— O que espreme as lágrimas do coração de Iracema!
 
-— Chora o cajueiro quando fica tronco secco e triste. Iracema perdeu sua felicidade, depois que te separaste d'ella.
+— Chora o cajueiro quando fica tronco seco e triste. Iracema perdeu sua felicidade, depois que te separaste dela.
 
 — Não estou eu junto a ti?
 
-— Teu corpo está aqui; mas tua alma vôa á terra de teus pais, e busca a virgem branca, que te espera.
+— Teu corpo está aqui; mas tua alma voa à terra de teus pais, e busca a virgem branca, que te espera.
 
-Martim doeu-se. Os grandes olhos negros que a indiana pousara n'elle o tinham ferido no amago.
+Martim doeu-se. Os grandes olhos negros que a indiana pousara nele o tinham ferido no âmago.
 
-— O guerreiro branco é teu esposo: elle te pertence.
+— O guerreiro branco é teu esposo: ele te pertence.
 
 A formosa tabajara sorriu em sua tristeza:
 
-— Quanto tempo ha que retiraste de Iracema teu espirito? Antes teu passo te guiava para as frescas serras e os alegres taboleiros; teu pé gostava de pisar a terra da felicidade e seguir o rastro da esposa. Agora só buscas as praias ardentes, porque o mar que lá murmura vem dos campos em que nasceste; e o morro das areias, porque do alto se avista a igara que passa.
+— Quanto tempo há que retiraste de Iracema teu espírito? Antes teu passo te guiava para as frescas serras e os alegres tabuleiros; teu pé gostava de pisar a terra da felicidade e seguir o rastro da esposa. Agora só buscas as praias ardentes, porque o mar que lá murmura vem dos campos em que nasceste; e o morro das areias, porque do alto se avista a igara que passa.
 
-— É a ancia de combater o tupinambá que volve o passo do guerreiro para as bordas do mar: respondeu o christão.
+— É a ânsia de combater o tupinambá que volve o passo do guerreiro para as bordas do mar: respondeu o cristão.
 
 Iracema continuou:
 
-— Teu labio seccou para a esposa, como a canna quando ardem os grandes sóes; perde o grato mel e as folhas murchas não podem mais brincar quando passa a brisa. Agora só fallas ao vento da praia para que elle leve tua voz á cabana de teus paes.
+— Teu lábio secou para a esposa, como a cana quando ardem os grandes sóis; perde o grato mel e as folhas murchas não podem mais brincar quando passa a brisa. Agora só falas ao vento da praia para que ele leve tua voz à cabana de teus pais.
 
-— A voz do guerreiro branco chama seus irmãos para deffender a cabana de Iracema e a terra de seu filho, quando o inimigo vier.
+— A voz do guerreiro branco chama seus irmãos para defender a cabana de Iracema e a terra de seu filho, quando o inimigo vier.
 
-A esposa meneou a cabeça: do fructo do genipapo e buscam a flôr do espinheiro; a fructa é saborosa, mas tem a côr dos Tabajaras; a flôr tem a alvura das faces da virgem branca. Se cantam as aves, teu ouvido não gosta já de escutar o canto mavioso da graúna; mas tua alma se abre para o grito do japim, porque elle tem as pennas douradas como os cabellos d'aquella que tu amas!
+A esposa meneou a cabeça: do fruto do jenipapo e buscam a flor do espinheiro; a fruta é saborosa, mas tem a cor dos Tabajaras; a flor tem a alvura das faces da virgem branca. Se cantam as aves, teu ouvido não gosta já de escutar o canto mavioso da graúna; mas tua alma se abre para o grito do japim, porque ele tem as penas douradas como os cabelos daquela que tu amas!
 
-— A tristeza escurece a vista de Iracema e amarga seu labio. Mas a alegria ha de voltar á alma da esposa, como volta á arvore a verde rama.
+— A tristeza escurece a vista de Iracema e amarga seu lábio. Mas a alegria há de voltar à alma da esposa, como volta à árvore a verde rama.
 
-— Quando teu filho deixar o seio de Iracema, ella morrerá, como o abaty depois que deu seu fructo. Então o guerreiro branco não terá mais quem o prenda na terra extrangeira.
+— Quando teu filho deixar o seio de Iracema, ela morrerá, como o abati depois que deu seu fruto. Então o guerreiro branco não terá mais quem o prenda na terra estrangeira.
 
-— Tua voz queima, filha de Araken, como o sopro que vem dos sertões do Icó, no tempo dos grandes calores. Queres tu abandonar teu esposo?
+— Tua voz queima, filha de Araquém, como o sopro que vem dos sertões do Icó, no tempo dos grandes calores. Queres tu abandonar teu esposo?
 
-— Vêem teus olhos lá o formoso jacarandá, que vae subindo ás nuvens; a seus pés ainda está a secca raiz da murta frondosa, que todos os invernos se cobria de rama e bagos vermelhos, para abraçar o tronco irmão. Se ella não morresse, o jacarandá não teria sol para crescer áquella altura. Iracema é a folha escura que faz sombra em tua alma; deve cahir, para que a alegria alumie teu seio.
+— Veem teus olhos lá o formoso jacarandá, que vai subindo às nuvens; a seus pés ainda está a seca raiz da murta frondosa, que todos os invernos se cobria de rama e bagos vermelhos, para abraçar o tronco irmão. Se ela não morresse, o jacarandá não teria sol para crescer àquela altura. Iracema é a folha escura que faz sombra em tua alma; deve cair, para que a alegria alumie teu seio.
 
-O christão cingio o talhe da formosa indiana e a estreitou ao peito. Seu labio levou ao labio da esposa um beijo, mas aspero e amargo.
+O cristão cingiu o talhe da formosa indiana e a estreitou ao peito. Seu lábio levou ao lábio da esposa um beijo, mas áspero e amargo.
 
 ## Capítulo XXIX
 
-Poty voltou do banho.
+Poti voltou do banho.
 
-Segue na areia o rastro de Coatyabo, e sobe ao alto da Jacarécanga. Ahi encontra o guerreiro em pé no cabeço do monte com os olhos alongados e os braços estendidos para os largos mares.
+Segue na areia o rastro de Coatiabo, e sobe ao alto da Jacarecanga. Aí encontra o guerreiro em pé no cabeço do monte com os olhos alongados e os braços estendidos para os largos mares.
 
-Volve o Pytiguara as vistas e descobre uma grande igara, que vem sulcando os verdes mares, impedida pelo vento:
+Volve o Pitiguara as vistas e descobre uma grande igara, que vem sulcando os verdes mares, impedida pelo vento:
 
-— É a grande igara dos irmãos de meu irmão que vem buscal-o!
+— É a grande igara dos irmãos de meu irmão que vem buscá-lo!
 
-O christão suspirou:
+O cristão suspirou:
 
-— São os guerreiros brancos inimigos de minha raça, que buscam as praias da valente nação pytiguara, para a guerra da vingança: elles foram derrotados com os Tabajaras nas margens do Camocim; agora vem com os seus amigos os Tupinambás pelo caminho do mar.
+— São os guerreiros brancos inimigos de minha raça, que buscam as praias da valente nação pitiguara, para a guerra da vingança: eles foram derrotados com os Tabajaras nas margens do Camocim; agora vem com os seus amigos os Tupinambás pelo caminho do mar.
 
-— Meu irmão é um grande chefe. Que pensa elle que deve fazer seu irmão Poty.
+— Meu irmão é um grande chefe. Que pensa ele que deve fazer seu irmão Poti.
 
-— Chama os caçadores de Soipé e os pescadores do Trahiry. Nós iremos ao seu encontro.
+— Chama os caçadores de Soipé e os pescadores do Trairi. Nós iremos ao seu encontro.
 
-Poty accordou a voz da inubia: e os dois guerreiros partiram ambos para o Mocoribe. Pouco alem viram os guerreiros da Jaguarassú e Camoropim que corriam ao grito de guerra. O irmão de Jacaúna os avisou da vinda do inimigo.
+Poti acordou a voz da inúbia: e os dois guerreiros partiram ambos para o Mocoribe. Pouco além viram os guerreiros da Jaguaraçu e Camoropim que corriam ao grito de guerra. O irmão de Jacaúna os avisou da vinda do inimigo.
 
-O grande maracatim corre nas ondas, ao longo da terra que se dilata até ás margens do Parnahyba. A lua começava a crescer quando elle deixou as aguas do Mearim; ventos contrarios o tinham arrastado para os altos mares, muito alem do seu destino.
+O grande maracatim corre nas ondas, ao longo da terra que se dilata até às margens do Parnaíba. A lua começava a crescer quando ele deixou as águas do Mearim; ventos contrários o tinham arrastado para os altos mares, muito além do seu destino.
 
-Os guerreiros pytiguaras, para não espantar o inimigo se occultam entre os cajueiros; e vão seguindo pela praia a grande igara: durante o dia avultam as brancas velas; de noite os fogos atravessam a negrura do mar, como vaga lumes perdidos na mata.
+Os guerreiros pitiguaras, para não espantar o inimigo se ocultam entre os cajueiros; e vão seguindo pela praia a grande igara: durante o dia avultam as brancas velas; de noite os fogos atravessam a negrura do mar, como vaga lumes perdidos na mata.
 
-Muitos sóes caminharam assim. Passam alem do Camocim, e afinal pisam as lindas ribeiras da enseada dos papagaios.
+Muitos sóis caminharam assim. Passam além do Camocim, e afinal pisam as lindas ribeiras da enseada dos papagaios.
 
-Poty manda um guerreiro ao grande Jacaúna e se prepara para o combate. Martim, que subiu ao morro de areia, conhece que o maracatim vem recolher no seio da terra; e avisa seu irmão.
+Poti manda um guerreiro ao grande Jacaúna e se prepara para o combate. Martim, que subiu ao morro de areia, conhece que o maracatim vem recolher no seio da terra; e avisa seu irmão.
 
 O sol já nasceu; os guerreiros guaraciabas e os tupinambás seus amigos, correm sobre as ondas nas ligeiras pirogas e pojam na praia. Formam o grande arco, e avançam como o cardume do peixe quando corta a correnteza do rio.
 
-No centro estão os guerreiros do fogo, que trazem o raio; nas azas os guerreiros do Mearim que brandem o tacape.
+No centro estão os guerreiros do fogo, que trazem o raio; nas asas os guerreiros do Mearim que brandem o tacape.
 
-Mas nação alguma jamais vibrou o arco certeiro, como a grande nação pytiguara; e Poty é o maior chefe, de quantos chefes empunharam a inubia guerreira. Ao seu lado caminha o irmão, tão grande chefe como elle, e sabedor das manhas da raça branca dos cabellos do sol.
+Mas nação alguma jamais vibrou o arco certeiro, como a grande nação pitiguara; e Poti é o maior chefe, de quantos chefes empunharam a inúbia guerreira. Ao seu lado caminha o irmão, tão grande chefe como ele, e sabedor das manhas da raça branca dos cabelos do sol.
 
-Durante a noite os Pytiguaras fincam na praia a forte caiçara de espinho: e levantam contra ella um muro de areia, onde o raio esfria e se apaga. Ahi esperam o inimigo. Martim manda que outros guerreiros subam á copa dos mais altos coqueiros; alli defendidos pelas largas palmas, esperam o momento do combate.
+Durante a noite os Pitiguaras fincam na praia a forte caiçara de espinho: e levantam contra ela um muro de areia, onde o raio esfria e se apaga. Aí esperam o inimigo. Martim manda que outros guerreiros subam à copa dos mais altos coqueiros; ali defendidos pelas largas palmas, esperam o momento do combate.
 
-A setta de Poty foi a primeira que partiu, e o chefe dos guaraciabas o primeiro heroe que mordeu o pó da terra extrangeira. Rugem os trovões na dextra dos guerreiros brancos; mas os raios que desferem mergulham-se na areia, ou se perdem nos ares.
+A seta de Poti foi a primeira que partiu, e o chefe dos guaraciabas o primeiro herói que mordeu o pó da terra estrangeira. Rugem os trovões na destra dos guerreiros brancos; mas os raios que desferem mergulham-se na areia, ou se perdem nos ares.
 
-As settas dos pytiguaras, já cahem do céo, já voam da terra, e se embebem todas no seio do inimigo. Cada guerreiro tomba crivado de muitas flechas, como a presa que as piranhas disputam nas aguas do lago.
+As setas dos pitiguaras, já caem do céu, já voam da terra, e se embebem todas no seio do inimigo. Cada guerreiro tomba crivado de muitas flechas, como a presa que as piranhas disputam nas águas do lago.
 
 Os inimigos embarcam outra vez nas pirogas, e voltam ao maracatim em busca dos grandes e pesados trovões, que um homem só, nem dois, podem manejar.
 
-Quando voltam, o chefe dos pescadores, que corre nas aguas do mar como o veloz camoropim, de que tomou o nome, se arroja nas ondas, e mergulha. Ainda a espuma não se apagára, e já a piroga inimiga se afundou, parecendo que a tragára uma baleia.
+Quando voltam, o chefe dos pescadores, que corre nas águas do mar como o veloz camoropim, de que tomou o nome, se arroja nas ondas, e mergulha. Ainda a espuma não se apagara, e já a piroga inimiga se afundou, parecendo que a tragara uma baleia.
 
-Veiu a noite, que trouxe o repouso.
+Veio a noite, que trouxe o repouso.
 
-Ao romper d'alva, o maracatim fugia no horisonte para as margens do Mearim. Jacaúna chegou, não mais para o combate e sim para o festim da victoria.
+Ao romper d'alva, o maracatim fugia no horizonte para as margens do Mearim. Jacaúna chegou, não mais para o combate e sim para o festim da vitória.
 
-N'essa hora em que o canto guerreiro dos pytiguaras celebrava a derrota dos guaraciabas, o primeiro filho que o sangue da raça branca gerara n'essa terra da liberdade, via a luz nos campos da Porangaba.
+Nessa hora em que o canto guerreiro dos pitiguaras celebrava a derrota dos guaraciabas, o primeiro filho que o sangue da raça branca gerara nessa terra da liberdade, via a luz nos campos da Porangaba.
 
 ## Capítulo XXX
 
 Iracema cuidou que o seio se lhe rompia: e buscou a margem do rio, onde crescia o coqueiro.
 
-Estreitou-se com a haste da palmeira. A dôr lacerou suas entranhas; porém logo o choro infantil inundou todo o seu ser de jubilo.
+Estreitou-se com a haste da palmeira. A dor lacerou suas entranhas; porém logo o choro infantil inundou todo o seu ser de júbilo.
 
-A joven mãe, orgulhosa de tanta ventura, tomou o tenro filho nos braços e com elle se arrojou ás aguas limpidas do rio. Depois suspendeu-o á teta mimosa; seus olhos então o envolviam de tristeza e amor.
+A jovem mãe, orgulhosa de tanta ventura, tomou o tenro filho nos braços e com ele se arrojou às águas límpidas do rio. Depois suspendeu-o à teta mimosa; seus olhos então o envolviam de tristeza e amor.
 
-— Tu és Moacyr, o nascido de meu soffrimento.
+— Tu és Moacir, o nascido de meu sofrimento.
 
-A ará, pousada no olho do coqueiro, repetiu Moacyr; e desde então a ave amiga em seu canto unia ao nome da mãe, o nome do filho.
+A ará, pousada no olho do coqueiro, repetiu Moacir; e desde então a ave amiga em seu canto unia ao nome da mãe, o nome do filho.
 
-O innocente dormia; Iracema suspirava.
+O inocente dormia; Iracema suspirava.
 
-— A jaty fabrica o mel no tronco cheiroso do assasfraz; toda a lua das flores vôa de ramo em ramo, colhendo o suco para encher os favos; mas ella não prova sua doçura, porque a irara devora em uma noite toda a colmeia. Tua mãe tambem, filho de minha angustia, não beberá em teus labios o mel do sorriso.
+— A jati fabrica o mel no tronco cheiroso do sassafrás; toda a lua das flores voa de ramo em ramo, colhendo o suco para encher os favos; mas ela não prova sua doçura, porque a irara devora em uma noite toda a colmeia. Tua mãe também, filho de minha angústia, não beberá em teus lábios o mel do sorriso.
 
-A joven mãe passou aos hombros a larga faxa de macio algodão, que fabricara para trazer o filho sempre unido ao flanco; e seguiu pela areia o rastro do esposo, que ha tres sóes partira. Ella caminhava docemente para não despertar a creancinha adormecida como o passarinho sob a aza materna.
+A jovem mãe passou aos ombros a larga faixa de macio algodão, que fabricara para trazer o filho sempre unido ao flanco; e seguiu pela areia o rastro do esposo, que há três sóis partira. Ela caminhava docemente para não despertar a criancinha adormecida como o passarinho sob a asa materna.
 
-Quando chegou junto ao grande morro das areias, viu que o rastro de Martim e Poty seguia ao longo da praia; e adivinhou que elles eram partidos para a guerra. Seu coração suspirou; mas seus olhos sêccos buscaram o semblante do filho.
+Quando chegou junto ao grande morro das areias, viu que o rastro de Martim e Poti seguia ao longo da praia; e adivinhou que eles eram partidos para a guerra. Seu coração suspirou; mas seus olhos secos buscaram o semblante do filho.
 
 Volve o rosto para o Mocoribe.
 
 — Tu és o morro da alegria; mas para Iracema tu não tens senão tristeza.
 
-Tornando, a recente mãe pousou a creança sempre dormida na rêde de seu pae, viuva e solitaria em meio da cabana; ella deitou-se ao chão, na esteira onde repousava, desde que os braços do esposo se não tinham aberto mais para recebel-a.
+Tornando, a recente mãe pousou a criança sempre dormida na rede de seu pai, viúva e solitária em meio da cabana; ela deitou-se ao chão, na esteira onde repousava, desde que os braços do esposo se não tinham aberto mais para recebê-la.
 
-A luz da manhã entrava pela cabana, e Iracema viu entrar com ella a sombra de um guerreiro.
+A luz da manhã entrava pela cabana, e Iracema viu entrar com ela a sombra de um guerreiro.
 
-Cauby estava em pé na porta.
+Caubi estava em pé na porta.
 
-A esposa de Martim ergueu-se de um impeto e saltou ávante para proteger o filho. Seu irmão levantou da rêde a ella uns olhos tristes, e falou com a voz ainda mais triste:
+A esposa de Martim ergueu-se de um ímpeto e saltou avante para proteger o filho. Seu irmão levantou da rede a ela uns olhos tristes, e falou com a voz ainda mais triste:
 
-— Não foi a vingança que arrancou o guerreiro Cauby aos campos dos Tabajaras; elle já perdoou. Foi a vontade de ver Iracema, que trouxe comsigo toda a sua alegria.
+— Não foi a vingança que arrancou o guerreiro Caubi aos campos dos Tabajaras; ele já perdoou. Foi a vontade de ver Iracema, que trouxe consigo toda a sua alegria.
 
-— Então bemvindo seja o guerreiro Cauby na cabana de seu irmão: respondeu a esposa abraçando-o.
+— Então bem-vindo seja o guerreiro Caubi na cabana de seu irmão: respondeu a esposa abraçando-o.
 
-— O nascido de teu seio dorme n'essa rede; os olhos de Cauby gostariam de vêl-o.
+— O nascido de teu seio dorme nessa rede; os olhos de Caubi gostariam de vê-lo.
 
-Iracema abriu a franja de pennas; e mostrou o lindo semblante da creança. Cauby depois que o contemplou por muito tempo, entre risos, disse:
+Iracema abriu a franja de penas; e mostrou o lindo semblante da criança. Caubi depois que o contemplou por muito tempo, entre risos, disse:
 
-— Elle chupou tua alma.
+— Ele chupou tua alma.
 
-E beijou nos olhos da joven mãe, a imagem da creança, que não se animava tocar com receio de offender.
+E beijou nos olhos da jovem mãe, a imagem da criança, que não se animava tocar com receio de ofender.
 
-A voz tremula da filha resoou:
+A voz trêmula da filha ressoou:
 
-— Ainda vive Araken sobre a terra?
+— Ainda vive Araquém sobre a terra?
 
 — Pena ainda; depois que tu o deixaste sua cabeça, vergou para o peito e não se ergueu mais.
 
-— Dize-lhe que Iracema é morta já, para que elle se console.
+— Dize-lhe que Iracema é morta já, para que ele se console.
 
-A irmã de Cauby preparou a refeição para o guerreiro, e armou no copiar a rêde da hospitalidade para que elle repousasse das fadigas da jornada. Quando o viajante satisfez o appetite, ergueu-se com estas palavras:
+A irmã de Caubi preparou a refeição para o guerreiro, e armou no copiar a rede da hospitalidade para que ele repousasse das fadigas da jornada. Quando o viajante satisfez o apetite, ergueu-se com estas palavras:
 
-— Dize onde está teu esposo e meu irmão, para que o guerreiro Cauby lhe dê o abraço da amizade.
+— Dize onde está teu esposo e meu irmão, para que o guerreiro Caubi lhe dê o abraço da amizade.
 
-Os labios suspirosos da misera esposa moveram-se como as petalas do cacto que um sopro amarrota, e ficaram mudas. Mas as lagrimas debulharam dos olhos e cahiram em bagas.
+Os lábios suspirosos da mísera esposa moveram-se como as pétalas do cacto que um sopro amarrota, e ficaram mudas. Mas as lágrimas debulharam dos olhos e caíram em bagas.
 
-O rosto de Cauby annuviou-se:
+O rosto de Caubi anuviou-se:
 
-— Teu irmão pensava que a tristeza ficara nos campos que abandonaste; porque comtigo trouxeste todo o riso dos que te amavam!
+— Teu irmão pensava que a tristeza ficara nos campos que abandonaste; porque contigo trouxeste todo o riso dos que te amavam!
 
-Iracema seccou os olhos:
+Iracema secou os olhos:
 
-— O esposo de Iracema partiu com o guerreiro Poty para as praias do Acaraú. Antes que tres sóes tenham allumiado a terra elle voltará e com elle a alegria á alma da esposa.
+— O esposo de Iracema partiu com o guerreiro Poti para as praias do Acaraú. Antes que três sóis tenham alumiado a terra ele voltará e com ele a alegria à alma da esposa.
 
-— O guerreiro Cauby o espera para saber o que elle fez do sorriso que morava em teus labios.
+— O guerreiro Caubi o espera para saber o que ele fez do sorriso que morava em teus lábios.
 
 A voz do tabajara enrouquecera; seu passo inquieto volveu a esmo pela cabana.
 
 ## Capítulo XXXI
 
-Iracema cantava docemente, embalando a rêde para acalentar o filho.
+Iracema cantava docemente, embalando a rede para acalentar o filho.
 
 A areia da praia crepitou sob o pé forte e rijo do guerreiro tabajara, que vinha das bordas do mar depois da abundante pesca.
 
-A joven mãe cruzou as franjas da rede, para que as moscas não inquietassem o filho acalentado, e foi ao encontro do irmão:
+A jovem mãe cruzou as franjas da rede, para que as moscas não inquietassem o filho acalentado, e foi ao encontro do irmão:
 
-— Cauby vae tornar ás montanhas dos Tabajaras! disse ella com brandura.
+— Caubi vai tornar às montanhas dos Tabajaras! disse ela com brandura.
 
-O guerreiro annuviou-se:
+O guerreiro anuviou-se:
 
-— Tu despedes teu irmão da cabana para que elle não veja a tristeza que a enche.
+— Tu despedes teu irmão da cabana para que ele não veja a tristeza que a enche.
 
-— Araken teve muitos filhos em sua mocidade; uns a guerra levou e morreram como valentes; outros escolheram uma esposa, e geraram por sua vez numerosa prole: filhos de sua velhice, Araken só teve dois. Iracema é para elle como a rôla que o caçador tirou do ninho. Só resta o guerreiro Cauby ao velho Pagé, para suster seu corpo vergado, e guiar seu passo tremulo.
+— Araquém teve muitos filhos em sua mocidade; uns a guerra levou e morreram como valentes; outros escolheram uma esposa, e geraram por sua vez numerosa prole: filhos de sua velhice, Araquém só teve dois. Iracema é para ele como a rola que o caçador tirou do ninho. Só resta o guerreiro Caubi ao velho Pajé, para suster seu corpo vergado, e guiar seu passo trêmulo.
 
-— Cauby partirá quando a sombra deixar o rosto de Iracema.
+— Caubi partirá quando a sombra deixar o rosto de Iracema.
 
-— Como vive a estrella da noite, vive Iracema em sua tristeza. Só os olhos do esposo podem apagar a sombra em seu rosto. Parte, para que elles não se turvem com tua vista.
+— Como vive a estrela da noite, vive Iracema em sua tristeza. Só os olhos do esposo podem apagar a sombra em seu rosto. Parte, para que eles não se turvem com tua vista.
 
-— Teu irmão parte para agradar tua vontade; mas elle voltará todas as vezes que o cajueiro florescer para sentir em seu coração o filho de teu ventre.
+— Teu irmão parte para agradar tua vontade; mas ele voltará todas as vezes que o cajueiro florescer para sentir em seu coração o filho de teu ventre.
 
-Entrou na cabana. Iracema tirou da rêde a creança; e ambos, mãe e filho, palpitaram sobre o peito do guerreiro tabajara. Depois Cauby passou a porta, e sumio-se entre as arvores.
+Entrou na cabana. Iracema tirou da rede a criança; e ambos, mãe e filho, palpitaram sobre o peito do guerreiro tabajara. Depois Caubi passou a porta, e sumiu-se entre as árvores.
 
-Iracema, arrastando o passo tremulo, o acompanhou de longe até que o perdeu de vista na orla da mata. Ahi parou: quando o grito da jandaia de envolta com o choro infantil, a chamou á cabana, a areia fria onde esteve sentada, guardou o segredo do pranto que em bebera.
+Iracema, arrastando o passo trêmulo, o acompanhou de longe até que o perdeu de vista na orla da mata. Aí parou: quando o grito da jandaia de envolta com o choro infantil, a chamou à cabana, a areia fria onde esteve sentada, guardou o segredo do pranto que em bebera.
 
-A joven mãe suspendeu o filho á teta; mas a bocca infantil não emmudeceu. O leite escasso não apojava o peito.
+A jovem mãe suspendeu o filho à teta; mas a boca infantil não emudeceu. O leite escasso não apojava o peito.
 
-O sangue da infeliz diluia-se todo nas lagrimas incessantes que não estancavam dos olhos; nenhum chegava aos seios, onde se forma o primeiro licor da vida.
+O sangue da infeliz diluía-se todo nas lágrimas incessantes que não estancavam dos olhos; nenhum chegava aos seios, onde se forma o primeiro licor da vida.
 
-Ella dissolveu a alva cariman e preparou ao fogo o mingáo para nutrir o filho. Quando o sol dourou a crista dos montes, partiu para a mata, levando ao collo a creança adormecida.
+Ela dissolveu a alva carimã e preparou ao fogo o mingau para nutrir o filho. Quando o sol dourou a crista dos montes, partiu para a mata, levando ao colo a criança adormecida.
 
-Na espessura do bosque está o leito da irara ausente; os tenros caxorrinhos grunhem enrolando-se uns sobre os outros. A formosa tabajara approxima-se de manso. Prepara para o filho um berço da macia rama do maracujá; e senta-se perto.
+Na espessura do bosque está o leito da irara ausente; os tenros cachorrinhos grunhem enrolando-se uns sobre os outros. A formosa tabajara aproxima-se de manso. Prepara para o filho um berço da macia rama do maracujá; e senta-se perto.
 
-Põe no regaço um por um os filhos da irara; e lhes abandona os seios mimosos, cuja teta rubra como a pitanga ungio do mel da abelha. Os caxorrinhos famintos precipitam-se gulosos e sugam os peitos avaros de leite.
+Põe no regaço um por um os filhos da irara; e lhes abandona os seios mimosos, cuja teta rubra como a pitanga ungiu do mel da abelha. Os cachorrinhos famintos precipitam-se gulosos e sugam os peitos avaros de leite.
 
-Iracema curte dôr, como nunca sentiu; parece que lhe exhaurem a vida; mas os seios vão-se entumecendo; apojaram afinal, e o leite, ainda rubro do sangue, de que se formou, esguicha.
+Iracema curte dor, como nunca sentiu; parece que lhe exaurem a vida; mas os seios vão-se entumecendo; apojaram afinal, e o leite, ainda rubro do sangue, de que se formou, esguicha.
 
-A feliz mãe arroja de si os caxorrinhos, e cheia de jubilo mata a fome ao filho. Elle é agora duas vezes filho de sua dôr, nascido d'ella e tambem nutrido.
+A feliz mãe arroja de si os cachorrinhos, e cheia de júbilo mata a fome ao filho. Ele é agora duas vezes filho de sua dor, nascido dela e também nutrido.
 
-A filha de Araken sentiu afinal que suas veias se estancavam; e comtudo o labio amargo de tristeza recusava o alimento que devia restaurar-lhe as forças. O gemido e o suspiro tinham crestado com o sorriso o sabor em sua bocca formosa.
+A filha de Araquém sentiu afinal que suas veias se estancavam; e contudo o lábio amargo de tristeza recusava o alimento que devia restaurar-lhe as forças. O gemido e o suspiro tinham crestado com o sorriso o sabor em sua boca formosa.
 
 ## Capítulo XXXII
 
 Descamba o sol.
 
-Japy sae do mato e corre para a porta da cabana.
+Japi sai do mato e corre para a porta da cabana.
 
-Iracema sentada com o filho no collo, banha-se nos raios do sol e sente o frio arripiar-lhe o corpo. Vendo o animal, fiel mensageiro do esposo, a esperança reanimou seu coração; quiz erguer-se para ir ao encontro de seu guerreiro e senhor, mas os membros debeis se recusaram á sua vontade.
+Iracema sentada com o filho no colo, banha-se nos raios do sol e sente o frio arrepiar-lhe o corpo. Vendo o animal, fiel mensageiro do esposo, a esperança reanimou seu coração; quis erguer-se para ir ao encontro de seu guerreiro e senhor, mas os membros débeis se recusaram à sua vontade.
 
-Cahiu desfallecida contra o esteio. Japy lambia-lhe a mão desfallecida, e pulava travesso para fazer sorrir a creança, soltando uns doces latidos de prazer. Por vezes, afastou-se para correr até á orla da mata, e latir chamando o senhor, logo tornava á cabana para festejar a mãe e o filho.
+Caiu desfalecida contra o esteio. Japi lambia-lhe a mão desfalecida, e pulava travesso para fazer sorrir a criança, soltando uns doces latidos de prazer. Por vezes, afastou-se para correr até à orla da mata, e latir chamando o senhor, logo tornava à cabana para festejar a mãe e o filho.
 
-Por esse tempo pisava Martim os campos amarellos do Tauape: seu irmão Poty, o inseparavel, caminhava a seu lado.
+Por esse tempo pisava Martim os campos amarelos do Tauape: seu irmão Poti, o inseparável, caminhava a seu lado.
 
-Oito luas havia que elle deixara as praias da Jacarecanga. Depois de vencidos os Guaraciabas na bahia dos papagaios, o guerreiro christão quiz partir para as margens do Mearim, onde habitava o barbaro alliado dos Tupinambás.
+Oito luas havia que ele deixara as praias da Jacarecanga. Depois de vencidos os Guaraciabas na baía dos papagaios, o guerreiro cristão quis partir para as margens do Mearim, onde habitava o bárbaro aliado dos Tupinambás.
 
-Poty e seus guerreiros o acompanharam. Depois que transpuzeram o braço corrente do mar que vem da serra de Tauatinga e banha as varzeas onde se pesca o piau, viram emfim as praias do Mearim, e a velha taba do barbaro tapuia.
+Poti e seus guerreiros o acompanharam. Depois que transpuseram o braço corrente do mar que vem da serra de Tauatinga e banha as várzeas onde se pesca o piau, viram enfim as praias do Mearim, e a velha taba do bárbaro tapuia.
 
-A raça dos cabellos do sol cada vez ganhava mais a amizade dos Tupinambás: crescia o numero dos guerreiros brancos, que já tinham levantado na ilha a grande itaoca, para despedir o raio.
+A raça dos cabelos do sol cada vez ganhava mais a amizade dos Tupinambás: crescia o número dos guerreiros brancos, que já tinham levantado na ilha a grande itaoca, para despedir o raio.
 
-Quando Martim viu o que desejava, tornou aos campos da Porangaba, que elle agora trilha. Já ouve o ronco do mar nas praias do Mocoribe; já lhe bafeja o rôsto o sopro vivo das vagas do oceano.
+Quando Martim viu o que desejava, tornou aos campos da Porangaba, que ele agora trilha. Já ouve o ronco do mar nas praias do Mocoribe; já lhe bafeja o rosto o sopro vivo das vagas do oceano.
 
-Quanto mais seu passo o aproxima da cabana, mais lento se torna e pesado. Tem medo de chegar: e sente que sua alma vae soffrer, quando os olhos tristes e maguados da esposa, entrarem n'ella.
+Quanto mais seu passo o aproxima da cabana, mais lento se torna e pesado. Tem medo de chegar: e sente que sua alma vai sofrer, quando os olhos tristes e magoados da esposa, entrarem nela.
 
-Ha muito que a palavra desertou seu labio secco; o amigo respeita este silencio, que elle bem entende. É o silencio do rio quando passa nos logares profundos e sombrios.
+Há muito que a palavra desertou seu lábio seco; o amigo respeita este silêncio, que ele bem entende. É o silêncio do rio quando passa nos lugares profundos e sombrios.
 
-Tanto que os dois guerreiros tocaram as margens do rio, ouviram o latir do cão, que os chamava, e o grito da ará, que se lamentava. Eram mui proximos á cabana, apenas occulta por uma lingua de mato. O christão parou calcando a mão no peito para soffrear o coração, que saltava como o poraquê.
+Tanto que os dois guerreiros tocaram as margens do rio, ouviram o latir do cão, que os chamava, e o grito da ará, que se lamentava. Eram mui próximos à cabana, apenas oculta por uma língua de mato. O cristão parou calcando a mão no peito para sofrear o coração, que saltava como o poraquê.
 
-— O latido de Japy é de alegria, disse o chefe.
+— O latido de Japi é de alegria, disse o chefe.
 
-— Porque chegou; mas a voz da jandaia é de tristeza. Achará o guerreiro ausente a paz no seio da esposa solitaria, ou terá a saudado matado em suas entranhas o fructo do amor?
+— Porque chegou; mas a voz da jandaia é de tristeza. Achará o guerreiro ausente a paz no seio da esposa solitária, ou terá a saudado matado em suas entranhas o fruto do amor?
 
-O christão moveu o passo vacillante. De repente, entre os ramos das arvores, seus olhos viram sentada, á porta da cabana, Iracema, com o filho no regaço e o cão a brincar. Seu coração o arrastou de um impeto, e toda a alma lhe estalou nos labios.—Iracema!...
+O cristão moveu o passo vacilante. De repente, entre os ramos das árvores, seus olhos viram sentada, à porta da cabana, Iracema, com o filho no regaço e o cão a brincar. Seu coração o arrastou de um ímpeto, e toda a alma lhe estalou nos lábios.—Iracema!...
 
-A triste esposa e mãe sôabrio os olhos, ouvindo a voz amada. Com esforço grande, poude erguer o filho nos braços, e apresental-o ao pae, que o olhava extactico em seu amor.
+A triste esposa e mãe soabriu os olhos, ouvindo a voz amada. Com esforço grande, pôde erguer o filho nos braços, e apresentá-lo ao pai, que o olhava extático em seu amor.
 
 — Recebe o filho de teu sangue. Vieste a tempo; meus seios ingratos já não tinham alimento para dar-lhe!
 
-Pousando a creança nos braços paternos, a desventurada mãe desfalleceu como a jetyca se lhe arrancam o bulbo. O esposo vio então como a dôr tinha murchado seu bello corpo; mas a formosura ainda morava n'ella, como o perfume na flôr cabida do manacá.
+Pousando a criança nos braços paternos, a desventurada mãe desfaleceu como a jetica se lhe arrancam o bulbo. O esposo viu então como a dor tinha murchado seu belo corpo; mas a formosura ainda morava nela, como o perfume na flor cabida do manacá.
 
-Iracema não se ergueu mais da rêde onde a pousaram os afflictos braços de Martim. O esposo, em quem o amor renascera com o jubilo paterno, a cercou de caricias que encheram sua alma de alegria, mas não a poderam tornar á vida; o estame de sua flôr se rompera.
+Iracema não se ergueu mais da rede onde a pousaram os aflitos braços de Martim. O esposo, em quem o amor renascera com o júbilo paterno, a cercou de carícias que encheram sua alma de alegria, mas não a puderam tornar à vida; o estame de sua flor se rompera.
 
-— Enterra o corpo de tua esposa ao pé do coqueiro que tu amaste. Quando o vento do mar soprar nas folhas, Iracema pensará que é tua voz que fala entro seus cabellos.
+— Enterra o corpo de tua esposa ao pé do coqueiro que tu amaste. Quando o vento do mar soprar nas folhas, Iracema pensará que é tua voz que fala entro seus cabelos.
 
-O labio emmudeceu para sempre; o ultimo lampejo despediu-se dos olhos baços.
+O lábio emudeceu para sempre; o último lampejo despediu-se dos olhos baços.
 
-Poty amparou o irmão em sua grande dôr. Martim, sentiu que um amigo verdadeiro é precioso na desventura; é como o outeiro que abriga do vendaval o tronco forte e robusto do ubiratan, quando o broca o copim.
+Poti amparou o irmão em sua grande dor. Martim, sentiu que um amigo verdadeiro é precioso na desventura; é como o outeiro que abriga do vendaval o tronco forte e robusto do ubiratan, quando o broca o cupim.
 
-O camocim recebeu o corpo de Iracema, embebido de resinas odoriferas; e foi enterrado ao pé do coqueiro, á borda do rio. Martim quebrou um ramo de murta, a folha da tristeza, e deitou-o no jazigo de sua esposa. A jandaia pousada no olho da palmeira repelia tristemente:—Iracema!
+O camocim recebeu o corpo de Iracema, embebido de resinas odoríferas; e foi enterrado ao pé do coqueiro, à borda do rio. Martim quebrou um ramo de murta, a folha da tristeza, e deitou-o no jazigo de sua esposa. A jandaia pousada no olho da palmeira repelia tristemente:—Iracema!
 
-Desde então os guerreiros pytiguaras que passavam perto da cabana abandonada e ouviam resoar a voz plangente da ave amiga, se afastavam, com a alma cheia de tristeza, do coqueiro onde cantava a jandaia. E foi assim que veiu a chamar-se Ceará o rio onde crescia o coqueiro, e os campos onde serpeia o rio.
+Desde então os guerreiros pitiguaras que passavam perto da cabana abandonada e ouviam ressoar a voz plangente da ave amiga, se afastavam, com a alma cheia de tristeza, do coqueiro onde cantava a jandaia. E foi assim que veio a chamar-se Ceará o rio onde crescia o coqueiro, e os campos onde serpeia o rio.
 
 ## Capítulo XXXIII
 
-O cajueiro floresceu quatro vezes depois que Martim partiu das praias do Ceará, levando no fragil barco o filho e o cão fiel. A jandaia não quiz deixar a terra onde repousava sua amiga e senhora.
+O cajueiro floresceu quatro vezes depois que Martim partiu das praias do Ceará, levando no frágil barco o filho e o cão fiel. A jandaia não quis deixar a terra onde repousava sua amiga e senhora.
 
-O primeiro cearense, ainda no berço, emigrava da terra da patria. Seria a predestinação de uma raça?
+O primeiro cearense, ainda no berço, emigrava da terra da pátria. Seria a predestinação de uma raça?
 
-Poty com os seus guerreiros esperava na margem do rio. O christão lhe promettera voltar; todas as manhãs subia ao morro das areias e volvia os olhos ao mar a vêr se branqueava ao longe a vela amiga.
+Poti com os seus guerreiros esperava na margem do rio. O cristão lhe prometera voltar; todas as manhãs subia ao morro das areias e volvia os olhos ao mar a ver se branqueava ao longe a vela amiga.
 
-Afinal volta Martim de novo ás terras, que foram de sua felicidade, e são agora de amarga saudade. Quando seu pé sentiu o calor das brancas areias, derramou-se por todo o seu ser um fogo ardente, que lhe requeimou o coração: era o fogo das recordações accesas.
+Afinal volta Martim de novo às terras, que foram de sua felicidade, e são agora de amarga saudade. Quando seu pé sentiu o calor das brancas areias, derramou-se por todo o seu ser um fogo ardente, que lhe requeimou o coração: era o fogo das recordações acesas.
 
-A chamma só applacou quando elle tocou a terra onde dormia sua esposa; porque n'esse instante seu coração transudou, como o tronco do jetahy nos ardentes calores, e refrescou sua pena de lagrimas abundantes.
+A chama só aplacou quando ele tocou a terra onde dormia sua esposa; porque nesse instante seu coração transudou, como o tronco do jetaí nos ardentes calores, e refrescou sua pena de lágrimas abundantes.
 
-Muitos guerreiros de sua raça acompanharam o chefe branco, para fundar com elle a mayri dos christãos. Veio tambem um sacerdote de sua religião, de negras vestes, para plantar a cruz na terra selvagem.
+Muitos guerreiros de sua raça acompanharam o chefe branco, para fundar com ele a mairi dos cristãos. Veio também um sacerdote de sua religião, de negras vestes, para plantar a cruz na terra selvagem.
 
-Poty foi o primeiro que ajoelhou aos pés do sagrado lenho: não soffria elle que nada mais o separasse de seu irmão branco; por isso quiz que tivessem ambos um só Deus, como tinham um só coração.
+Poti foi o primeiro que ajoelhou aos pés do sagrado lenho: não sofria ele que nada mais o separasse de seu irmão branco; por isso quis que tivessem ambos um só Deus, como tinham um só coração.
 
-Elle recebeu com o baptismo o nome do santo, cujo era o dia; e o do rei, a quem ia servir, e sobre os dois o seu, na lingua dos novos irmãos. Sua fama cresceu e ainda hoje é o orgulho da terra, onde elle viu a luz primeiro.
+Ele recebeu com o batismo o nome do santo, cujo era o dia; e o do rei, a quem ia servir, e sobre os dois o seu, na língua dos novos irmãos. Sua fama cresceu e ainda hoje é o orgulho da terra, onde ele viu a luz primeiro.
 
-A mayri que Martim erguera á margem do rio, nas praias do Ceará, medrou. A palavra do Deus verdadeiro germinou na terra selvagem; e o bronze sagrados resoou nos valles onde rugia o maracá.
+A mairi que Martim erguera à margem do rio, nas praias do Ceará, medrou. A palavra do Deus verdadeiro germinou na terra selvagem; e o bronze sagrados ressoou nos vales onde rugia o maracá.
 
 Jacaúna veio habitar nos campos da Porangaba para estar perto de seu amigo branco; Camarão assentou a taba de seus guerreiros nas margens da Mocejana.
 
-Tempo depois, quando veiu Albuquerque, o grande chefe dos guerreiros brancos, Martim e Camarão partiram para as margens do Mearim a castigar o feroz tupinambá e expulsar o branco tapuia.
+Tempo depois, quando veio Albuquerque, o grande chefe dos guerreiros brancos, Martim e Camarão partiram para as margens do Mearim a castigar o feroz tupinambá e expulsar o branco tapuia.
 
 Era sempre com emoção que o esposo de Iracema revia as plagas onde fora tão feliz, e as verdes folhas a cuja sombra dormia a formosa tabajara.
 
-Muitas vezes ia sentar-se n'aquellas doces areias, para scismar e acalentar no peito a agra saudade.
+Muitas vezes ia sentar-se naquelas doces areias, para cismar e acalentar no peito a agra saudade.
 
 As jandaias cantavam ainda no olho do coqueiro; mas não repetiam já o mavioso nome de Iracema.
 
