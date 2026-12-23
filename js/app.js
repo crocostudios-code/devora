@@ -194,7 +194,7 @@ function ficha(c) {
     c.trecho && bloco('Como começa', el('blockquote', { class: 'amostra' }, ...c.trecho.split('\n').map(p => el('p', {}, p)))),
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
-    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : ''))); painel.classList.add('obra'); mostraBaixa(c);
+    el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : ''))); painel.classList.add('obra'); mostraBaixa(c);
 }
 const cartaoCatalogo = (c, n) => { const l = jaTem(c); return el('li', n > 0 ? { class: 'num', style: `--n:"${n}"` } : {}, moldura(c, el('button', { class: 'capa', 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c), el('span', { class: 'tem' }, icone(l ? 'certo' : 'baixar')))), el('h3', {}, c.serie ? c.titulo.replace(c.serie + ' ', '') : c.titulo), el('small', {}, quanto(c))); };
 const vitrineDe = (titulo, itens, numeros) => itens.length ? [el('section', { class: 'vitrine' }, el('div', { class: 'cab' }, el('h2', {}, titulo)), correr(el('ul', { class: 'trilho' + (numeros ? ' numerado' : '') }, ...itens.map((c, i) => cartaoCatalogo(c, numeros ? i + 1 : 0)))))] : [];
@@ -279,15 +279,15 @@ function desenharInicio() {
   const ordem = vivos().sort((a, b) => Math.max(b.lidoEm, b.criado) - Math.max(a.lidoEm, a.criado));
   const lendo = ordem.filter(l => l.lidoEm && l.progresso < 1), dia = Math.floor(Date.now() / 864e5), roda = l => l.length ? [...l.slice(dia % l.length), ...l.slice(0, dia % l.length)] : l, novos = catalogo.filter(c => !jaTem(c));
   // O cartaz mistura o que a pessoa está lendo com sugestões do dia: duas HQs e dois livros.
-  const hqs = roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10')), lvs = roda(novos.filter(c => c.tipo === 'livro')), sugeridos = [hqs[0], lvs.find(c => c.min < 120), hqs[1], lvs.find(c => c.min >= 120)].filter(Boolean);
-  const cena = (x, classe, figura, ...textos) => [el('article', { class: classe }, figura, el('div', {}, ...textos)), x];
+  const hqs = roda(novos.filter(c => c.tipo === 'hq' && c.id !== 'pepper-10')), lvs = (l => [...l.filter(c => c.capaReal && !c.capaClara), ...l])(roda(novos.filter(c => c.tipo === 'livro'))), sugeridos = [hqs[0], lvs.find(c => c.min < 120), hqs[1], lvs.find(c => c.min >= 120)].filter(Boolean);
+  const clara = x => (noCatalogo(x) ? x : catalogo.find(c => c.id === x.catalogo))?.capaClara ? ' clara' : '', cena = (x, classe, figura, ...textos) => [el('article', { class: classe }, figura, el('div', {}, ...textos)), x];
   const cartaz = [
     ...(!prefs.viuTutorial ? [cena(el('img', { src: 'exemplos/guia.jpg', alt: '' }), 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Abrir o tutorial', onclick: tutorial }, el('img', { src: 'exemplos/guia.jpg', alt: '' })),
       el('p', { class: 'oi' }, oi), el('h2', {}, 'Comece por aqui'), el('p', {}, 'Um passeio de um minuto. Você aprende mexendo.'), el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: tutorial }, 'Começar')))] : []),
-    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : 'cheio com-capa', capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
+    ...lendo.slice(0, 3).map(l => { const f = fundoDe(l); return cena(f || imagemCapa(l), f ? 'cheio' : 'cheio com-capa' + clara(l), capa(l, { onclick: () => lerLivro(l), tabindex: -1 }), el('p', { class: 'oi' }, oi), el('h2', {}, l.titulo), el('p', {}, faz(l.lidoEm)),
       el('p', { class: 'quanto' }, el('span', {}, l.total && l.pos ? `${l.pos.pag + 1}/${l.total} páginas` : 'Já leu'), el('b', {}, Math.floor(l.progresso * 100) + '%')), trilha(l),
       el('div', { class: 'botoes' }, el('button', { class: 'forte', onclick: () => lerLivro(l) }, icone('livro'), 'Continuar'), el('button', { onclick: () => opcoes(l) }, icone('info'), 'Opções'))); }),
-    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa', el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
+    ...sugeridos.map((c, i) => { const f = fundoDe(c); return cena(f || imagemCatalogo(c), f ? 'cheio' : 'cheio com-capa' + clara(c), el('button', { class: 'capa', tabindex: -1, 'aria-label': 'Ver ' + c.titulo, onclick: () => ficha(c) }, imagemCatalogo(c)),
       el('p', { class: 'oi' }, oi), el('h2', {}, c.serie ? c.titulo.split(': ')[1] : c.titulo), el('p', { class: 'dados' }, [c.serie ? c.titulo.split(': ')[0] : c.autor, quanto(c), c.generos[0]].join('  ·  ')), el('p', { class: 'sinopse' }, c.sobre),
       el('div', { class: 'botoes' }, botaoLer(c, () => aba === 'inicio' && !painel.open), el('button', { onclick: () => ficha(c) }, icone('info'), 'Detalhes'))); })];
   const d = $('destaque'); if (!cartaz.length) cartaz.push([el('article', { class: 'so' }, el('div', {}, el('p', { class: 'oi' }, oi), el('h2', {}, 'Que história vamos abrir hoje?'))), el('i')]);
