@@ -22,7 +22,11 @@ const RELOGIO = () => {
     await new Promise(ok => R.st(ok, 0));
   };
 };
-const EU = '00000000-0000-4000-8000-000000000001', GENTE = [['Lia', 1], ['Téo', 2], ['Bia', 3], ['Ravi', 4], ['Caju', 5]].map(([nome, cor], i) => ({ id: `00000000-0000-4000-8000-00000000001${i}`, nome, cor, codigo: 'EXEMPLO' + i }));
+// Sem FAMILIA=<json com [{nome, foto}]>, as pessoas são inventadas. O arquivo de verdade fica fora do repositório.
+const PESSOAS = process.env.FAMILIA ? JSON.parse(fs.readFileSync(process.env.FAMILIA)) : ['Lia', 'Téo', 'Bia', 'Ravi', 'Caju', 'Duda'].map(nome => ({ nome }));
+const EU = '00000000-0000-4000-8000-000000000001', GENTE = PESSOAS.map((p, i) => ({ id: `00000000-0000-4000-8000-00000000001${i}`, nome: p.nome, cor: (i + 1) % 6, codigo: 'EXEMPLO' + i }));
+const LENDO = [['da-terra-a-lua', 'Da Terra à Lua', .42], ['minas-de-salomao', 'As Minas de Salomão', .77], ['o-alienista', 'O Alienista', .31], ['dom-casmurro', 'Dom Casmurro', .61], ['bras-cubas', 'Memórias Póstumas de Brás Cubas', .24], ['o-cortico', 'O Cortiço', .88]];
+const croc = 'data:image/png;base64,' + fs.readFileSync(path.join(RAIZ, 'icones/icone-192.png')).toString('base64');
 async function abrir({ w = 412, h = 892, dpr = 4, prefs = {}, diario = {}, conta = false, toque = true, hora = Date.parse('2026-12-24T20:30:00-03:00') } = {}) {
   const srv = await servir(), nav = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text'] });
   const ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: toque, isMobile: toque, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' }), p = await ctx.newPage(), url = `http://127.0.0.1:${srv.address().port}`;
@@ -30,28 +34,32 @@ async function abrir({ w = 412, h = 892, dpr = 4, prefs = {}, diario = {}, conta
     const u = r.request().url(); if (u.startsWith(url)) return r.continue();
     if (!/supabase\.co/.test(u)) return r.abort(); const j = v => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: JSON.stringify(v) });
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-    if (/devora_perfis\?select=nome/.test(u)) return j([{ nome: 'Nina', cor: 0, codigo: 'EXEMPLO9', mostra_leitura: true, na_busca: true }]);
+    if (/devora_perfis\?select=nome/.test(u)) return j([{ nome: 'Croc', cor: 0, codigo: 'EXEMPLO9', mostra_leitura: true, na_busca: true }]);
     if (/devora_perfis\?select=id/.test(u)) return j(GENTE);
     if (/devora_amizades/.test(u)) return j(GENTE.map(g => ({ de: EU, para: g.id, aceita: true })));
-    if (/devora_momentos/.test(u)) return j(GENTE.slice(0, 3).map((g, i) => ({ id: 'm' + i, pessoa: g.id, obra: ['da-terra-a-lua', 'dom-casmurro', 'o-alienista'][i], titulo: 'x', autor: '', trecho: 'Exemplo', legenda: '', estilo: 'devora', criado: new Date(hora - 36e5).toISOString(), tem_cena: false })));
-    if (/devora_lendo/.test(u)) return j(GENTE.slice(0, 4).map((g, i) => ({ pessoa: g.id, obra: ['da-terra-a-lua', 'o-alienista', 'minas-de-salomao', 'dom-casmurro'][i], titulo: ['Da Terra à Lua', 'O Alienista', 'As Minas de Salomão', 'Dom Casmurro'][i], autor: '', progresso: [.42, .77, .18, .61][i], quando: new Date(hora).toISOString() })));
+    if (/rpc\/devora_fotos/.test(u)) return j([{ id: EU, foto: croc }, ...PESSOAS.map((g, i) => ({ id: GENTE[i].id, foto: g.foto || '' }))]);
+    if (/rpc\/devora_achar_pessoas/.test(u)) return j([{ ...GENTE[0], laco: '', itens: [0, 2, 4].map(i => ({ k: 'c:' + LENDO[i][0], t: LENDO[i][1] })) }]);
+    if (/rpc\/devora_pedir_para/.test(u)) return j('pedido');
+    if (/devora_momentos/.test(u)) return j([{ id: EU }, ...GENTE].map((g, i) => ({ id: 'm' + i, pessoa: g.id, obra: LENDO[i % 6][0], titulo: 'x', autor: '', trecho: 'Exemplo', legenda: '', estilo: 'devora', criado: new Date(hora - 36e5).toISOString(), tem_cena: false })));
+    if (/devora_lendo/.test(u)) return j(GENTE.slice(0, 6).map((g, i) => ({ pessoa: g.id, obra: LENDO[i][0], titulo: LENDO[i][1], autor: '', progresso: LENDO[i][2], quando: new Date(hora).toISOString() })));
     return j([]);
   });
   await p.addInitScript(({ prefs, diario, conta, hora, EU }) => {
     window.__hora = hora - performance.now();
     localStorage.setItem('croco-prefs', JSON.stringify({ viuIntro: true, viuTutorial: true, dicaLivro2: true, dicaHq3: true, dicaBalao: true, cheia: false, procurar: false, exemplos: true, somPagina: false, sons: false, passaDestaque: false, ...prefs }));
-    localStorage.setItem('croco-leitura', JSON.stringify({ nome: conta ? 'Nina' : '', nomeado: conta ? 'nina@example.com' : '', gosta: ['aventura'], cor: 0, dias: {}, ...(conta && { dono: EU }), ...diario }));
-    if (conta) localStorage.setItem('croco-conta', JSON.stringify({ email: 'nina@example.com', id: EU, ficha: 'x', renova: 'x', vence: 9e15 }));
+    localStorage.setItem('croco-leitura', JSON.stringify({ nome: conta ? 'Croc' : '', nomeado: conta ? 'croc@example.com' : '', gosta: ['aventura'], cor: 0, dias: {}, ...(conta && { dono: EU }), ...diario }));
+    if (conta) localStorage.setItem('croco-conta', JSON.stringify({ email: 'croc@example.com', id: EU, ficha: 'x', renova: 'x', vence: 9e15 }));
     // Aqui não há voz instalada. O app faz o resto igual: escolhe a frase, destaca e vira a página.
     const fala = { fila: null, speak(u) { this.fila = u; }, cancel() {}, getVoices: () => [] }; Object.defineProperty(window, 'speechSynthesis', { value: fala }); window.__fala = fala;
   }, { prefs, diario, conta, hora, EU });
   // Sem conta de exemplo, usa a chave que o próprio app tem para funcionar sem entrar.
   if (!conta) await ctx.route('**/js/servidor.js', r => r.fulfill({ contentType: 'text/javascript', body: "export const SERVIDOR = { url: '', chave: '', semConta: true };" }));
   await p.addInitScript(RELOGIO); p.on('pageerror', e => console.error('ERRO', e.message));
-  await p.goto(url + '/'); await p.waitForSelector('#destaque article'); await p.waitForTimeout(600);
+  await p.goto(url + '/'); await p.waitForSelector('#destaque article'); await p.waitForFunction(() => document.getElementById('intro').hidden, null, { timeout: 20000 }); await p.addStyleTag({ content: ':focus-visible{outline:none!important}' }); await p.waitForTimeout(600);
   const cdp = await ctx.newCDPSession(p);
   const foto = async arq => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true }); fs.mkdirSync(path.dirname(arq), { recursive: true }); fs.writeFileSync(arq, Buffer.from(data, 'base64')); };
-  return { p, foto, prende: () => p.evaluate(() => __prende()), passo: (ms = 1000 / 60) => p.evaluate(ms => __passo(ms), ms),
+  const jpg = async arq => { const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 93, optimizeForSpeed: true }); fs.writeFileSync(arq, Buffer.from(data, 'base64')); };
+  return { p, foto, jpg, prende: () => p.evaluate(() => __prende()), passo: (ms = 1000 / 60) => p.evaluate(ms => __passo(ms), ms),
     async traz(...arqs) { for (const a of arqs) { const antes = await p.evaluate(() => document.querySelectorAll('#recentes>li').length); await p.setInputFiles('#arquivos', a); await p.waitForFunction(n => document.querySelectorAll('#recentes>li').length > n, antes, { timeout: 30000 }); } await p.waitForTimeout(500); await p.evaluate(() => { document.getElementById('aviso').hidden = true; }); },
     async fecha() { await nav.close(); srv.close(); } };
 }
