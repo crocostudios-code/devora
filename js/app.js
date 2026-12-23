@@ -27,7 +27,7 @@ import { caraDaColecao } from './letreiro.js';
 import { abrirPersonalizar } from './personalizar.js';
 import { fraseDoCroc, primeiroNome } from './frases.js';
 import { convitePara, conviteVolta } from './convites.js';
-import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo } from './nuvem.js';
+import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo, copias, soltarCopias, voltarCopias } from './nuvem.js';
 import { trocarFoto } from './foto.js';
 import { mais, lembrar as lembrarMais, atualizarMais, temMais, trancada, ehMais } from './mais.js';
 import { painelMais } from './painel-mais.js';
@@ -291,10 +291,10 @@ function explorar() {
 function lembrarBusca() { const b = $('busca').value.trim(); if (b.length < 2) return; diario.buscas = [b, ...(diario.buscas || []).filter(x => plano(x) !== plano(b))].slice(0, 8); guardar(); }
 $('a-busca').addEventListener('click', e => { if (e.target.closest('.achados button')) lembrarBusca(); }, true);
 // Pessoas pelo nome: espera a pessoa parar de digitar e mostra em cima dos livros.
-const achadas = { q: '', lista: [], indo: '' }; let esperaGente;
+const achadas = { q: '', lista: [], indo: '', vez: 0, velha: false }; let esperaGente;
 function buscarGente(q) {
   if (!social.ligada() || q.length < 2) { clearTimeout(esperaGente); achadas.indo = ''; return []; } if (achadas.q === q) return achadas.lista;
-  if (achadas.indo !== q) { achadas.indo = q; clearTimeout(esperaGente); esperaGente = setTimeout(async () => { let l = []; try { l = await acharPessoas(q); } catch (e) { console.warn('Busca de pessoas:', e.message); } if (achadas.indo !== q) return; Object.assign(achadas, { q, lista: l, indo: '' }); if (aba === 'busca' && !painel.open && !livro) desenhar(); }, 280); }
+  if (achadas.indo !== q) { achadas.indo = q; const vez = ++achadas.vez; clearTimeout(esperaGente); esperaGente = setTimeout(async () => { let l = []; try { l = await acharPessoas(q); } catch (e) { console.warn('Busca de pessoas:', e.message); } if (achadas.vez !== vez || achadas.indo !== q) return; Object.assign(achadas, { q, lista: l, indo: '' }); if (aba === 'busca' && !livro) { if (painel.open) achadas.velha = true; else desenhar(); } }, 280); }
   return achadas.lista.filter(p => plano(p.nome).includes(q));
 }
 const linhaPessoa = p => el('li', {}, el('button', { class: 'alvo', 'aria-label': 'Ver ' + p.nome, onclick: () => verPessoa(p) }, cara(p.nome, p.cor, p.foto), el('span', {}, el('strong', {}, p.nome), el('small', {}, { amigos: 'Amigo', pedi: 'Pedido enviado', pediu: 'Quer ser seu amigo' }[p.laco] || (p.top.length ? 'Favorito: ' + p.top[0].t : 'No Devora')))), p.top.length > 0 && el('span', { class: 'mini-top', 'aria-hidden': 'true' }, ...p.top.slice(0, 3).map(i => el('span', { class: 'capa' }, capaTop(i)))));
@@ -576,7 +576,33 @@ function trocarSenha() {
     erro.textContent = ''; b.disabled = true; try { await entrar(contaAtual().email, a.value); await novaSenha(n.value); painel.close(); avisar('Senha trocada.'); } catch (x) { erro.textContent = x.message; } b.disabled = false; } }, a, n, erro, b)); a.focus();
 }
 const perguntarApagar = () => abrirPainel('Apagar seu perfil do Devora?', el('p', {}, 'Seu perfil, amigos, momentos e os livros guardados na conta somem e não voltam. Os livros baixados neste aparelho e a sua conta Crocô Studios ficam como estão.'), el('div', { class: 'acoes' }, el('button', { class: 'perigo', onclick: async () => { try { await apagarTudo(); await apagarConta();  await sairDaConta(); await atualizarSocial(); painel.close(); desenhar(); if (soComConta) entrada('inicio'); else avisar('Perfil do Devora apagado.'); } catch (e) { retomar(); avisar(e.message); } } }, 'Apagar de vez'), el('button', { onclick: () => painel.close() }, 'Deixa como está')));
-function medida() { const n = el('p', { class: 'nota', id: 'espaco' }, 'Vendo o espaço usado…'), mb = b => (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }); espaco().then(e => { n.textContent = `Seus arquivos usam ${mb(e.usado)} de ${mb(e.limite)} MB. O que já vem no Devora não conta, e o que passar disso continua abrindo neste aparelho.` + (temMais() || !catalogo.some(c => c.plus) ? '' : ` No Devora+ são ${mb(mais.limites.mais)} MB.`); }, () => { n.hidden = true; }); return n; }
+const emMb = b => (b / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: b < 10485760 ? 1 : 0 }), QUASE = .8;
+const barraEspaco = e => el('div', { class: 'barra-espaco' + (e.usado >= e.limite * QUASE ? ' alta' : ''), 'aria-hidden': 'true' }, el('i', { style: `width:${Math.min(100, e.usado / e.limite * 100)}%` }));
+function medida() {
+  const n = el('p', { class: 'nota', id: 'espaco' }, 'Vendo o espaço usado…'), d = el('div', { class: 'medida' }, n);
+  espaco().then(e => { d.prepend(barraEspaco(e)); n.textContent = `Seus arquivos usam ${emMb(e.usado)} de ${emMb(e.limite)} MB. O que já vem no Devora não conta, e o que passar disso continua abrindo neste aparelho.` + (temMais() || !catalogo.some(c => c.plus) ? '' : ` No Devora+ são ${emMb(mais.limites.mais)} MB.`) + (e.usado >= e.limite * QUASE ? ' Para liberar espaço, desligue “Guardar meus livros na conta” ou tire alguns livros.' : ''); }, () => { d.hidden = true; }); return d;
+}
+// Avisa uma vez quando está quase cheio e outra quando acabou. Espera a pessoa sair da leitura.
+let esperaEspaco;
+function avisarEspaco(e) {
+  clearTimeout(esperaEspaco); const eu = contaAtual()?.id, nivel = e.cheio ? 2 : e.usado >= e.limite * QUASE ? 1 : 0, antes = diario.avisoEspaco?.dono === eu ? diario.avisoEspaco.nivel : 0;
+  if (!eu) return; if (nivel <= antes) { if (!nivel && antes) { diario.avisoEspaco = null; guardar(); } return; }
+  if (livro || document.querySelector('dialog[open]') || document.hidden) return void (esperaEspaco = setTimeout(avisarEspaco, 3000, e));
+  diario.avisoEspaco = { dono: eu, nivel }; guardar(); const geral = e.cheio && !e.cabe && e.usado < e.limite;
+  abrirPainel(geral ? 'Sem lugar para cópias agora' : e.cheio ? 'Não coube na sua conta' : 'Sua conta está quase cheia', barraEspaco(e), el('p', {}, `Você está usando ${emMb(e.usado)} de ${emMb(e.limite)} MB.`),
+    el('p', {}, geral ? 'O servidor do Devora encheu por enquanto. Você consegue ler o que adicionou, mas só neste aparelho: ele não aparece nos outros.' : e.cheio ? 'Você consegue ler o que adicionou, mas só neste aparelho: ele não aparece nos outros.' : 'Quando encher, você ainda pode adicionar e ler, mas só no aparelho em que adicionou: o livro novo não aparece nos outros.'),
+    el('p', {}, 'Para tirar as cópias do servidor, vá em Sua conta e desligue “Guardar meus livros na conta”. Você continua lendo tudo o que está neste aparelho, só que apenas nele.'),
+    el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: verConta }, 'Abrir Sua conta'), el('button', { onclick: () => painel.close() }, 'Agora não')));
+}
+// Desligou a chave: pergunta se as cópias que já estão na conta também saem.
+async function mudarNuvem(v) {
+  mudarPref('nuvem', v); if (v) return void voltarCopias(); const ls = await copias(); if (!ls.length || prefs.nuvem !== false || !painel.open) return;
+  const longe = livros.filter(l => l.longe && l.enviado && !l.catalogo).length, erro = el('p', { class: 'erro', role: 'alert' }), peso = ls.reduce((n, l) => n + (l.tamanho || 0), 0);
+  abrirPainel('Tirar também as cópias do servidor?', el('p', {}, `${ls.length === 1 ? 'Uma cópia sai' : ls.length + ' cópias saem'} do servidor${peso ? ` e ${ls.length === 1 ? 'libera' : 'liberam'} uns ${emMb(peso)} MB` : ''}. Você continua lendo tudo, mas só neste aparelho.`),
+    el('p', {}, 'Nos seus outros aparelhos, só abre o que já foi baixado lá. E, se você apagar o app ou trocar de aparelho, esses arquivos não voltam.'),
+    longe > 0 && el('p', {}, longe === 1 ? '1 livro só existe na conta, então ele fica lá.' : `${longe} livros só existem na conta, então eles ficam lá.`), erro,
+    el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: async e => { const b = e.currentTarget; b.disabled = true; b.textContent = 'Tirando…'; try { await soltarCopias(); diario.avisoEspaco = null; guardar(); verConta(); avisar('Pronto, as cópias saíram e o espaço voltou.'); } catch (x) { erro.textContent = x.message; b.disabled = false; b.textContent = 'Tirar as cópias'; } } }, 'Tirar as cópias'), el('button', { onclick: verConta }, 'Deixar na conta')));
+}
 // Tira vários de uma vez: daqui, da conta e dos outros aparelhos.
 function limpeza() {
   const itens = [...vivos()].sort((a, b) => (b.tamanho || 0) - (a.tamanho || 0)), sai = new Set(), vai = el('button', { class: 'perigo', disabled: true }), conta = () => { vai.disabled = !sai.size; vai.textContent = sai.size ? `Tirar ${sai.size}` : 'Escolha o que sai'; todos.textContent = sai.size === itens.length ? 'Desmarcar todos' : 'Marcar todos'; };
@@ -589,7 +615,7 @@ function limpeza() {
 const verConta = () => abrirPainel('Sua conta', el('div', { class: 'dado' }, el('small', {}, 'Conta Crocô Studios'), el('b', {}, quemEntrou(contaAtual()))),
   el('div', { class: 'linhas-perfil' }, linhaPerfil('cadeado', 'Trocar a senha', trocarSenha)),
   el('div', { class: 'cartao-cfg' }, chave('', '', 'Mostrar aos amigos o que estou lendo', 'Só amigos aceitos veem o título e quanto falta', diario.mostraLeitura, v => { diario.mostraLeitura = v; guardar(); salvarPerfil(); if (!v) pararDeMostrar(); }), chave('', '', 'Aparecer na busca', 'Quem tem conta te acha pelo nome e vê sua foto e seu top', diario.naBusca !== false, v => { diario.naBusca = v; guardar(); salvarPerfil(); })),
-  el('div', { class: 'cartao-cfg' }, chave('', '', 'Guardar meus livros na conta', 'O que você adiciona, onde parou, marcas e estantes aparecem nos seus outros aparelhos', prefs.nuvem !== false, v => { mudarPref('nuvem', v); if (v) sincronizar(); })), medida(),
+  el('div', { class: 'cartao-cfg' }, chave('', '', 'Guardar meus livros na conta', 'O que você adiciona, onde parou, marcas e estantes aparecem nos seus outros aparelhos', prefs.nuvem !== false, mudarNuvem)), medida(),
   el('p', { class: 'nota' }, 'Só você vê os seus arquivos. Do catálogo, contamos quais obras são lidas para montar o Top 10, sem mostrar quem leu.'),
   livros.length > 0 && el('button', { onclick: limpeza }, icone('estante'), 'Tirar vários livros'),
   el('button', { class: 'perigo', onclick: perguntarApagar }, 'Apagar perfil do Devora'));
@@ -639,7 +665,7 @@ function adicionarAmigo() {
 }
 // O perfil de alguém, vindo da busca ou de um link.
 function verPessoa(p) {
-  const alvo = el('div', { class: 'acoes' }), faz = (fn, frase, laco) => async e => { e.currentTarget.disabled = true; try { const r = await fn(); if (r === 'nao_achei') throw new Error('Essa pessoa não está recebendo pedidos.'); p.laco = r === 'amigos' ? 'amigos' : laco; await atualizarSocial(); achadas.q = ''; avisar(r === 'amigos' ? 'Pronto, vocês são amigos!' : frase); if (alvo.isConnected) pinta(); if (['gente', 'busca'].includes(aba)) desenhar(); } catch (x) { avisar(x.message); if (alvo.isConnected) pinta(); } };
+  const alvo = el('div', { class: 'acoes' }), faz = (fn, frase, laco) => async e => { e.currentTarget.disabled = true; try { const r = await fn(); if (r === 'nao_achei') throw new Error('Essa pessoa não está recebendo pedidos.'); p.laco = r === 'amigos' ? 'amigos' : laco; await atualizarSocial(); achadas.q = achadas.indo = ''; avisar(r === 'amigos' ? 'Pronto, vocês são amigos!' : frase); if (alvo.isConnected) pinta(); if (['gente', 'busca'].includes(aba)) desenhar(); } catch (x) { avisar(x.message); if (alvo.isConnected) pinta(); } };
   const pinta = () => alvo.replaceChildren(...(p.laco === 'amigos' ? [el('p', { class: 'nota' }, 'Vocês são amigos.'), el('button', { class: 'perigo', onclick: faz(() => desfazerAmizade(p.id), `${p.nome} saiu dos seus amigos.`, '') }, 'Tirar dos amigos')]
     : p.laco === 'pedi' ? [el('button', { onclick: faz(() => desfazerAmizade(p.id), 'Pedido cancelado.', '') }, 'Cancelar pedido')]
     : p.laco === 'pediu' ? [el('button', { class: 'forte', onclick: faz(() => aceitar(p.id), 'Pronto, vocês são amigos!', 'amigos') }, 'Aceitar pedido')]
@@ -821,7 +847,7 @@ const letras = [['literata', 'De livro', 'font-family:Literata'], ['atkinson', '
 const espacos = [[1.4, 'Pouco'], [1.6, 'Médio'], [1.9, 'Muito']];
 const simNao = (v, fn) => escolha([[true, 'Sim'], [false, 'Não']], v, fn);
 
-const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'Não coube no espaço da conta, então este arquivo fica só neste aparelho. Aqui ele abre normal.' };
+const ficouAqui = { grande: 'Este arquivo passa de 50 MB, então fica só neste aparelho. O lugar da leitura dele também.', cheio: 'Não coube no espaço da conta. Você consegue ler, mas só neste aparelho.', solto: 'A cópia deste arquivo saiu da sua conta, então ele só abre nos aparelhos que já o têm.' };
 // Só o que a pessoa trouxe muda de capa e de nome. O que é do catálogo fica como está.
 function editarCapa(l) {
   const cx = el('div', { class: 'troca-capa' }), arq = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Imagem da capa' });
@@ -1280,9 +1306,9 @@ const ensinar = () => { if (!prefs.viuTutorial && abertura.inicial && !livro && 
 // Primeira vez: a abertura do estúdio, a entrada e depois o tutorial. Com a conta já aberta, o app abre direto.
 abertura.pronto();
 if (abertura.inicial) mudarPref('viuIntro', true);
-iniciarNuvem({ livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
+iniciarNuvem({ espaco: avisarEspaco, livros: () => livros, lendo: () => livro, tirar: async l => { await db.remover(l.id); livros = livros.filter(x => x !== l); }, mudou: () => { if (!livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; } } }); sincronizar();
 ligarApp(async () => { navigator.storage?.persist?.().catch(() => {}); await iniciarSocial(meuCodigo).then(trazerNotas).catch(e => console.error(e)); await maisDaConta(); retomar(); som('pronto'); desenhar(); avisar('Pronto, você entrou.'); setTimeout(async () => { if (!abertura.inicial || prefs.viuTutorial) await personalizar(); await comoSeChama(); abrirLink(); }, 400); });
-painel.addEventListener('close', () => setTimeout(abrirLink, 300));
+painel.addEventListener('close', () => { setTimeout(abrirLink, 300); if (achadas.velha) { achadas.velha = false; if (aba === 'busca' && !livro) desenhar(); } });
 passou.then(async () => { if (abertura.inicial) await personalizar(); ensinar(); setTimeout(comoSeChama, 1500); }); passou.then(() => setTimeout(melhorarCapas, 3000));
 window.launchQueue?.setConsumer(async p => { if (p.files?.length) receber(await Promise.all(p.files.map(f => f.getFile()))); });
 if ('serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});

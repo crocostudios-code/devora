@@ -44,6 +44,10 @@ async function aplicar(r, capa, dono) {
   if (r.livro === '_conta') return juntar(r.dados);
   const l = achar(r), dela = r.dados.mudouEm || 0;
   if (r.apagado) { if (!l || app.lendo() === l || (l.mudouEm || 0) > dela) return false; await app.tirar(l); return true; }
+  if (l && !l.catalogo) { // a cópia saiu da conta em outro aparelho: quem tem o arquivo fica com ele, quem não tem não abre mais
+    if (!r.arquivo && l.enviado) { if (l.longe) { await app.tirar(l); return true; } l.enviado = false; l.ficou = 'solto'; await db.gravar(l); }
+    else if (r.arquivo && l.ficou === 'solto') { l.enviado = true; delete l.ficou; await db.gravar(l); }
+  }
   if (l) {
     const novo = dela > (l.mudouEm || 0) && app.lendo() !== l; if (!novo && l.nuvem) { if (r.arquivo) l.enviado = true; return false; }
     if (novo && capa && trocou(l, r)) { try { l.capa = deTexto(capa); l.capaV = r.dados.capaPropria > 0 ? VERSAO_CAPA : 0; } catch {} }
@@ -90,10 +94,21 @@ async function empurrar(dono) {
 async function subir(l) {
   const a = await db.pegarArquivo(l.id); if (!a) { l.ficou = 'sumiu'; return 0; }
   const b = a.paginas ? embrulhar(a.paginas) : a.arq; if (b.size > MAIOR) { l.ficou = 'grande'; return 0; }
-  const e = await espaco(); if (!e.cabe || e.usado + b.size > e.limite) { l.ficou = 'cheio'; return 0; }
-  const r = await chamarArquivo('POST', caminho(l.nuvem), b); if (r.ok || r.status === 409 || (await r.clone().text()).includes('Duplicate')) return b.size;
+  const e = await espaco(); if (!e.cabe || e.usado + b.size > e.limite) { l.ficou = 'cheio'; app.espaco?.({ ...e, cheio: true }); return 0; }
+  const r = await chamarArquivo('POST', caminho(l.nuvem), b); if (r.ok || r.status === 409 || (await r.clone().text()).includes('Duplicate')) { app.espaco?.({ ...e, usado: e.usado + b.size }); return b.size; }
   throw new Error('O arquivo não subiu (' + r.status + ').');
 }
+// Cópias na conta de arquivos que também estão neste aparelho. O que só existe na conta fica fora: tirar de lá seria perder.
+export async function copias() { const v = []; for (const l of app.livros()) if (contaAtual() && l.dono === eu() && !l.catalogo && l.enviado && !l.longe && l.nuvem && await db.pegarArquivo(l.id)) v.push(l); return v; }
+export async function soltarCopias() {
+  const dono = eu(); await rodando; let n = 0;
+  for (const l of await copias()) {
+    confere(dono); const r = await chamarArquivo('DELETE', 'devora-livros', { prefixes: [caminho(l.nuvem).slice(14)] }); if (!r.ok) throw new Error('Não consegui tirar todas as cópias agora. Tente de novo.');
+    await manda([{ pessoa: dono, livro: l.nuvem, dados: dadosDe(l), capa: null, arquivo: 0, apagado: false }]); l.enviado = false; l.ficou = 'solto'; await db.gravar(l); n++;
+  }
+  return n;
+}
+export async function voltarCopias() { for (const l of app.livros()) if (l.ficou === 'solto') { delete l.ficou; await db.gravar(l); } return sincronizar(); }
 // Traz para este aparelho o arquivo de um livro que veio de outro.
 const trazendo = new Map();
 export function trazerArquivo(l, andou = () => {}) {

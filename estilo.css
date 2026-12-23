@@ -539,3 +539,4 @@ body[data-aba=hq]{--tr:#F3EBDD;--ta:#0E1213;--pap:#1a2130;--som1:#E8474C;--ama:#
 /* Pessoas */
 .achados.gente .cara{width:56px;height:56px;flex:none;font-size:22px}.mini-top{display:flex;flex:none;padding-left:14px}.mini-top .capa{width:36px;border-radius:6px;margin-left:-14px;box-shadow:0 2px 8px #0008}.mini-top .sem{font-size:0;padding:0}
 .pessoa{display:grid;justify-items:center;gap:12px;text-align:center}.pessoa .cara{width:112px;height:112px;font-size:46px}.pessoa h3{margin:0;font-size:24px;overflow-wrap:anywhere}.pessoa .acoes{justify-content:center;align-items:center}
+.barra-espaco{height:10px;border-radius:5px;background:#ffffff1f;overflow:hidden}.barra-espaco i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#B6F23C,#2EC4B6)}.barra-espaco.alta i{background:#F2A65A}.medida{display:grid;gap:10px}.medida p{margin:0}
