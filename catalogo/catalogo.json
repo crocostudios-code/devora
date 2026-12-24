@@ -2338,5 +2338,83 @@
    "destino"
   ],
   "guardado": true
+ },
+ {
+  "id": "mimi-e-eunice",
+  "titulo": "Mimi e Eunice em Pumpriedade Intelectual",
+  "autor": "Nina Paley",
+  "ano": 2017,
+  "generos": [
+   "Humor"
+  ],
+  "sobre": "Tirinhas ácidas sobre copiar, roubar ideia e ganhar dinheiro com arte.",
+  "sinopse": "Mimi e Eunice brigam por tudo: quem teve a ideia primeiro, quem copiou quem, quanto custa um pensamento e de quem é aquele pum. São 40 tirinhas curtas e debochadas sobre direito autoral, dinheiro e arte, com umas verdades no meio da piada.",
+  "tipo": "hq",
+  "paginas": [
+   "mimi-e-eunice-01.jpg",
+   "mimi-e-eunice-02.jpg",
+   "mimi-e-eunice-03.jpg",
+   "mimi-e-eunice-04.jpg",
+   "mimi-e-eunice-05.jpg",
+   "mimi-e-eunice-06.jpg",
+   "mimi-e-eunice-07.jpg",
+   "mimi-e-eunice-08.jpg",
+   "mimi-e-eunice-09.jpg",
+   "mimi-e-eunice-10.jpg",
+   "mimi-e-eunice-11.jpg",
+   "mimi-e-eunice-12.jpg",
+   "mimi-e-eunice-13.jpg",
+   "mimi-e-eunice-14.jpg",
+   "mimi-e-eunice-15.jpg",
+   "mimi-e-eunice-16.jpg",
+   "mimi-e-eunice-17.jpg",
+   "mimi-e-eunice-18.jpg",
+   "mimi-e-eunice-19.jpg",
+   "mimi-e-eunice-20.jpg",
+   "mimi-e-eunice-21.jpg",
+   "mimi-e-eunice-22.jpg"
+  ],
+  "capa": "mimi-e-eunice.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "temas": [
+   "sátira",
+   "dinheiro",
+   "amizade"
+  ],
+  "capaReal": true,
+  "capaClara": true,
+  "credito": "Mimi e Eunice em… Pumpriedade Intelectual, de Nina Paley. Edição brasileira da EDUFBA (2017), tradução de André Solnik e adaptação de Paula Vio. Licença Creative Commons Atribuição-CompartilhaIgual 4.0 (creativecommons.org/licenses/by-sa/4.0). Aqui estão a capa, os créditos e todas as tirinhas; o prefácio e a entrevista ficaram no livro original. Páginas reduzidas para caber no app e capa ajustada ao formato em pé.",
+  "bytes": 3730399
+ },
+ {
+  "id": "mini-fantasy",
+  "titulo": "Mini Fantasy Theater: histórias sem palavras",
+  "autor": "David Revoy",
+  "ano": 2025,
+  "generos": [
+   "Fantasia",
+   "Humor"
+  ],
+  "sobre": "Baús famintos, fadas e ratos heróis em tirinhas que não precisam de fala.",
+  "sinopse": "Um baú que morde e vira bicho de estimação. Uma guerreira que resgata quem não esperava. Uma fada que sonha com outras asas. E dois ratos diante de uma lâmina lendária. São cinco histórias de fantasia contadas só com desenho: leva poucos minutos, e a graça está em olhar cada quadro com calma.",
+  "tipo": "hq",
+  "paginas": [
+   "mini-fantasy-01.jpg",
+   "mini-fantasy-02.jpg",
+   "mini-fantasy-03.jpg",
+   "mini-fantasy-04.jpg",
+   "mini-fantasy-05.jpg"
+  ],
+  "capa": "mini-fantasy.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "temas": [
+   "magia",
+   "bichos",
+   "fábula"
+  ],
+  "capaReal": true,
+  "capaClara": true,
+  "credito": "Mini Fantasy Theater, episódios 3, 8, 9, 10 e 24, de David Revoy (www.davidrevoy.com). Licença Creative Commons Atribuição-CompartilhaIgual 4.0 (creativecommons.org/licenses/by-sa/4.0). Tirinhas iguais às publicadas pelo autor. Capa: a tirinha 24 inteira, sobre fundo liso.",
+  "bytes": 1987446
  }
 ]
