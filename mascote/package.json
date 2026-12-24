@@ -1,1 +1,1 @@
-{ "name": "croc-mascote", "private": true, "type": "module", "scripts": { "etapa-1": "node assar.mjs .019", "etapa-2": "node pintar.mjs .0155" }, "dependencies": { "three": "0.180.0" } }
+{ "name": "croc-mascote", "private": true, "type": "module", "scripts": { "etapa-1": "node assar.mjs .019", "etapa-2": "node pintar.mjs .0145" }, "dependencies": { "three": "0.180.0" } }

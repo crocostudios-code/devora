@@ -20,7 +20,7 @@ export const VERSOES = [
     bra: { o: [.315, 1.24, .02], c: [.55, 1.03, .07], m: [.68, .84, .18], r: .112 },
     per: { x: .27, y: .42, r: .205, pe: [.16, .11, .28] },
     rabo: [[0, .66, -.25, .33], [.02, .43, -.60, .27], [.16, .29, -.96, .215], [.48, .24, -1.17, .168], [.86, .30, -1.12, .12], [1.10, .54, -.97, .075]],
-    fone: { y: 1.37, r: .39, copo: .165 } },
+    fone: { y: 1.345, r: .40, copo: .19 } },
   { id: 3, nome: 'Colher',
     crn: { c: [0, 1.86, -.04], r: [.54, .38, .45] }, boch: { x: .33, y: 1.69, z: .10, r: .28 },
     foc: { y0: 1.71, y1: 1.86, z0: .16, z1: .74, r0: .28, r1: .225, sx: 1.40, sy: .86 }, nar: { x: .13, y: .165, r: .084 },
@@ -112,7 +112,7 @@ export function esculpir(v) {
     d = smax(d, -elip(ax, y, z, [naz[0] + .012, naz[1] + .028, naz[2] + v.nar.r * .92], [.026, .034, .04]), .03);
     if (z > v.boca.fim - .1 && y > 1.4 && y < 2.2) {
       const m = abs(y - bocaY(x, z)), h = cabeca0(x, y, z), abre = sst(v.boca.fim - .02, v.boca.fim + .05, z);
-      if (abre > 0) d = smax(d, -max(m - .013 * abre, -h - .055 * abre), .022);
+      if (abre > 0) d = smax(d, -max(m - .0195 * abre, -h - .060 * abre), .026);
     }
     return d;
   };
