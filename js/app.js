@@ -885,7 +885,7 @@ async function procurarPara(l) {
   if (!saga || precisaCapa) { e = escolherAchado(await procurar({ titulo: l.titulo, autor, isbn })); if (!saga) porAchado(l, e.sinopse, e.dados); }
   const d = !l.info?.sinopse && await achar({ titulo: l.titulo, autor, serie: serieDe(l), tipo: l.tipo }).catch(x => { if (saga) throw x; }); if (d) { porAchado(l, d.sinopse && { sinopse: d.sinopse, fonte: d.fonte, link: d.link }, d); if (d.sinopse && saga) l.info.fonte.saga = true; }
   if (precisaCapa) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
-  l.procurou = Date.now(); l.procuraV = 2; await db.salvarLivro(l); return !!(d || e.sinopse || e.capas.length || e.dados);
+  if (!d?.falhou) { l.procurou = Date.now(); l.procuraV = 2; } await db.salvarLivro(l); return !!(d || e.sinopse || e.capas.length || e.dados);
 }
 let procurando = false; const DIAS = 14 * 864e5, recente = l => l.procuraV === 2 && Date.now() - (l.procurou || 0) < DIAS; // o jeito de procurar melhorou: quem ficou sem nada ganha outra chance
 async function procurarFaltas() {
