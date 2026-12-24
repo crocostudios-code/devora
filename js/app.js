@@ -21,8 +21,10 @@ import { diario, guardar, registrar, resumo, tempo } from './leitura.js';
 import { gostoDe, escolher, parecidos, motivo, vistoNoDestaque } from './gosto.js';
 import { acharCapa } from './capa.js';
 import { procurar, escolherAchado, baixarCapa, limparTitulo } from './procura.js';
+import { achar, eDeSaga } from './saga.js';
 import { lerInfo } from './info.js';
 import { chave as chaveObra, minhaNota, darNota, media, trazer as trazerNotas, top, mudarTop, notas } from './notas.js';
+import { blocoComentarios, verBloqueados, verDenuncias } from './comentarios.js';
 import { caraDaColecao } from './letreiro.js';
 import { abrirPersonalizar } from './personalizar.js';
 import { fraseDoCroc, primeiroNome } from './frases.js';
@@ -223,7 +225,7 @@ function ficha(c) {
     c.paginas && bloco('Uma espiada', el('div', { class: 'espiada' }, ...c.paginas.slice(1, 4).map((p, i) => el('img', { src: 'catalogo/' + p, alt: `Página ${i + 2}`, loading: 'lazy' })))),
     iguais.length > 1 && el('section', {}, el('h3', {}, 'Parecidos com este'), correr(el('ul', { class: 'trilho' }, ...iguais.map(x => el('li', {}, el('button', { class: 'capa', 'aria-label': 'Ver ' + x.titulo, onclick: () => ficha(x) }, imagemCatalogo(x))))))),
     el('p', { class: 'nota' }, c.credito || 'Obra em domínio público, livre para ler e compartilhar.' + (c.aviso ? ' ' + c.aviso : '') + (c.texto ? ' Texto na ortografia de hoje, sem trocar as palavras da história.' : '') + (c.capaFonte ? ` Capa: ${c.capaFonte[0].toLowerCase() + c.capaFonte.slice(1)}.` : '')),
-    jaTem(c) && ajustes(jaTem(c)),
+    blocoComentarios(c, { cara, avisar }), jaTem(c) && ajustes(jaTem(c)),
     !jaTem(c) && el('button', { class: 'mais nao-quero', onclick: e => { e.currentTarget.textContent = naoQuerer(c) ? 'Voltar a sugerir este' : 'Não é para mim'; } }, naoQuer(c) ? 'Voltar a sugerir este' : 'Não é para mim')); painel.classList.add('obra'); mostraBaixa(c);
 }
 const seloMais = () => el('span', { class: 'selo-mais' }, 'Devora+');
@@ -613,7 +615,7 @@ function limpeza() {
   abrirPainel('Tirar vários livros', el('p', { class: 'nota' }, 'Os maiores aparecem primeiro.'), todos, el('div', { class: 'cartao-cfg' }, ...bs), vai);
 }
 const verConta = () => abrirPainel('Sua conta', el('div', { class: 'dado' }, el('small', {}, 'Conta Crocô Studios'), el('b', {}, quemEntrou(contaAtual()))),
-  el('div', { class: 'linhas-perfil' }, linhaPerfil('cadeado', 'Trocar a senha', trocarSenha)),
+  el('div', { class: 'linhas-perfil' }, linhaPerfil('cadeado', 'Trocar a senha', trocarSenha), linhaPerfil('gente', 'Pessoas bloqueadas', () => verBloqueados({ abrirPainel, cara, avisar }))),
   el('div', { class: 'cartao-cfg' }, chave('', '', 'Mostrar aos amigos o que estou lendo', 'Só amigos aceitos veem o título e quanto falta', diario.mostraLeitura, v => { diario.mostraLeitura = v; guardar(); salvarPerfil(); if (!v) pararDeMostrar(); }), chave('', '', 'Aparecer na busca', 'Quem tem conta te acha pelo nome e vê sua foto e seu top', diario.naBusca !== false, v => { diario.naBusca = v; guardar(); salvarPerfil(); })),
   el('div', { class: 'cartao-cfg' }, chave('', '', 'Guardar meus livros na conta', 'O que você adiciona, onde parou, marcas e estantes aparecem nos seus outros aparelhos', prefs.nuvem !== false, mudarNuvem)), medida(),
   el('p', { class: 'nota' }, 'Só você vê os seus arquivos. Do catálogo, contamos quais obras são lidas para montar o Top 10, sem mostrar quem leu.'),
@@ -637,7 +639,7 @@ function desenharPerfil() {
   $('a-perfil').replaceChildren(cartaoPerfil(),
     el('section', { class: 'tracos' }, ...[[tempo(r.s), 'lendo'], [r.p, 'páginas'], [vivos().filter(l => l.progresso >= 1).length, 'terminados'], [r.seguidos, r.seguidos === 1 ? 'dia seguido' : 'dias seguidos']].map(([n, t]) => el('div', {}, el('b', {}, String(n)), t))),
     secaoTop(), secaoLendo(), ...fileiraPerfil(curtidos, 'Você curtiu'), ...fileiraPerfil(depois, 'Ler depois'),
-    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', mais.dono ? linhaPerfil('foguete', 'Painel do Devora', abrirPainelMais) : catalogo.some(c => c.plus) ? linhaPerfil('estrela', 'Devora+', verMais) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
+    el('nav', { class: 'linhas-perfil', 'aria-label': 'Conta e ajustes' }, linhaPerfil('coracao', 'Do que você gosta', verGosto), linhaPerfil('engrenagem', 'Configurações', irConfig()), contaAtual() ? linhaPerfil('pessoa', 'Sua conta', verConta) : '', mais.dono ? linhaPerfil('balao', 'Comentários denunciados', () => verDenuncias({ abrirPainel, avisar })) : '', mais.dono ? linhaPerfil('foguete', 'Painel do Devora', abrirPainelMais) : catalogo.some(c => c.plus) ? linhaPerfil('estrela', 'Devora+', verMais) : '', linhaPerfil('ajuda', 'Ajuda', verAjuda), contaAtual() ? linhaPerfil('sair', 'Sair da conta', perguntarSair) : ''));
 }
 /* Conta por e-mail: código de 6 números, sem senha para esquecer. */
 
@@ -878,14 +880,17 @@ async function porCapa(l, url) { const b = await baixarCapa(url), { capa } = awa
 function porAchado(l, s, d) { const i = l.info ||= {}; if (s && !i.sinopse) { i.sinopse = s.sinopse; i.fonte = { nome: s.fonte, link: s.link }; } if (d) { i.escritor ||= l.autor || d.autor; l.autor ||= d.autor; i.ano ||= d.ano; if (!i.generos?.length && d.generos.length) i.generos = d.generos; } }
 async function procurarPara(l) {
   if (l.infoV !== 1) { const a = await db.pegarArquivo(l.id); l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; }
-  const achados = await procurar({ titulo: l.titulo, autor: l.info?.escritor || l.autor, isbn: l.isbn || l.info?.isbn }), e = escolherAchado(achados); porAchado(l, e.sinopse, e.dados);
-  if ((l.capaFraca || !l.capa) && !(l.capaPropria > 0)) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
-  l.procurou = Date.now(); await db.salvarLivro(l); return !!(e.sinopse || e.capas.length || e.dados);
+  const isbn = l.isbn || l.info?.isbn, autor = l.info?.escritor || l.autor, precisaCapa = (l.capaFraca || !l.capa) && !(l.capaPropria > 0), saga = eDeSaga(l) && !isbn; let e = { capas: [] };
+  // Edição solta de HQ quase nunca tem página própria: vale a sinopse da saga. O resto procura pelo título e, se não achar, pela saga.
+  if (!saga || precisaCapa) { e = escolherAchado(await procurar({ titulo: l.titulo, autor, isbn })); if (!saga) porAchado(l, e.sinopse, e.dados); }
+  const d = !l.info?.sinopse && await achar({ titulo: l.titulo, autor, serie: serieDe(l), tipo: l.tipo }).catch(x => { if (saga) throw x; }); if (d) { porAchado(l, d.sinopse && { sinopse: d.sinopse, fonte: d.fonte, link: d.link }, d); if (d.sinopse && saga) l.info.fonte.saga = true; }
+  if (precisaCapa) for (const c of e.capas) try { await porCapa(l, c.capa); break; } catch {}
+  l.procurou = Date.now(); l.procuraV = 2; await db.salvarLivro(l); return !!(d || e.sinopse || e.capas.length || e.dados);
 }
-let procurando = false; const DIAS = 14 * 864e5;
+let procurando = false; const DIAS = 14 * 864e5, recente = l => l.procuraV === 2 && Date.now() - (l.procurou || 0) < DIAS; // o jeito de procurar melhorou: quem ficou sem nada ganha outra chance
 async function procurarFaltas() {
   if (procurando || !prefs.procurar || !navigator.onLine) return; procurando = true; let mudou = false, erros = 0;
-  for (const l of [...livros]) { if (!falta(l) || Date.now() - (l.procurou || 0) < DIAS) continue; while (livro || abrindo || document.hidden) await new Promise(ok => setTimeout(ok, 4000)); if (!livros.includes(l)) continue;
+  for (const l of [...livros]) { if (!falta(l) || recente(l)) continue; while (livro || abrindo || document.hidden) await new Promise(ok => setTimeout(ok, 4000)); if (!livros.includes(l)) continue;
     try { if (await procurarPara(l)) { mudou = true; fichaAberta?.l === l && fichaAberta.pinta(); } } catch (e) { console.warn('Procura:', e.message); if (++erros > 1) break; } await new Promise(ok => setTimeout(ok, 3500)); }
   procurando = false; if (mudou && !livro && !painel.open) { const t = rolo.scrollTop; desenhar(); rolo.scrollTop = t; }
 }
@@ -940,10 +945,10 @@ function fichaMinha(l) {
   let buscando = false;
   const topo = el('p', { class: 'nota' }), autor = el('b'), sinopse = el('div', { class: 'vaga' }), espia = el('div', { class: 'vaga' }), info = el('div', { class: 'vaga' }), corpo = el('div', { class: 'ficha' }, el('span', { class: 'capa' }, imagemCapa(l, true)), el('div', {}, el('p', { class: 'nome-obra' }, l.titulo), el('p', {}, autor), topo));
   const quadroCapa = corpo.firstChild, pinta = () => { const i = l.info || {}; if (quadroCapa.de !== l.capa) { quadroCapa.de = l.capa; quadroCapa.replaceChildren(imagemCapa(l, true)); } autor.textContent = i.escritor || l.autor || ''; topo.textContent = [i.ano, l.total && `${l.total} páginas`, andou(l)].filter(Boolean).join('  ·  ');
-    sinopse.replaceChildren(...(i.sinopse ? [el('p', { class: 'sinopse-obra' }, i.sinopse), i.fonte && /^https:/.test(i.fonte.link || '') ? el('p', { class: 'nota fonte' }, 'Sinopse: ', el('a', { href: i.fonte.link, target: '_blank', rel: 'noopener noreferrer' }, i.fonte.nome)) : ''] : [buscando ? el('p', { class: 'nota' }, 'Procurando a sinopse…') : el('div', { class: 'acoes' }, el('button', { onclick: () => procurarNaMao(l) }, icone('lupa'), 'Procurar a sinopse'), el('button', { onclick: () => editarInfo(l) }, icone('lapis'), 'Escrever'))])); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
+    sinopse.replaceChildren(...(i.sinopse ? [el('p', { class: 'sinopse-obra' }, i.sinopse), i.fonte && /^https:/.test(i.fonte.link || '') ? el('p', { class: 'nota fonte' }, i.fonte.saga ? 'Sobre a saga: ' : 'Sinopse: ', el('a', { href: i.fonte.link, target: '_blank', rel: 'noopener noreferrer' }, i.fonte.nome)) : ''] : [buscando ? el('p', { class: 'nota' }, 'Procurando a sinopse…') : el('div', { class: 'acoes' }, el('button', { onclick: () => procurarNaMao(l) }, icone('lupa'), 'Procurar a sinopse'), el('button', { onclick: () => editarInfo(l) }, icone('lapis'), 'Escrever'))])); info.replaceChildren(...[tabela({ escritor: l.autor, ...i })].filter(Boolean)); };
   pinta(); const lendo = emLeitura(l);
-  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), blocoNota(l), verColecao(l), sinopse, espia, info, ajustes(l)); painel.classList.add('obra'); fichaAberta = { l, pinta }; painel.addEventListener('close', () => { fichaAberta = null; }, { once: true });
-  if (prefs.procurar && navigator.onLine && falta(l) && Date.now() - (l.procurou || 0) > DIAS) { buscando = true; pinta(); procurarPara(l).catch(e => console.warn('Procura:', e.message)).then(() => { buscando = false; if (corpo.isConnected) pinta(); }); }
+  abrirPainel(l.titulo, el('div', { class: 'arte turva', 'aria-hidden': 'true' }, imagemCapa(l)), corpo, el('div', { class: 'acoes' }, el('button', { class: 'forte', onclick: () => { painel.close(); lerLivro(l); } }, icone('livro'), lendo ? 'Continuar' : 'Ler')), lendo && trilha(l), iconesComNome(l), blocoNota(l), verColecao(l), sinopse, espia, info, blocoComentarios(l, { cara, avisar }), ajustes(l)); painel.classList.add('obra'); fichaAberta = { l, pinta }; painel.addEventListener('close', () => { fichaAberta = null; }, { once: true });
+  if (prefs.procurar && navigator.onLine && falta(l) && !recente(l)) { buscando = true; pinta(); procurarPara(l).catch(e => console.warn('Procura:', e.message)).then(() => { buscando = false; if (corpo.isConnected) pinta(); }); }
   if (!l.longe) (async () => { const a = await db.pegarArquivo(l.id); if (!a) return; if (l.infoV !== 1) { l.info = { ...await lerInfo(l, a), ...l.info }; l.infoV = 1; await db.salvarLivro(l); if (corpo.isConnected) pinta(); } const e = corpo.isConnected && await espiar(l, a); if (e && corpo.isConnected) espia.replaceChildren(e); })().catch(e => console.warn('Ficha:', e.message));
 }
 function editarInfo(l) {
