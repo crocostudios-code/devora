@@ -1,7 +1,7 @@
 // Um quadro parado de cada cena (etapa 1 da propaganda). Medidas do palco em unidades do Croc (ele tem 2.46 de altura).
 const TINTA3 = [[900, 1010, 560], [235, 800, 420], [800, 1420, 330]], TUDO = [[540, 960, 2400]];
 let lemb;
-async function lembranca(P) { // a lembrança: Croc aprovado (renderizado agora) entre a Lila e o Tuca pintados
+export async function lembranca(P) { // a lembrança: Croc aprovado (renderizado agora) entre a Lila e o Tuca pintados
   if (lemb) return lemb; const { THREE, r } = P, im = s => new Promise(k => { const i = new Image(); i.onload = () => k(i); i.src = s; }), [f, a] = await Promise.all([im('lembranca-fundo.png'), im('lembranca-amigos.png')]);
   P.limpa(); P.croc({ exp: 'feliz', c: { cz: .05, eX: .95, eY: 1.12, eZ: .25, dX: .95, dY: 1.12, dZ: .25 } }); const c = document.createElement('canvas'); c.width = c.height = 900; const x = c.getContext('2d'); x.drawImage(f, 0, 0, 900, 900); x.drawImage(P.soCroc(900, 2.75, 1.42), 0, 0); x.drawImage(a, 0, 0, 900, 900);
   lemb = new THREE.CanvasTexture(c); lemb.colorSpace = THREE.NoColorSpace; return lemb;
