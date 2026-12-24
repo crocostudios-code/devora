@@ -14,7 +14,7 @@ export const VERSOES = [
   { id: 2, nome: 'Canoa',
     crn: { c: [0, 1.88, -.07], r: [.51, .40, .46] }, boch: { x: .28, y: 1.75, z: .09, r: .265 },
     foc: { y0: 1.76, y1: 1.71, z0: .15, z1: .80, r0: .30, r1: .215, sx: 1.30, sy: .92 }, nar: { x: .112, y: .17, r: .084 },
-    olho: { x: .212, y: 2.24, z: .06, R: .225, r: .204, av: .072, iris: .62, oval: 1.30, palp: .50, giro: .05 },
+    olho: { x: .212, y: 2.24, z: .06, R: .225, r: .204, av: .072, iris: .62, oval: 1.30, palp: .59, giro: .05 },
     boca: { y: 1.665, sobe: .18, fim: .11, onda: .024 }, dente: .95,
     bar: { c: [0, .78, .06], r: [.515, .52, .48] }, pei: { c: [0, 1.22, .0], r: [.35, .34, .315] },
     bra: { o: [.315, 1.24, .02], c: [.55, 1.03, .07], m: [.68, .84, .18], r: .112 },
@@ -121,7 +121,7 @@ export function esculpir(v) {
   const an = v.dente, zc = v.foc.z1; let P = [0, 0, 0], yy = v.boca.y;
   for (let i = 0; i < 4; i++) { P = raio([sin(an) * 1.2, yy, zc + cos(an) * 1.2 - .08], [-sin(an), 0, -cos(an)]); yy = bocaY(P[0], P[2]); }
   P[1] = yy;
-  return { sdf, corpo, grad: (p, e) => G(sdf, p, e), olhoC: oc, dente: { p: P, n: G(base, P) }, placas, bocaY, cabeca0, corpo, cabeca, G };
+  return { sdf, corpo, grad: (p, e) => G(sdf, p, e), olhoC: oc, dente: { p: P, n: G(base, P) }, placas, bocaY, cabeca0, corpo, cabeca, G, placa };
 }
 
 // Surface nets esparso + projeção na superfície (malha lisa, sem degraus)
