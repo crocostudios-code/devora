@@ -45,7 +45,8 @@ const cat = (P, t) => { const n = P.length - 1, i = min(n - 1, t * n | 0), u = t
 const nrm = v => { const l = hypot(...v) || 1; return v.map(a => a / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
-export function esculpir(v) {
+export function esculpir(v, op = {}) {
+  const fundoBoca = op.boca || .060;
   const rabo = Array.from({ length: 57 }, (_, i) => cat(v.rabo, i / 56));
   const bocaY = (x, z) => { const t = cl((v.foc.z1 + .15 - z) / (v.foc.z1 + .15 - v.boca.fim)); return v.boca.y + v.boca.sobe * t * t * t + (v.foc.y1 - v.foc.y0) * sst(v.foc.z0, v.foc.z1, z) + v.boca.onda * sin(t * 9) * (1 - t) + .10 * x * x; };
   const cabeca0 = (x, y, z) => {
@@ -77,6 +78,10 @@ export function esculpir(v) {
     l = smax(l, -y + .002, .03);
     d = smin(d, l, .14);
     return d;
+  };
+  const partes = (x, y, z) => {
+    const ax = abs(x), p = v.per, pe = [p.x + .05, p.pe[1], .13]; let t = 9, q = 0; for (let i = 0; i < 56; i++) { const a = rabo[i], b = rabo[i + 1], d = caps(x, y, z, a, b, a[3], b[3]); if (d < t) { t = d; const v2 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; q = i + cl(((x - a[0]) * v2[0] + (y - a[1]) * v2[1] + (z - a[2]) * v2[2]) / (v2[0] ** 2 + v2[1] ** 2 + v2[2] ** 2)); } }
+    return { tronco: min(elip(x, y, z, v.bar.c, v.bar.r), elip(x, y, z, v.pei.c, v.pei.r)), rabo: t, q, perna: min(caps(ax, y, z, [p.x, p.y, .03], [p.x + .03, .14, .03], p.r, p.r * .82), elip(ax, y, z, pe, p.pe)), braco: braco(x, y, z), cabeca: cabeca(x, y, z) };
   };
   const B = v.bra, dir = nrm([B.m[0] - B.c[0], B.m[1] - B.c[1], B.m[2] - B.c[2]]);
   const braco = (x, y, z) => {
@@ -112,7 +117,7 @@ export function esculpir(v) {
     d = smax(d, -elip(ax, y, z, [naz[0] + .012, naz[1] + .028, naz[2] + v.nar.r * .92], [.026, .034, .04]), .03);
     if (z > v.boca.fim - .1 && y > 1.4 && y < 2.2) {
       const m = abs(y - bocaY(x, z)), h = cabeca0(x, y, z), abre = sst(v.boca.fim - .02, v.boca.fim + .05, z);
-      if (abre > 0) d = smax(d, -max(m - .0195 * abre, -h - .060 * abre), .026);
+      if (abre > 0) d = smax(d, -max(m - .0195 * abre, -h - fundoBoca * abre), .026);
     }
     return d;
   };
@@ -121,7 +126,7 @@ export function esculpir(v) {
   const an = v.dente, zc = v.foc.z1; let P = [0, 0, 0], yy = v.boca.y;
   for (let i = 0; i < 4; i++) { P = raio([sin(an) * 1.2, yy, zc + cos(an) * 1.2 - .08], [-sin(an), 0, -cos(an)]); yy = bocaY(P[0], P[2]); }
   P[1] = yy;
-  return { sdf, corpo, grad: (p, e) => G(sdf, p, e), olhoC: oc, dente: { p: P, n: G(base, P) }, placas, bocaY, cabeca0, corpo, cabeca, G, placa };
+  return { sdf, corpo, grad: (p, e) => G(sdf, p, e), olhoC: oc, dente: { p: P, n: G(base, P) }, placas, bocaY, cabeca0, corpo, cabeca, G, placa, partes, rabo };
 }
 
 // Surface nets esparso + projeção na superfície (malha lisa, sem degraus)

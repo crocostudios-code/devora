@@ -6,3 +6,7 @@
 - `pintar.mjs`: cor lisa da versão escolhida, a Canoa (`npm run etapa-2`).
 - `etapa-2/desenho.js`: luz, contorno e vidro do fone.
 - `fundo.html`: gera o cenário pintado (`fundo.jpg` e `frente.png`).
+- `montar.mjs`: esqueleto, cor final e animações (`npm run etapa-3`). Gera `entrega/croc.glb`.
+- `etapa-3/vida.js`: expressões, movimentos e molas. `etapa-3/index.html` é a página animada.
+- `fotografar.cjs`: gera os PNGs transparentes em `entrega/png` (`npm run fotos`, precisa do Playwright).
+- `entrega/FICHA.md`: medidas, cores e regras do personagem.
