@@ -2,33 +2,45 @@
 // Se o navegador bloquear o armazenamento, cai para a memória e avisa.
 import { pequena } from './capa.js';
 const mem = { livros: new Map(), arquivos: new Map() };
-let conexao;
+let conexao, jaAbriu = false;
 export let soMemoria = false;
 
 function abrir() {
-  return (conexao ??= new Promise(ok => {
-    const falhou = () => { soMemoria = true; ok(null); };
+  return (conexao ??= new Promise((ok, erro) => {
+    // Quem já tinha livros guardados não pode cair para a memória sem saber: aí é erro, e a próxima vez tenta de novo.
+    const falhou = () => { if (jaAbriu) return erro(null); soMemoria = true; ok(null); };
     try {
       const r = indexedDB.open('croco-leitor', 1);
       r.onupgradeneeded = () => {
         r.result.createObjectStore('livros', { keyPath: 'id' });
         r.result.createObjectStore('arquivos', { keyPath: 'id' });
       };
-      r.onsuccess = () => ok(r.result);
+      r.onsuccess = () => { const db = r.result; jaAbriu = true; db.onclose = () => { conexao = null; }; db.onversionchange = () => { db.close(); conexao = null; }; ok(db); };
       r.onerror = falhou;
     } catch { falhou(); }
   }));
 }
 
+// O iPhone fecha o banco sozinho quando o app fica um tempo parado ou falta memória. Aí é só abrir de novo e repetir.
+const FECHOU = 'O aparelho travou na hora de guardar. Feche o Devora, abra de novo e tente outra vez.';
+const caiu = e => !e || /^(InvalidStateError|UnknownError|AbortError)$/.test(e.name) || /clos|connection|lost/i.test(e.message || '');
 async function operar(lojas, modo, fn) {
-  const db = await abrir();
-  if (!db) return fn(null);
-  return new Promise((ok, erro) => {
-    const t = db.transaction(lojas, modo);
-    const r = fn(t);
-    t.oncomplete = () => ok(r?.result);
-    t.onerror = t.onabort = () => erro(t.error || new Error('Falha ao gravar'));
-  });
+  for (let vez = 1; ; vez++) {
+    let db;
+    try {
+      db = await abrir();
+      if (!db) return fn(null);
+      return await new Promise((ok, erro) => {
+        const t = db.transaction(lojas, modo), r = fn(t);
+        t.oncomplete = () => ok(r?.result);
+        t.onabort = () => erro(t.error);
+      });
+    } catch (e) {
+      if (!caiu(e)) throw e;
+      if (vez > 2) throw new Error(FECHOU);
+      console.warn('Reabrindo onde os livros ficam guardados', e); conexao = null; try { db?.close(); } catch {} await new Promise(r => setTimeout(r, vez * 150));
+    }
+  }
 }
 
 // As capas ficam guardadas como números, não como arquivo: o iPhone perde a imagem quando o mesmo registro é gravado de novo.
