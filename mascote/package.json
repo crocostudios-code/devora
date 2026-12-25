@@ -1,0 +1,1 @@
+{ "name": "croc-mascote", "private": true, "type": "module", "scripts": { "etapa-1": "node assar.mjs .019", "etapa-2": "node pintar.mjs .0145", "etapa-3": "node montar.mjs .0145", "fotos": "node fotografar.cjs" }, "dependencies": { "three": "0.180.0" } }

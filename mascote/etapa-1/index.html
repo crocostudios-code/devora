@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Croc: escolha da forma</title>
+<meta name="claude:search" content="Página da etapa 1 do Croc, mascote da Crocô Studios: três versões em 3D de um crocodilo jovem e gordinho, lado a lado e em cor lisa, com giro pelo mouse e silhuetas pretas em vários tamanhos para comparar e escolher.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--papel:#FBE3CF;--tinta:#17424A;--claro:#FFF6EA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--papel);color:var(--tinta);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:28px 4px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(32px,4.4vw,48px)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 16px Nunito,sans-serif;color:var(--tinta);background:var(--claro);border:2px solid transparent;border-radius:14px 17px 13px 18px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--tinta);color:var(--claro)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #C2502E;outline-offset:2px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+#modelos canvas{display:block;width:100%;aspect-ratio:1/1.1;cursor:grab;touch-action:pan-y}
+#modelos canvas:active{cursor:grabbing}
+article h3{font-size:26px}article p{margin:6px 0 0;max-width:38ch}
+article div{padding:0 8px 40px}
+#sombras{background:var(--claro);padding-block:36px 48px}
+h2{font-size:28px;margin-bottom:12px}
+#sombras .tres>div{text-align:center;font-weight:700}
+#sombras canvas{display:block}
+.g{width:100%;aspect-ratio:1/1.05}
+.p{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,2vw,24px);margin:8px 0 10px}
+#msg{padding:40px 0;text-align:center;font-weight:700}
+@media(max-width:700px){#modelos.tres{grid-template-columns:minmax(0,1fr)}article div{padding-bottom:28px}#modelos canvas{aspect-ratio:1/1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="w"><h1>Qual destes é o Croc?</h1>
+<nav aria-label="Ângulo"><button data-a="0">Frente</button><button data-a="-38" aria-pressed="true">3/4</button><button data-a="-90">Lado</button><button data-a="180">Costas</button></nav></header>
+<p id="msg" role="status">Carregando as três versões…</p>
+<main><section class="w tres" id="modelos" aria-label="Três versões em cor lisa"></section>
+<section id="sombras"><div class="w"><h2>As silhuetas, até o tamanho de um ícone</h2><div class="tres" id="pretas"></div></div></section></main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const V = [
+  ['Bolota', 'O mais redondo. Focinho largo e bem curto, corpo de pera e cauda grossa.'],
+  ['Canoa', 'O mais crocodilo. Focinho mais comprido, que afina na ponta, e olhar meio sonolento.'],
+  ['Colher', 'O mais sapeca. Focinho arrebitado, olhos maiores e ponta da cauda erguida.']];
+const $ = s => document.querySelector(s), R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.toneMapping = THREE.NoToneMapping;
+const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 50);
+cena.add(new THREE.HemisphereLight('#FFF4E2', '#8FC7C9', 2.1));
+const sol = new THREE.DirectionalLight('#FFF0D8', 1.9); sol.position.set(-2.6, 5, 4.2); cena.add(sol);
+const amostra = new Map(), giro = new THREE.Group(); cena.add(giro);
+const preto = new THREE.MeshBasicMaterial({ color: '#000' });
+let ang = -38, alvo = -38, itens = [], sujo = true;
+function pinta(cv, m, sil, g, px) {
+  const r = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2), S = px ? 4 : 2, w = Math.round((px || r.width) * k), h = Math.round((px ? px * 1.05 : r.height) * k); if (!w || !h) return;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  R.setPixelRatio(1); if (R.domElement.width !== w * S || R.domElement.height !== h * S) R.setSize(w * S, h * S, false);
+  itens.forEach(i => i.m.visible = i.m === m); giro.rotation.y = g * Math.PI / 180;
+  cam.aspect = w / h; const d = 9 * Math.max(1, .93 / cam.aspect); cam.position.set(0, sil ? 1.25 : 1.25 + d * .11, d); cam.lookAt(0, 1.13, 0); cam.updateProjectionMatrix();
+  const ch = m.getObjectByName('sombra'); ch.visible = !sil; const am = amostra.get(m), cs = Math.cos(giro.rotation.y), sn = Math.sin(giro.rotation.y); let a0 = 9, a1 = -9; for (let i = 0; i < am.length; i += 2) { const q = am[i] * cs + am[i + 1] * sn; a0 = Math.min(a0, q); a1 = Math.max(a1, q); } giro.position.x = -(a0 + a1) / 2; cena.overrideMaterial = sil ? preto : null; R.render(cena, cam);
+  const c = cv.getContext('2d'); c.clearRect(0, 0, w, h); c.imageSmoothingQuality = 'high'; c.drawImage(R.domElement, 0, 0, w, h);
+}
+function tudo() { for (const i of itens) { pinta(i.cv, i.m, 0, ang); pinta(i.g, i.m, 1, ang); for (const [c, px] of i.ps) pinta(c, i.m, 1, ang, px); } }
+function quadro() { if (Math.abs(alvo - ang) > .05) { ang += (alvo - ang) * .16; sujo = true; } if (sujo) { sujo = false; tudo(); } requestAnimationFrame(quadro); }
+const marca = a => document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === a));
+const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { const a = +b.dataset.a; alvo = a + 360 * Math.round((ang - a) / 360); if (calmo) { ang = alvo; sujo = true; } marca(a); });
+const L = new GLTFLoader();
+try {
+  const gs = await Promise.all(V.map((_, i) => L.loadAsync(`forma-${i + 1}.glb`)));
+  gs.forEach((g, i) => {
+    const m = g.scene, P = m.getObjectByName('corpo').geometry.attributes.position, am = []; for (let q = 0; q < P.count; q += 40) am.push(P.getX(q), P.getZ(q)); amostra.set(m, am); giro.add(m);
+    const a = document.createElement('article'); a.innerHTML = `<canvas tabindex="0" role="img" aria-label="Croc versão ${i + 1}, ${V[i][0]}"></canvas><div><h3>${i + 1}. ${V[i][0]}</h3><p>${V[i][1]}</p></div>`; $('#modelos').append(a);
+    const s = document.createElement('div'), tam = [64, 40, 24]; s.innerHTML = `<canvas class="g"></canvas><div class="p">${tam.map(t => `<canvas style="width:${t}px;height:${t * 1.05}px"></canvas>`).join('')}</div>${i + 1}. ${V[i][0]}`; $('#pretas').append(s);
+    const cv = a.querySelector('canvas'); let x = null;
+    cv.onpointerdown = e => { x = e.clientX; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => { if (x === null) return; ang += (e.clientX - x) * .55; alvo = ang; x = e.clientX; sujo = true; marca(NaN); };
+    cv.onpointerup = cv.onpointercancel = () => x = null;
+    cv.onkeydown = e => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (d) { alvo += d; marca(NaN); e.preventDefault(); } };
+    itens.push({ m, cv, g: s.querySelector('.g'), ps: [...s.querySelectorAll('.p canvas')].map((c, j) => [c, tam[j]]) });
+  });
+  $('#msg').remove(); quadro();
+  new ResizeObserver(() => { sujo = true; }).observe($('main'));
+  window.pronto = true;
+} catch (e) { $('#msg').textContent = 'Não consegui carregar os modelos. Recarregue a página para tentar de novo.'; console.error(e); }
+</script>
+</body></html>

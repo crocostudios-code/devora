@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Croc ganha vida</title>
+<meta name="claude:search" content="Croc, mascote da Crocô Studios: crocodilo em 3D animado num brejo pintado à mão. Seis expressões (neutro, feliz, curioso, assustado, orgulhoso, com sono) e as animações de respirar e piscar, acenar, tropeçar e levantar e colocar o fone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--papel:#FDF6E9;--tinta:#17424A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--tinta);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;background:var(--papel)}
+h1,h2{font-family:Grandstander,Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:28px;margin-bottom:8px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-top:28px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:700 16px Nunito,sans-serif;color:var(--tinta);background:#D5EFE4;border:0;border-radius:14px 17px 13px 18px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--tinta);color:var(--papel)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #C2502E;outline-offset:2px}
+#cena{margin-top:16px;position:relative;overflow:hidden}
+#cena::before,#cena::after{content:"";position:absolute;inset:0;background:url(fundo.jpg) center/cover}#cena::after{background-image:url(frente.png);pointer-events:none}
+#cena.sem::before,#cena.sem::after{display:none}
+#g{position:relative;display:block;width:100%;height:min(78vh,760px);cursor:grab;touch-action:pan-y}#g:active{cursor:grabbing}
+#t{display:grid;gap:16px 40px;grid-template-columns:auto auto;justify-content:start;padding-block:20px 36px}#t h2{font-size:22px}#t div{display:flex;flex-wrap:wrap;gap:8px}
+button:disabled{opacity:.45;cursor:default}
+#v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:8px 36px}
+#v figure{margin:0;text-align:center;font-weight:700}#v canvas{display:block;width:100%;aspect-ratio:1/1.08}
+#c{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;padding:0 0 48px;margin:0;list-style:none}
+#c i{display:block;height:64px;border-radius:22px 28px 20px 30px;margin-bottom:6px}#c b{display:block;line-height:1.2}
+#m{text-align:center;font-weight:700;padding:60px 0}
+@media(max-width:700px){#g{height:112vw}#t{grid-template-columns:minmax(0,1fr)}#v{grid-template-columns:repeat(2,minmax(0,1fr))}#c{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="w"><h1>Croc ganha vida</h1><nav aria-label="Ângulo"><button data-a="0">Frente</button><button data-a="-32" aria-pressed="true">3/4</button><button data-a="-90">Lado</button><button data-a="180">Costas</button><button id="f" aria-pressed="true">Cenário</button></nav></header>
+<p id="m" role="status">Carregando o Croc…</p>
+<main><div id="cena"><canvas id="g" tabindex="0" role="img" aria-label="Croc em 3D animado num brejo pintado à mão. Arraste ou use as setas para girar."></canvas></div>
+<div class="w"><div id="t"><section><h2>Expressão</h2><div id="x"></div></section><section><h2>Animação</h2><div id="a"></div></section></div>
+<h2>As seis expressões</h2><section id="v"></section>
+<h2>As cores</h2><ul id="c"></ul></div></main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Pintor } from './desenho.js';
+import { Vida } from './vida.js';
+const $ = s => document.querySelector(s), todos = s => document.querySelectorAll(s);
+$('#c').innerHTML = [['Corpo', '#65CD92'], ['Barriga', '#FCE6B0'], ['Bochecha', '#FFA08C'], ['Boca', '#B4465A'], ['Língua', '#F58A8E'], ['Olhos', '#FFC443'], ['Pupila', '#20343C'], ['Anel do fone', '#3EC6C6']].map(([n, h]) => `<li><i style="background:${h}"></i><b>${n}</b>${h}</li>`).join('');
+const EXP = [['neutro', 'Neutro'], ['feliz', 'Feliz'], ['curioso', 'Curioso'], ['assustado', 'Assustado'], ['orgulhoso', 'Orgulhoso'], ['sono', 'Com sono']];
+const R = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }), P = new Pintor(R), cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 4, 16), giro = new THREE.Group(); cena.add(giro, P.chao);
+let ang = -32, alvo = -32, vida, am = [], nit = 1, visivel = true;
+function pinta(cv, g, o = {}) {
+  let w = o.w, h = o.h; if (!w) { const q = cv.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2) * (o.nit || 1); w = Math.round(q.width * k); h = Math.round(q.height * k); } if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  giro.rotation.y = g * Math.PI / 180; const c = Math.cos(giro.rotation.y), s = Math.sin(giro.rotation.y); let a = 9, b = -9; for (let i = 0; i < am.length; i += 2) { const x = am[i] * c + am[i + 1] * s; a = Math.min(a, x); b = Math.max(b, x); } giro.position.x = -(a + b) / 2 - (vida ? s * (vida.c.z + Math.sin(vida.c.rx) * .8) * Math.min(1, Math.max(.15, 1.9 - w / h)) : 0);
+  cam.aspect = w / h; const d = (o.d || 9.6) * Math.max(1, .98 / cam.aspect); cam.position.set(0, o.y ?? 1.75, d); cam.lookAt(0, o.y0 ?? 1.17, 0); cam.updateProjectionMatrix(); cena.updateMatrixWorld(true);
+  P.desenhar(cena, cam, w, h); const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(R.domElement, 0, 0);
+}
+const marca = a => todos('nav [data-a]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.a === a)), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, g = $('#g');
+todos('nav [data-a]').forEach(b => b.onclick = () => { const a = +b.dataset.a; alvo = a + 360 * Math.round((ang - a) / 360); if (calmo) ang = alvo; marca(a); });
+let x0 = null; g.onpointerdown = e => { x0 = e.clientX; g.setPointerCapture(e.pointerId); }; g.onpointermove = e => { if (x0 === null) return; alvo = ang += (e.clientX - x0) * .5; x0 = e.clientX; marca(NaN); }; g.onpointerup = g.onpointercancel = () => x0 = null;
+g.onkeydown = e => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (d) { alvo += d; marca(NaN); e.preventDefault(); } };
+$('#f').onclick = () => $('#f').setAttribute('aria-pressed', !$('#cena').classList.toggle('sem'));
+$('#x').innerHTML = EXP.map(([k, n], i) => `<button data-x="${k}" aria-pressed="${!i}">${n}</button>`).join('');
+$('#a').innerHTML = [['acenar', 'Acenar'], ['tropecar', 'Tropeçar e levantar'], ['fone', 'Colocar o fone']].map(([k, n]) => `<button data-g="${k}">${n}</button>`).join('');
+$('#x').onclick = e => { const b = e.target.closest('button'); if (!b || !vida) return; todos('#x button').forEach(o => o.setAttribute('aria-pressed', o === b)); vida.expressao(b.dataset.x); };
+$('#a').onclick = e => { const b = e.target.closest('button'); if (!b || !vida || vida.gesto) return; vida.toca(b.dataset.g === 'fone' ? (vida.foneNaCabeca ? 'tirar_fone' : 'colocar_fone') : b.dataset.g); };
+let antes = 0, sobra = 0, lento = 0, oc = null; const PASSO = 1 / 120;
+function quadro(agora) {
+  requestAnimationFrame(quadro); if (!visivel) { antes = agora; return; } const dt = Math.min(.05, (agora - antes) / 1000 || 0); antes = agora;
+  lento = lento * .95 + dt * .05; if (lento > .030 && nit > .5) { nit -= .15; lento = .016; } // aparelho lento: desenha menor para o movimento seguir macio
+  sobra += dt; let n = Math.floor(sobra / PASSO); sobra -= n * PASSO; while (n-- > 0) vida.passo(PASSO, n === 0);
+  ang += (alvo - ang) * Math.min(1, dt * 9); const oc2 = !!vida.gesto + '|' + vida.foneNaCabeca; if (oc2 !== oc) { oc = oc2; todos('#a button').forEach(b => { b.disabled = !!vida.gesto; if (b.dataset.g === 'fone') b.textContent = vida.foneNaCabeca ? 'Tirar o fone' : 'Colocar o fone'; }); }
+  pinta(g, ang, { nit });
+}
+try {
+  const m = P.preparar((await new GLTFLoader().loadAsync('croc.glb')).scene), q = m.getObjectByName('corpo').geometry.attributes.position; for (let i = 0; i < q.count; i += 60) am.push(q.getX(i), q.getZ(i)); giro.add(m); $('#m').remove();
+  vida = new Vida(m.getObjectByName('croc')); vida.calmo = calmo;
+  const vs = EXP.map(([k, n]) => { const f = document.createElement('figure'); f.innerHTML = `<canvas role="img" aria-label="Croc ${n.toLowerCase()}"></canvas>${n}`; $('#v').append(f); return [f.firstChild, k]; });
+  let t, larg; const vistas = () => { const { exp, foneNaCabeca, gesto } = vida; if (gesto) { t = setTimeout(vistas, 600); return; } vs.forEach(([c, k]) => { vida.reinicia(k); pinta(c, -24, { d: 8.9, y0: 1.13 }); }); vida.reinicia(exp); vida.foneNaCabeca = foneNaCabeca; };
+  window.croc = { vida, pinta, THREE, P }; vistas(); larg = innerWidth; addEventListener('resize', () => { if (innerWidth === larg) return; larg = innerWidth; clearTimeout(t); t = setTimeout(vistas, 200); });
+  new IntersectionObserver(e => { visivel = e[0].isIntersecting; }).observe($('#cena')); if (!location.hash.includes('parado')) requestAnimationFrame(quadro); window.pronto = true;
+} catch (e) { if ($('#m')) $('#m').textContent = 'Não consegui carregar o modelo. Recarregue a página para tentar de novo.'; console.error(e); }
+</script>
+</body></html>

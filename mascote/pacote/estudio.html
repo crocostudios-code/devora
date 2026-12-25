@@ -1,0 +1,63 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Estúdio de fotos do Croc</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Pintor } from '../etapa-3/desenho.js';
+import { Vida, NEUTRO, EXPRESSOES } from '../etapa-3/vida.js';
+import { POSES } from './poses.js';
+const R = new THREE.WebGLRenderer({ alpha: true, preserveDrawingBuffer: true }), P = new Pintor(R), cena = new THREE.Scene(), giro = new THREE.Group(), cam = new THREE.PerspectiveCamera(20, 1, 4, 30), v3 = (...a) => new THREE.Vector3(...a), E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)); cena.add(giro, P.chao);
+// Só para a foto: a malha é refinada seguindo a própria curva, e o degrauzinho da grade sai. Forma e cores são as mesmas; o .glb fica intacto.
+function refina(g0, niveis, leve, fim) {
+  const at = {}, id0 = g0.index ? g0.index.array : Uint32Array.from({ length: g0.attributes.position.count }, (_, i) => i), n0 = g0.attributes.position.count, chave = new Map(), rep = new Uint32Array(n0); let n = 0; const de = [];
+  for (let i = 0; i < n0; i++) { const k = ['position', 'color'].map(q => { const A = g0.attributes[q]; return A ? [0, 1, 2].map(c => Math.round(A.getComponent(i, c) * 1e4)).join() : ''; }).join(); if (!chave.has(k)) { chave.set(k, n++); de.push(i); } rep[i] = chave.get(k); }
+  for (const k in g0.attributes) { if (/^(skin|mk|uv)/.test(k)) continue; const A = g0.attributes[k], s = A.itemSize, B = new Float32Array(n * s); if (k === 'normal') for (let i = 0; i < n0; i++) for (let c = 0; c < 3; c++) B[rep[i] * 3 + c] += A.getComponent(i, c); else for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) B[i * s + c] = A.getComponent(de[i], c); at[k] = { s, B }; }
+  let sk = g0.attributes.skinIndex && de.map(i => [0, 1, 2, 3].map(c => [g0.attributes.skinIndex.getComponent(i, c), g0.attributes.skinWeight.getComponent(i, c)])), id = Array.from(id0, i => rep[i]); const f = []; for (let i = 0; i < id.length; i += 3) if (id[i] !== id[i + 1] && id[i + 1] !== id[i + 2] && id[i] !== id[i + 2]) f.push(id[i], id[i + 1], id[i + 2]); id = f;
+  const norma = () => { const N = at.normal.B; for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } }; norma();
+  const alisa = leve => { if (!leve) return; const V = Array.from({ length: n }, () => new Set()); for (let i = 0; i < id.length; i += 3) for (let k = 0; k < 3; k++) { const a = id[i + k], b = id[i + (k + 1) % 3]; V[a].add(b); V[b].add(a); } const L = V.map(q => [...q]); for (const k in leve) for (const w of leve[k]) { if (!at[k]) continue; const { s, B } = at[k], C = B.slice(); for (let i = 0; i < n; i++) for (let c = 0; c < s; c++) { let m = 0; for (const j of L[i]) m += B[j * s + c]; C[i * s + c] += w * (m / L[i].length - B[i * s + c]); } at[k].B = C; } norma(); }; alisa(leve);
+  for (let q = 0; q < niveis; q++) { const ar = new Map(), nov = [], meio = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let v = ar.get(k); if (v === undefined) { v = n + nov.length; nov.push([a, b]); ar.set(k, v); } return v; }, g = []; for (let i = 0; i < id.length; i += 3) { const [a, b, c] = [id[i], id[i + 1], id[i + 2]], x = meio(a, b), y = meio(b, c), z = meio(c, a); g.push(a, x, z, x, b, y, z, y, c, x, y, z); }
+    const Pp = at.position.B, N = at.normal.B, m = n + nov.length; for (const k in at) { const { s, B } = at[k], C = new Float32Array(m * s); C.set(B); nov.forEach(([a, b], j) => { for (let c = 0; c < s; c++) C[(n + j) * s + c] = (B[a * s + c] + B[b * s + c]) / 2; if (k === 'position') { let da = 0, db = 0; for (let c = 0; c < 3; c++) { const h = (Pp[b * 3 + c] - Pp[a * 3 + c]) / 2; da += h * N[a * 3 + c]; db -= h * N[b * 3 + c]; } for (let c = 0; c < 3; c++) C[(n + j) * 3 + c] -= (da * N[a * 3 + c] + db * N[b * 3 + c]) * .25; } }); at[k] = { s, B: C }; }
+    if (sk) nov.forEach(([a, b]) => { const o = {}; for (const v of [a, b]) for (const [i, w] of sk[v]) o[i] = (o[i] || 0) + w / 2; const l = Object.entries(o).map(([i, w]) => [+i, w]).sort((x, y) => y[1] - x[1]).slice(0, 4), t = l.reduce((x, y) => x + y[1], 0); while (l.length < 4) l.push([0, 0]); sk.push(l.map(([i, w]) => [i, w / t])); }); n = m; id = g; norma(); }
+  alisa(fim);
+  const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, new THREE.BufferAttribute(at[k].B, at[k].s)); if (sk) { g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(sk.flatMap(q => q.map(x => x[0])), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sk.flatMap(q => q.map(x => x[1])), 4)); } g.setIndex(id); return g;
+}
+const cru = (await new GLTFLoader().loadAsync('../etapa-3/croc.glb')).scene; window.malhas = []; cru.traverse(o => { if (o.isMesh) { const v = o.geometry.attributes.position.count; if (o.name === 'corpo') o.geometry = refina(o.geometry, 1, { position: Array.from({ length: 50 }, (_, i) => i % 2 ? -.53 : .5), color: Array(4).fill(.5), _ao: Array(7).fill(.5), normal: Array(3).fill(.5) }, { position: Array.from({ length: 12 }, (_, i) => i % 2 ? -.53 : .5), color: [.5, .5], normal: Array(4).fill(.5) }); else if (/dente/i.test(o.name)) o.geometry = refina(o.geometry, 2); malhas.push(o.name + ' ' + v + '>' + o.geometry.attributes.position.count); } });
+const m = P.preparar(cru); giro.add(m); const vida = new Vida(m.getObjectByName('croc')), corpo = m.getObjectByName('corpo'), G = corpo.geometry, nv = G.attributes.position.count, nomes = corpo.skeleton.bones.map(b => b.name);
+let un = 1; Object.defineProperty(P.U.un, 'value', { get: () => un, set() {} }); // o contorno acompanha o tamanho do Croc, não o da imagem
+// parte dominante de cada vértice
+const parte = new Uint8Array(nv), si = G.attributes.skinIndex, sw = G.attributes.skinWeight; for (let i = 0; i < nv; i++) { let a = 0, t = 0, mb = 0; for (let k = 0; k < 4; k++) { const n = nomes[si.getComponent(i, k)], w = sw.getComponent(i, k); if (/^mao/.test(n)) mb += w; if (/^(ombro|cotovelo|mao)/.test(n)) a += w; if (/^cotovelo/.test(n)) t += w; } parte[i] = mb > .6 ? 3 : t + mb > .9 ? 2 : a > .5 ? 1 : 0; }
+// máscara do braço direito, para a camada que vai por cima do objeto abraçado
+{ const k = new Float32Array(nv); for (let i = 0; i < nv; i++) { let a = 0; for (let j = 0; j < 4; j++) if (/^(ombro|cotovelo|mao)_D/.test(nomes[si.getComponent(i, j)])) a += sw.getComponent(i, j); k[i] = a; } G.setAttribute('mk', new THREE.BufferAttribute(k, 1)); }
+const masc = new THREE.ShaderMaterial({ vertexShader: `#include <common>
+#include <skinning_pars_vertex>
+attribute float mk;varying float k;void main(){vec3 transformed=position;
+#include <skinbase_vertex>
+#include <skinning_vertex>
+k=mk;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(transformed,1.);}`, fragmentShader: 'varying float k;void main(){gl_FragColor=vec4(vec3(smoothstep(.45,.6,k)),1.);}' });
+const X = new Float32Array(nv * 3), assa = () => { const q = v3(); cena.updateMatrixWorld(true); corpo.skeleton.update(); for (let i = 0; i < nv; i++) { corpo.getVertexPosition(i, q).applyMatrix4(corpo.matrixWorld); X[3 * i] = q.x; X[3 * i + 1] = q.y; X[3 * i + 2] = q.z; } };
+function posa(n) {
+  const o = POSES[n]; vida.reinicia(o.exp || 'neutro'); Object.assign(vida.c, o.c || {}); if (o.cauda) vida.tail.forEach(s => { s[0] = o.cauda[0]; s[2] = o.cauda[1]; }); vida.aplica();
+  if (o.senta) { const k = o.senta, b = vida.o; b.quadril.position.y -= .42 * k; for (const [L, s] of [['E', 1], ['D', -1]]) { b['coxa_' + L].quaternion.slerp(E(-1.40 - (L === 'E' ? 0 : .05), s * (L === 'E' ? .34 : .46), s * .10), k); b['pe_' + L].quaternion.slerp(E(-.10 - (L === 'E' ? .1 : 0), 0, s * .08), k); } }
+  giro.position.set(0, 0, 0); giro.rotation.y = (o.ang || 0) * Math.PI / 180; assa(); let y = 9; for (let i = 0; i < nv; i++) y = Math.min(y, X[3 * i + 1]); giro.position.y = -y - (o.senta ? .03 : 0); assa();
+}
+// número de voltas: quantos pontos da mão estão dentro do tronco/cabeça (malha sem os braços)
+function dentro() {
+  const id = G.index.array, tr = []; for (let i = 0; i < id.length; i += 3) if (parte[id[i]] + parte[id[i + 1]] + parte[id[i + 2]] === 0) tr.push(id[i], id[i + 1], id[i + 2]); const out = {}; let pior = 0;
+  for (const lado of ['E', 'D']) { const bone = nomes.indexOf('mao_' + lado), pts = []; for (let i = 0; i < nv; i++) if (parte[i] >= 2) { let s = 0; for (let k = 0; k < 4; k++) if (nomes[si.getComponent(i, k)].endsWith('_' + lado)) s += sw.getComponent(i, k); if (s > .5) pts.push(i); } const pas = Math.max(1, Math.floor(pts.length / 260)); let c = 0, t = 0;
+    for (let j = 0; j < pts.length; j += pas) { const a = pts[j] * 3, px = X[a], py = X[a + 1], pz = X[a + 2]; let W = 0; for (let i = 0; i < tr.length; i += 3) { const u = tr[i] * 3, v = tr[i + 1] * 3, w = tr[i + 2] * 3, ax = X[u] - px, ay = X[u + 1] - py, az = X[u + 2] - pz, bx = X[v] - px, by = X[v + 1] - py, bz = X[v + 2] - pz, cx = X[w] - px, cy = X[w + 1] - py, cz = X[w + 2] - pz, la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz); W += Math.atan2(ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx), la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (bx * cx + by * cy + bz * cz) * la + (cx * ax + cy * ay + cz * az) * lb); } t++; if (Math.abs(W) / (2 * Math.PI) > .5) c++; }
+    out[lado] = c + '/' + t; } return out;
+}
+window.testaMedidor = () => { POSES._t = { ang: 0, c: { dX: .12, dY: .78, dZ: .12 } }; posa('_t'); const r = dentro(); delete POSES._t; return r; }; window.posa = posa; window.croc = { vida, P, THREE, cena };
+window.foto = (n, alt, am, braco) => {
+  posa(n); const den = dentro(); cam.position.set(0, 1.75, 9.6); cam.lookAt(0, 1.17, 0); cam.clearViewOffset(); cam.aspect = 1; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+  // enquadra corpo + fone + sombra
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const q = v3(), poe = (x, y, z, f) => { q.set(x, y, z).project(cam); x0 = Math.min(x0, q.x - f); x1 = Math.max(x1, q.x + f); y0 = Math.min(y0, q.y - f); y1 = Math.max(y1, q.y + f); };
+  for (let i = 0; i < nv; i += 9) { const x = X[3 * i], y = X[3 * i + 1], z = X[3 * i + 2]; poe(x, y, z, .012); poe(x + .34 * y, 0, z - .20 * y, .06); }
+  const mg = (y1 - y0) * .025; x0 -= mg; x1 += mg; y0 -= mg; y1 += mg; const full = 2 * alt / (y1 - y0), h = alt, w = Math.round((x1 - x0) / (y1 - y0) * alt / 2) * 2, ox = (x0 + 1) / 2 * full, oy = (1 - y1) / 2 * full; un = full * 1.0 / 760;
+  const ac = new Float32Array(w * h * 4), mk = braco && new Float32Array(w * h), px = new Uint8Array(w * h * 4), gl = R.getContext(); const hal = (i, b) => { let f = 1, r = 0; while (i) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+  for (let k = 0; k < am; k++) { cam.setViewOffset(full, full, ox + (am > 1 ? hal(k + 1, 2) - .5 : 0), oy + (am > 1 ? hal(k + 1, 3) - .5 : 0), w, h); P.desenhar(cena, cam, w, h); R.setRenderTarget(null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i++) ac[i] += px[i]; if (braco) { cena.overrideMaterial = masc; P.chao.visible = false; cam.layers.enableAll(); R.setRenderTarget(null); R.clear(); R.render(cena, cam); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); cena.overrideMaterial = null; P.chao.visible = true; for (let i = 0; i < mk.length; i++) mk[i] += px[4 * i] / 255; } }
+  const f = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = ((h - 1 - y) * w + x) * 4, b = (y * w + x) * 4, A = ac[a + 3] / am; if (A < .4) continue; for (let c = 0; c < 3; c++) f[b + c] = Math.min(255, Math.round(ac[a + c] / am * 255 / A)); f[b + 3] = Math.round(braco ? A * mk[a / 4] / am : A); }
+  let s = ''; const parts = []; for (let i = 0; i < f.length; i += 3 * 8192) parts.push(btoa(String.fromCharCode.apply(null, f.subarray(i, i + 3 * 8192)))); return { px: parts.join(''), w, h, dentro: den };
+};
+window.POSES = POSES; window.pronto = true;
+</script>
