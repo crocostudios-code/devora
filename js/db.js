@@ -24,17 +24,20 @@ function abrir() {
 // O iPhone fecha o banco sozinho quando o app fica um tempo parado ou falta memória. Aí é só abrir de novo e repetir.
 const FECHOU = 'O aparelho travou na hora de guardar. Feche o Devora, abra de novo e tente outra vez.';
 const caiu = e => !e || /^(InvalidStateError|UnknownError|AbortError)$/.test(e.name) || /clos|connection|lost/i.test(e.message || '');
+// Na volta do bolso, às vezes o banco do iPhone nem responde: depois de 5 segundos, abre outro.
+const noTempo = p => { let r; return Promise.race([p, new Promise((_, nao) => { r = setTimeout(() => nao(null), 5000); })]).finally(() => clearTimeout(r)); };
 async function operar(lojas, modo, fn) {
   for (let vez = 1; ; vez++) {
     let db;
     try {
-      db = await abrir();
+      db = await (jaAbriu ? noTempo(abrir()) : abrir());
       if (!db) return fn(null);
-      return await new Promise((ok, erro) => {
+      const feito = new Promise((ok, erro) => {
         const t = db.transaction(lojas, modo), r = fn(t);
         t.oncomplete = () => ok(r?.result);
         t.onabort = () => erro(t.error);
       });
+      return await (modo === 'readonly' ? noTempo(feito) : feito); // gravar arquivo grande pode demorar de verdade
     } catch (e) {
       if (!caiu(e)) throw e;
       if (vez > 2) throw new Error(FECHOU);

@@ -31,7 +31,7 @@ import { fraseDoCroc, primeiroNome } from './frases.js';
 import { convitePara, conviteVolta } from './convites.js';
 import { iniciarNuvem, sincronizar, retomar, espaco, trazerArquivo, apagarDaConta, podeTirarDaqui, tirarDaqui, apagarTudo, copias, soltarCopias, voltarCopias } from './nuvem.js';
 import { trocarFoto } from './foto.js';
-import { mais, lembrar as lembrarMais, atualizarMais, temMais, trancada, ehMais } from './mais.js';
+import { mais, lembrar as lembrarMais, atualizarMais, temMais, trancada, ehMais, PLUS } from './mais.js';
 import { painelMais } from './painel-mais.js';
 
 const $ = id => document.getElementById(id);
@@ -1097,14 +1097,22 @@ function telaCheia() { if (podeCheia() && !daApple && prefs.cheia !== false && m
 async function mostrarHora() { const h = $('hora-agora'); h.hidden = !document.fullscreenElement; if (h.hidden) return; const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); h.textContent = hora; try { const b = await navigator.getBattery?.(); if (b) h.textContent = `${hora}, bateria ${Math.round(b.level * 100)}%`; } catch {} }
 document.addEventListener('fullscreenchange', mostrarHora);
 new MutationObserver(() => { if (!L.hidden && !L.classList.contains('limpo')) mostrarHora(); }).observe($('leitor'), { attributes: true, attributeFilter: ['class'] });
+// O iPhone às vezes joga fora o arquivo guardado, ou devolve um que não dá para ler. Se ele existe no catálogo ou na conta, vem de novo, e o lugar da leitura fica.
+async function arquivoDe(l) {
+  const a = await db.pegarArquivo(l.id), inteiro = async b => { try { return b.size > 0 && (await b.slice(-16).arrayBuffer()).byteLength > 0 && (await b.slice(0, 16).arrayBuffer()).byteLength > 0; } catch { return false; } };
+  if (a && await inteiro(a.arq || a.paginas[0])) return a;
+  const diz = f => avisar(`O aparelho perdeu este arquivo. Buscando de novo… ${Math.floor(f * 100)}%`, null, null, 60000), c = obra(l.catalogo);
+  if (c) { diz(0); const r = await baixar(c, diz); await db.adicionar(l, r.arquivo, true); $('aviso').hidden = true; return r.arquivo; }
+  if (l.enviado && l.nuvem) { diz(0); await trazerArquivo(l, diz); $('aviso').hidden = true; return db.pegarArquivo(l.id); }
+  throw new Error('O aparelho perdeu este arquivo. Adicione ele de novo.');
+}
 async function lerLivro(l) {
-  if (abrindo || livro) return; if (ehMais(l.catalogo) && !temMais() && obra(l.catalogo)?.plus !== false) return verMais(); abrindo = true;
+  if (abrindo || livro) return; if (ehMais(l.catalogo) && !temMais() && (obra(l.catalogo)?.plus ?? PLUS)) return verMais(); abrindo = true;
   telaCheia(); som('abrir'); const voo = voarCapa(l); if (!voo) avisar('Abrindo…', null, null, 60000);
   try {
     if (l.longe) { let v = -1; const diz = f => { const p = Math.floor(f * 20) * 5; if (p !== v) { v = p; avisar(`Trazendo da sua conta… ${p}%`, null, null, 60000); } }; diz(0); await trazerArquivo(l, diz); $('aviso').hidden = true; desenhar(); }
     if (l.catalogo && !l.longe) await renovar(l, (x, a) => db.adicionar(x, a, true));
-    const arq = await db.pegarArquivo(l.id);
-    if (!arq) throw new Error('O arquivo não está mais neste aparelho. Adicione de novo.');
+    const arq = await arquivoDe(l);
     fonte = await abrir(l, arq); livro = l; vista = null; vistas = new Set(); if (fonte.paginas) l.total = fonte.paginas.total; sumarioPag = fonte.paginas ? await fonte.paginas.sumario() : [];
     $('nome-livro').textContent = l.titulo; document.title = l.titulo;
     L.hidden = false; pintarFora(); $('casa').inert = true; document.body.style.overflow = 'hidden';
