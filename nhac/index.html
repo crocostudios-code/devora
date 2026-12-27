@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Nhac! Maré de Ferrugem</title>
+<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. Mostra a arena do Pântano, com ilhotas de lama, dois crocodilos feitos de formas simples e a maré que sobe e baixa. A pessoa avança as rodadas e vê os caminhos dos lados sumirem. Jogo de arena, estratégia, crocodilos.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12383a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
+<link rel="stylesheet" href="/src/estilo.css">
+</head>
+<body>
+<canvas id="arena" role="img" aria-label="Arena do Pântano vista de cima, com um Croc em cada ponta"></canvas>
+<header id="topo">
+  <div><h1 id="rodada"></h1><p id="mare"></p></div>
+  <ol id="marcas" aria-hidden="true"></ol>
+</header>
+<p id="aviso" role="status"></p>
+<footer id="base"><button id="avancar" type="button"></button></footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

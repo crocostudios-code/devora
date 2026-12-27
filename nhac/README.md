@@ -1,0 +1,24 @@
+# Nhac! Maré de Ferrugem
+
+Protótipo de uma partida contra um bot, em 3D com câmera de cima, para o navegador do celular em pé.
+
+```
+npm install
+npm run dev     # abre na rede local, para testar no celular
+npm test        # regras, sem tela
+npm run build   # gera dist/index.html, um arquivo só
+```
+
+- `src/config.ts`: todos os números do jogo.
+- `src/logica/`: regras da partida. Não importa nada de `src/tela/` nem do Three.js.
+- `src/tela/`: desenho, câmera e interface.
+
+## Etapas
+
+- [x] 1. Arena e câmera
+- [ ] 2. Briga
+- [ ] 3. Rodadas
+- [ ] 4. Devorar e skills
+- [ ] 5. As 8 cartas
+- [ ] 6. Bot e telas
+- [ ] 7. Painel de ajuste e simulador
