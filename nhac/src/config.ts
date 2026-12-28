@@ -58,14 +58,60 @@ export const CONFIG = {
     },
   },
 
+  briga: {
+    /** A lógica anda em passos fixos, para a mesma jogada dar sempre o mesmo resultado. */
+    passosPorSegundo: 30,
+    maxAliados: 4,
+    /** Até onde um aliado enxerga inimigos. */
+    visao: 4,
+    velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
+    /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
+    alcance: { perto: 0.8, longe: 4 },
+    raioAliado: 0.35,
+  },
+
+  croc: {
+    vida: 1500,
+    dano: 50,
+    golpeACada: 1.2,
+    andar: 'medio',
+    alcance: 'perto',
+    raio: 0.7,
+    /** Tamanho da ponta da arena que o Croc defende. */
+    areaDeDefesa: 4,
+  },
+
+  cartas: {
+    tatu: {
+      nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, provoca: 0,
+    },
+    caranguarda: {
+      nome: 'Caranguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
+      andar: 'lento', alcance: 'perto', diretoNoCroc: false,
+      /** Inimigos até esta distância são obrigados a atacá-lo. */
+      provoca: 3,
+    },
+    lontrombadinha: {
+      nome: 'Lontrombadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      andar: 'medio', alcance: 'perto', diretoNoCroc: false, provoca: 0,
+    },
+  },
+
   /** Só aparência: nada daqui muda o resultado de uma partida. */
   tela: {
     camera: { inclinacaoGraus: 60, campoDeVisaoGraus: 30, distancia: 34 },
     /** Nitidez máxima. Acima de 2, o celular esquenta e a diferença quase não aparece. */
     nitidezMaxima: 2,
+    /** Aumenta só o desenho dos aliados, para dar para reconhecer no celular. */
+    tamanhoAliado: 1.25,
     segundosParaMareMudar: 1.6,
     alturaAgua: { baixa: -0.1, alta: 0.17 },
     alturaIlhota: 0.4,
     alturaCaminhoLateral: { baixa: 0.12, alta: -0.35 },
   },
 };
+
+export type CartaId = keyof typeof CONFIG.cartas;
+export type Andar = keyof typeof CONFIG.briga.velocidade;
+export type Alcance = keyof typeof CONFIG.briga.alcance;

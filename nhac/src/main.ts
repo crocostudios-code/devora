@@ -1,12 +1,15 @@
 import * as THREE from 'three';
-import { CONFIG } from './config';
+import { CONFIG, type CartaId } from './config';
+import { avancar, colocarAliado, criarBriga, mudarMare, type Lado } from './logica/briga';
 import { avisoDeMare, mareDaRodada } from './logica/mare';
 import { criarCamera, enquadrar } from './tela/camera';
+import { criarCampo } from './tela/campo';
 import { criarCrocInicial, criarNina } from './tela/crocs';
 import { criarPantano } from './tela/pantano';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+const NOME_DO_LADO: Record<Lado, string> = { jogador: 'Seu lado', rival: 'O rival' };
 
 function iniciar() {
   const canvas = el<HTMLCanvasElement>('arena');
@@ -24,26 +27,31 @@ function iniciar() {
   Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 12, bottom: -12, near: 1, far: 40 });
   cena.add(sol);
 
+  const camera = criarCamera();
   const pantano = criarPantano();
-  const meuCroc = criarCrocInicial();
-  const rival = criarNina();
-  const { posicaoCroc } = CONFIG.arena;
-  const chao = CONFIG.tela.alturaIlhota;
-  meuCroc.grupo.position.set(posicaoCroc.jogador.x, chao, posicaoCroc.jogador.z);
-  rival.grupo.position.set(posicaoCroc.rival.x, chao, posicaoCroc.rival.z);
-  rival.grupo.rotation.y = Math.PI;
-  cena.add(pantano.grupo, meuCroc.grupo, rival.grupo);
+  const campo = criarCampo(camera, { jogador: criarCrocInicial, rival: criarNina });
+  cena.add(pantano.grupo, campo.grupo);
 
-  // Por enquanto o botão troca a rodada. O relógio entra na etapa 3.
-  let rodada = 1;
+  // Campo de teste da briga: cartas livres e dos dois lados. A mão, as crocmas e o relógio entram na etapa 3.
   const total = CONFIG.partida.rodadas;
-  const mostrarRodada = () => {
-    const mare = mareDaRodada(rodada);
+  let rodada = 1;
+  let briga = criarBriga(mareDaRodada(rodada));
+  let carta: CartaId = 'tatu';
+  let recado = '';
+  let recadoAte = 0;
+
+  const avisar = (texto: string) => {
+    recado = texto;
+    recadoAte = performance.now() + 1800;
+    mostrar();
+  };
+
+  const mostrar = () => {
     const aviso = avisoDeMare(rodada);
     el('rodada').textContent = `Rodada ${rodada} de ${total}`;
-    el('mare').textContent = mare === 'alta' ? 'Maré alta: só pelo meio' : 'Maré baixa: tudo aberto';
-    el('aviso').textContent = aviso ? `A maré ${aviso} na próxima rodada!` : '';
-    el('avancar').textContent = rodada === total ? 'Voltar à rodada 1' : 'Próxima rodada';
+    el('mare').textContent = mareDaRodada(rodada) === 'alta' ? 'Maré alta: só pelo meio' : 'Maré baixa: tudo aberto';
+    const fim = briga.fim && { jogador: 'Você derrubou o rival!', rival: 'Seu Croc caiu!', empate: 'Os dois caíram!' }[briga.fim];
+    el('aviso').textContent = fim || recado || (aviso ? `A maré ${aviso} na próxima rodada!` : '');
     el('marcas').replaceChildren(
       ...Array.from({ length: total }, (_, i) => {
         const li = document.createElement('li');
@@ -53,14 +61,68 @@ function iniciar() {
         return li;
       }),
     );
+    for (const b of el('cartas').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.carta === carta));
   };
+
+  el('cartas').replaceChildren(
+    ...(Object.keys(CONFIG.cartas) as CartaId[]).map((id) => {
+      const ficha = CONFIG.cartas[id];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.carta = id;
+      const nome = document.createElement('b');
+      nome.textContent = ficha.nome;
+      const numeros = document.createElement('span');
+      numeros.textContent = `Dano ${ficha.dano}\nVida ${ficha.vida}`;
+      b.append(nome, numeros);
+      b.addEventListener('click', () => {
+        carta = id;
+        mostrar();
+      });
+      return b;
+    }),
+  );
+
+  const mira = new THREE.Raycaster();
+  const chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), -CONFIG.tela.alturaIlhota);
+  canvas.addEventListener('pointerdown', (e) => {
+    const area = canvas.getBoundingClientRect();
+    const dedo = new THREE.Vector2(
+      ((e.clientX - area.left) / area.width) * 2 - 1,
+      1 - ((e.clientY - area.top) / area.height) * 2,
+    );
+    mira.setFromCamera(dedo, camera);
+    const ponto = mira.ray.intersectPlane(chao, new THREE.Vector3());
+    if (!ponto || briga.fim) return;
+    const lado: Lado = ponto.z >= 0 ? 'jogador' : 'rival';
+    if (!colocarAliado(briga, lado, carta, ponto)) {
+      avisar(`${NOME_DO_LADO[lado]} já tem ${CONFIG.briga.maxAliados} aliados`);
+    }
+  });
+
+  const recomecar = () => {
+    campo.limpar();
+    rodada = 1;
+    recado = '';
+    briga = criarBriga(mareDaRodada(rodada));
+    mostrar();
+  };
+  el('recomecar').addEventListener('click', recomecar);
   el('avancar').addEventListener('click', () => {
     rodada = rodada === total ? 1 : rodada + 1;
-    mostrarRodada();
+    mudarMare(briga, mareDaRodada(rodada));
+    mostrar();
   });
-  mostrarRodada();
 
-  const camera = criarCamera();
+  // Abre com uma briga já montada, para ter o que ver.
+  recomecar();
+  colocarAliado(briga, 'jogador', 'caranguarda', { x: 0.6, z: 1.8 });
+  colocarAliado(briga, 'jogador', 'lontrombadinha', { x: 1.6, z: 3.4 });
+  colocarAliado(briga, 'jogador', 'tatu', { x: 3.6, z: 5.6 });
+  colocarAliado(briga, 'rival', 'lontrombadinha', { x: -1.3, z: -3 });
+  colocarAliado(briga, 'rival', 'tatu', { x: -1.8, z: -5.8 });
+  colocarAliado(briga, 'rival', 'caranguarda', { x: 2.4, z: -6.2 });
+
   const ajustarTela = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
@@ -72,19 +134,32 @@ function iniciar() {
   for (const id of ['arena', 'topo', 'base']) vigia.observe(el(id));
   ajustarTela();
 
+  const passoFixo = 1 / CONFIG.briga.passosPorSegundo;
   let cheia = 0;
   let antes = 0;
+  let sobra = 0;
   renderer.setAnimationLoop((ms) => {
     const agora = ms / 1000;
-    const passo = Math.min(0.1, agora - antes);
+    const passo = Math.min(0.1, Math.max(0, agora - antes));
     antes = agora;
+    if (recado && ms > recadoAte) {
+      recado = '';
+      mostrar();
+    }
+    // A lógica anda sempre em passos iguais, seja qual for a velocidade da tela.
+    sobra += passo;
+    while (sobra >= passoFixo) {
+      sobra -= passoFixo;
+      const acabada = briga.fim;
+      campo.receber(avancar(briga), briga);
+      if (briga.fim !== acabada) mostrar();
+    }
     const alvo = mareDaRodada(rodada) === 'alta' ? 1 : 0;
     const ritmo = menosMovimento.matches ? 1 : passo / CONFIG.tela.segundosParaMareMudar;
     cheia += THREE.MathUtils.clamp(alvo - cheia, -ritmo, ritmo);
     const tempo = menosMovimento.matches ? 0 : agora;
     pantano.animar(tempo, THREE.MathUtils.smoothstep(cheia, 0, 1), avisoDeMare(rodada) === 'vai subir');
-    meuCroc.animar(tempo);
-    rival.animar(tempo + 1);
+    campo.animar(briga, tempo, passo);
     renderer.render(cena, camera);
   });
 }

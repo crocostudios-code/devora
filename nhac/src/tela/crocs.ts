@@ -1,11 +1,6 @@
 import * as THREE from 'three';
+import type { Boneco } from './aliados';
 import { argola, caixa, capsula, esfera, tinta } from './formas';
-
-/** Um Croc desenhado. Olha para -z, ou seja, para o lado do rival. */
-export interface CrocNaTela {
-  grupo: THREE.Group;
-  animar(tempo: number): void;
-}
 
 /** Fileira de bolas que diminui até a ponta e balança. */
 function cauda(mat: THREE.Material, bolas: number, raio: number, espaco: number, altura: number) {
@@ -37,7 +32,7 @@ function olhos(grupo: THREE.Group, x: number, y: number, z: number, raio: number
 }
 
 /** Croc, o inicial: médio e gordinho, verde, com argola no pescoço. */
-export function criarCrocInicial(): CrocNaTela {
+export function criarCrocInicial(): Boneco {
   const grupo = new THREE.Group();
   const corpo = new THREE.Group();
   const verde = tinta(0x5fbf3f);
@@ -75,7 +70,7 @@ export function criarCrocInicial(): CrocNaTela {
 }
 
 /** Nina, a das sombras: alta e magra, preta fosca com linhas prateadas. */
-export function criarNina(): CrocNaTela {
+export function criarNina(): Boneco {
   const grupo = new THREE.Group();
   const corpo = new THREE.Group();
   const preto = tinta(0x17171c, { roughness: 1 });
