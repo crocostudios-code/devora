@@ -36,6 +36,9 @@ export function emTerra(p: Ponto, mare: Mare): boolean {
   );
 }
 
+/** Altura do chão em que se pisa: as ilhas e pontes ficam em 0, e a areia, mais baixa. */
+export const alturaDoChao = (p: Ponto) => (emTerra(p, 'alta') ? 0 : CONFIG.mare.altura.areia);
+
 /** Diz se quem é de água pode nadar aqui. Passa por baixo das pontes, mas não das ilhotas nem da areia seca. */
 export function emAgua(p: Ponto, mare: Mare): boolean {
   const f = CONFIG.salto.folgaDaBeira;

@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config';
-import type { Ponto } from '../logica/terreno';
 
 const { mapa, camera: C } = CONFIG.tela;
 const PERTO = 20;
 const LONGE = 120;
 
-/** Onde a imagem do mapa fica na tela, em pixels da página. */
+/** Onde a imagem de referência ficaria na tela, em pixels da página. É ela que dá o enquadramento. */
 export interface Encaixe {
   escala: number;
   x: number;
@@ -22,8 +21,8 @@ export function criarCamera(): THREE.PerspectiveCamera {
 }
 
 /**
- * Encaixa a imagem pela largura. Se a tela for baixa demais para mostrar os dois Crocs
- * acima dos botões, diminui a imagem inteira em vez de cortar.
+ * Encaixa o mapa pela largura. Se a tela for baixa demais para mostrar os dois Crocs
+ * acima dos botões, diminui o mapa inteiro em vez de cortar.
  */
 export function encaixar(largura: number, altura: number, base: number): Encaixe {
   const livre = Math.max(1, altura - base);
@@ -35,7 +34,7 @@ export function encaixar(largura: number, altura: number, base: number): Encaixe
   };
 }
 
-/** Faz a câmera 3D ver o chão exatamente onde ele está desenhado na imagem. */
+/** Faz a câmera 3D ver o chão na mesma perspectiva da imagem de referência. */
 export function alinhar(camera: THREE.PerspectiveCamera, e: Encaixe, largura: number, altura: number) {
   const foco = 2 * C.foco * e.escala;
   const centroX = (2 * (e.x + C.centro[0] * e.escala)) / largura - 1;
@@ -47,13 +46,4 @@ export function alinhar(camera: THREE.PerspectiveCamera, e: Encaixe, largura: nu
     0, 0, -1, 0,
   );
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-}
-
-/** Ponto do chão que aparece em um pixel da imagem. */
-export function chaoNoPixel(u: number, v: number): Ponto {
-  const lado = (u - C.centro[0]) / C.foco;
-  const cima = -(v - C.centro[1]) / C.foco;
-  const [cos, sen] = [Math.cos(C.inclinacao), Math.sin(C.inclinacao)];
-  const t = C.altura / (sen - cima * cos);
-  return { x: lado * t, z: C.z - (cos + cima * sen) * t };
 }

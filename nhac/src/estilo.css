@@ -4,11 +4,14 @@ html,body{height:100%}
 body{margin:0;overflow:hidden;background:var(--fundo);color:var(--tinta);font:700 16px/1.3 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #arena{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #topo,#base,#aviso{position:fixed;left:50%;translate:-50% 0;width:min(100%,520px);margin:0}
-#topo{top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 66px;pointer-events:none}
+#topo{top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 66px;pointer-events:none}
 #topo::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:linear-gradient(rgb(8 34 32/.72),rgb(8 34 32/0))}
 #topo>div:first-child{flex:none}
 h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nunito,system-ui,sans-serif}
 #furia{margin:2px 0 0;white-space:nowrap;font-size:15px}
+#testar-mare{pointer-events:auto;min-height:0;margin-top:6px;padding:7px 10px;border-radius:10px;box-shadow:0 2px 0 #b79c70;font:900 13px/1 Nunito,system-ui,sans-serif;opacity:.88}
+#testar-mare:disabled{opacity:.6;cursor:default}
+#vinheta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgb(4 22 26/0) 62%,rgb(4 22 26/.6))}
 #aviso{bottom:0;width:max-content;max-width:calc(100% - 32px);padding:4px 14px;border-radius:12px;background:var(--ferrugem);color:var(--escura);font-weight:900;font-size:14px;text-align:center;transition:opacity .25s,scale .25s;pointer-events:none}
 #aviso:empty{opacity:0;scale:.9}
 #base{bottom:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}

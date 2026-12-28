@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../src/config';
-import { avisoDeMare, mareAos, type Mare } from '../src/logica/mare';
+import { adiantarMare, alturaDaAgua, avisoDeMare, mareAos, type Mare } from '../src/logica/mare';
 import { emTerra, levarParaTerra } from '../src/logica/terreno';
 
 const { arena } = CONFIG;
@@ -34,7 +34,40 @@ describe('maré', () => {
   const { segundosPorMare: m, avisoAntes } = CONFIG.mare;
 
   it('sobe e desce sozinha com o tempo', () => {
-    expect([0, m - 0.1, m, 2 * m - 0.1, 2 * m].map(mareAos)).toEqual(['baixa', 'baixa', 'alta', 'alta', 'baixa']);
+    expect([0, m - 0.1, m, 2 * m - 0.1, 2 * m + 0.1].map(mareAos)).toEqual(['baixa', 'baixa', 'alta', 'alta', 'baixa']);
+  });
+
+  it('faz 3 ciclos completos, e a mesma altura da água abre e fecha a passagem', () => {
+    const { altura } = CONFIG.mare;
+    const naAreia = { x: 3.15, z: 3.5 };
+    const trocas: string[] = [];
+    let antes = mareAos(0);
+    let anterior = alturaDaAgua(0);
+    const extremos = new Set<number>();
+    for (let i = 1; i <= 6 * m * 30 + 90; i++) {
+      const agora = alturaDaAgua(i / 30);
+      // A água nunca dá pulo.
+      expect(Math.abs(agora - anterior)).toBeLessThan(0.02);
+      const mare = mareAos(i / 30);
+      expect(emTerra(naAreia, mare)).toBe(agora < altura.areia - 1e-9);
+      if (mare !== antes) trocas.push(mare);
+      if (agora === altura.baixa || agora === altura.alta) extremos.add(agora);
+      antes = mare;
+      anterior = agora;
+    }
+    expect(trocas).toEqual(['alta', 'baixa', 'alta', 'baixa', 'alta', 'baixa']);
+    expect([...extremos].sort()).toEqual([altura.alta, altura.baixa].sort());
+  });
+
+  it('o botão de teste adianta a próxima troca, sem pular a água', () => {
+    for (const s of [5, m + 5, 2 * m + 5]) {
+      const depois = adiantarMare(s);
+      expect(depois).toBeGreaterThan(s);
+      expect(alturaDaAgua(depois)).toBeCloseTo(alturaDaAgua(s), 9);
+      expect(mareAos(depois + CONFIG.mare.segundosDeSubida + 0.1)).not.toBe(mareAos(s));
+    }
+    expect(adiantarMare(m - 0.5)).toBe(m - 0.5);
+    expect(adiantarMare(m + 0.5)).toBe(m + 0.5);
   });
 
   it('avisa um pouco antes de mudar', () => {

@@ -1,6 +1,6 @@
 import { CONFIG, type CrocId } from '../config';
 import { devoraveisDe } from '../logica/briga';
-import { avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
+import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import type { Explicacao } from './explicacoes';
 import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
 
@@ -113,7 +113,10 @@ export function criarInterface(fotos: Record<string, string>) {
 
       const inteiros = Math.floor(agora);
       escrever(el('relogio'), `${Math.floor(inteiros / 60)}:${String(inteiros % 60).padStart(2, '0')}`);
-      escrever(el('mare'), mareAos(agora) === 'alta' ? 'Maré alta' : 'Maré baixa');
+      escrever(el('mare'), mareAos(p.relogioDaMare) === 'alta' ? 'Maré alta' : 'Maré baixa');
+      const testar = el<HTMLButtonElement>('testar-mare');
+      testar.disabled = p.acabou || adiantarMare(p.relogioDaMare) === p.relogioDaMare;
+      escrever(testar, testar.disabled ? 'Mudando...' : mareAos(p.relogioDaMare) === 'alta' ? 'Baixar maré' : 'Subir maré');
       const falta = CONFIG.furia.comecaAos - agora;
       escrever(
         el('furia'),
@@ -123,12 +126,12 @@ export function criarInterface(fotos: Record<string, string>) {
 
       if (performance.now() > recadoAte) recado = '';
       const meus = devoraveisDe(p.briga, 'jogador').length > 0;
-      const mare = avisoDeMare(agora);
+      const mare = avisoDeMare(p.relogioDaMare);
       let dica = '';
       if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
       else if (mira === 'devorar') dica = 'Toque no aliado que ele vai devorar';
       else if (mare) {
-        const falta = Math.ceil(segundosAteMudar(agora));
+        const falta = Math.ceil(segundosAteMudar(p.relogioDaMare));
         dica = mare === 'vai subir' ? `Areia afunda em ${falta}: quem ficar morre` : `A maré vai baixar em ${falta}`;
       }
       else if (agora < 20 && !meus) dica = 'Arraste uma carta para a arena';

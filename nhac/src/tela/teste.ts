@@ -1,16 +1,7 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config';
-import { chaoNoPixel } from './camera';
 
-/** Os pontos pedidos para cada caminho, em pixels da imagem, para comparar com as áreas de verdade. */
-const PEDIDOS = [
-  [470, 230], [470, 1020],
-  [420, 333], [400, 418], [438, 502], [475, 608], [500, 690], [527, 800], [493, 885],
-  [240, 300], [190, 430], [180, 570], [165, 700], [165, 830], [195, 940],
-  [700, 300], [750, 430], [765, 570], [765, 700], [790, 830], [750, 940],
-];
-
-/** Modo de teste: as áreas invisíveis desenhadas por cima da imagem. */
+/** Modo de teste: as áreas invisíveis desenhadas por cima do mapa. */
 export function criarModoDeTeste() {
   const grupo = new THREE.Group();
   grupo.visible = false;
@@ -53,11 +44,6 @@ export function criarModoDeTeste() {
   }
   for (const p of Object.values(CONFIG.arena.posicaoCroc)) {
     por(new THREE.RingGeometry(CONFIG.croc.raio - 0.06, CONFIG.croc.raio, 40), tinta(0xffffff, 1), p.x, p.z, -4);
-  }
-  for (const [u, v] of PEDIDOS) {
-    const p = chaoNoPixel(u, v);
-    por(new THREE.CircleGeometry(0.13, 16), tinta(0x000000, 1), p.x, p.z, -4);
-    por(new THREE.CircleGeometry(0.08, 16), tinta(0x7dff3a, 1), p.x, p.z, -3);
   }
   return grupo;
 }

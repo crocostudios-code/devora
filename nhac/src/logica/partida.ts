@@ -3,7 +3,7 @@ import {
   aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
   type Briga, type Evento, type Lado,
 } from './briga';
-import { mareAos, type Mare } from './mare';
+import { adiantarMare, mareAos, type Mare } from './mare';
 import { soltarSkill, type EventoDeSkill } from './skills';
 import { criarSorteio, embaralhar } from './sorteio';
 import type { Ponto } from './terreno';
@@ -35,6 +35,8 @@ export interface Jogador {
 export interface Partida {
   passos: number;
   acabou: boolean;
+  /** Segundos que mandam na maré. Anda junto com a partida, e o botão de teste adianta. */
+  relogioDaMare: number;
   briga: Briga;
   jogadores: Record<Lado, Jogador>;
   resultado: Lado | 'empate' | null;
@@ -88,6 +90,7 @@ export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', 
   return {
     passos: 0,
     acabou: false,
+    relogioDaMare: 0,
     briga: criarBriga(mareAos(0)),
     jogadores: { jogador: criarJogador(crocs.jogador), rival: criarJogador(crocs.rival) },
     resultado: null,
@@ -207,6 +210,11 @@ function verFim(p: Partida) {
   p.eventos.push({ tipo: 'fim' });
 }
 
+/** Botão de teste: faz a maré subir ou baixar agora. */
+export function testarMare(p: Partida) {
+  if (!p.acabou) p.relogioDaMare = adiantarMare(p.relogioDaMare);
+}
+
 /** Avança a partida um passo fixo e devolve tudo que aconteceu desde o passo anterior. */
 export function avancarPartida(p: Partida): EventoDePartida[] {
   if (!p.acabou) {
@@ -220,7 +228,8 @@ export function avancarPartida(p: Partida): EventoDePartida[] {
     p.briga.ritmo = Math.min(F.ritmoMaximo, 1 + nivel * F.ritmoPorNivel);
     if (nivel !== nivelAntes) p.eventos.push({ tipo: 'furia', nivel });
 
-    const mare = mareAos(agora);
+    p.relogioDaMare += dt;
+    const mare = mareAos(p.relogioDaMare);
     if (mare !== p.briga.mare) {
       p.eventos.push({ tipo: 'mare', mare });
       const afogados = mudarMare(p.briga, mare);

@@ -1,3 +1,12 @@
+/**
+ * TAMANHO DOS PERSONAGENS: quanto o Croc ocupa da largura da plataforma redonda. 0.6 é 60%.
+ * Mude só este número. Os aliados têm sempre metade do Croc, e o corpo e o golpe de perto acompanham.
+ */
+const TAMANHO = 0.6;
+/** Largura da plataforma redonda de pedra. */
+const PLATAFORMA = 1.84;
+const LARGURA_DO_CROC = PLATAFORMA * TAMANHO;
+
 /** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
 const SEM_PODER = {
   diretoNoCroc: false,
@@ -75,6 +84,10 @@ export const CONFIG = {
     segundosPorMare: 25,
     /** Quem estiver na areia quando a maré subir morre. O aviso vem antes. */
     avisoAntes: 8,
+    /** Tempo que a água leva para subir ou descer de todo. */
+    segundosDeSubida: 3,
+    /** O chão das ilhas é 0. A areia dá passagem quando a água está abaixo dela. */
+    altura: { baixa: -0.37, areia: -0.22, alta: -0.08 },
   },
 
   arena: {
@@ -88,8 +101,8 @@ export const CONFIG = {
     larguraDaAgua: 8.4,
 
     /**
-     * Áreas invisíveis por onde se anda, medidas em cima da imagem do mapa.
-     * Para conferir, toque 3 vezes no relógio: o modo de teste desenha tudo por cima.
+     * Áreas invisíveis por onde se anda.
+     * Para conferir, toque 3 vezes no relógio: o modo de teste desenha tudo por cima do mapa.
      * O mapa gira 180° sobre si mesmo, para ser justo com os dois lados.
      */
     ilhotas: [
@@ -132,8 +145,8 @@ export const CONFIG = {
     perseguicao: 5,
     velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
-    alcance: { perto: 0.8, bote: 2, longe: 4 },
-    raioAliado: 0.35,
+    alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, longe: 4 },
+    raioAliado: LARGURA_DO_CROC * 0.225,
   },
 
   croc: {
@@ -142,7 +155,7 @@ export const CONFIG = {
     golpeACada: 1.2,
     andar: 'medio',
     alcance: 'perto',
-    raio: 0.7,
+    raio: LARGURA_DO_CROC * 0.425,
     /** Tamanho da ponta da arena que o Croc defende. */
     areaDeDefesa: 4,
     cargasDaSkill: 3,
@@ -238,24 +251,21 @@ export const CONFIG = {
 
   /** Só aparência: nada daqui muda o resultado de uma partida. */
   tela: {
-    /** Medidas em pixels da imagem do mapa, menos a folga. */
+    larguraDoCroc: LARGURA_DO_CROC,
+    raioDaPlataforma: PLATAFORMA / 2,
+    /** Enquadramento, em pixels da imagem de referência, menos a folga. */
     mapa: {
       largura: 941,
-      altura: 1672,
       /** O que precisa ficar à vista, da cabeça do rival até os pés do seu Croc. */
       topoDaBriga: 40,
       baseDaBriga: 1100,
       /** Em tela comprida o mapa desce até isto, em pixels da tela, para o rival sair de trás do placar. */
       folgaNoTopo: 56,
-      /** Daqui para baixo é só água. Ela se repete espelhada quando falta altura. */
-      soAgua: 1290,
     },
-    /** Câmera calculada pelos dois círculos de pedra da imagem. foco e centro em pixels dela. */
+    /** Câmera calculada pelos dois círculos de pedra da referência. foco e centro em pixels dela. */
     camera: { inclinacao: 0.62173, foco: 5391.2, altura: 33.504, z: 46.834, centro: [470.5, 589.13] },
     /** Nitidez máxima. Acima de 2, o celular esquenta e a diferença quase não aparece. */
     nitidezMaxima: 2,
-    /** Aumenta só o desenho dos aliados, para dar para reconhecer no celular. */
-    tamanhoAliado: 1.25,
   },
 };
 

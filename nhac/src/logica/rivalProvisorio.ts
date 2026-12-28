@@ -22,7 +22,7 @@ export function criarRivalProvisorio(lado: Lado, semente: number) {
     if (fraco && sorteio() < 0.5) devorar(p, lado, fraco.id);
 
     // Não joga na areia quando a maré está para subir.
-    const largura = avisoDeMare(segundosDe(p)) === 'vai subir' ? 2 : CONFIG.arena.largura - 2;
+    const largura = avisoDeMare(p.relogioDaMare) === 'vai subir' ? 2 : CONFIG.arena.largura - 2;
     // Escolhe uma carta e espera ter crocmas para ela.
     const onde = { x: (sorteio() - 0.5) * largura, z: s * (0.5 + sorteio() * 5.5) };
     if (jogarCarta(p, lado, querida, onde) !== 'sem crocmas') {

@@ -1,20 +1,20 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId } from './config';
 import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
-import { avisoDeMare } from './logica/mare';
+import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
-  avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, segundosDe, usarSkill,
+  avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import { criarRivalProvisorio } from './logica/rivalProvisorio';
 import type { Ponto } from './logica/terreno';
 import { alinhar, criarCamera, encaixar } from './tela/camera';
-import { criarCenario } from './tela/cenario';
 import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
 import { ligarDedo, ligarSegurar } from './tela/dedo';
 import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
 import { criarInterface, el, type Mira } from './tela/interface';
+import { criarMapa } from './tela/mapa';
 import { fotografar } from './tela/retratos';
 import { ligarSom, som } from './tela/som';
 import { criarModoDeTeste } from './tela/teste';
@@ -33,12 +33,14 @@ const RECUSAS: Record<Recusa, string> = {
 function criarCena() {
   const cena = new THREE.Scene();
   cena.background = new THREE.Color(0x12383a);
-  cena.add(new THREE.HemisphereLight(0xfff1d6, 0x2c5a52, 2));
-  const sol = new THREE.DirectionalLight(0xffe2b0, 2.6);
-  sol.position.set(-7, 15, 5);
+  // Fim de tarde: sol baixo e dourado vindo da esquerda, e céu mais frio nas sombras.
+  cena.add(new THREE.HemisphereLight(0xf2f3f0, 0x5d7f80, 2.05));
+  const sol = new THREE.DirectionalLight(0xffdcae, 2.5);
+  sol.position.set(-10, 11, 3.5);
   sol.castShadow = true;
-  sol.shadow.mapSize.set(1024, 1024);
-  sol.shadow.normalBias = 0.04;
+  sol.shadow.mapSize.set(2048, 2048);
+  sol.shadow.radius = 2.2;
+  sol.shadow.normalBias = 0.03;
   Object.assign(sol.shadow.camera, { left: -11, right: 11, top: 12, bottom: -12, near: 1, far: 40 });
   cena.add(sol);
   return cena;
@@ -52,10 +54,10 @@ function iniciar() {
 
   const cena = criarCena();
   const camera = criarCamera();
-  const cenario = criarCenario();
+  const mapa = criarMapa();
   const teste = criarModoDeTeste();
   const campo = criarCampo(camera, (lado) => CRIAR_CROC[partida.jogadores[lado].croc]());
-  cena.add(cenario.objeto, teste, campo.grupo);
+  cena.add(mapa.grupo, teste, campo.grupo);
 
   let partida: Partida;
   let rival: (p: Partida) => void;
@@ -195,7 +197,6 @@ function iniciar() {
     const base = el('base').offsetHeight;
     const encaixe = encaixar(w, h, base);
     alinhar(camera, encaixe, w, h);
-    cenario.encaixar(encaixe, w, h);
     // O aviso fica na água de baixo, para não cobrir o Croc rival.
     el('aviso').style.bottom = `${base + 2}px`;
   };
@@ -208,6 +209,10 @@ function iniciar() {
     if (toques.length < 3) return;
     toques = [];
     teste.visible = !teste.visible;
+  });
+
+  el('testar-mare').addEventListener('click', () => {
+    if (jogando) testarMare(partida);
   });
 
   novaPartida();
@@ -269,14 +274,14 @@ function iniciar() {
       }
     }
 
-    const agoraNaPartida = segundosDe(partida);
-    const vaiSubir = jogando && avisoDeMare(agoraNaPartida) === 'vai subir';
+    const vaiSubir = jogando && avisoDeMare(partida.relogioDaMare) === 'vai subir';
     if (vaiSubir && !avisouMare) {
       tela.anunciar('Maré subindo!');
       som.alerta();
     }
     avisouMare = vaiSubir;
     const tempo = menosMovimento.matches ? 0 : agora;
+    mapa.animar(tempo, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
     let plano = null;
@@ -291,7 +296,7 @@ function iniciar() {
       const furia = Math.min(0.2, (partida.briga.forca - 1) * 0.1);
       return 1 + furia + (croc === 'harry' ? Math.min(0.4, devorados.length * 0.08) : 0);
     };
-    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') });
+    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare));
     campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => l.id) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     renderer.render(cena, camera);

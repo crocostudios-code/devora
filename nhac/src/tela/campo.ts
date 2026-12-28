@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG, type CartaId } from '../config';
 import { escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
-import type { Ponto } from '../logica/terreno';
+import { alturaDoChao, type Ponto } from '../logica/terreno';
 import { CRIAR_ALIADO, type Boneco } from './aliados';
 
 export const COR_DO_LADO: Record<Lado, number> = { jogador: 0x3fd0ff, rival: 0xff5a3c };
@@ -12,6 +12,8 @@ interface Ator {
   /** Tudo que se inclina e pula no golpe. O anel fica fora, parado no chão. */
   corpo: THREE.Group;
   raiz: THREE.Group;
+  /** Escala que deixa o boneco no tamanho certo. */
+  base: number;
   lado: Lado;
   barra: THREE.Group;
   recheio: THREE.Mesh;
@@ -42,8 +44,18 @@ interface Efeito {
   mover(t: number, dt: number): void;
 }
 
-/** O chão da imagem do mapa. */
+/** O chão das ilhas. */
 const CHAO = 0;
+const LARGURA_DO_CROC = CONFIG.tela.larguraDoCroc;
+
+/** Quanto encolher cada boneco para o Croc ter a largura pedida e o aliado caber em metade dela. */
+function escalaDe(tipo: Lutador['tipo'], boneco: Boneco): number {
+  const m = new THREE.Box3().setFromObject(boneco.grupo).getSize(new THREE.Vector3());
+  // Os Crocs altos e magros e os baixos e largos ficam com o mesmo porte.
+  if (tipo === 'croc') return LARGURA_DO_CROC / Math.sqrt(m.x * m.y);
+  return (LARGURA_DO_CROC / 2 / Math.max(m.x, m.y)) * (tipo === 'patinho' ? 0.6 : 1);
+}
+/** Quanto a barbatana e as ondinhas ficam acima da água. */
 const ALTURA_DO_RASTRO = 0.02;
 const plano = new THREE.PlaneGeometry(1, 1);
 const texturas = new Map<string, THREE.Texture>();
@@ -82,7 +94,7 @@ function criarNumeroDeVida(barra: THREE.Group) {
   const textura = new THREE.CanvasTexture(c);
   textura.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(plano, new THREE.MeshBasicMaterial({ map: textura, depthTest: false, transparent: true }));
-  m.scale.set(1.8, 0.45, 1);
+  m.scale.set(1.48, 0.37, 1);
   m.renderOrder = 12;
   barra.add(m);
   let atual = -1;
@@ -134,7 +146,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   /** Losango que gira no pé de um aliado. */
   const marcador = (cor: number) => {
     const m = new THREE.Mesh(
-      new THREE.TorusGeometry(0.75, 0.09, 8, 4).rotateX(-Math.PI / 2),
+      new THREE.TorusGeometry(LARGURA_DO_CROC * 0.45, 0.05, 8, 4).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: cor }),
     );
     m.visible = false;
@@ -155,17 +167,17 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   function criarPoca() {
     const poca = new THREE.Group();
     const mancha = new THREE.Mesh(
-      new THREE.CircleGeometry(0.85, 32).rotateX(-Math.PI / 2),
+      new THREE.CircleGeometry(0.5, 32).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0x050507, depthTest: false, transparent: true }),
     );
     mancha.renderOrder = 6;
     poca.add(mancha);
     for (const lado of [-1, 1]) {
       const olho = new THREE.Mesh(
-        new THREE.SphereGeometry(0.14, 12, 8),
+        new THREE.SphereGeometry(0.085, 12, 8),
         new THREE.MeshBasicMaterial({ color: 0xe9f3ff, depthTest: false, transparent: true }),
       );
-      olho.position.set(lado * 0.27, 0.1, 0);
+      olho.position.set(lado * 0.16, 0.06, 0);
       olho.scale.set(1.3, 0.8, 0.8);
       olho.renderOrder = 7;
       poca.add(olho);
@@ -177,7 +189,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   function criarPlano(tipo: CartaId) {
     const objeto = new THREE.Group();
     const boneco = CRIAR_ALIADO[tipo]();
-    boneco.grupo.scale.setScalar(CONFIG.tela.tamanhoAliado);
+    boneco.grupo.scale.setScalar(escalaDe(tipo, boneco));
     objeto.add(boneco.grupo);
     boneco.grupo.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
@@ -185,7 +197,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       Object.assign(o.material, { transparent: true, opacity: 0.6 });
     });
     const anel = new THREE.Mesh(
-      new THREE.RingGeometry(0.5, 0.66, 32).rotateX(-Math.PI / 2),
+      new THREE.RingGeometry(0.3, 0.38, 32).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0xfff3dc }),
     );
     anel.position.y = 0.05;
@@ -203,7 +215,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       barra.add(m);
       return m;
     };
-    camada(0x1d1510, largura + 0.1, altura + 0.1, 10);
+    camada(0x1d1510, largura + 0.07, altura + 0.07, 10);
     const recheio = camada(COR_DO_LADO[lado], largura, altura, 11);
     recheio.userData.largura = largura;
     return { barra, recheio };
@@ -214,17 +226,18 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const boneco = l.tipo === 'croc' ? criarCroc(l.lado) : CRIAR_ALIADO[l.tipo]();
     const corpo = new THREE.Group();
     corpo.add(boneco.grupo);
-    if (!croc) boneco.grupo.scale.setScalar(CONFIG.tela.tamanhoAliado);
     const raiz = new THREE.Group();
+    const base = escalaDe(l.tipo, boneco);
+    raiz.scale.setScalar(base);
     const anel = new THREE.Mesh(
-      new THREE.RingGeometry(l.raio + 0.12, l.raio + 0.26, 32).rotateX(-Math.PI / 2),
+      new THREE.RingGeometry((l.raio + 0.02) / base, (l.raio + (croc ? 0.09 : 0.065)) / base, 36).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: COR_DO_LADO[l.lado] }),
     );
-    anel.position.y = 0.02;
+    anel.position.y = 0.05 / base;
     raiz.add(corpo, anel);
     raiz.position.set(l.x, CHAO, l.z);
     corpo.rotation.y = l.lado === 'jogador' ? 0 : Math.PI;
-    const { barra, recheio } = criarBarra(l.lado, croc ? 2.4 : l.tipo === 'patinho' ? 0.6 : 1, croc ? 0.24 : 0.16);
+    const { barra, recheio } = criarBarra(l.lado, croc ? 1.7 : l.tipo === 'patinho' ? 0.36 : 0.56, croc ? 0.21 : 0.09);
     const materiais = new Set<THREE.MeshStandardMaterial>();
     boneco.grupo.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) materiais.add(o.material);
@@ -248,7 +261,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const rastro = l.nada ? criarRastro(l.lado) : null;
     if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator = { lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
+    const ator = { base, lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
   }
@@ -256,7 +269,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   /** Quem nada escondido: o dono vê a barbatana, e o outro lado só vê a água mexer. */
   function criarRastro(lado: Lado) {
     const rastro = new THREE.Group();
-    for (const raio of [0.3, 0.52]) {
+    for (const raio of [0.2, 0.34]) {
       rastro.add(
         new THREE.Mesh(
           new THREE.RingGeometry(raio, raio + 0.06, 24).rotateX(-Math.PI / 2),
@@ -265,8 +278,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       );
     }
     if (lado === 'jogador') {
-      const barbatana = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.75, 4), new THREE.MeshStandardMaterial({ color: 0xe23b35 }));
-      barbatana.position.y = 0.3;
+      const barbatana = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.4, 4), new THREE.MeshStandardMaterial({ color: 0xe23b35 }));
+      barbatana.position.y = 0.16;
       barbatana.rotation.x = 0.4;
       barbatana.scale.x = 0.3;
       rastro.add(barbatana);
@@ -279,7 +292,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const m = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8), new THREE.MeshBasicMaterial({ color: cor }));
     soltarEfeito(m, duracao, (t) => {
       m.position.lerpVectors(de, ate, t);
-      m.position.y += 0.9 + Math.sin(t * Math.PI) * 0.5;
+      m.position.y += 0.4 + Math.sin(t * Math.PI) * 0.35;
     });
   }
 
@@ -287,10 +300,10 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   function fio(de: THREE.Vector3, ate: THREE.Vector3) {
     const rumo = ate.clone().sub(de);
     const m = new THREE.Mesh(
-      new THREE.BoxGeometry(0.12, 0.12, 1).translate(0, 0, 0.5),
+      new THREE.BoxGeometry(0.06, 0.06, 1).translate(0, 0, 0.5),
       new THREE.MeshBasicMaterial({ color: 0xffb21f, transparent: true }),
     );
-    m.position.copy(de).setY(CHAO + 0.9);
+    m.position.copy(de).setY(CHAO + 0.4);
     m.rotation.y = Math.atan2(rumo.x, rumo.z);
     soltarEfeito(m, 0.35, (t) => {
       m.scale.z = Math.max(0.01, rumo.length() * (1 - t));
@@ -331,7 +344,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   /** Bola que rola do Croc até o rival, na Digestão do Tatu Rolimã. */
   function rolar(de: THREE.Vector3, ate: THREE.Vector3) {
     const bola = CRIAR_ALIADO.tatu();
-    bola.grupo.scale.setScalar(1.7);
+    bola.grupo.scale.setScalar(0.85);
     const rumo = ate.clone().sub(de);
     bola.grupo.rotation.y = Math.atan2(-rumo.x, -rumo.z);
     soltarEfeito(bola.grupo, 0.5, (t) => {
@@ -355,13 +368,14 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const nuvem = new THREE.Group();
     const material = new THREE.MeshBasicMaterial({ color: cor, transparent: true });
     const bolas = Array.from({ length: quantos }, (_, i) => {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(raio, 8, 6), material);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(raio * 0.6, 8, 6), material);
       const giro = (i / quantos) * Math.PI * 2;
       b.userData.rumo = new THREE.Vector3(Math.cos(giro), 0.7 + (i % 3) * 0.4, Math.sin(giro));
       nuvem.add(b);
       return b;
     });
     nuvem.position.copy(p);
+    raio *= 0.6;
     soltarEfeito(nuvem, 0.45, (t) => {
       for (const b of bolas) b.position.copy(b.userData.rumo).multiplyScalar(t * raio * 9);
       material.opacity = 1 - t;
@@ -372,7 +386,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   /** Água espirrando: bote da Famiranha ou alguém se afogando. */
   function agito(p: THREE.Vector3) {
     estouro(p.clone().setY(CHAO), 0xc9f5ec, 9, 0.13);
-    onda(p, 0xe4fff6, 1.3, 0.5);
+    onda(p, 0xe4fff6, 0.8, 0.5);
   }
 
   return {
@@ -399,7 +413,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       if (plano && !planos.has(plano.tipo)) planos.set(plano.tipo, criarPlano(plano.tipo));
       for (const [tipo, p] of planos) {
         p.objeto.visible = tipo === plano?.tipo;
-        if (plano) p.objeto.position.set(plano.x, CHAO, plano.z);
+        if (plano) p.objeto.position.set(plano.x, alturaDoChao(plano), plano.z);
       }
     },
 
@@ -411,6 +425,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         if (!ator) return;
         marca.position.copy(ator.raiz.position).setY(CHAO + 0.12);
         marca.rotation.y = tempo * 1.5;
+        marca.userData.porte = ator.croc ? 1 : 0.62;
+        marca.scale.setScalar(marca.userData.porte);
       };
       por(marcaDoAlvo, alvo);
       while (destaques.length < toque.length) {
@@ -420,7 +436,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       }
       destaques.forEach((m, i) => {
         por(m, toque[i]);
-        m.scale.setScalar(1.05 + Math.sin(tempo * 8) * 0.12);
+        m.scale.setScalar((1.05 + Math.sin(tempo * 8) * 0.12) * (m.userData.porte ?? 1));
       });
     },
 
@@ -433,14 +449,14 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         }
         if (e.tipo === 'crocmas') {
           const ator = crocNaTela(briga, e.lado);
-          if (ator) numero(`+${e.quanto}`, '#ffd23f', ator.raiz.position.clone().add(new THREE.Vector3(1.3, 1, 0)), 0.75);
+          if (ator) numero(`+${e.quanto}`, '#ffd23f', ator.raiz.position.clone().add(new THREE.Vector3(0.9, 0.7, 0)), 0.65);
           continue;
         }
         if (e.tipo === 'mare' || e.tipo === 'furia' || e.tipo === 'fim') continue;
         if (e.tipo === 'devorou') {
           const boca = crocNaTela(briga, e.lado);
           engolir(atores.get(e.quem), boca);
-          if (boca) numero(`+${e.ganhou}`, '#9cff4a', boca.raiz.position.clone().add(new THREE.Vector3(-1.3, 1.4, 0)), 0.95);
+          if (boca) numero(`+${e.ganhou}`, '#9cff4a', boca.raiz.position.clone().add(new THREE.Vector3(-0.9, 0.9, 0)), 0.75);
           continue;
         }
         if (e.tipo === 'engoliu') {
@@ -451,7 +467,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           const ator = atores.get(e.em);
           if (!ator) continue;
           ator.dor = 1;
-          numero(e.dano ? String(e.dano) : 'errou', '#fff3dc', ator.raiz.position.clone().setY(CHAO + 1.8), 1);
+          numero(e.dano ? String(e.dano) : 'errou', '#fff3dc', ator.raiz.position.clone().setY(CHAO + 1.1), 0.8);
           continue;
         }
         if (e.tipo === 'skill') {
@@ -467,7 +483,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         if (e.tipo === 'curou') {
           const ator = atores.get(e.em);
           if (!ator || !e.quanto) continue;
-          numero(`+${e.quanto}`, '#9cff4a', ator.raiz.position.clone().setY(CHAO + (ator.croc ? 2.2 : 1.3)), ator.croc ? 0.9 : 0.55);
+          numero(`+${e.quanto}`, '#9cff4a', ator.raiz.position.clone().setY(CHAO + (ator.croc ? 1.2 : 0.65)), ator.croc ? 0.7 : 0.45);
           onda(ator.raiz.position, 0x9cff4a, 1, 0.4);
           continue;
         }
@@ -486,7 +502,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         }
         if (e.tipo === 'cresceu') {
           const ator = atores.get(e.quem);
-          if (ator?.raiz.visible) numero(`dano +${e.quanto}`, '#ff8d7a', ator.raiz.position.clone().setY(CHAO + 1.5), 0.5);
+          if (ator?.raiz.visible) numero(`dano +${e.quanto}`, '#ff8d7a', ator.raiz.position.clone().setY(CHAO + 0.75), 0.42);
           continue;
         }
         if (e.tipo === 'golpe') {
@@ -498,15 +514,15 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
             voar(quem.raiz.position.clone(), alvo.raiz.position.clone(), 0xff7fb0, 0.14, 0.18);
           }
           if (e.dano === 0) {
-            numero('errou', '#cfe9ff', alvo.raiz.position.clone().setY(CHAO + 1.6), 0.5);
+            numero('errou', '#cfe9ff', alvo.raiz.position.clone().setY(CHAO + 1), 0.45);
             continue;
           }
           alvo.dor = 1;
           const doJogador = briga.lutadores.find((l) => l.id === e.de)?.lado === 'jogador';
           const p = alvo.raiz.position.clone();
           p.x += ((e.de % 5) - 2) * 0.12;
-          p.y += alvo.croc ? 1.6 : 0.8;
-          numero(String(e.dano), doJogador ? '#fff3dc' : '#ffb39e', p, 0.42 + e.dano / 250);
+          p.y += alvo.croc ? 0.9 : 0.45;
+          numero(String(e.dano), doJogador ? '#fff3dc' : '#ffb39e', p, 0.36 + e.dano / 320);
           estouro(p, 0xfff3dc, 5, 0.07);
         } else {
           const ator = atores.get(e.quem);
@@ -517,8 +533,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       }
     },
 
-    /** tamanhos: o quanto cada Croc cresceu. */
-    animar(briga: Briga, tempo: number, dt: number, tamanhos: Record<Lado, number>) {
+    /** tamanhos: o quanto cada Croc cresceu. altura: a da água. */
+    animar(briga: Briga, tempo: number, dt: number, tamanhos: Record<Lado, number>, altura: number) {
       const suave = 1 - Math.exp(-dt * 18);
       const vivos = new Set<number>();
       for (const l of briga.lutadores) {
@@ -529,7 +545,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.estrelas.rotation.y = tempo * 5;
         a.bolha.visible = l.escudo > 0;
         if (a.croc) {
-          const alvoDeEscala = tamanhos[l.lado];
+          const alvoDeEscala = tamanhos[l.lado] * a.base;
           a.raiz.scale.setScalar(THREE.MathUtils.lerp(a.raiz.scale.x, alvoDeEscala, suave * 0.4));
         }
         // Bote: ela derrete numa poça, desliza e só sai para morder.
@@ -538,7 +554,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.raiz.visible = a.barra.visible = !submersa && !nadando;
         if (a.rastro) {
           a.rastro.visible = nadando;
-          a.rastro.position.set(p.x, ALTURA_DO_RASTRO, p.z);
+          a.rastro.position.set(p.x, altura + ALTURA_DO_RASTRO, p.z);
           a.rastro.rotation.y = a.corpo.rotation.y;
           const pulso = 1 + Math.sin(tempo * 6 + l.id) * 0.14;
           a.rastro.scale.set(pulso, 1, pulso);
@@ -555,6 +571,9 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         const dz = (l.z - p.z) * suave;
         p.x += dx;
         p.z += dz;
+        // Na areia ele pisa mais baixo; a Famiranha, quando volta do bote, na altura da água.
+        const solo = l.nada && l.salto?.fase !== 'encalhado' && alturaDoChao(l) < 0 ? altura : alturaDoChao(l);
+        p.y += (solo - p.y) * suave;
         const passo = Math.hypot(dx, dz);
         a.andado += passo;
         // Parado, olha para o alvo. Andando, olha para onde vai.
@@ -599,7 +618,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         }
         if (a.entrada > 0) {
           a.entrada = Math.max(0, a.entrada - dt * 3.2);
-          a.corpo.position.y += a.entrada ** 2 * 5;
+          a.corpo.position.y += (a.entrada ** 2 * 3.5) / a.base;
           if (a.entrada === 0) {
             a.dor = 0.9;
             estouro(a.raiz.position.clone().setY(CHAO + 0.2), 0xe8cf9a, 8, 0.12);
@@ -613,7 +632,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.barra.quaternion.copy(camera.quaternion);
         // A do Croc rival fica aos pés dele: em cima, o topo da tela cobriria.
         const aosPes = a.croc && a.lado === 'rival';
-        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, aosPes ? 0 : a.croc ? 2.9 : 1.55, aosPes ? 1.25 : 0));
+        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, aosPes ? 0 : a.croc ? 1.62 : 0.78, aosPes ? 0.85 : 0));
         if (a.mastigada > 0) {
           const m = Math.abs(Math.sin(a.mastigada * Math.PI * 3)) * a.mastigada;
           a.corpo.scale.x *= 1 + m * 0.22;
@@ -631,10 +650,10 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           a.raiz.position.lerp(a.engolidoPor.raiz.position, a.queda ** 2);
           a.corpo.position.y = Math.sin(a.queda * Math.PI) * 2 + a.queda * 1.2;
           a.corpo.rotation.x = a.queda * 7;
-          a.raiz.scale.setScalar(1 - a.queda * 0.75);
+          a.raiz.scale.setScalar(a.base * (1 - a.queda * 0.75));
           if (a.queda >= 1) {
             a.engolidoPor.mastigada = 1;
-            estouro(a.engolidoPor.raiz.position.clone().setY(CHAO + 1.6), 0x9cff4a, 9, 0.14);
+            estouro(a.engolidoPor.raiz.position.clone().setY(CHAO + 0.8), 0x9cff4a, 9, 0.14);
             descartar(a.raiz);
             descartar(a.barra);
             atores.delete(id);
@@ -646,7 +665,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.corpo.rotation.z = a.queda * 1.4;
         if (a.afogou) a.corpo.position.y -= a.queda * 1.6;
         a.estrelas.visible = a.bolha.visible = false;
-        if (!a.croc) a.raiz.scale.setScalar(1 - a.queda);
+        if (!a.croc) a.raiz.scale.setScalar(a.base * (1 - a.queda));
         if (a.queda >= 1 && !a.croc) {
           descartar(a.raiz);
           descartar(a.barra);
