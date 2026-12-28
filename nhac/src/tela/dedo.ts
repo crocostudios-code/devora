@@ -71,3 +71,48 @@ export function ligarDedo(canvas: HTMLCanvasElement, camera: THREE.Camera, botoe
     if (p) acoes.tocarArena(p);
   });
 }
+
+const TEMPO_PARA_SEGURAR = 320;
+
+/**
+ * Chama mostrar quando a pessoa segura o elemento parado, e esconder quando solta ou arrasta.
+ * Devolve uma função que diz se o último toque foi segurado, para ele não contar como toque.
+ */
+export function ligarSegurar(alvo: HTMLElement, mostrar: () => void, esconder: () => void): () => boolean {
+  let dedo: { id: number; x: number; y: number } | null = null;
+  let relogio = 0;
+  let segurou = false;
+  const largar = () => {
+    clearTimeout(relogio);
+    if (dedo && segurou) esconder();
+    dedo = null;
+  };
+  alvo.addEventListener('pointerdown', (e) => {
+    if (dedo) return;
+    dedo = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    segurou = false;
+    relogio = window.setTimeout(() => {
+      segurou = true;
+      mostrar();
+    }, TEMPO_PARA_SEGURAR);
+  });
+  addEventListener('pointermove', (e) => {
+    if (dedo?.id === e.pointerId && Math.hypot(e.clientX - dedo.x, e.clientY - dedo.y) > 10) largar();
+  });
+  for (const fim of ['pointerup', 'pointercancel'] as const) {
+    addEventListener(fim, (e) => {
+      if (dedo?.id === e.pointerId) largar();
+    });
+  }
+  // Clique depois de segurar não vale. O do teclado tem detail 0 e sempre vale.
+  alvo.addEventListener(
+    'click',
+    (e) => {
+      if (segurou && e.detail) e.stopImmediatePropagation();
+    },
+    true,
+  );
+  // No celular, segurar abriria o menu do navegador.
+  alvo.addEventListener('contextmenu', (e) => e.preventDefault());
+  return () => segurou;
+}

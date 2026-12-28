@@ -1,6 +1,7 @@
 import { CONFIG, type CrocId } from '../config';
 import { avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
-import { motivoParaNaoUsar, nivelDaFuria, segundosDe, type Partida } from '../logica/partida';
+import type { Explicacao } from './explicacoes';
+import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -46,6 +47,38 @@ export function criarInterface(fotos: Record<string, string>) {
 
   return {
     botoesDaMao: lugares.map((l) => l.botao),
+
+    /** Quadro que fica aberto enquanto a pessoa segura uma carta ou um botão. */
+    explicar({ titulo, linhas, numeros = [] }: Explicacao) {
+      const quadro = el('explicacao');
+      quadro.replaceChildren();
+      criar('h3', '', quadro).textContent = titulo;
+      if (numeros.length) {
+        const lista = criar('dl', '', quadro);
+        for (const [nome, valor] of numeros) {
+          const par = criar('div', '', lista);
+          criar('dt', '', par).textContent = nome;
+          criar('dd', '', par).textContent = valor;
+        }
+      }
+      for (const linha of linhas) criar('p', '', quadro).textContent = linha;
+      quadro.hidden = false;
+    },
+
+    pararDeExplicar() {
+      el('explicacao').hidden = true;
+    },
+
+    /** Mostra de onde veio uma crocma a mais. */
+    ganhar(texto: string) {
+      const ganho = el('ganho');
+      ganho.textContent = texto;
+      for (const a of ganho.getAnimations()) a.cancel();
+      ganho.animate(
+        [{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0', offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+        { duration: 1500 },
+      );
+    },
 
     avisar(texto: string) {
       recado = texto;
@@ -100,6 +133,10 @@ export function criarInterface(fotos: Record<string, string>) {
 
       escrever(el('crocmas'), String(Math.floor(eu.crocmas)));
       encher(moedas, eu.crocmas);
+      const cheio = eu.crocmas >= CONFIG.crocmas.maximo;
+      const ritmo = (CONFIG.crocmas.segundosPorCrocma / renda(nivel)).toFixed(1).replace('.', ',');
+      escrever(el('ritmo'), cheio ? 'Cheio! Jogue uma carta' : `+1 crocma a cada ${ritmo} s`);
+      el('cofre').classList.toggle('cheio', cheio);
 
       const nhac = el<HTMLButtonElement>('nhac');
       nhac.classList.toggle('pode', !p.acabou && meus && eu.descanso <= 0);

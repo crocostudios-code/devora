@@ -13,14 +13,10 @@ h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nun
 #base{bottom:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}
 #relogio{flex:none;display:grid;place-items:center;height:46px;min-width:76px;padding:0 14px;border-radius:16px;background:var(--tinta);color:var(--escura);font:400 24px/1 "Titan One",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #letreiro{position:fixed;inset:36% 0 auto;margin:0;opacity:0;text-align:center;pointer-events:none;color:var(--tinta);font:400 clamp(40px,14vw,72px)/1 "Titan One",Nunito,system-ui,sans-serif;-webkit-text-stroke:10px var(--escura);paint-order:stroke fill}
-button{min-height:48px;border:0;border-radius:16px;background:var(--tinta);color:var(--escura);box-shadow:0 4px 0 #b79c70;font:400 18px/1.1 "Titan One",Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+button{min-height:48px;border:0;border-radius:16px;background:var(--tinta);color:var(--escura);box-shadow:0 4px 0 #b79c70;font:400 18px/1.1 "Titan One",Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
 button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #b79c70}
-#acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.05fr);gap:9px;align-items:center;margin-bottom:12px}
+#acoes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;margin-bottom:12px}
 #acoes button{height:54px;padding:4px}
-#crocmas{color:#ffd23f;font:400 28px/1 "Titan One",Nunito,system-ui,sans-serif}
-#cofre span{font-size:14px}
-#moedas{display:flex;gap:2px;margin-top:4px}
-#moedas i{flex:1;max-width:12px;aspect-ratio:1;border-radius:50%;background:linear-gradient(90deg,#ffd23f var(--parte,0%),rgb(0 0 0/.28) 0)}
 #skill,#nhac{display:grid;gap:6px;place-content:center;justify-items:center;background:#2b6663;color:var(--tinta);box-shadow:0 4px 0 #0c2527;font-size:16px}
 #nhac{gap:2px;font-size:18px}
 #nhac small{font:900 13px/1 Nunito,system-ui,sans-serif}
@@ -29,9 +25,25 @@ button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #b79c70}
 #cargas{display:flex;gap:4px;justify-content:center}
 #cargas i{width:22px;height:8px;border-radius:4px;background:linear-gradient(90deg,#9cff4a var(--parte,0%),rgb(0 0 0/.35) 0)}
 #skill.pode .cheia,#skill[aria-pressed=true] .cheia{background:var(--escura)}
+#cofre{display:flex;align-items:center;gap:8px;margin-top:12px;-webkit-touch-callout:none;touch-action:none}
+#crocmas{z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-18px;border-radius:50%;background:#ffd23f;border:4px solid var(--escura);color:var(--escura);font:400 21px/1 "Titan One",Nunito,system-ui,sans-serif}
+#cofre>div{flex:1;position:relative}
+#moedas{display:flex;gap:2px;height:30px;padding:4px 4px 4px 16px;border-radius:10px;background:var(--escura)}
+#moedas i{flex:1;border-radius:4px;background:linear-gradient(90deg,#f0a81c var(--parte,0%),rgb(255 255 255/.13) 0)}
+#moedas .cheia{background:#ffd23f}
+#ritmo{position:absolute;inset:0 0 0 14px;display:grid;place-items:center;font:900 14px/1 Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke:4px var(--escura);paint-order:stroke fill}
+.cheio #moedas i{background:var(--ferrugem)}
+#ganho{position:absolute;right:3px;bottom:3px;opacity:0;padding:4px 9px;border-radius:8px;background:#ffd23f;color:var(--escura);font-weight:900;font-size:15px;line-height:1.1;pointer-events:none}
+#explicacao{position:fixed;z-index:3;left:50%;translate:-50% 0;bottom:calc(290px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),420px);padding:14px 18px 16px;border-radius:20px;background:var(--tinta);color:var(--escura);border:4px solid var(--escura);pointer-events:none}
+#explicacao[hidden]{display:none}
+h3{margin:0 0 8px;font:400 23px/1.1 "Titan One",Nunito,system-ui,sans-serif}
+#explicacao p{margin:8px 0 0;line-height:1.35}
+dl{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:4px;margin:0;padding:8px 10px;border-radius:12px;background:#e6d3ae;text-align:center}
+dt{font-size:13px;line-height:1.1}
+dd{margin:2px 0 0;font-weight:900}
 #mao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.carta{position:relative;height:132px;padding:3px 2px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;touch-action:none;transition:translate .15s,opacity .2s}
-.carta img{height:62px;width:62px;object-fit:contain;pointer-events:none}
+.carta{position:relative;height:122px;padding:3px 2px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;touch-action:none;transition:translate .15s,opacity .2s}
+.carta img{height:52px;width:52px;object-fit:contain;pointer-events:none}
 .carta b{display:grid;place-items:center;min-height:2.1em;font:900 clamp(12px,3.3vw,14px)/1.05 Nunito,system-ui,sans-serif;letter-spacing:-.03em}
 .carta span{margin-top:3px;white-space:pre-line;font:700 13px/1.15 Nunito,system-ui,sans-serif}
 .carta i{position:absolute;top:-6px;left:-4px;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd23f;border:3px solid var(--escura);font:400 14px/1 "Titan One",Nunito,system-ui,sans-serif}
@@ -55,6 +67,6 @@ h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;te
 #painel #croc-nome{margin:0;font:400 19px/1.2 "Titan One",Nunito,system-ui,sans-serif}
 #painel #croc-skill{min-height:2.6em}
 .furia #relogio{background:var(--ferrugem)}
-@media(max-height:640px){.carta{height:106px}.carta img{height:44px;width:44px}.carta span{font-size:12px;line-height:1.05}}
+@media(max-height:640px){#explicacao{bottom:238px}#acoes button{height:46px}.carta{height:98px}.carta img{height:36px;width:36px}.carta span{font-size:12px;line-height:1.05}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
 :focus-visible{outline:3px solid var(--ferrugem);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

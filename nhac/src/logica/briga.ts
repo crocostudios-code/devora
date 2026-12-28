@@ -126,9 +126,9 @@ export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto): Ponto {
   return levarParaTerra({ x: p.x, z: s * Math.max(0, p.z * s) }, briga.mare);
 }
 
-/** Põe um aliado na metade do seu dono. Devolve null se o lado já está cheio. */
+/** Põe um aliado na metade do seu dono. Devolve null se a briga já acabou. */
 export function colocarAliado(briga: Briga, lado: Lado, carta: CartaId, p: Ponto, idDaCarta: number | null = null): Lutador | null {
-  if (briga.fim || aliadosDe(briga, lado).length >= B.maxAliados) return null;
+  if (briga.fim) return null;
   const ficha = CONFIG.cartas[carta];
   const lutador = criarLutador(briga, lado, carta, pontoDeEntrada(briga, lado, p), ficha, B.raioAliado);
   lutador.diretoNoCroc = ficha.diretoNoCroc;
@@ -169,14 +169,18 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
   if (provocador) return provocador;
   const croc = inimigos.find((i) => i.tipo === 'croc') ?? null;
   if (l.diretoNoCroc) return croc;
-  const chegada = CONFIG.arena.posicaoCroc[outroLado(l.lado)];
-  const noCaminho = (i: Lutador) => {
-    const d = distancia(l, i);
-    // Quem já está ao alcance apanha, mesmo que esteja atrás.
-    if (d - i.raio <= l.alcance) return true;
-    return d <= B.visao && aPe(l, i) + aPe(i, chegada) - aPe(l, chegada) <= B.desvioMaximo;
-  };
-  return maisProximo(l, inimigos.filter(noCaminho)) ?? croc;
+  // Vai no aliado rival mais perto. Sem nenhum por perto, segue para o Croc.
+  let melhor = croc;
+  let menor = B.perseguicao;
+  for (const i of inimigos) {
+    if (i.tipo === 'croc' || distancia(l, i) > menor) continue;
+    const d = aPe(l, i);
+    if (d < menor - 1e-6) {
+      menor = d;
+      melhor = i;
+    }
+  }
+  return melhor;
 }
 
 /** Afasta quem está em cima do outro. Crocs não são empurrados. */

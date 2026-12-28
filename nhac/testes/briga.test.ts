@@ -46,36 +46,40 @@ describe('andar', () => {
   });
 });
 
-describe('seguir reto', () => {
-  it('quem está no caminho lateral não larga o caminho por alguém na ilhota do meio', () => {
+describe('perseguir', () => {
+  it('vai no aliado rival mais perto, mesmo com o Croc ao lado', () => {
     const b = criarBriga('baixa');
-    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
-    for (const carta of ['lontrombadinha', 'caranguarda'] as const) {
-      const inimigo = colocarAliado(b, 'rival', carta, { x: 1.4, z: -0.2 })!;
-      inimigo.velocidade = 0;
-    }
-    rodar(b, 4, () => {
-      expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
-      expect(lontra.x).toBeGreaterThan(2.9);
-    });
-    expect(lontra.z).toBeLessThan(-3);
-  });
-
-  it('para e briga com quem está na frente, no mesmo caminho', () => {
-    const b = criarBriga('baixa');
-    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
-    const inimigo = colocarAliado(b, 'rival', 'lontrombadinha', { x: 3.8, z: -1.5 })!;
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 0 })!;
+    const longe = colocarAliado(b, 'rival', 'lontrombadinha', { x: -3, z: -7 })!;
+    const perto = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0.5, z: -7 })!;
+    Object.assign(lontra, { x: 0, z: -5.9 });
     avancar(b);
-    expect(lontra.alvo).toBe(inimigo.id);
+    expect(lontra.alvo).toBe(perto.id);
+    perto.vida = 0;
+    avancar(b);
+    avancar(b);
+    expect(lontra.alvo).toBe(longe.id);
   });
 
-  it('não volta atrás de quem já passou', () => {
+  it('volta para pegar quem acabou de passar', () => {
     const b = criarBriga('baixa');
     const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 0 })!;
     const inimigo = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: 0 })!;
     Object.assign(inimigo, { x: 1.3, z: 2.8 });
     avancar(b);
-    expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
+    expect(lontra.alvo).toBe(inimigo.id);
+  });
+
+  it('não larga o caminho lateral por alguém do outro lado da água', () => {
+    const b = criarBriga('baixa');
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
+    for (const carta of ['lontrombadinha', 'caranguarda'] as const) {
+      colocarAliado(b, 'rival', carta, { x: 1.4, z: -0.2 })!.velocidade = 0;
+    }
+    rodar(b, 2, () => {
+      expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
+      expect(lontra.x).toBeGreaterThan(2.9);
+    });
   });
 });
 
@@ -152,11 +156,11 @@ describe('golpes', () => {
 });
 
 describe('colocar', () => {
-  it('aceita no máximo 4 aliados por lado, sempre na própria metade', () => {
+  it('o aliado entra sempre na própria metade', () => {
     const b = criarBriga('baixa');
-    for (let i = 0; i < 4; i++) expect(colocarAliado(b, 'jogador', 'tatu', { x: i - 2, z: -5 })!.z).toBeGreaterThanOrEqual(-0.01);
-    expect(colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 5 })).toBeNull();
-    expect(colocarAliado(b, 'rival', 'tatu', { x: 0, z: -5 })).not.toBeNull();
+    for (let i = 0; i < 4; i++) {
+      expect(colocarAliado(b, 'jogador', 'tatu', { x: i - 2, z: -5 })!.z).toBeGreaterThanOrEqual(-0.01);
+    }
   });
 
   it('a maré alta tira os aliados dos caminhos laterais', () => {

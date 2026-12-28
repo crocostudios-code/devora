@@ -19,12 +19,16 @@
 <p id="letreiro" aria-live="polite"></p>
 <footer id="base">
   <div id="acoes">
-    <div id="cofre"><div><strong id="crocmas"></strong> <span>crocmas</span></div><div id="moedas" aria-hidden="true"></div></div>
     <button id="nhac" type="button"><span>NHAC!</span><small id="nhac-estado"></small></button>
     <button id="skill" type="button"><span id="skill-nome"></span><span id="cargas" aria-hidden="true"></span></button>
-      </div>
+  </div>
   <div id="mao"></div>
+  <div id="cofre">
+    <strong id="crocmas"></strong>
+    <div><div id="moedas" aria-hidden="true"></div><span id="ritmo"></span><span id="ganho" role="status"></span></div>
+  </div>
 </footer>
+<aside id="explicacao" role="tooltip" hidden></aside>
 <section id="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" hidden>
   <div>
     <h2 id="painel-titulo"></h2>

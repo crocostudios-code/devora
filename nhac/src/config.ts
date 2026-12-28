@@ -96,14 +96,11 @@ export const CONFIG = {
   briga: {
     /** A lógica anda em passos fixos, para a mesma jogada dar sempre o mesmo resultado. */
     passosPorSegundo: 30,
-    maxAliados: 4,
-    /** Até onde um aliado enxerga inimigos. */
-    visao: 4,
     /**
-     * Quanto o aliado aceita andar a mais para brigar com alguém. Ele segue direto para o
-     * Croc rival e só para por quem está no caminho. Zero é não desviar nada.
+     * Até onde um aliado persegue o aliado rival mais perto, contado a pé. Quem está em outro
+     * caminho, do outro lado da água, fica longe a pé e não é perseguido.
      */
-    desvioMaximo: 1,
+    perseguicao: 5,
     velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
     alcance: { perto: 0.8, longe: 4 },

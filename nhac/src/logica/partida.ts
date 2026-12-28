@@ -53,7 +53,7 @@ export type EventoDePartida =
 
 export type Crocs = Record<Lado, CrocId>;
 
-export type Recusa = 'acabou' | 'sem crocmas' | 'arena cheia' | 'descansando' | 'sem carga' | 'sem devorado' | 'sem alvo';
+export type Recusa = 'acabou' | 'sem crocmas' | 'descansando' | 'sem carga' | 'sem devorado' | 'sem alvo';
 
 export const LADOS: readonly Lado[] = ['jogador', 'rival'];
 const P = CONFIG.partida;
@@ -67,7 +67,8 @@ export function nivelDaFuria(segundos: number): number {
   return segundos < F.comecaAos ? 0 : 1 + Math.floor((segundos - F.comecaAos) / F.segundosPorNivel + 1e-6);
 }
 
-const renda = (nivel: number) => Math.min(F.rendaMaxima, 1 + nivel * F.rendaPorNivel);
+/** Quantas vezes mais rápido chegam crocmas e cargas. */
+export const renda = (nivel: number) => Math.min(F.rendaMaxima, 1 + nivel * F.rendaPorNivel);
 
 export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', rival: 'croc' }): Partida {
   const sorteio = criarSorteio(semente);
@@ -102,7 +103,7 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
   const { custo } = CONFIG.cartas[carta.tipo];
   if (custo > j.crocmas) return 'sem crocmas';
   const aliado = colocarAliado(p.briga, lado, carta.tipo, onde, carta.id);
-  if (!aliado) return 'arena cheia';
+  if (!aliado) return 'acabou';
   aliado.entrando = P.segundosDeEntrada;
   j.crocmas -= custo;
   j.deck.push(carta);

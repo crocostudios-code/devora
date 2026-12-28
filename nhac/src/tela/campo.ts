@@ -133,16 +133,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     return m;
   };
   const marcaDoAlvo = marcador(0xffd23f);
-  const destaques = Array.from({ length: CONFIG.briga.maxAliados }, () => marcador(0x9cff4a));
-  // Pontinhos do caminho que o aliado vai seguir.
-  const pontinhos = Array.from({ length: 40 }, () => {
-    const m = new THREE.Mesh(
-      new THREE.CircleGeometry(0.13, 12).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }),
-    );
-    m.visible = false;
-    return m;
-  });
+  const destaques: THREE.Mesh[] = [];
   // No Bote, a arena escurece e só os olhos prateados deslizam.
   const sombra = new THREE.Mesh(
     new THREE.PlaneGeometry(200, 200),
@@ -150,7 +141,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   );
   sombra.renderOrder = 5;
   sombra.visible = false;
-  grupo.add(metade, sombra, marcaDoAlvo, ...destaques, ...pontinhos);
+  grupo.add(metade, sombra, marcaDoAlvo);
   const pocas = new Map<number, THREE.Group>();
 
   function criarPoca() {
@@ -340,19 +331,14 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       efeitos = [];
     },
 
-    /** Mostra onde a carta vai cair e por onde o aliado vai andar. ativo acende a sua metade. */
-    mostrarPlano(plano: ({ tipo: CartaId; rota: Ponto[] } & Ponto) | null, ativo: boolean) {
+    /** Mostra onde a carta vai cair. ativo acende a sua metade. */
+    mostrarPlano(plano: ({ tipo: CartaId } & Ponto) | null, ativo: boolean) {
       metade.visible = ativo;
       if (plano && !planos.has(plano.tipo)) planos.set(plano.tipo, criarPlano(plano.tipo));
       for (const [tipo, p] of planos) {
         p.objeto.visible = tipo === plano?.tipo;
         if (plano) p.objeto.position.set(plano.x, CHAO, plano.z);
       }
-      pontinhos.forEach((m, i) => {
-        const p = plano?.rota[i];
-        m.visible = !!p;
-        if (p) m.position.set(p.x, CHAO + 0.05, p.z);
-      });
     },
 
     /** alvo é quem o Croc persegue. toque são os aliados em que dá para tocar agora. */
@@ -365,6 +351,11 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         marca.rotation.y = tempo * 1.5;
       };
       por(marcaDoAlvo, alvo);
+      while (destaques.length < toque.length) {
+        const novo = marcador(0x9cff4a);
+        destaques.push(novo);
+        grupo.add(novo);
+      }
       destaques.forEach((m, i) => {
         por(m, toque[i]);
         m.scale.setScalar(1.05 + Math.sin(tempo * 8) * 0.12);

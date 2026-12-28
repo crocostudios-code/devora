@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
 import { aliadosDe, colocarAliado, crocDe } from '../src/logica/briga';
 import {
-  avancarPartida, criarPartida, devorar, jogarCarta, LADOS, marcarAlvo, nivelDaFuria, segundosDe,
+  avancarPartida, criarPartida, jogarCarta, LADOS, marcarAlvo, nivelDaFuria, segundosDe,
   type EventoDePartida, type Partida,
 } from '../src/logica/partida';
 import { criarRivalProvisorio } from '../src/logica/rivalProvisorio';
@@ -72,17 +72,20 @@ describe('jogar carta', () => {
     expect(a.z).toBeLessThan(z);
   });
 
-  it('recusa sem crocmas e com 4 aliados na arena', () => {
+  it('recusa sem crocmas', () => {
     const p = criarPartida(1);
-    darMao(p, 'tatu', 'tatu');
+    darMao(p, 'tatu');
     p.jogadores.jogador.crocmas = 1.9;
     expect(jogarCarta(p, 'jogador', 0, { x: 0, z: 4 })).toBe('sem crocmas');
-    p.jogadores.jogador.crocmas = 10;
-    for (let i = 0; i < 4; i++) colocarAliado(p.briga, 'jogador', 'tatu', { x: i, z: 3 });
-    expect(jogarCarta(p, 'jogador', 0, { x: 0, z: 4 })).toBe('arena cheia');
-    // Devorar abre a vaga.
-    expect(devorar(p, 'jogador', aliadosDe(p.briga, 'jogador')[0].id)).toBeNull();
-    expect(jogarCarta(p, 'jogador', 0, { x: 0, z: 4 })).toBeNull();
+  });
+
+  it('não tem limite de aliados na arena', () => {
+    const p = criarPartida(1);
+    for (let i = 0; i < 12; i++) {
+      p.jogadores.jogador.crocmas = 10;
+      expect(jogarCarta(p, 'jogador', i % 4, { x: 0, z: 4 })).toBeNull();
+    }
+    expect(aliadosDe(p.briga, 'jogador')).toHaveLength(12);
   });
 
   it('marcar o alvo vale na hora, e de novo desmarca', () => {
@@ -150,7 +153,6 @@ it('75 partidas no sorteio respeitam as regras e se repetem com a mesma semente'
         const j = p.jogadores[lado];
         if (j.crocmas < 0 || j.crocmas > 10) throw new Error('crocmas fora da faixa');
         if (j.mao.filter(Boolean).length + j.deck.length > 8) throw new Error('carta a mais');
-        if (aliadosDe(p.briga, lado).length > 4) throw new Error('arena cheia demais');
       }
     }
     return [p.resultado, p.passos, ...p.briga.lutadores.map((l) => l.vida)].join();

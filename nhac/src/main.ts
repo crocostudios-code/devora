@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { CONFIG, type CrocId } from './config';
 import { aliadosDe, crocDe, distancia, pontoDeEntrada, type Lado } from './logica/briga';
 import { avisoDeMare, mareAos } from './logica/mare';
-import { rota } from './logica/navegacao';
 import {
   avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, segundosDe, usarSkill,
   type Partida, type Recusa,
@@ -12,7 +11,8 @@ import type { Ponto } from './logica/terreno';
 import { criarCamera, enquadrar } from './tela/camera';
 import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
-import { ligarDedo } from './tela/dedo';
+import { ligarDedo, ligarSegurar } from './tela/dedo';
+import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
 import { criarInterface, el, type Mira } from './tela/interface';
 import { criarPantano } from './tela/pantano';
 import { fotografar } from './tela/retratos';
@@ -23,7 +23,6 @@ const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
 const RECUSAS: Record<Recusa, string> = {
   acabou: 'A partida acabou',
   'sem crocmas': 'Faltam crocmas para essa carta',
-  'arena cheia': `Cabem ${CONFIG.briga.maxAliados} aliados. Devore um!`,
   descansando: 'O Croc ainda está mastigando',
   'sem carga': 'A skill ainda está carregando',
   'sem devorado': 'Devore um aliado para liberar a Digestão',
@@ -111,6 +110,17 @@ function iniciar() {
     escolhida = null;
   };
 
+  // Segurar qualquer coisa mostra o que ela faz. Precisa vir antes dos toques, para poder anulá-los.
+  const cartasSeguradas = tela.botoesDaMao.map((botao, lugar) =>
+    ligarSegurar(botao, () => {
+      const carta = eu().mao[lugar];
+      if (carta) tela.explicar(explicarCarta(carta.tipo));
+    }, tela.pararDeExplicar),
+  );
+  ligarSegurar(el('skill'), () => tela.explicar(explicarSkill(eu())), tela.pararDeExplicar);
+  ligarSegurar(el('nhac'), () => tela.explicar(explicarDevorar()), tela.pararDeExplicar);
+  ligarSegurar(el('cofre'), () => tela.explicar(explicarCrocmas()), tela.pararDeExplicar);
+
   ligarDedo(canvas, camera, tela.botoesDaMao, {
     pegar: (lugar) => jogando && !!eu().mao[lugar],
     passar(lugar, p) {
@@ -125,6 +135,7 @@ function iniciar() {
       escolhida = null;
     },
     tocarCarta(lugar) {
+      if (cartasSeguradas[lugar]()) return;
       escolhida = escolhida === lugar ? null : lugar;
       mira = null;
     },
@@ -192,6 +203,7 @@ function iniciar() {
       'Arraste cartas para a sua metade e derrube o Croc rival.',
       'Aperte NHAC! para devorar um aliado: seu Croc fica mais forte para sempre.',
       `Depois de ${CONFIG.furia.comecaAos} segundos vem a Fúria: tudo acelera e bate mais forte.`,
+      'Segure uma carta ou a skill para ver o que ela faz.',
     ],
     'Jogar',
     meuCroc,
@@ -226,6 +238,9 @@ function iniciar() {
           if (e.croc === 'mike') som.grave();
           else som.skill();
         }
+        if (e.tipo === 'crocmas' && e.lado === 'jogador') {
+          tela.ganhar(`+${e.quanto} ${e.motivo === 'roubo' ? 'roubada' : 'por queda'}`);
+        }
         if (e.tipo === 'furia' && e.nivel === 1) tela.anunciar('Fúria!');
         if (e.tipo === 'fim') {
           jogando = false;
@@ -246,8 +261,7 @@ function iniciar() {
     let plano = null;
     if (carta && passando && naMinhaMetade(passando)) {
       const onde = pontoDeEntrada(partida.briga, 'jogador', passando);
-      const chegada = CONFIG.arena.posicaoCroc.rival;
-      plano = { tipo: carta.tipo, ...onde, rota: rota(onde, chegada, 0.5, partida.briga.mare, false) };
+      plano = { tipo: carta.tipo, ...onde };
     }
     campo.mostrarPlano(plano, escolhida !== null);
     // O Harry cresce a cada devorado. Na Fúria, todos crescem um pouco.
