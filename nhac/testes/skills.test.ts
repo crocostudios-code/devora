@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
-import { aliadosDe, colocarAliado, crocDe, distancia } from '../src/logica/briga';
+import { aliadosDe, colocarAliado, crocDe, danoDe, distancia } from '../src/logica/briga';
 import {
   avancarPartida, criarPartida, devorar, usarSkill, type EventoDePartida, type Partida,
 } from '../src/logica/partida';
@@ -79,6 +79,53 @@ describe('skills', () => {
     q.jogadores.jogador.devorados = ['lontrombadinha'];
     usarSkill(q, 'jogador');
     expect([q.jogadores.jogador.crocmas, q.jogadores.rival.crocmas]).toEqual([6, 2]);
+  });
+
+  const digerir = (carta: CartaId, antes: (p: Partida) => void = () => {}) => {
+    const p = nova('croc');
+    p.jogadores.jogador.devorados = [carta];
+    antes(p);
+    return { p, recusa: usarSkill(p, 'jogador') };
+  };
+
+  it('Digestão da Dra. Sanguessuga passa vida do Croc rival para o seu', () => {
+    const { p } = digerir('sanguessuga', (q) => (crocDe(q.briga, 'jogador')!.vida = 1000));
+    expect([crocDe(p.briga, 'jogador')!.vida, crocDe(p.briga, 'rival')!.vida]).toEqual([1150, 1350]);
+  });
+
+  it('Digestão do Peligancho traz o inimigo mais forte para perto', () => {
+    expect(digerir('peligancho').recusa).toBe('sem alvo');
+    const { p } = digerir('peligancho', (q) => { dele(q, 'caranguarda'); dele(q, 'lontrombadinha'); });
+    const [guarda, lontra] = aliadosDe(p.briga, 'rival');
+    const croc = crocDe(p.briga, 'jogador')!;
+    expect(distancia(lontra, croc)).toBeLessThan(2);
+    expect(distancia(guarda, croc)).toBeGreaterThan(5);
+  });
+
+  it('Digestão da Famiranha e do Coachmingo dão dano por um tempo', () => {
+    for (const [carta, quem, normal, forte, segundos] of [
+      ['famiranha', 'croc', 50, 70, CONFIG.skills.digestao.famiranhaSegundos],
+      ['coachmingo', 'caranguarda', 20, 30, CONFIG.skills.digestao.coachmingoSegundos],
+    ] as const) {
+      const { p } = digerir(carta, (q) => meu(q, 'caranguarda'));
+      const l = p.briga.lutadores.find((x) => x.lado === 'jogador' && x.tipo === quem)!;
+      expect(danoDe(p.briga, l)).toBe(forte);
+      passos(p, segundos * 30 + 1);
+      expect(danoDe(p.briga, l)).toBe(normal);
+    }
+  });
+
+  it('Digestão da Patrulha chama 3 patinhos', () => {
+    const { p } = digerir('patrulha');
+    expect(aliadosDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual(['patinho', 'patinho', 'patinho']);
+  });
+
+  it('Bocarra não alcança quem está escondido', () => {
+    const p = nova('harry');
+    const fami = dele(p, 'famiranha');
+    expect(usarSkill(p, 'jogador', fami.id)).toBe('sem alvo');
+    fami.visivel = 1;
+    expect(usarSkill(p, 'jogador', fami.id)).toBeNull();
   });
 
   it('Bocarra engole o aliado escolhido, sem bônus de crocma', () => {

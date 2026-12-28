@@ -18,7 +18,7 @@ function rodar(briga: Briga, segundos: number, aCadaPasso?: (e: Evento[], tempo:
 describe('andar', () => {
   it('todos chegam ao Croc rival sem pisar na água, nas duas marés', () => {
     for (const mare of ['baixa', 'alta'] as const) {
-      for (const carta of CARTAS) {
+      for (const carta of CARTAS.filter((c) => !CONFIG.cartas[c].nada)) {
         for (const x of [-4, 0, 4]) {
           const b = criarBriga(mare);
           const a = colocarAliado(b, 'jogador', carta, { x, z: 5 })!;
@@ -136,7 +136,8 @@ describe('golpes', () => {
   it('jogadas espelhadas dão resultado espelhado', () => {
     for (const mare of ['baixa', 'alta'] as const) {
       const b = criarBriga(mare);
-      for (const [carta, x, z] of [['tatu', 2, 5], ['caranguarda', 0, 1], ['lontrombadinha', -3, 6], ['lontrombadinha', 1, 3]] as const) {
+      for (const [carta, x, z] of [['tatu', 2, 5], ['caranguarda', 0, 1], ['lontrombadinha', -3, 6], ['lontrombadinha', 1, 3],
+        ['peligancho', 2, 2], ['famiranha', -4, 2], ['patrulha', 1, 6], ['coachmingo', 0, 5], ['sanguessuga', -1, 4]] as const) {
         colocarAliado(b, 'jogador', carta, { x, z });
         colocarAliado(b, 'rival', carta, { x: -x, z: -z });
       }

@@ -1,3 +1,25 @@
+/** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
+const SEM_PODER = {
+  diretoNoCroc: false,
+  /** Inimigos até esta distância são obrigados a atacá-lo. */
+  provoca: 0,
+  /** Crocmas roubadas por inimigo que ele derrubar. */
+  roubaCrocmas: 0,
+  /** Vida que cada golpe devolve ao aliado mais machucado. */
+  cura: 0,
+  /** Segundos entre um puxão e outro. Zero é não puxa. */
+  puxaACada: 0,
+  alcanceDoPuxao: 0,
+  /** Dano que ganha sempre que alguém cai, de qualquer lado. */
+  danoPorQueda: 0,
+  /** Anda escondido por baixo de tudo, em linha reta. */
+  nada: false,
+  /** Quantos patinhos entram junto. */
+  patinhos: 0,
+  /** Dano a mais para os outros aliados enquanto ele estiver na arena. */
+  inspira: 0,
+};
+
 /**
  * Todos os números do jogo moram aqui.
  * Distâncias em unidades da arena e tempos em segundos.
@@ -131,7 +153,17 @@ export const CONFIG = {
   },
 
   skills: {
-    digestao: { tatuDano: 150, caranguardaEscudo: 300, lontrombadinhaCrocmas: 2 },
+    digestao: {
+      tatuDano: 150,
+      caranguardaEscudo: 300,
+      lontrombadinhaCrocmas: 2,
+      sanguessugaVida: 150,
+      famiranhaDano: 20,
+      famiranhaSegundos: 12,
+      patrulhaPatinhos: 3,
+      coachmingoDano: 10,
+      coachmingoSegundos: 12,
+    },
     /** Na Fúria, engole também o aliado rival com mais vida entre os que sobraram. */
     bocarra: { engole: 1, engoleNaFuria: 2 },
     grave: { segundos: 2.5 },
@@ -142,26 +174,52 @@ export const CONFIG = {
 
   cartas: {
     tatu: {
-      nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7, roubaCrocmas: 0,
-      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, provoca: 0,
+      ...SEM_PODER, nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true,
     },
     caranguarda: {
-      nome: 'Caran\u00ADguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4, roubaCrocmas: 0,
-      andar: 'lento', alcance: 'perto', diretoNoCroc: false,
-      /** Inimigos até esta distância são obrigados a atacá-lo. */
-      provoca: 3,
+      ...SEM_PODER, nome: 'Caran\u00ADguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
+      andar: 'lento', alcance: 'perto', provoca: 3,
     },
     lontrombadinha: {
-      nome: 'Lontrom\u00ADbadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
-      /** Crocmas roubadas por inimigo que ela derrubar. */
-      roubaCrocmas: 1,
-      andar: 'medio', alcance: 'perto', diretoNoCroc: false, provoca: 0,
+      ...SEM_PODER, nome: 'Lontrom\u00ADbadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      andar: 'medio', alcance: 'perto', roubaCrocmas: 1,
+    },
+    sanguessuga: {
+      ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', custo: 3, dano: 20, vida: 150, golpeACada: 1,
+      andar: 'medio', alcance: 'perto', cura: 30,
+    },
+    peligancho: {
+      ...SEM_PODER, nome: 'Peligan\u00ADcho', custo: 3, dano: 20, vida: 200, golpeACada: 1.2,
+      andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5,
+    },
+    famiranha: {
+      ...SEM_PODER, nome: 'Famiranha', custo: 3, dano: 20, vida: 150, golpeACada: 0.8,
+      andar: 'medio', alcance: 'perto', danoPorQueda: 10, nada: true,
+    },
+    patrulha: {
+      ...SEM_PODER, nome: 'Patrulha', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
+      andar: 'medio', alcance: 'perto', patinhos: 3,
+    },
+    coachmingo: {
+      ...SEM_PODER, nome: 'Coach\u00ADmingo', custo: 4, dano: 10, vida: 150, golpeACada: 1.2,
+      andar: 'medio', alcance: 'longe', inspira: 10,
     },
   },
 
-  /** As 8 cartas do deck, iguais para os dois. Repete as 3 que existem até a etapa 5. */
+  /** Quem entra sem carta. Não pode ser devorado e a queda dele não dá bônus a ninguém. */
+  invocados: {
+    patinho: {
+      ...SEM_PODER, nome: 'Patinho', custo: 0, dano: 10, vida: 50, golpeACada: 1, andar: 'medio', alcance: 'perto',
+    },
+  },
+
+  /** Aliados de água andam escondidos. Ao atacar ou ser puxados, aparecem por este tempo. */
+  segundosVisivel: 1.5,
+
+  /** As 8 cartas do deck, iguais para os dois. */
   deck: [
-    'tatu', 'tatu', 'tatu', 'caranguarda', 'caranguarda', 'lontrombadinha', 'lontrombadinha', 'lontrombadinha',
+    'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo',
   ],
 
   /** Só aparência: nada daqui muda o resultado de uma partida. */
@@ -174,11 +232,16 @@ export const CONFIG = {
     segundosParaMareMudar: 1.6,
     alturaAgua: { baixa: -0.1, alta: 0.17 },
     alturaIlhota: 0.4,
-    alturaCaminhoLateral: { baixa: 0.12, alta: -0.35 },
+    alturaCaminhoLateral: { baixa: 0.3, alta: -0.32 },
   },
 };
 
 export type CartaId = keyof typeof CONFIG.cartas;
+/** Tudo que pode estar na arena além dos Crocs. */
+export type AliadoId = CartaId | keyof typeof CONFIG.invocados;
 export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;
 export type Alcance = keyof typeof CONFIG.briga.alcance;
+
+export const eCarta = (id: AliadoId): id is CartaId => id in CONFIG.cartas;
+export const fichaDe = (id: AliadoId) => (eCarta(id) ? CONFIG.cartas[id] : CONFIG.invocados[id]);

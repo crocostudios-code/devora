@@ -15,12 +15,22 @@ const CARTAS: Record<CartaId, string> = {
   tatu: 'Corre direto para o Croc rival e ignora os outros aliados. Só o Caranguarda consegue pará-lo.',
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
+  sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
+  peligancho: `A cada ${CONFIG.cartas.peligancho.puxaACada} s, puxa para perto um inimigo a até ${CONFIG.cartas.peligancho.alcanceDoPuxao} passos, mesmo escondido na água.`,
+  famiranha: `Nada escondida: só dá para mirar nela quando ela ataca. Ganha +${CONFIG.cartas.famiranha.danoPorQueda} de dano sempre que alguém cai.`,
+  patrulha: `Entra com ${CONFIG.cartas.patrulha.patinhos} patinhos de ${CONFIG.invocados.patinho.dano} de dano e ${CONFIG.invocados.patinho.vida} de vida, que não podem ser devorados.`,
+  coachmingo: `Bate de longe. Enquanto estiver na arena, seus outros aliados têm +${CONFIG.cartas.coachmingo.inspira} de dano.`,
 };
 
 const DIGESTAO: Record<CartaId, string> = {
   tatu: `rola até o Croc rival e causa ${S.digestao.tatuDano} de dano`,
   caranguarda: `ganha um escudo de ${S.digestao.caranguardaEscudo}`,
   lontrombadinha: `rouba ${S.digestao.lontrombadinhaCrocmas} crocmas do rival`,
+  sanguessuga: `suga ${S.digestao.sanguessugaVida} de vida do Croc rival`,
+  peligancho: 'puxa o inimigo mais forte para perto',
+  famiranha: `+${S.digestao.famiranhaDano} de dano no Croc por ${seg(S.digestao.famiranhaSegundos)}`,
+  patrulha: `chama ${S.digestao.patrulhaPatinhos} patinhos`,
+  coachmingo: `+${S.digestao.coachmingoDano} de dano nos aliados por ${seg(S.digestao.coachmingoSegundos)}`,
 };
 
 const SKILLS: Record<CrocId, string> = {
@@ -37,7 +47,11 @@ export function explicarCarta(id: CartaId): Explicacao {
   const c = CONFIG.cartas[id];
   return {
     titulo: c.nome,
-    linhas: [CARTAS[id], `Se for devorado: seu Croc ganha +${c.dano} de dano para sempre e +1 carga de skill.`],
+    linhas: [
+      CARTAS[id],
+      `Devorado: +${c.dano} de dano para sempre no seu Croc e +1 carga de skill.`,
+      `Digestão do Croc: ${DIGESTAO[id]}.`,
+    ],
     numeros: [
       ['Custo', `${c.custo}`],
       ['Dano', `${c.dano}`],
@@ -53,7 +67,7 @@ export function explicarSkill(j: Jogador): Explicacao {
   if (j.croc === 'croc') {
     const ultimo = j.devorados.at(-1);
     if (ultimo) linhas.push(`Agora (${CONFIG.cartas[ultimo].nome}): ${DIGESTAO[ultimo]}.`);
-    else linhas.push(...(Object.keys(DIGESTAO) as CartaId[]).map((id) => `${CONFIG.cartas[id].nome}: ${DIGESTAO[id]}.`));
+    else linhas.push('Segure uma carta para ver o que ela vira na Digestão.');
   }
   linhas.push(`Precisa de ${CONFIG.croc.cargasDaSkill} cargas. Chega 1 a cada ${seg(CONFIG.croc.segundosPorCarga)}, e devorar dá +1.`);
   return { titulo: CONFIG.crocs[j.croc].skill, linhas };

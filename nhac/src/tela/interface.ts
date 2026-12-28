@@ -1,4 +1,5 @@
 import { CONFIG, type CrocId } from '../config';
+import { devoraveisDe } from '../logica/briga';
 import { avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import type { Explicacao } from './explicacoes';
 import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
@@ -121,14 +122,14 @@ export function criarInterface(fotos: Record<string, string>) {
       document.body.classList.toggle('furia', nivel > 0);
 
       if (performance.now() > recadoAte) recado = '';
-      const meus = p.briga.lutadores.some((l) => l.lado === 'jogador' && l.tipo !== 'croc');
+      const meus = devoraveisDe(p.briga, 'jogador').length > 0;
       const mare = avisoDeMare(agora);
       let dica = '';
       if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
       else if (mira === 'devorar') dica = 'Toque no aliado que ele vai devorar';
       else if (mare) dica = `A maré ${mare} em ${Math.ceil(segundosAteMudar(agora))}`;
       else if (agora < 20 && !meus) dica = 'Arraste uma carta para a arena';
-      else if (meus && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar um aliado';
+      else if (meus && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
       escrever(el('aviso'), recado || (p.acabou ? '' : dica));
 
       escrever(el('crocmas'), String(Math.floor(eu.crocmas)));

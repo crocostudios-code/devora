@@ -1,4 +1,4 @@
-import { CONFIG, type Alcance, type Andar, type CartaId } from '../config';
+import { CONFIG, eCarta, fichaDe, type AliadoId, type Alcance, type Andar, type CartaId } from '../config';
 import type { Mare } from './mare';
 import { andar, distanciaAndando, empurrar } from './navegacao';
 import { levarParaTerra, type Ponto } from './terreno';
@@ -8,7 +8,7 @@ export type Lado = 'jogador' | 'rival';
 export interface Lutador extends Ponto {
   id: number;
   lado: Lado;
-  tipo: 'croc' | CartaId;
+  tipo: 'croc' | AliadoId;
   vida: number;
   vidaMaxima: number;
   dano: number;
@@ -19,6 +19,12 @@ export interface Lutador extends Ponto {
   diretoNoCroc: boolean;
   /** Distância em que obriga inimigos a atacá-lo. Zero é não provoca. */
   provoca: number;
+  /** Aliado de água: vai em linha reta, escondido, e só aparece para atacar. */
+  nada: boolean;
+  /** Segundos que ainda fica visível. Só conta para quem nada. */
+  visivel: number;
+  /** Segundos até poder puxar de novo. */
+  recargaDoPuxao: number;
   /** Segundos até poder bater de novo. */
   recarga: number;
   alvo: number | null;
@@ -39,6 +45,10 @@ export interface Lutador extends Ponto {
 export type Evento =
   /** dano 0 é golpe desviado. */
   | { tipo: 'golpe'; de: number; em: number; dano: number }
+  | { tipo: 'curou'; de: number; em: number; quanto: number }
+  | { tipo: 'puxou'; de: number; quem: number }
+  /** Ficou mais forte porque alguém caiu. */
+  | { tipo: 'cresceu'; quem: number; quanto: number }
   /** por: quem deu os golpes finais. Pode ser mais de um, porque os golpes valem juntos. */
   | { tipo: 'caiu'; quem: number; lado: Lado; oQue: Lutador['tipo']; por: Pick<Lutador, 'lado' | 'tipo'>[] };
 
@@ -47,6 +57,8 @@ export interface Briga {
   lutadores: Lutador[];
   /** Alvo que cada jogador marcou para o seu Croc. */
   marcados: Record<Lado, number | null>;
+  /** Segundos que ainda valem os bônus de dano da Digestão, para o Croc e para os aliados. */
+  reforco: Record<Lado, { croc: number; aliados: number }>;
   /** Multiplica o dano e os poderes. Sobe na Fúria. */
   forca: number;
   /** Multiplica a velocidade de andar e de bater. Também sobe na Fúria. */
@@ -85,6 +97,9 @@ function criarLutador(
     raio,
     diretoNoCroc: false,
     provoca: 0,
+    nada: false,
+    visivel: 0,
+    recargaDoPuxao: 0,
     recarga: 0,
     alvo: null,
     carta: null,
@@ -103,6 +118,7 @@ export function criarBriga(mare: Mare): Briga {
     mare,
     lutadores: [],
     marcados: { jogador: null, rival: null },
+    reforco: { jogador: { croc: 0, aliados: 0 }, rival: { croc: 0, aliados: 0 } },
     forca: 1,
     ritmo: 1,
     proximoId: 1,
@@ -120,27 +136,60 @@ export const crocDe = (briga: Briga, lado: Lado) =>
 export const aliadosDe = (briga: Briga, lado: Lado) =>
   briga.lutadores.filter((l) => l.tipo !== 'croc' && l.lado === lado);
 
-/** Onde um aliado entra de verdade: na metade do dono e em chão firme. */
-export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto): Ponto {
+/** Escondido: ninguém consegue mirar nele. */
+export const escondido = (l: Lutador) => l.nada && l.visivel <= 0;
+
+/** Os aliados deste lado que o outro consegue mirar. */
+export const miraveisDe = (briga: Briga, lado: Lado) => aliadosDe(briga, lado).filter((l) => !escondido(l));
+
+/** Os aliados que o Croc deste lado pode devorar. Invocados não contam. */
+export const devoraveisDe = (briga: Briga, lado: Lado) =>
+  aliadosDe(briga, lado).filter((l) => l.tipo !== 'croc' && eCarta(l.tipo));
+
+/** Onde um aliado entra de verdade: na metade do dono e em chão firme, a não ser que ele nade. */
+export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto, tipo: AliadoId): Ponto {
   const s = sinal(lado);
-  return levarParaTerra({ x: p.x, z: s * Math.max(0, p.z * s) }, briga.mare);
+  const naMetade = { x: p.x, z: s * Math.max(0, p.z * s) };
+  if (!fichaDe(tipo).nada) return levarParaTerra(naMetade, briga.mare);
+  const limiteX = CONFIG.arena.largura / 2 - B.raioAliado;
+  const limiteZ = CONFIG.arena.comprimento / 2 - B.raioAliado;
+  return {
+    x: Math.max(-limiteX, Math.min(limiteX, naMetade.x)),
+    z: Math.max(-limiteZ, Math.min(limiteZ, naMetade.z)),
+  };
 }
 
-/** Põe um aliado na metade do seu dono. Devolve null se a briga já acabou. */
-export function colocarAliado(briga: Briga, lado: Lado, carta: CartaId, p: Ponto, idDaCarta: number | null = null): Lutador | null {
-  if (briga.fim) return null;
-  const ficha = CONFIG.cartas[carta];
-  const lutador = criarLutador(briga, lado, carta, pontoDeEntrada(briga, lado, p), ficha, B.raioAliado);
+function porAliado(briga: Briga, lado: Lado, tipo: AliadoId, p: Ponto): Lutador {
+  const ficha = fichaDe(tipo);
+  const lutador = criarLutador(briga, lado, tipo, pontoDeEntrada(briga, lado, p, tipo), ficha, B.raioAliado);
   lutador.diretoNoCroc = ficha.diretoNoCroc;
   lutador.provoca = ficha.provoca;
+  lutador.nada = ficha.nada;
+  return lutador;
+}
+
+/** Chama patinhos em volta de um ponto. */
+export function chamarPatinhos(briga: Briga, lado: Lado, quantos: number, p: Ponto): Lutador[] {
+  const s = sinal(lado);
+  return Array.from({ length: quantos }, (_, i) => {
+    const giro = ((i + 0.5) / quantos) * Math.PI * 2;
+    return porAliado(briga, lado, 'patinho', { x: p.x + s * Math.cos(giro) * 0.75, z: p.z + s * Math.sin(giro) * 0.75 });
+  });
+}
+
+/** Põe um aliado na metade do seu dono, com quem vier junto. Devolve null se a briga já acabou. */
+export function colocarAliado(briga: Briga, lado: Lado, carta: CartaId, p: Ponto, idDaCarta: number | null = null): Lutador | null {
+  if (briga.fim) return null;
+  const lutador = porAliado(briga, lado, carta, p);
   lutador.carta = idDaCarta;
+  chamarPatinhos(briga, lado, CONFIG.cartas[carta].patinhos, lutador);
   return lutador;
 }
 
 /** Muda a maré e leva para a ilhota mais próxima quem ficou na água. */
 export function mudarMare(briga: Briga, mare: Mare) {
   briga.mare = mare;
-  for (const l of briga.lutadores) if (l.tipo !== 'croc') Object.assign(l, levarParaTerra(l, mare));
+  for (const l of briga.lutadores) if (l.tipo !== 'croc' && !l.nada) Object.assign(l, levarParaTerra(l, mare));
 }
 
 function maisProximo(de: Ponto, lista: Lutador[]): Lutador | null {
@@ -150,7 +199,7 @@ function maisProximo(de: Ponto, lista: Lutador[]): Lutador | null {
 }
 
 function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
-  const inimigos = briga.lutadores.filter((i) => i.lado !== l.lado && !i.bote);
+  const inimigos = briga.lutadores.filter((i) => i.lado !== l.lado && !i.bote && !escondido(i));
   if (l.tipo === 'croc') {
     const limite = CONFIG.arena.comprimento / 2 - CONFIG.croc.areaDeDefesa;
     const invasores = inimigos.filter((i) => i.z * sinal(l.lado) >= limite);
@@ -160,7 +209,8 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
       maisProximo(l, invasores)
     );
   }
-  const aPe = (de: Ponto, ate: Ponto) => distanciaAndando(de, ate, briga.mare, l.lado === 'rival');
+  const aPe = (de: Ponto, ate: Ponto) =>
+    l.nada ? distancia(de, ate) : distanciaAndando(de, ate, briga.mare, l.lado === 'rival');
   // Provocação conta a pé: quem está em outro caminho, do outro lado da água, não é puxado.
   const provocador = maisProximo(
     l,
@@ -187,11 +237,11 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
 function desgrudar(briga: Briga) {
   const fotos = briga.lutadores.map((l) => ({ x: l.x, z: l.z }));
   briga.lutadores.forEach((l, i) => {
-    if (l.tipo === 'croc') return;
+    if (l.tipo === 'croc' || escondido(l)) return;
     let dx = 0;
     let dz = 0;
     briga.lutadores.forEach((o, j) => {
-      if (i === j || o.bote) return;
+      if (i === j || o.bote || escondido(o)) return;
       const minimo = l.raio + o.raio;
       const d = distancia(fotos[i], fotos[j]);
       if (d >= minimo) return;
@@ -208,7 +258,42 @@ function desgrudar(briga: Briga) {
   });
 }
 
-export const danoDe = (briga: Briga, l: Lutador) => Math.round(l.dano * briga.forca);
+/** Dano do golpe agora, com os bônus de quem está na arena, da Digestão e da Fúria. */
+export function danoDe(briga: Briga, l: Lutador): number {
+  const D = CONFIG.skills.digestao;
+  const reforco = briga.reforco[l.lado];
+  let dano = l.dano;
+  if (l.tipo === 'croc') dano += reforco.croc > 0 ? D.famiranhaDano : 0;
+  else {
+    dano += reforco.aliados > 0 ? D.coachmingoDano : 0;
+    for (const o of aliadosDe(briga, l.lado)) if (o !== l && o.tipo !== 'croc') dano += fichaDe(o.tipo).inspira;
+  }
+  return Math.round(dano * briga.forca);
+}
+
+/** Traz alguém para perto de um ponto, na hora, e mostra quem estava escondido. */
+export function puxar(briga: Briga, quem: Lutador, ate: Ponto, folga: number) {
+  const d = distancia(quem, ate);
+  if (d > folga) {
+    const p = { x: ate.x + ((quem.x - ate.x) / d) * folga, z: ate.z + ((quem.z - ate.z) / d) * folga };
+    Object.assign(quem, quem.nada ? p : levarParaTerra(p, briga.mare));
+  }
+  quem.visivel = CONFIG.segundosVisivel;
+}
+
+/** O Peligancho puxa o inimigo mais longe dentro do alcance, mesmo escondido. */
+function escolherPuxado(briga: Briga, l: Lutador, alcance: number): Lutador | null {
+  let melhor: Lutador | null = null;
+  let maior = l.alcance + B.raioAliado;
+  for (const i of aliadosDe(briga, outroLado(l.lado))) {
+    const d = distancia(l, i);
+    if (d <= alcance && d > maior + 1e-6) {
+      maior = d;
+      melhor = i;
+    }
+  }
+  return melhor;
+}
 
 /** Tira vida, contando desvio e escudo. Devolve o dano que valeu, com o que o escudo segurou. */
 export function ferir(l: Lutador, dano: number): number {
@@ -229,6 +314,13 @@ export function recolherCaidos(briga: Briga, autores: (l: Lutador) => Lutador[] 
   }
   if (!eventos.length) return eventos;
   briga.lutadores = briga.lutadores.filter((l) => l.vida > 0);
+  const quedas = eventos.filter((e) => e.tipo === 'caiu' && e.oQue !== 'croc' && eCarta(e.oQue)).length;
+  for (const l of quedas ? briga.lutadores : []) {
+    const quanto = l.tipo === 'croc' ? 0 : fichaDe(l.tipo).danoPorQueda * quedas;
+    if (!quanto) continue;
+    l.dano += quanto;
+    eventos.push({ tipo: 'cresceu', quem: l.id, quanto });
+  }
   const meu = crocDe(briga, 'jogador');
   const rival = crocDe(briga, 'rival');
   if (!meu || !rival) briga.fim = meu ? 'jogador' : rival ? 'rival' : 'empate';
@@ -267,6 +359,7 @@ export function avancar(briga: Briga): Evento[] {
   const dt = 1 / B.passosPorSegundo;
   const eventos: Evento[] = [];
   const golpes: { de: Lutador; em: Lutador; dano: number }[] = [];
+  const puxoes: { de: Lutador; quem: Lutador }[] = [];
   const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.entrando > 0 || l.bote ? null : escolherAlvo(briga, l)));
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
     const alvo = alvos[i];
@@ -279,6 +372,15 @@ export function avancar(briga: Briga): Evento[] {
       return onde;
     }
     l.recarga = Math.max(0, l.recarga - dt * briga.ritmo);
+    const ficha = l.tipo === 'croc' ? null : fichaDe(l.tipo);
+    if (ficha?.puxaACada) {
+      l.recargaDoPuxao = Math.max(0, l.recargaDoPuxao - dt * briga.ritmo);
+      const quem = l.recargaDoPuxao <= 1e-9 ? escolherPuxado(briga, l, ficha.alcanceDoPuxao) : null;
+      if (quem) {
+        l.recargaDoPuxao = ficha.puxaACada;
+        puxoes.push({ de: l, quem });
+      }
+    }
     if (alvo && distancia(l, alvo) - alvo.raio <= l.alcance) {
       if (l.recarga <= 1e-9) {
         l.recarga = l.golpeACada / (l.esquiva > 0 ? CONFIG.skills.manobra.velocidadeDoGolpe : 1);
@@ -288,22 +390,50 @@ export function avancar(briga: Briga): Evento[] {
     }
     // Sem alvo, o Croc volta para o lugar e o aliado segue para a ponta do rival.
     const destino = alvo ?? CONFIG.arena.posicaoCroc[l.tipo === 'croc' ? l.lado : outroLado(l.lado)];
-    return andar(l, destino, l.velocidade * briga.ritmo * dt, briga.mare, l.lado === 'rival');
+    const quanto = l.velocidade * briga.ritmo * dt;
+    if (l.nada) {
+      const t = Math.min(1, quanto / Math.max(1e-6, distancia(l, destino)));
+      return { x: l.x + (destino.x - l.x) * t, z: l.z + (destino.z - l.z) * t };
+    }
+    return andar(l, destino, quanto, briga.mare, l.lado === 'rival');
   });
   briga.lutadores.forEach((l, i) => {
     l.x = destinos[i].x;
     l.z = destinos[i].z;
   });
+  // Os dois lados puxam ao mesmo tempo, cada um para onde o outro estava.
+  for (const [i, ate] of puxoes.map(({ de }) => ({ x: de.x, z: de.z })).entries()) {
+    const { de, quem } = puxoes[i];
+    puxar(briga, quem, ate, B.raioAliado * 2 + 0.1);
+    eventos.push({ tipo: 'puxou', de: de.id, quem: quem.id });
+  }
   desgrudar(briga);
 
   for (const g of golpes) {
     g.dano = ferir(g.em, g.dano);
+    if (g.de.nada) g.de.visivel = CONFIG.segundosVisivel;
     eventos.push({ tipo: 'golpe', de: g.de.id, em: g.em.id, dano: g.dano });
+  }
+  for (const { de } of golpes) {
+    const cura = de.tipo === 'croc' ? 0 : Math.round(fichaDe(de.tipo).cura * briga.forca);
+    if (!cura) continue;
+    const machucados = aliadosDe(briga, de.lado).filter((l) => l.vida > 0 && l.vida < l.vidaMaxima);
+    const parte = (l: Lutador) => l.vida / l.vidaMaxima;
+    const pior = machucados.sort((a, b) => parte(a) - parte(b) || a.id - b.id)[0];
+    if (!pior) continue;
+    const quanto = Math.min(cura, pior.vidaMaxima - pior.vida);
+    pior.vida += quanto;
+    eventos.push({ tipo: 'curou', de: de.id, em: pior.id, quanto });
   }
   for (const l of briga.lutadores) {
     l.entrando = Math.max(0, l.entrando - dt);
     l.atordoado = Math.max(0, l.atordoado - dt);
     l.esquiva = Math.max(0, l.esquiva - dt);
+    l.visivel = Math.max(0, l.visivel - dt);
+  }
+  for (const r of Object.values(briga.reforco)) {
+    r.croc = Math.max(0, r.croc - dt);
+    r.aliados = Math.max(0, r.aliados - dt);
   }
   eventos.push(...recolherCaidos(briga, (l) => golpes.filter((g) => g.em === l && g.dano > 0).map((g) => g.de)));
   return eventos;

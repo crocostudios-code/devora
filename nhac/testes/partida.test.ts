@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
-import { aliadosDe, colocarAliado, crocDe } from '../src/logica/briga';
+import { aliadosDe, colocarAliado, crocDe, devoraveisDe } from '../src/logica/briga';
 import {
   avancarPartida, criarPartida, jogarCarta, LADOS, marcarAlvo, nivelDaFuria, segundosDe,
   type EventoDePartida, type Partida,
@@ -55,7 +55,7 @@ describe('jogar carta', () => {
     j.crocmas = 10;
     const [carta, proxima] = [j.mao[2]!, j.deck[0]];
     expect(jogarCarta(p, 'jogador', 2, { x: 0, z: 4 })).toBeNull();
-    expect(aliadosDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual([carta.tipo]);
+    expect(devoraveisDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual([carta.tipo]);
     expect(j.crocmas).toBe(10 - CONFIG.cartas[carta.tipo].custo);
     expect(j.mao[2]).toBe(proxima);
     expect(j.deck.at(-1)).toBe(carta);
@@ -85,7 +85,7 @@ describe('jogar carta', () => {
       p.jogadores.jogador.crocmas = 10;
       expect(jogarCarta(p, 'jogador', i % 4, { x: 0, z: 4 })).toBeNull();
     }
-    expect(aliadosDe(p.briga, 'jogador')).toHaveLength(12);
+    expect(devoraveisDe(p.briga, 'jogador')).toHaveLength(12);
   });
 
   it('marcar o alvo vale na hora, e de novo desmarca', () => {

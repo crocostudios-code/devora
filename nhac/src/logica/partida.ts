@@ -1,6 +1,6 @@
-import { CONFIG, type CartaId, type CrocId } from '../config';
+import { CONFIG, eCarta, fichaDe, type CartaId, type CrocId } from '../config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, mudarMare, outroLado, recolherCaidos,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
   type Briga, type Evento, type Lado,
 } from './briga';
 import { mareAos, type Mare } from './mare';
@@ -104,11 +104,14 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
   if (custo > j.crocmas) return 'sem crocmas';
   const aliado = colocarAliado(p.briga, lado, carta.tipo, onde, carta.id);
   if (!aliado) return 'acabou';
-  aliado.entrando = P.segundosDeEntrada;
   j.crocmas -= custo;
   j.deck.push(carta);
   j.mao[lugar] = j.deck.shift() ?? null;
-  p.eventos.push({ tipo: 'entrou', quem: aliado.id });
+  // Quem veio junto tem número maior que o dele.
+  for (const l of p.briga.lutadores.filter((x) => x.id >= aliado.id)) {
+    l.entrando = P.segundosDeEntrada;
+    p.eventos.push({ tipo: 'entrou', quem: l.id });
+  }
   return null;
 }
 
@@ -118,8 +121,8 @@ export function devorar(p: Partida, lado: Lado, id: number): Recusa | null {
   const croc = crocDe(p.briga, lado);
   if (p.acabou || !croc) return 'acabou';
   if (j.descanso > 0) return 'descansando';
-  const comido = aliadosDe(p.briga, lado).find((l) => l.id === id);
-  if (!comido || comido.tipo === 'croc') return 'sem alvo';
+  const comido = devoraveisDe(p.briga, lado).find((l) => l.id === id);
+  if (!comido || comido.tipo === 'croc' || !eCarta(comido.tipo)) return 'sem alvo';
   p.briga.lutadores = p.briga.lutadores.filter((l) => l !== comido);
   // A carta já voltou para o ciclo. Se estiver na mão, a próxima do deck entra no lugar.
   j.deck = j.deck.filter((c) => c.id !== comido.carta);
@@ -135,7 +138,7 @@ export function devorar(p: Partida, lado: Lado, id: number): Recusa | null {
 
 /** Marca um inimigo como alvo do seu Croc. Marcar o mesmo de novo desmarca. */
 export function marcarAlvo(p: Partida, lado: Lado, id: number) {
-  if (!aliadosDe(p.briga, outroLado(lado)).some((l) => l.id === id)) return;
+  if (!miraveisDe(p.briga, outroLado(lado)).some((l) => l.id === id)) return;
   p.briga.marcados[lado] = p.briga.marcados[lado] === id ? null : id;
 }
 
@@ -145,7 +148,8 @@ export function motivoParaNaoUsar(p: Partida, lado: Lado): Recusa | null {
   if (p.acabou) return 'acabou';
   if (j.cargas < CONFIG.croc.cargasDaSkill) return 'sem carga';
   if (j.croc === 'croc' && !j.devorados.length) return 'sem devorado';
-  if (j.croc === 'harry' && !aliadosDe(p.briga, outroLado(lado)).length) return 'sem alvo';
+  if (j.croc === 'harry' && !miraveisDe(p.briga, outroLado(lado)).length) return 'sem alvo';
+  if (j.croc === 'croc' && j.devorados.at(-1) === 'peligancho' && !aliadosDe(p.briga, outroLado(lado)).length) return 'sem alvo';
   return null;
 }
 
@@ -154,7 +158,7 @@ export function usarSkill(p: Partida, lado: Lado, alvo: number | null = null): R
   const motivo = motivoParaNaoUsar(p, lado);
   if (motivo) return motivo;
   const j = p.jogadores[lado];
-  if (j.croc === 'harry' && !aliadosDe(p.briga, outroLado(lado)).some((l) => l.id === alvo)) return 'sem alvo';
+  if (j.croc === 'harry' && !miraveisDe(p.briga, outroLado(lado)).some((l) => l.id === alvo)) return 'sem alvo';
   j.cargas = 0;
   p.eventos.push(...soltarSkill(p, lado, alvo));
   p.eventos.push(...recolherCaidos(p.briga));
@@ -166,7 +170,7 @@ function pagarQuedas(p: Partida, daBriga: Evento[]) {
   const janela = Math.floor(segundosDe(p) / C.janelaDoBonus);
   const roubo = { jogador: 0, rival: 0 };
   for (const e of daBriga) {
-    if (e.tipo !== 'caiu' || e.oQue === 'croc') continue;
+    if (e.tipo !== 'caiu' || e.oQue === 'croc' || !eCarta(e.oQue)) continue;
     for (const lado of LADOS) {
       const j = p.jogadores[lado];
       if (j.bonus.janela !== janela) j.bonus = { janela, quanto: 0 };
@@ -175,8 +179,8 @@ function pagarQuedas(p: Partida, daBriga: Evento[]) {
       j.crocmas = Math.min(C.maximo, j.crocmas + C.porQueda);
       p.eventos.push({ tipo: 'crocmas', lado, quanto: C.porQueda, motivo: 'queda' });
     }
-    const ladra = e.por.find((l) => l.tipo !== 'croc' && CONFIG.cartas[l.tipo].roubaCrocmas > 0);
-    if (ladra && ladra.tipo !== 'croc') roubo[ladra.lado] += CONFIG.cartas[ladra.tipo].roubaCrocmas;
+    const ladra = e.por.find((l) => l.tipo !== 'croc' && fichaDe(l.tipo).roubaCrocmas > 0);
+    if (ladra && ladra.tipo !== 'croc') roubo[ladra.lado] += fichaDe(ladra.tipo).roubaCrocmas;
   }
   // Roubo não conta no limite de bônus.
   for (const lado of LADOS) roubarCrocmas(p, lado, roubo[lado]);

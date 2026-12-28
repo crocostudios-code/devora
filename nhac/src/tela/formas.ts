@@ -16,8 +16,10 @@ function peca(geo: THREE.BufferGeometry, mat: THREE.Material, pos: Vetor): THREE
 }
 
 export function esfera(mat: THREE.Material, raio: number, pos: Vetor, escala: Vetor = [1, 1, 1]) {
-  const m = peca(new THREE.SphereGeometry(raio, 20, 14), mat, pos);
+  const m = peca(new THREE.SphereGeometry(raio, raio < 0.15 ? 10 : 18, raio < 0.15 ? 8 : 12), mat, pos);
   m.scale.set(...escala);
+  // Peça pequena quase não faz sombra, e cada sombra é um desenho a mais para o celular.
+  m.castShadow = raio >= 0.18;
   return m;
 }
 

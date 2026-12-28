@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId } from './config';
-import { aliadosDe, crocDe, distancia, pontoDeEntrada, type Lado } from './logica/briga';
+import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
 import { avisoDeMare, mareAos } from './logica/mare';
 import {
   avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, segundosDe, usarSkill,
@@ -96,6 +96,8 @@ function iniciar() {
   };
 
   const eu = () => partida.jogadores.jogador;
+  /** Em quem dá para tocar agora: nos seus, para devorar, ou nos do rival que estão à vista. */
+  const tocaveis = () => (mira === 'devorar' ? devoraveisDe(partida.briga, 'jogador') : miraveisDe(partida.briga, 'rival'));
   const naMinhaMetade = (p: Ponto) => p.z > -0.6;
   const responder = (recusa: Recusa | null) => {
     if (recusa) tela.avisar(RECUSAS[recusa]);
@@ -145,8 +147,7 @@ function iniciar() {
         soltarEm(p);
         return;
       }
-      const lado: Lado = mira === 'devorar' ? 'jogador' : 'rival';
-      const perto = aliadosDe(partida.briga, lado)
+      const perto = tocaveis()
         .filter((l) => distancia(l, p) < 1.2)
         .sort((a, b) => distancia(a, p) - distancia(b, p))[0];
       if (!perto) return;
@@ -165,7 +166,7 @@ function iniciar() {
     else if (eu().descanso > 0) responder('descansando');
     else {
       // Com um aliado só, não há o que escolher.
-      const meus = aliadosDe(partida.briga, 'jogador');
+      const meus = devoraveisDe(partida.briga, 'jogador');
       mira = null;
       if (!meus.length) responder('sem alvo');
       else if (meus.length === 1) responder(devorar(partida, 'jogador', meus[0].id));
@@ -260,7 +261,7 @@ function iniciar() {
     const carta = escolhida === null ? null : eu().mao[escolhida];
     let plano = null;
     if (carta && passando && naMinhaMetade(passando)) {
-      const onde = pontoDeEntrada(partida.briga, 'jogador', passando);
+      const onde = pontoDeEntrada(partida.briga, 'jogador', passando, carta.tipo);
       plano = { tipo: carta.tipo, ...onde };
     }
     campo.mostrarPlano(plano, escolhida !== null);
@@ -271,8 +272,7 @@ function iniciar() {
       return 1 + furia + (croc === 'harry' ? Math.min(0.4, devorados.length * 0.08) : 0);
     };
     campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') });
-    const tocaveis = mira ? aliadosDe(partida.briga, mira === 'devorar' ? 'jogador' : 'rival').map((l) => l.id) : [];
-    campo.marcar(partida.briga.marcados.jogador, tocaveis, agora);
+    campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => l.id) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     renderer.render(cena, camera);
   });

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, type CartaId } from '../config';
-import type { Briga, Lado, Lutador } from '../logica/briga';
+import { escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
 import type { Ponto } from '../logica/terreno';
 import { CRIAR_ALIADO, type Boneco } from './aliados';
@@ -27,6 +27,8 @@ interface Ator {
   mastigada: number;
   estrelas: THREE.Group;
   bolha: THREE.Mesh;
+  /** Rastro na água de quem anda escondido. */
+  rastro: THREE.Group | null;
   vida: { mostrar(valor: number): void } | null;
 }
 
@@ -46,18 +48,19 @@ function texturaDeTexto(texto: string, cor: string): THREE.Texture {
   let textura = texturas.get(chave);
   if (!textura) {
     const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 64;
+    c.width = 256;
+    c.height = 128;
     const g = c.getContext('2d')!;
-    g.font = '400 46px "Titan One", system-ui, sans-serif';
+    const letra = Math.min(92, 560 / Math.max(5, texto.length) * 0.82);
+    g.font = `400 ${letra}px "Titan One", system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.lineWidth = 10;
+    g.lineWidth = 20;
     g.lineJoin = 'round';
     g.strokeStyle = '#1d1510';
-    g.strokeText(texto, 64, 34);
+    g.strokeText(texto, 128, 68);
     g.fillStyle = cor;
-    g.fillText(texto, 64, 34);
+    g.fillText(texto, 128, 68);
     textura = new THREE.CanvasTexture(c);
     textura.colorSpace = THREE.SRGBColorSpace;
     texturas.set(chave, textura);
@@ -216,7 +219,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     raiz.add(corpo, anel);
     raiz.position.set(l.x, CHAO, l.z);
     corpo.rotation.y = l.lado === 'jogador' ? 0 : Math.PI;
-    const { barra, recheio } = criarBarra(l.lado, croc ? 2.4 : 1, croc ? 0.24 : 0.16);
+    const { barra, recheio } = criarBarra(l.lado, croc ? 2.4 : l.tipo === 'patinho' ? 0.6 : 1, croc ? 0.24 : 0.16);
     const materiais = new Set<THREE.MeshStandardMaterial>();
     boneco.grupo.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) materiais.add(o.material);
@@ -237,10 +240,57 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     );
     bolha.position.y = 0.9;
     raiz.add(estrelas, bolha);
+    const rastro = l.nada ? criarRastro(l.lado) : null;
+    if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator = { boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, estrelas, bolha, vida: croc ? criarNumeroDeVida(barra) : null };
+    const ator = { boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
+  }
+
+  /** Quem nada escondido: o dono vê a barbatana, e o outro lado só vê a água mexer. */
+  function criarRastro(lado: Lado) {
+    const rastro = new THREE.Group();
+    for (const raio of [0.3, 0.52]) {
+      rastro.add(
+        new THREE.Mesh(
+          new THREE.RingGeometry(raio, raio + 0.06, 24).rotateX(-Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0xe4fff6, transparent: true, opacity: lado === 'jogador' ? 0.8 : 0.4, depthWrite: false }),
+        ),
+      );
+    }
+    if (lado === 'jogador') {
+      const barbatana = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.75, 4), new THREE.MeshStandardMaterial({ color: 0xe23b35 }));
+      barbatana.position.y = 0.3;
+      barbatana.rotation.x = 0.4;
+      barbatana.scale.x = 0.3;
+      rastro.add(barbatana);
+    }
+    return rastro;
+  }
+
+  /** Bolinha que voa de um para o outro: apito do Coachmingo e gancho do Peligancho. */
+  function voar(de: THREE.Vector3, ate: THREE.Vector3, cor: number, raio: number, duracao: number) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8), new THREE.MeshBasicMaterial({ color: cor }));
+    soltarEfeito(m, duracao, (t) => {
+      m.position.lerpVectors(de, ate, t);
+      m.position.y += 0.9 + Math.sin(t * Math.PI) * 0.5;
+    });
+  }
+
+  /** Fio do gancho, que encolhe junto com o puxão. */
+  function fio(de: THREE.Vector3, ate: THREE.Vector3) {
+    const rumo = ate.clone().sub(de);
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.12, 1).translate(0, 0, 0.5),
+      new THREE.MeshBasicMaterial({ color: 0xffb21f, transparent: true }),
+    );
+    m.position.copy(de).setY(CHAO + 0.9);
+    m.rotation.y = Math.atan2(rumo.x, rumo.z);
+    soltarEfeito(m, 0.35, (t) => {
+      m.scale.z = Math.max(0.01, rumo.length() * (1 - t));
+      m.material.opacity = 1 - t * 0.5;
+    });
   }
 
   function soltarEfeito(objeto: THREE.Object3D, duracao: number, mover: Efeito['mover']) {
@@ -321,6 +371,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       for (const a of atores.values()) {
         descartar(a.raiz);
         descartar(a.barra);
+        if (a.rastro) descartar(a.rastro);
       }
       for (const e of efeitos) descartar(e.objeto);
       for (const p of planos.values()) descartar(p.objeto);
@@ -402,11 +453,32 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           if (e.digerido === 'tatu' && outro) rolar(p.clone(), outro.raiz.position.clone());
           continue;
         }
+        if (e.tipo === 'curou') {
+          const ator = atores.get(e.em);
+          if (!ator || !e.quanto) continue;
+          numero(`+${e.quanto}`, '#9cff4a', ator.raiz.position.clone().setY(CHAO + (ator.croc ? 2.2 : 1.3)), ator.croc ? 0.9 : 0.55);
+          onda(ator.raiz.position, 0x9cff4a, 1, 0.4);
+          continue;
+        }
+        if (e.tipo === 'puxou') {
+          const [quem, puxado] = [atores.get(e.de), atores.get(e.quem)];
+          if (quem && puxado) fio(quem.raiz.position.clone(), puxado.raiz.position.clone());
+          if (puxado) puxado.dor = 0.6;
+          continue;
+        }
+        if (e.tipo === 'cresceu') {
+          const ator = atores.get(e.quem);
+          if (ator?.raiz.visible) numero(`dano +${e.quanto}`, '#ff8d7a', ator.raiz.position.clone().setY(CHAO + 1.5), 0.5);
+          continue;
+        }
         if (e.tipo === 'golpe') {
           const quem = atores.get(e.de);
           const alvo = atores.get(e.em);
           if (quem) quem.golpe = 1;
           if (!alvo) continue;
+          if (briga.lutadores.find((l) => l.id === e.de)?.tipo === 'coachmingo' && quem) {
+            voar(quem.raiz.position.clone(), alvo.raiz.position.clone(), 0xff7fb0, 0.14, 0.18);
+          }
           if (e.dano === 0) {
             numero('errou', '#cfe9ff', alvo.raiz.position.clone().setY(CHAO + 1.6), 0.5);
             continue;
@@ -444,7 +516,15 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         }
         // Bote: ela derrete numa poça, desliza e só sai para morder.
         const submersa = !!l.bote && l.bote.fase !== 'mordendo';
-        a.raiz.visible = a.barra.visible = !submersa;
+        const nadando = escondido(l) && l.entrando <= 0;
+        a.raiz.visible = a.barra.visible = !submersa && !nadando;
+        if (a.rastro) {
+          a.rastro.visible = nadando;
+          a.rastro.position.set(p.x, CHAO + 0.06, p.z);
+          a.rastro.rotation.y = a.corpo.rotation.y;
+          const pulso = 1 + Math.sin(tempo * 6 + l.id) * 0.14;
+          a.rastro.scale.set(pulso, 1, pulso);
+        }
         let poca = pocas.get(l.id);
         if (l.bote && !poca) pocas.set(l.id, (poca = criarPoca()));
         if (poca) {
@@ -509,6 +589,9 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           a.corpo.scale.y *= 1 - m * 0.2;
         }
         if (vivos.has(id)) continue;
+        if (a.rastro) descartar(a.rastro);
+        a.rastro = null;
+        a.raiz.visible = true;
         if (a.engolidoPor) {
           // Voa em arco para dentro da boca.
           a.queda = Math.min(1, a.queda + dt * 2.6);

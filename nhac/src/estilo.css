@@ -5,6 +5,7 @@ body{margin:0;overflow:hidden;background:var(--fundo);color:var(--tinta);font:70
 #arena{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #topo,#base,#aviso{position:fixed;left:50%;translate:-50% 0;width:min(100%,520px);margin:0}
 #topo{top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 66px;pointer-events:none}
+#topo::before{content:"";position:absolute;inset:0 -50vw;z-index:-1;background:linear-gradient(rgb(8 34 32/.72),rgb(8 34 32/0))}
 #topo>div:first-child{flex:none}
 h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nunito,system-ui,sans-serif}
 #furia{margin:2px 0 0;white-space:nowrap;font-size:15px}
@@ -67,6 +68,6 @@ h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;te
 #painel #croc-nome{margin:0;font:400 19px/1.2 "Titan One",Nunito,system-ui,sans-serif}
 #painel #croc-skill{min-height:2.6em}
 .furia #relogio{background:var(--ferrugem)}
-@media(max-height:640px){#explicacao{bottom:238px}#acoes button{height:46px}.carta{height:98px}.carta img{height:36px;width:36px}.carta span{font-size:12px;line-height:1.05}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
+@media(max-height:640px){#explicacao{bottom:238px;padding:10px 14px 12px}#explicacao p{font-size:14px;line-height:1.25;margin-top:6px}h3{font-size:20px;margin-bottom:6px}#acoes button{height:46px}.carta{height:98px}.carta img{height:36px;width:36px}.carta span{font-size:12px;line-height:1.05}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
 :focus-visible{outline:3px solid var(--ferrugem);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

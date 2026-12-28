@@ -19,6 +19,6 @@ npm run build   # gera dist/index.html, um arquivo só
 - [x] 2. Briga
 - [x] 3. Partida em tempo real (era por rodadas)
 - [x] 4. Devorar e skills
-- [ ] 5. As 8 cartas
+- [x] 5. As 8 cartas
 - [ ] 6. Bot e telas
 - [ ] 7. Painel de ajuste e simulador
