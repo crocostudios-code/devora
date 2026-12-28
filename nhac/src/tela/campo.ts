@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { CONFIG } from '../config';
-import type { Briga, Evento, Lado, Lutador } from '../logica/briga';
+import { CONFIG, type CartaId } from '../config';
+import type { Briga, Lado, Lutador } from '../logica/briga';
+import type { EventoDePartida } from '../logica/partida';
+import type { Ponto } from '../logica/terreno';
 import { CRIAR_ALIADO, type Boneco } from './aliados';
 
 export const COR_DO_LADO: Record<Lado, number> = { jogador: 0x3fd0ff, rival: 0xff5a3c };
@@ -18,6 +20,9 @@ interface Ator {
   golpe: number;
   dor: number;
   queda: number;
+  /** Vai de 1 a 0 enquanto o aliado cai do céu na revelação. */
+  entrada: number;
+  vida: { mostrar(valor: number): void } | null;
 }
 
 interface Efeito {
@@ -55,12 +60,46 @@ function texturaDeTexto(texto: string, cor: string): THREE.Texture {
   return textura;
 }
 
+/** Número da vida em cima da barra do Croc. */
+function criarNumeroDeVida(barra: THREE.Group) {
+  const c = document.createElement('canvas');
+  c.width = 192;
+  c.height = 48;
+  const g = c.getContext('2d')!;
+  const textura = new THREE.CanvasTexture(c);
+  textura.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(plano, new THREE.MeshBasicMaterial({ map: textura, depthTest: false, transparent: true }));
+  m.scale.set(1.8, 0.45, 1);
+  m.renderOrder = 12;
+  barra.add(m);
+  let atual = -1;
+  return {
+    mostrar(valor: number) {
+      if (valor === atual) return;
+      atual = valor;
+      g.clearRect(0, 0, 192, 48);
+      g.font = '900 38px Nunito, system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.lineWidth = 9;
+      g.lineJoin = 'round';
+      g.strokeStyle = '#1d1510';
+      g.strokeText(String(valor), 96, 26);
+      g.fillStyle = '#fff3dc';
+      g.fillText(String(valor), 96, 26);
+      textura.needsUpdate = true;
+    },
+  };
+}
+
 function descartar(objeto: THREE.Object3D) {
   objeto.removeFromParent();
   objeto.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       if (o.geometry !== plano) o.geometry.dispose();
-      (o.material as THREE.Material).dispose();
+      const material = o.material as THREE.MeshBasicMaterial;
+      if (material.map) material.map.dispose();
+      material.dispose();
     } else if (o instanceof THREE.Sprite) o.material.dispose();
   });
 }
@@ -70,6 +109,41 @@ export function criarCampo(camera: THREE.Camera, criarCroc: Record<Lado, () => B
   const grupo = new THREE.Group();
   const atores = new Map<number, Ator>();
   let efeitos: Efeito[] = [];
+
+  // A jogada planejada: bonecos transparentes que só o jogador vê.
+  const planos = new Map<string, { objeto: THREE.Group; boneco: Boneco }>();
+  const metade = new THREE.Mesh(
+    new THREE.PlaneGeometry(CONFIG.arena.largura, CONFIG.arena.comprimento / 2).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: COR_DO_LADO.jogador, transparent: true, opacity: 0.2, depthWrite: false }),
+  );
+  metade.position.set(0, CHAO + 0.03, CONFIG.arena.comprimento / 4);
+  metade.visible = false;
+  const alvo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.75, 0.09, 8, 4).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0xffd23f }),
+  );
+  alvo.visible = false;
+  grupo.add(metade, alvo);
+
+  function criarPlano(tipo: CartaId) {
+    const objeto = new THREE.Group();
+    const boneco = CRIAR_ALIADO[tipo]();
+    boneco.grupo.scale.setScalar(CONFIG.tela.tamanhoAliado);
+    objeto.add(boneco.grupo);
+    boneco.grupo.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.castShadow = false;
+      Object.assign(o.material, { transparent: true, opacity: 0.6 });
+    });
+    const anel = new THREE.Mesh(
+      new THREE.RingGeometry(0.5, 0.66, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xfff3dc }),
+    );
+    anel.position.y = 0.05;
+    objeto.add(anel);
+    grupo.add(objeto);
+    return { objeto, boneco };
+  }
 
   function criarBarra(lado: Lado, largura: number, altura: number) {
     const barra = new THREE.Group();
@@ -108,7 +182,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: Record<Lado, () => B
     });
     for (const m of materiais) m.userData.brilho = { cor: m.emissive.getHex(), forca: m.emissiveIntensity };
     grupo.add(raiz, barra);
-    const ator = { boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0 };
+    const ator = { boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
   }
@@ -157,12 +231,51 @@ export function criarCampo(camera: THREE.Camera, criarCroc: Record<Lado, () => B
         descartar(a.barra);
       }
       for (const e of efeitos) descartar(e.objeto);
+      for (const p of planos.values()) descartar(p.objeto);
+      planos.clear();
       atores.clear();
       efeitos = [];
     },
 
-    receber(eventos: Evento[], briga: Briga) {
+    /** Mostra os aliados planejados. ativo acende a metade onde dá para soltar. */
+    mostrarPlanos(lista: ({ chave: string; tipo: CartaId } & Ponto)[], ativo: boolean) {
+      metade.visible = ativo;
+      const vistos = new Set<string>();
+      for (const p of lista) {
+        const chave = `${p.chave} ${p.tipo}`;
+        vistos.add(chave);
+        let plano = planos.get(chave);
+        if (!plano) planos.set(chave, (plano = criarPlano(p.tipo)));
+        plano.objeto.position.set(p.x, CHAO, p.z);
+      }
+      for (const [chave, p] of planos) {
+        if (vistos.has(chave)) continue;
+        descartar(p.objeto);
+        planos.delete(chave);
+      }
+    },
+
+    marcar(id: number | null, tempo: number) {
+      const ator = id === null ? undefined : atores.get(id);
+      alvo.visible = !!ator && !ator.queda;
+      if (ator) alvo.position.copy(ator.raiz.position).setY(CHAO + 0.12);
+      alvo.rotation.y = tempo * 1.5;
+    },
+
+    receber(eventos: EventoDePartida[], briga: Briga) {
       for (const e of eventos) {
+        if (e.tipo === 'entrou') {
+          const l = briga.lutadores.find((x) => x.id === e.quem);
+          if (l) (atores.get(l.id) ?? criarAtor(l)).entrada = 1;
+          continue;
+        }
+        if (e.tipo === 'crocmas') {
+          const croc = briga.lutadores.find((l) => l.tipo === 'croc' && l.lado === e.lado);
+          const ator = croc && atores.get(croc.id);
+          if (ator) numero(`+${e.quanto}`, '#ffd23f', ator.raiz.position.clone().add(new THREE.Vector3(1.3, 1, 0)), 0.75);
+          continue;
+        }
+        if (e.tipo === 'fase') continue;
         if (e.tipo === 'golpe') {
           const quem = atores.get(e.de);
           const alvo = atores.get(e.em);
@@ -207,6 +320,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: Record<Lado, () => B
         const parte = Math.max(0.001, l.vida / l.vidaMaxima);
         const largura = a.recheio.userData.largura as number;
         a.recheio.scale.x = largura * parte;
+        a.vida?.mostrar(l.vida);
         a.recheio.position.x = (-largura * (1 - parte)) / 2;
       }
 
@@ -216,6 +330,14 @@ export function criarCampo(camera: THREE.Camera, criarCroc: Record<Lado, () => B
         a.boneco.animar(tempo + id, a.andado);
         const bote = Math.sin(a.golpe * Math.PI) * (a.croc ? 0.45 : 0.3);
         a.corpo.position.set(-Math.sin(a.corpo.rotation.y) * bote, bote * 0.3, -Math.cos(a.corpo.rotation.y) * bote);
+        if (a.entrada > 0) {
+          a.entrada = Math.max(0, a.entrada - dt * 2.8);
+          a.corpo.position.y += a.entrada ** 2 * 5;
+          if (a.entrada === 0) {
+            a.dor = 0.9;
+            estouro(a.raiz.position.clone().setY(CHAO + 0.2), 0xe8cf9a, 8, 0.12);
+          }
+        }
         a.corpo.scale.set(1 + a.dor * 0.14, 1 - a.dor * 0.16, 1 + a.dor * 0.14);
         for (const m of a.materiais) {
           m.emissive.setHex(a.dor > 0 ? 0xffffff : m.userData.brilho.cor);

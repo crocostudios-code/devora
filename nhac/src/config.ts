@@ -6,6 +6,18 @@
 export const CONFIG = {
   partida: {
     rodadas: 6,
+    segundosDeEscolha: 15,
+    segundosDeRevelacao: 2,
+    segundosDeBriga: 10,
+    cartasNaMao: 4,
+  },
+
+  crocmas: {
+    porRodada: 3,
+    /** Por aliado que cai, seu ou do rival. */
+    porQueda: 1,
+    limiteDeBonusPorRodada: 2,
+    maximo: 10,
   },
 
   mare: {
@@ -83,20 +95,27 @@ export const CONFIG = {
 
   cartas: {
     tatu: {
-      nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7,
+      nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7, roubaCrocmas: 0,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, provoca: 0,
     },
     caranguarda: {
-      nome: 'Caranguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
+      nome: 'Caranguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4, roubaCrocmas: 0,
       andar: 'lento', alcance: 'perto', diretoNoCroc: false,
       /** Inimigos até esta distância são obrigados a atacá-lo. */
       provoca: 3,
     },
     lontrombadinha: {
-      nome: 'Lontrombadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      nome: 'Lontrom\u00ADbadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      /** Crocmas roubadas por inimigo que ela derrubar. */
+      roubaCrocmas: 1,
       andar: 'medio', alcance: 'perto', diretoNoCroc: false, provoca: 0,
     },
   },
+
+  /** As 8 cartas do deck, iguais para os dois. Repete as 3 que existem até a etapa 5. */
+  deck: [
+    'tatu', 'tatu', 'tatu', 'caranguarda', 'caranguarda', 'lontrombadinha', 'lontrombadinha', 'lontrombadinha',
+  ],
 
   /** Só aparência: nada daqui muda o resultado de uma partida. */
   tela: {

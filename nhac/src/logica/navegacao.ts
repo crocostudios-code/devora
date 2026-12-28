@@ -20,6 +20,9 @@ const VIZINHOS = [-1, 0, 1].flatMap((dl) =>
 
 interface Mapa {
   livre: boolean[];
+  vizinhos: { celula: number; custo: number }[][];
+  /** Para cada quadradinho, o firme mais perto dele. Calculado quando alguém precisa. */
+  firmes: Map<number, number>;
   distancias: Map<number, Float32Array>;
 }
 
@@ -42,17 +45,17 @@ function mapaDa(mare: Mare): Mapa {
   let mapa = mapas.get(mare);
   if (!mapa) {
     const livre = Array.from({ length: COLUNAS * LINHAS }, (_, i) => emTerra(centro(i), mare));
-    mapa = { livre, distancias: new Map() };
+    mapa = { livre, vizinhos: livre.map((_, i) => vizinhosLivres(livre, i)), firmes: new Map(), distancias: new Map() };
     mapas.set(mare, mapa);
   }
   return mapa;
 }
 
-function vizinhosLivres(mapa: Mapa, celula: number) {
+function vizinhosLivres(livre: boolean[], celula: number) {
   const c = celula % COLUNAS;
   const l = Math.floor(celula / COLUNAS);
   const serve = (cc: number, ll: number) =>
-    cc >= 0 && ll >= 0 && cc < COLUNAS && ll < LINHAS && mapa.livre[ll * COLUNAS + cc];
+    cc >= 0 && ll >= 0 && cc < COLUNAS && ll < LINHAS && livre[ll * COLUNAS + cc];
   // Na diagonal, os dois lados precisam estar livres, para ninguém cortar pela água.
   return VIZINHOS.filter(({ dl, dc }) => serve(c + dc, l + dl) && serve(c + dc, l) && serve(c, l + dl)).map(
     ({ dl, dc, custo }) => ({ celula: celula + dl * COLUNAS + dc, custo }),
@@ -68,7 +71,7 @@ function distanciasAte(mapa: Mapa, destino: number): Float32Array {
   // A fila pode rever um quadradinho quando acha um caminho mais curto até ele.
   for (let i = 0; i < fila.length; i++) {
     const atual = fila[i];
-    for (const v of vizinhosLivres(mapa, atual)) {
+    for (const v of mapa.vizinhos[atual]) {
       const nova = d[atual] + v.custo;
       if (nova < d[v.celula] - 1e-4) {
         d[v.celula] = nova;
@@ -84,17 +87,21 @@ function distanciasAte(mapa: Mapa, destino: number): Float32Array {
 function celulaFirme(mapa: Mapa, p: Ponto): number {
   const direta = celulaDe(p);
   if (direta >= 0 && mapa.livre[direta]) return direta;
+  const guardada = mapa.firmes.get(direta);
+  if (guardada !== undefined) return guardada;
+  const origem = direta < 0 ? p : centro(direta);
   let melhor = -1;
   let menor = Infinity;
   mapa.livre.forEach((livre, i) => {
     if (!livre) return;
     const c = centro(i);
-    const d = Math.hypot(c.x - p.x, c.z - p.z);
+    const d = Math.hypot(c.x - origem.x, c.z - origem.z);
     if (d < menor) {
       menor = d;
       melhor = i;
     }
   });
+  if (direta >= 0) mapa.firmes.set(direta, melhor);
   return melhor;
 }
 
@@ -123,7 +130,7 @@ export function andar(p: Ponto, destino: Ponto, quanto: number, mare: Mare, gira
     rumo = centro(celula);
     for (let i = 0; i < VISTA_A_FRENTE && celula !== chegada; i++) {
       let proxima = celula;
-      for (const v of vizinhosLivres(mapa, celula)) if (d[v.celula] < d[proxima]) proxima = v.celula;
+      for (const v of mapa.vizinhos[celula]) if (d[v.celula] < d[proxima]) proxima = v.celula;
       if (proxima === celula) break;
       celula = proxima;
       // Mira no ponto mais distante que dá para ver em linha reta, para não andar em zigue-zague.

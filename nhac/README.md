@@ -17,7 +17,7 @@ npm run build   # gera dist/index.html, um arquivo só
 
 - [x] 1. Arena e câmera
 - [x] 2. Briga
-- [ ] 3. Rodadas
+- [x] 3. Rodadas
 - [ ] 4. Devorar e skills
 - [ ] 5. As 8 cartas
 - [ ] 6. Bot e telas

@@ -26,7 +26,8 @@ export interface Lutador extends Ponto {
 
 export type Evento =
   | { tipo: 'golpe'; de: number; em: number; dano: number }
-  | { tipo: 'caiu'; quem: number };
+  /** por: quem deu os golpes finais. Pode ser mais de um, porque os golpes valem juntos. */
+  | { tipo: 'caiu'; quem: number; lado: Lado; oQue: Lutador['tipo']; por: Pick<Lutador, 'lado' | 'tipo'>[] };
 
 export interface Briga {
   mare: Mare;
@@ -94,13 +95,17 @@ export const crocDe = (briga: Briga, lado: Lado) =>
 export const aliadosDe = (briga: Briga, lado: Lado) =>
   briga.lutadores.filter((l) => l.tipo !== 'croc' && l.lado === lado);
 
+/** Onde um aliado entra de verdade: na metade do dono e em chão firme. */
+export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto): Ponto {
+  const s = sinal(lado);
+  return levarParaTerra({ x: p.x, z: s * Math.max(0, p.z * s) }, briga.mare);
+}
+
 /** Põe um aliado na metade do seu dono. Devolve null se o lado já está cheio. */
 export function colocarAliado(briga: Briga, lado: Lado, carta: CartaId, p: Ponto): Lutador | null {
   if (briga.fim || aliadosDe(briga, lado).length >= B.maxAliados) return null;
-  const s = sinal(lado);
-  const naMetade = { x: p.x, z: s * Math.max(0, p.z * s) };
   const ficha = CONFIG.cartas[carta];
-  const lutador = criarLutador(briga, lado, carta, levarParaTerra(naMetade, briga.mare), ficha, B.raioAliado);
+  const lutador = criarLutador(briga, lado, carta, pontoDeEntrada(briga, lado, p), ficha, B.raioAliado);
   lutador.diretoNoCroc = ficha.diretoNoCroc;
   lutador.provoca = ficha.provoca;
   return lutador;
@@ -167,7 +172,7 @@ export function avancar(briga: Briga): Evento[] {
   const dt = 1 / B.passosPorSegundo;
   const eventos: Evento[] = [];
   const alvos = briga.lutadores.map((l) => escolherAlvo(briga, l));
-  const golpes: { em: Lutador; dano: number }[] = [];
+  const golpes: { de: Lutador; em: Lutador; dano: number }[] = [];
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
     const alvo = alvos[i];
     l.alvo = alvo?.id ?? null;
@@ -175,7 +180,7 @@ export function avancar(briga: Briga): Evento[] {
     if (alvo && distancia(l, alvo) - alvo.raio <= l.alcance) {
       if (l.recarga <= 1e-9) {
         l.recarga = l.golpeACada;
-        golpes.push({ em: alvo, dano: l.dano });
+        golpes.push({ de: l, em: alvo, dano: l.dano });
         eventos.push({ tipo: 'golpe', de: l.id, em: alvo.id, dano: l.dano });
       }
       return l;
@@ -190,7 +195,11 @@ export function avancar(briga: Briga): Evento[] {
   desgrudar(briga);
 
   for (const g of golpes) g.em.vida = Math.max(0, g.em.vida - g.dano);
-  for (const l of briga.lutadores) if (l.vida <= 0) eventos.push({ tipo: 'caiu', quem: l.id });
+  for (const l of briga.lutadores) {
+    if (l.vida > 0) continue;
+    const por = golpes.filter((g) => g.em === l).map((g) => ({ lado: g.de.lado, tipo: g.de.tipo }));
+    eventos.push({ tipo: 'caiu', quem: l.id, lado: l.lado, oQue: l.tipo, por });
+  }
   briga.lutadores = briga.lutadores.filter((l) => l.vida > 0);
   const meu = crocDe(briga, 'jogador');
   const rival = crocDe(briga, 'rival');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nhac! Maré de Ferrugem</title>
-<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. Na arena do Pântano, a pessoa escolhe uma das três cartas de aliados e toca para colocá-la de um lado ou do outro. Os aliados andam, acham alvo, batem e caem sozinhos, enquanto a maré sobe e baixa. Jogo de arena, estratégia, crocodilos.">
+<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. Uma partida de até 6 rodadas entre dois crocodilos no Pântano: a pessoa arrasta cartas de aliados para a sua metade, gasta crocmas, e a jogada dos dois é revelada junto antes da briga. A maré sobe e baixa. Jogo de cartas, arena e estratégia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12383a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -14,13 +14,24 @@
 <header id="topo">
   <div><h1 id="rodada"></h1><p id="mare"></p></div>
   <ol id="marcas" aria-hidden="true"></ol>
+  <div id="relogio" role="timer" aria-label="Segundos que faltam"></div>
 </header>
 <p id="aviso" role="status"></p>
+<p id="letreiro" aria-live="polite"></p>
 <footer id="base">
-  <p id="dica">Escolha e toque na arena: embaixo entra do seu lado, em cima do lado do rival.</p>
-  <div id="cartas"></div>
-  <div id="acoes"><button id="recomecar" type="button">Limpar</button><button id="avancar" type="button">Próxima rodada</button></div>
+  <div id="acoes">
+    <div id="cofre"><strong id="crocmas"></strong><div><span>crocmas</span><div id="moedas" aria-hidden="true"></div></div></div>
+    <button id="pronto" type="button"></button>
+  </div>
+  <div id="mao"></div>
 </footer>
+<section id="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" hidden>
+  <div>
+    <h2 id="painel-titulo"></h2>
+    <div id="painel-texto"></div>
+    <button id="painel-botao" type="button"></button>
+  </div>
+</section>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
