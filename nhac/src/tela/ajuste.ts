@@ -147,6 +147,7 @@ export function criarPainelDeAjuste(fotos: Record<string, string>, aoFechar: () 
     const cartas = criar('section', 'grupo', pai);
     criar('h3', '', cartas, 'Vitórias de quem jogou cada carta');
     const fila = (Object.keys(r.cartas) as CartaId[]).filter((id) => r.cartas[id].vezes).sort((a, b) => taxa(r.cartas[b]) - taxa(r.cartas[a]));
+    criar('p', '', cartas, 'Carta usada mais no aperto aparece mais baixa aqui do que é de verdade.');
     for (const id of fila) barra(cartas, id, semHifen(CONFIG.cartas[id].nome), r.cartas[id], false);
   };
 

@@ -10,6 +10,8 @@ const LARGURA_DO_CROC = PLATAFORMA * TAMANHO;
 /** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
 const SEM_PODER = {
   diretoNoCroc: false,
+  /** Dano a mais no primeiro golpe que ele acerta no Croc rival. */
+  trombada: 0,
   /** Inimigos até esta distância são obrigados a atacá-lo. */
   provoca: 0,
   /** Crocmas roubadas por inimigo que ele derrubar. */
@@ -48,6 +50,12 @@ export const CONFIG = {
     segundosDeEntrada: 0.8,
     /** Descanso entre um devorado e outro. */
     segundosEntreDevorados: 8,
+    /** Quanto da vida que o aliado ainda tinha vira vida do Croc. 1 é tudo, 0 é nada. */
+    curaDoDevorado: 1,
+    /** Dano a mais, para sempre, por estar inteiro: 2 triplica o de quem está com a vida cheia. Quase morto dá só o dano base. */
+    danoPorEstarInteiro: 2,
+    /** Com tantas cartas no total (mão e deck), não dá mais para devorar: ninguém fica sem ter o que jogar. */
+    cartasMinimas: 4,
     /** Trava de segurança: se ninguém cair até aqui, vence quem tem mais vida. */
     limiteDeSegundos: 300,
   },
@@ -168,7 +176,7 @@ export const CONFIG = {
     croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Digestão', descricao: 'Usa o efeito do último aliado que devorou.' },
     harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.' },
     mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até o Croc.' },
-    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate duas vezes mais rápido.' },
+    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate mais rápido.' },
     nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.' },
   },
 
@@ -186,17 +194,17 @@ export const CONFIG = {
     },
     /** Se na Fúria engolir mais, os outros são os aliados rivais com mais vida entre os que sobraram. */
     bocarra: { engole: 1, engoleNaFuria: 1 },
-    grave: { segundos: 3 },
+    grave: { segundos: 3.5 },
     /** Só o Croc desvia. velocidadeDosAliados 1 deixa a skill só para ele. */
-    manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 2 },
+    manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 1.75 },
     /** As mordidas usam o dano inicial do Croc, sem somar os devorados. */
-    bote: { mordidas: 3, vezesODano: 1.2, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
+    bote: { mordidas: 3, vezesODano: 1.3, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 100, golpeACada: 0.7,
-      andar: 'rapido', alcance: 'perto', diretoNoCroc: true,
+      ...SEM_PODER, nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 200, golpeACada: 0.7,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 350,
     },
     caranguarda: {
       ...SEM_PODER, nome: 'Caran\u00ADguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
@@ -258,6 +266,10 @@ export const CONFIG = {
     reparaACada: 1.2,
     /** Devora um aliado seu com menos vida que isto. */
     vidaParaDevorar: 0.3,
+    /** Com o Croc abaixo disto, devora até um aliado saudável, para se curar. */
+    crocMachucado: 0.5,
+    /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */
+    medoDoTatu: 0.5,
     /** Chance de guardar crocmas para uma carta que ainda não consegue pagar. */
     chanceDeEconomizar: 0.15,
     /** Sem ninguém invadindo, junta crocmas até um número entre estes dois e ataca com mais de um aliado. */

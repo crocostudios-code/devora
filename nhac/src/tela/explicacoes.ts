@@ -9,12 +9,13 @@ export interface Explicacao {
 }
 
 const S = CONFIG.skills;
+const P = CONFIG.partida;
 const numero = (n: number) => String(n).replace('.', ',');
 const seg = (n: number) => `${numero(n)} s`;
 
 /** São funções porque o painel de ajuste muda os números com o jogo aberto. */
 const CARTAS = (): Record<CartaId, string> => ({
-  tatu: 'Corre direto para o Croc rival e ignora os outros aliados. Só o Caranguarda consegue pará-lo.',
+  tatu: `Corre direto para o Croc rival e ignora os outros aliados. Chega trombando: o primeiro golpe no Croc tem +${CONFIG.cartas.tatu.trombada} de dano. Só o Caranguarda desvia ele do caminho.`,
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
@@ -51,7 +52,7 @@ export function explicarCarta(id: CartaId): Explicacao {
     titulo: c.nome,
     linhas: [
       CARTAS()[id],
-      `Devorado: +${c.dano} de dano para sempre no seu Croc e +1 carga de skill.`,
+      `Devorado inteiro: +${Math.round(c.dano * (1 + P.danoPorEstarInteiro))} de dano para sempre e até +${Math.round(c.vida * P.curaDoDevorado)} de vida no seu Croc. Quase morto: +${c.dano} de dano e quase nada de vida.`,
       `Digestão do Croc: ${DIGESTAO()[id]}.`,
     ],
     numeros: [
@@ -80,8 +81,9 @@ export function explicarDevorar(): Explicacao {
     titulo: 'NHAC!',
     linhas: [
       'Seu Croc come um aliado seu que está na arena.',
-      'Ele ganha o dano desse aliado para sempre e +1 carga de skill. Em troca, a carta sai da partida.',
-      `Depois, descansa ${seg(CONFIG.partida.segundosEntreDevorados)} antes de comer de novo.`,
+      'Ele ganha dano para sempre, recupera vida e +1 carga de skill. Em troca, a carta sai da partida.',
+      'Quanto mais inteiro o aliado, maior o prêmio.',
+      `Depois, descansa ${seg(P.segundosEntreDevorados)}. Suas últimas ${P.cartasMinimas} cartas não podem ser devoradas.`,
     ],
   };
 }

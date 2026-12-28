@@ -21,12 +21,12 @@ describe('ajustes', () => {
   });
 
   it('o número mudado vale na próxima partida, e voltar ao original desfaz tudo', () => {
-    const [dano, vida, custo, andar] = ajustesDaCarta('tatu');
+    const [dano, vida, custo, , andar] = ajustesDaCarta('tatu');
     for (const a of [dano, vida, custo]) mexer(a, 1);
     mexer(andar, -1);
-    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 125, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
+    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 225, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
     const tatu = colocarAliado(criarPartida(1).briga, 'jogador', 'tatu', { x: 0, z: 5 })!;
-    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 125, CONFIG.briga.velocidade.medio]);
+    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 225, CONFIG.briga.velocidade.medio]);
     aplicar({});
     expect(mudancas()).toEqual({});
     expect(CONFIG.cartas.tatu.andar).toBe('rapido');
@@ -48,7 +48,7 @@ describe('ajustes', () => {
   it('ignora números guardados que não servem', () => {
     aplicar({ 'cartas.tatu.dano': 'muito', 'cartas.tatu.vida': -5, 'cartas.tatu.andar': 'voando', 'não.existe': 3, 'cartas.tatu.custo': 4 });
     expect(mudancas()).toEqual({ 'cartas.tatu.custo': 4 });
-    expect(escrito(ajustesDaCarta('tatu')[3])).toBe('rápido');
+    expect(escrito(ajustesDaCarta('tatu')[4])).toBe('rápido');
   });
 });
 

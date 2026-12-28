@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
 import { aliadosDe, colocarAliado, crocDe, danoDe, distancia } from '../src/logica/briga';
 import {
-  avancarPartida, criarPartida, devorar, usarSkill, type EventoDePartida, type Partida,
+  avancarPartida, cartasDe, criarPartida, devorar, premioDe, usarSkill, type EventoDePartida, type Partida,
 } from '../src/logica/partida';
 
 function nova(jogador: CrocId, cargas = 3): Partida {
@@ -17,16 +17,55 @@ const meu = (p: Partida, carta: CartaId, z = 5) => colocarAliado(p.briga, 'jogad
 const dele = (p: Partida, carta: CartaId, x = 0) => colocarAliado(p.briga, 'rival', carta, { x, z: -1 })!;
 
 describe('devorar', () => {
-  it('dá o dano base para sempre e +1 carga, e a carta sai da partida', () => {
+  it('quase morto dá só o dano base, para sempre, +1 carga, e a carta sai da partida', () => {
     const p = nova('mike', 1);
     const j = p.jogadores.jogador;
     const comido = meu(p, 'lontrombadinha');
     comido.carta = j.deck[3].id;
+    comido.vida = 1;
     expect(devorar(p, 'jogador', comido.id)).toBeNull();
     expect(aliadosDe(p.briga, 'jogador')).toHaveLength(0);
     expect(crocDe(p.briga, 'jogador')!.dano).toBe(80);
     expect(j.cargas).toBe(2);
     expect(j.mao.length + j.deck.length).toBe(7);
+  });
+
+  it('inteiro dá o triplo do dano e devolve a vida dele ao Croc, sem passar do máximo', () => {
+    const p = nova('mike');
+    const croc = crocDe(p.briga, 'jogador')!;
+    croc.vida = 1000;
+    const guarda = meu(p, 'caranguarda');
+    expect(premioDe(p, guarda)).toEqual({ ganhou: 60, curou: 300 });
+    devorar(p, 'jogador', guarda.id);
+    expect([croc.dano, croc.vida]).toEqual([110, 1300]);
+    croc.vida = croc.vidaMaxima - 40;
+    expect(premioDe(p, meu(p, 'caranguarda')).curou).toBe(40);
+  });
+
+  it('não deixa devorar as últimas 4 cartas', () => {
+    const p = nova('mike');
+    const j = p.jogadores.jogador;
+    for (let i = 0; i < 4; i++) {
+      const l = meu(p, 'tatu');
+      l.carta = (j.deck[0] ?? j.mao[0]!).id;
+      expect(devorar(p, 'jogador', l.id)).toBeNull();
+      j.descanso = 0;
+    }
+    expect(cartasDe(j)).toBe(4);
+    expect(devorar(p, 'jogador', meu(p, 'tatu').id)).toBe('sem cartas');
+  });
+
+  it('o Tatu tromba só no primeiro golpe, e só no Croc', () => {
+    const p = nova('mike');
+    const alvo = crocDe(p.briga, 'rival')!;
+    alvo.vida = alvo.vidaMaxima = 99999;
+    const tatu = meu(p, 'tatu');
+    tatu.vida = 99999;
+    const golpes = passos(p, 400).flatMap((e) => (e.tipo === 'golpe' && e.de === tatu.id ? [e] : []));
+    expect(golpes.length).toBeGreaterThan(2);
+    expect(golpes[0]).toMatchObject({ em: alvo.id, dano: 380, trombada: true });
+    expect(golpes[1].dano).toBe(30);
+    expect(golpes[1].trombada).toBeUndefined();
   });
 
   it('se a carta já voltou para a mão, a próxima do deck entra no lugar', () => {
@@ -139,13 +178,13 @@ describe('skills', () => {
     expect(p.eventos.some((e) => e.tipo === 'crocmas')).toBe(false);
   });
 
-  it('Grave para todos os rivais por 3 segundos, até o Croc', () => {
+  it('Grave para todos os rivais por 3,5 segundos, até o Croc', () => {
     const p = nova('mike');
     const lontra = dele(p, 'lontrombadinha');
     usarSkill(p, 'jogador');
-    expect(crocDe(p.briga, 'rival')!.atordoado).toBe(3);
+    expect(crocDe(p.briga, 'rival')!.atordoado).toBe(3.5);
     const antes = { x: lontra.x, z: lontra.z };
-    passos(p, 89);
+    passos(p, 104);
     expect(distancia(antes, lontra)).toBeLessThan(0.01);
     passos(p, 10);
     expect(distancia(antes, lontra)).toBeGreaterThan(0.1);
@@ -181,7 +220,7 @@ describe('skills', () => {
       return golpes[1] - golpes[0];
     };
     expect(intervalo(false, 'jogador')).toBe(42);
-    expect(intervalo(true, 'jogador')).toBe(21);
+    expect(intervalo(true, 'jogador')).toBe(24);
     expect(intervalo(true, 'rival')).toBe(42);
   });
 
@@ -194,7 +233,7 @@ describe('skills', () => {
     avancarPartida(p);
     expect(tatu.alvo).toBeNull();
     passos(p, 120);
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 60);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 65);
     expect(nina.bote).toBeNull();
     expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBeLessThan(1.5);
   });

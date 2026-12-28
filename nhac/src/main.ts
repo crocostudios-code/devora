@@ -4,7 +4,7 @@ import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado 
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
-  avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, testarMare, usarSkill,
+  avancarPartida, cartasDe, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, premioDe, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import type { Ponto } from './logica/terreno';
@@ -27,6 +27,7 @@ const RECUSAS: Record<Recusa, string> = {
   'sem crocmas': 'Faltam crocmas para essa carta',
   descansando: 'O Croc ainda está mastigando',
   'sem carga': 'A skill ainda está carregando',
+  'sem cartas': 'Suas últimas cartas não podem ser devoradas',
   'sem devorado': 'Devore um aliado para liberar a Digestão',
   'sem alvo': 'Não há aliado para isso na arena',
 };
@@ -179,6 +180,7 @@ function iniciar() {
     escolhida = null;
     if (mira === 'devorar') mira = null;
     else if (eu().descanso > 0) responder('descansando');
+    else if (cartasDe(eu()) <= CONFIG.partida.cartasMinimas) responder('sem cartas');
     else {
       // Com um aliado só, não há o que escolher.
       const meus = devoraveisDe(partida.briga, 'jogador');
@@ -236,7 +238,7 @@ function iniciar() {
     'Nhac! Maré de Ferrugem',
     [
       'Arraste cartas para a sua metade e derrube o Croc rival.',
-      'Aperte NHAC! para devorar um aliado: seu Croc fica mais forte para sempre.',
+      'Aperte NHAC! para devorar um aliado: quanto mais inteiro, mais força e vida para o seu Croc.',
       `Depois de ${CONFIG.furia.comecaAos} segundos vem a Fúria: tudo acelera e bate mais forte.`,
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
@@ -331,7 +333,7 @@ function iniciar() {
       return 1 + furia + (croc === 'harry' ? Math.min(0.4, devorados.length * 0.08) : 0);
     };
     campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare));
-    campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => l.id) : [], agora);
+    campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id, premio: mira === 'devorar' ? premioDe(partida, l) : null })) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     // Com o painel aberto por cima, o celular fica livre para simular.
     if (!ajuste.aberto()) renderer.render(cena, camera);

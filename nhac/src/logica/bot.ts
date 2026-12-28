@@ -55,7 +55,7 @@ function gosto(v: Visao, tipo: CartaId, sorteio: Sorteio): number {
   const tem = (t: CartaId) => v.inimigos.some((i) => i.tipo === t);
   let nota = 1 + sorteio() * 1.5;
   if (invasor(v)) nota += { caranguarda: 1, patrulha: 0.8, peligancho: 0.4, lontrombadinha: 0.4 }[tipo as string] ?? 0;
-  if (tipo === 'tatu') nota -= tem('caranguarda') ? 2.5 : v.inimigos.length ? 1.5 : 0.5;
+  if (tipo === 'tatu') nota -= tem('caranguarda') ? 2.5 : v.inimigos.length ? B.medoDoTatu : 0;
   if (tipo === 'sanguessuga') nota += v.meus.some((l) => parte(l) < 0.7) ? 0.9 : -0.6;
   if (tipo === 'coachmingo') nota += v.meus.length > 1 ? 0.9 : -0.6;
   if (tipo === 'famiranha') nota += v.inimigos.length ? 0.3 : -0.3;
@@ -89,7 +89,7 @@ function lugarPara(v: Visao, tipo: CartaId, sorteio: Sorteio): Ponto {
 }
 
 /** O rival. Joga pelas mesmas funções que o jogador, então segue as mesmas regras. */
-export function criarBot(lado: Lado, semente: number) {
+export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vidaParaDevorar' | 'crocMachucado'> = B) {
   const sorteio = criarSorteio(semente);
   const entre = ([a, b]: number[]) => a + sorteio() * (b - a);
   let proxima = 1 + entre(B.pensa);
@@ -126,8 +126,16 @@ export function criarBot(lado: Lado, semente: number) {
 
   const devorarFraco = (p: Partida) => {
     if (p.jogadores[lado].descanso > 0) return;
-    const fraco = devoraveisDe(p.briga, lado).filter((l) => parte(l) < B.vidaParaDevorar).sort((a, b) => parte(a) - parte(b))[0];
-    if (fraco) devorar(p, lado, fraco.id);
+    const croc = crocDe(p.briga, lado);
+    const meus = devoraveisDe(p.briga, lado).filter((l) => l.entrando <= 0);
+    const fraco = meus.filter((l) => parte(l) < fome.vidaParaDevorar).sort((a, b) => parte(a) - parte(b))[0];
+    // Machucado, prefere quem mais cura, desde que não desperdice.
+    const cura = (l: Lutador) => l.vida * CONFIG.partida.curaDoDevorado;
+    const prato = croc && parte(croc) < fome.crocMachucado
+      ? meus.filter((l) => cura(l) <= croc.vidaMaxima - croc.vida).sort((a, b) => b.vida - a.vida)[0]
+      : undefined;
+    const escolhido = prato ?? fraco;
+    if (escolhido) devorar(p, lado, escolhido.id);
   };
 
   /** Chamar antes de cada passo da partida. */

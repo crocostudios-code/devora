@@ -27,6 +27,7 @@ export const ajustesDaCarta = (id: CartaId): Ajuste[] => [
   n(`cartas.${id}.dano`, 'Dano', 0, 200, 5),
   n(`cartas.${id}.vida`, 'Vida', 25, 1500, 25),
   n(`cartas.${id}.custo`, 'Custo', 1, 10, 1),
+  ...(id === 'tatu' ? [n('cartas.tatu.trombada', 'Trombada no Croc', 0, 800, 25)] : []),
   { ...n(`cartas.${id}.andar`, 'Andar', 0, ANDAR.length - 1, 1), opcoes: ANDAR },
 ];
 
@@ -68,6 +69,9 @@ export const AJUSTES_DA_PARTIDA: Ajuste[] = [
   n('crocmas.inicio', 'Crocmas no começo', 0, 10, 1),
   n('crocmas.segundosPorCrocma', 'Uma crocma a cada', 0.5, 8, 0.25, ' s'),
   n('partida.segundosEntreDevorados', 'Descanso entre devorados', 0, 40, 1, ' s'),
+  n('partida.danoPorEstarInteiro', 'Devorar inteiro: dano extra', 0, 5, 0.5, '×'),
+  n('partida.curaDoDevorado', 'Devorar: cura', 0, 3, 0.25, '×'),
+  n('partida.cartasMinimas', 'Cartas que não se devora', 0, 7, 1),
   n('furia.comecaAos', 'A Fúria começa aos', 15, 280, 15, ' s'),
 ];
 

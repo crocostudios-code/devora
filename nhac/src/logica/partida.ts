@@ -1,7 +1,7 @@
 import { CONFIG, eCarta, fichaDe, type CartaId, type CrocId } from '../config';
 import {
   aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
-  type Briga, type Evento, type Lado,
+  type Briga, type Evento, type Lado, type Lutador,
 } from './briga';
 import { adiantarMare, mareAos, type Mare } from './mare';
 import { soltarSkill, type EventoDeSkill } from './skills';
@@ -48,14 +48,14 @@ export type EventoDePartida =
   | Evento
   | EventoDeSkill
   | { tipo: 'entrou'; quem: number }
-  | { tipo: 'devorou'; lado: Lado; quem: number; ganhou: number }
+  | { tipo: 'devorou'; lado: Lado; quem: number; ganhou: number; curou: number }
   | { tipo: 'mare'; mare: Mare }
   | { tipo: 'furia'; nivel: number }
   | { tipo: 'fim' };
 
 export type Crocs = Record<Lado, CrocId>;
 
-export type Recusa = 'acabou' | 'sem crocmas' | 'descansando' | 'sem carga' | 'sem devorado' | 'sem alvo';
+export type Recusa = 'acabou' | 'sem crocmas' | 'descansando' | 'sem carga' | 'sem devorado' | 'sem cartas' | 'sem alvo';
 
 export const LADOS: readonly Lado[] = ['jogador', 'rival'];
 const P = CONFIG.partida;
@@ -118,24 +118,39 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
   return null;
 }
 
-/** O Croc come um aliado seu: ganha o dano base dele para sempre e uma carga, e a carta sai da partida. */
+/** Quantas cartas ainda estão na partida. Quem está na arena já voltou para o ciclo. */
+export const cartasDe = (j: Jogador) => j.mao.filter(Boolean).length + j.deck.length;
+
+/** O que o Croc ganha se comer este aliado agora. Quanto mais inteiro ele estiver, melhor. */
+export function premioDe(p: Partida, comido: Lutador): { ganhou: number; curou: number } {
+  const croc = crocDe(p.briga, comido.lado);
+  if (!croc || comido.tipo === 'croc' || !eCarta(comido.tipo)) return { ganhou: 0, curou: 0 };
+  return {
+    ganhou: Math.round(CONFIG.cartas[comido.tipo].dano * (1 + (comido.vida / comido.vidaMaxima) * P.danoPorEstarInteiro)),
+    curou: Math.min(Math.round(comido.vida * P.curaDoDevorado), croc.vidaMaxima - croc.vida),
+  };
+}
+
+/** O Croc come um aliado seu: ganha dano para sempre, vida e uma carga, e a carta sai da partida. */
 export function devorar(p: Partida, lado: Lado, id: number): Recusa | null {
   const j = p.jogadores[lado];
   const croc = crocDe(p.briga, lado);
   if (p.acabou || !croc) return 'acabou';
   if (j.descanso > 0) return 'descansando';
+  if (cartasDe(j) <= P.cartasMinimas) return 'sem cartas';
   const comido = devoraveisDe(p.briga, lado).find((l) => l.id === id);
   if (!comido || comido.tipo === 'croc' || !eCarta(comido.tipo)) return 'sem alvo';
+  const { ganhou, curou } = premioDe(p, comido);
   p.briga.lutadores = p.briga.lutadores.filter((l) => l !== comido);
   // A carta já voltou para o ciclo. Se estiver na mão, a próxima do deck entra no lugar.
   j.deck = j.deck.filter((c) => c.id !== comido.carta);
   j.mao = j.mao.map((c) => (c && c.id === comido.carta ? (j.deck.shift() ?? null) : c));
-  const ganhou = CONFIG.cartas[comido.tipo].dano;
   croc.dano += ganhou;
   j.devorados.push(comido.tipo);
   j.descanso = P.segundosEntreDevorados;
   j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + 1);
-  p.eventos.push({ tipo: 'devorou', lado, quem: comido.id, ganhou });
+  croc.vida += curou;
+  p.eventos.push({ tipo: 'devorou', lado, quem: comido.id, ganhou, curou });
   return null;
 }
 

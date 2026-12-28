@@ -36,6 +36,8 @@ export interface Lutador extends Ponto {
   atordoado: number;
   /** Segundos de briga desviando de tudo e batendo mais rápido (Manobra). */
   esquiva: number;
+  /** Já deu a trombada, que só acontece uma vez. */
+  trombou: boolean;
   /** Dano que ainda absorve antes de perder vida. */
   escudo: number;
   /** Só durante o Bote: ninguém consegue mirar nela. */
@@ -44,7 +46,7 @@ export interface Lutador extends Ponto {
 
 export type Evento =
   /** dano 0 é golpe desviado. */
-  | { tipo: 'golpe'; de: number; em: number; dano: number }
+  | { tipo: 'golpe'; de: number; em: number; dano: number; trombada?: true }
   | { tipo: 'curou'; de: number; em: number; quanto: number }
   | { tipo: 'puxou'; de: number; quem: number }
   /** Estava na areia quando a maré subiu. */
@@ -108,6 +110,7 @@ function criarLutador(
     entrando: 0,
     atordoado: 0,
     esquiva: 0,
+    trombou: false,
     escudo: 0,
     bote: null,
   };
@@ -427,7 +430,7 @@ export function avancar(briga: Briga): Evento[] {
   if (briga.fim) return [];
   const dt = 1 / B.passosPorSegundo;
   const eventos: Evento[] = [];
-  const golpes: { de: Lutador; em: Lutador; dano: number }[] = [];
+  const golpes: { de: Lutador; em: Lutador; dano: number; trombada?: boolean }[] = [];
   const puxoes: { de: Lutador; quem: Lutador }[] = [];
   const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.entrando > 0 || l.bote || l.salto ? null : escolherAlvo(briga, l)));
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
@@ -461,7 +464,12 @@ export function avancar(briga: Briga): Evento[] {
         l.recarga = l.golpeACada / pressaDe(briga, l);
         const aqui = { x: l.x, z: l.z };
         if (l.nada) l.salto = { fase: 'indo', tempo: 0, agua: aqui, daqui: aqui, alvo: alvo.id };
-        else golpes.push({ de: l, em: alvo, dano: danoDe(briga, l) });
+        else {
+          // Chega embalado: o primeiro golpe no Croc leva a trombada junto.
+          const tromba = alvo.tipo === 'croc' && l.tipo !== 'croc' && !l.trombou ? fichaDe(l.tipo).trombada : 0;
+          if (tromba) l.trombou = true;
+          golpes.push({ de: l, em: alvo, dano: danoDe(briga, l) + Math.round(tromba * briga.forca), trombada: tromba > 0 });
+        }
       }
       return { x: l.x, z: l.z };
     }
@@ -484,7 +492,7 @@ export function avancar(briga: Briga): Evento[] {
 
   for (const g of golpes) {
     g.dano = ferir(g.em, g.dano);
-    eventos.push({ tipo: 'golpe', de: g.de.id, em: g.em.id, dano: g.dano });
+    eventos.push({ tipo: 'golpe', de: g.de.id, em: g.em.id, dano: g.dano, ...(g.trombada && { trombada: true }) });
   }
   for (const { de } of golpes) {
     const cura = de.tipo === 'croc' ? 0 : Math.round(fichaDe(de.tipo).cura * briga.forca);

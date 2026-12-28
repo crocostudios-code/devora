@@ -3,7 +3,7 @@ import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
 import type { Explicacao } from './explicacoes';
-import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
+import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, renda, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -134,17 +134,17 @@ export function criarInterface(fotos: Record<string, string>) {
       document.body.classList.toggle('furia', nivel > 0);
 
       if (performance.now() > recadoAte) recado = '';
-      const meus = devoraveisDe(p.briga, 'jogador').length > 0;
+      const meus = devoraveisDe(p.briga, 'jogador');
       const mare = avisoDeMare(p.relogioDaMare);
       let dica = '';
       if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
-      else if (mira === 'devorar') dica = 'Toque no aliado que ele vai devorar';
+      else if (mira === 'devorar') dica = 'Quem ele devora? Inteiro vale mais';
       else if (mare) {
         const falta = Math.ceil(segundosAteMudar(p.relogioDaMare));
         dica = mare === 'vai subir' ? `Areia afunda em ${falta}: quem ficar morre` : `A maré vai baixar em ${falta}`;
       }
-      else if (agora < 20 && !meus) dica = 'Arraste uma carta para a arena';
-      else if (meus && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
+      else if (agora < 20 && !meus.length) dica = 'Arraste uma carta para a arena';
+      else if (meus.length && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
       escrever(el('aviso'), recado || (p.acabou ? '' : dica));
 
       escrever(el('crocmas'), String(Math.floor(eu.crocmas)));
@@ -155,9 +155,13 @@ export function criarInterface(fotos: Record<string, string>) {
       el('cofre').classList.toggle('cheio', cheio);
 
       const nhac = el<HTMLButtonElement>('nhac');
-      nhac.classList.toggle('pode', !p.acabou && meus && eu.descanso <= 0);
+      const podeComer = !p.acabou && eu.descanso <= 0 && cartasDe(eu) > CONFIG.partida.cartasMinimas;
+      nhac.classList.toggle('pode', podeComer && meus.length > 0);
       nhac.setAttribute('aria-pressed', String(mira === 'devorar'));
-      escrever(el('nhac-estado'), eu.descanso > 0 ? `${Math.ceil(eu.descanso)} s` : 'devorar');
+      escrever(el('nhac-estado'), eu.descanso > 0 ? `${Math.ceil(eu.descanso)} s`
+        : cartasDe(eu) <= CONFIG.partida.cartasMinimas ? 'acabou'
+        // Com um aliado só, o toque já devora, então o prêmio aparece antes, aqui.
+        : meus.length === 1 ? `+${premioDe(p, meus[0]).ganhou} dano` : 'devorar');
 
       const skill = el<HTMLButtonElement>('skill');
       escrever(el('skill-nome'), CONFIG.crocs[eu.croc].skill);

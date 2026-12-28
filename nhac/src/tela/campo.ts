@@ -68,8 +68,10 @@ function texturaDeTexto(texto: string, cor: string): THREE.Texture {
     c.width = 256;
     c.height = 128;
     const g = c.getContext('2d')!;
-    const letra = Math.min(92, 560 / Math.max(5, texto.length) * 0.82);
-    g.font = `400 ${letra}px "Titan One", system-ui, sans-serif`;
+    const fonte = (letra: number) => `400 ${letra}px "Titan One", system-ui, sans-serif`;
+    g.font = fonte(92);
+    // Encolhe até caber com o contorno.
+    g.font = fonte(92 * Math.min(1, 226 / g.measureText(texto).width));
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineWidth = 20;
@@ -154,6 +156,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   };
   const marcaDoAlvo = marcador(0xffd23f);
   const destaques: THREE.Mesh[] = [];
+  /** O que cada aliado vale, enquanto a pessoa escolhe quem devorar. */
+  const etiquetas: THREE.Sprite[] = [];
   // No Bote, a arena escurece e só os olhos prateados deslizam.
   const sombra = new THREE.Mesh(
     new THREE.PlaneGeometry(200, 200),
@@ -418,7 +422,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     },
 
     /** alvo é quem o Croc persegue. toque são os aliados em que dá para tocar agora. */
-    marcar(alvo: number | null, toque: number[], tempo: number) {
+    marcar(alvo: number | null, toque: { id: number; premio: { ganhou: number; curou: number } | null }[], tempo: number) {
       const por = (marca: THREE.Mesh, id: number | null | undefined) => {
         const ator = id == null ? undefined : atores.get(id);
         marca.visible = !!ator && !ator.queda;
@@ -435,8 +439,34 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         grupo.add(novo);
       }
       destaques.forEach((m, i) => {
-        por(m, toque[i]);
+        por(m, toque[i]?.id);
         m.scale.setScalar((1.05 + Math.sin(tempo * 8) * 0.12) * (m.userData.porte ?? 1));
+      });
+      // Quanto cada um vale agora, em cima dele. Arredondado, para não desenhar um número novo a cada golpe.
+      const linhas = toque.flatMap(({ id, premio }) => (premio ? [
+        { id, texto: `dano +${Math.round(premio.ganhou / 5) * 5}`, cor: '#ffd23f', alto: 1.25 },
+        // Com o Croc inteiro, não há o que curar.
+        ...(premio.curou >= 5 ? [{ id, texto: `vida +${Math.round(premio.curou / 10) * 10}`, cor: '#9cff4a', alto: 0.85 }] : []),
+      ] : []));
+      while (etiquetas.length < linhas.length) {
+        const nova = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false }));
+        nova.renderOrder = 21;
+        nova.scale.set(1.5, 0.75, 1);
+        etiquetas.push(nova);
+        grupo.add(nova);
+      }
+      etiquetas.forEach((s, i) => {
+        const ator = linhas[i] && atores.get(linhas[i].id);
+        s.visible = !!ator && !ator.queda;
+        if (!ator) return;
+        const { texto, cor, alto } = linhas[i];
+        const textura = texturaDeTexto(texto, cor);
+        if (s.material.map !== textura) {
+          s.material.map = textura;
+          s.material.needsUpdate = true;
+        }
+        s.position.copy(ator.raiz.position);
+        s.position.y += alto;
       });
     },
 
@@ -456,7 +486,10 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         if (e.tipo === 'devorou') {
           const boca = crocNaTela(briga, e.lado);
           engolir(atores.get(e.quem), boca);
-          if (boca) numero(`+${e.ganhou}`, '#9cff4a', boca.raiz.position.clone().add(new THREE.Vector3(-0.9, 0.9, 0)), 0.75);
+          if (boca) {
+            numero(`+${e.ganhou}`, '#ffd23f', boca.raiz.position.clone().add(new THREE.Vector3(-0.9, 0.9, 0)), 0.75);
+            if (e.curou) numero(`+${e.curou}`, '#9cff4a', boca.raiz.position.clone().add(new THREE.Vector3(0.9, 0.9, 0)), 0.6);
+          }
           continue;
         }
         if (e.tipo === 'engoliu') {
@@ -524,6 +557,10 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           p.y += alvo.croc ? 0.9 : 0.45;
           numero(String(e.dano), doJogador ? '#fff3dc' : '#ffb39e', p, 0.36 + e.dano / 320);
           estouro(p, 0xfff3dc, 5, 0.07);
+          if (e.trombada) {
+            onda(p, 0xffd23f, 2.2, 0.45);
+            estouro(p, 0xffd23f, 16, 0.16);
+          }
         } else {
           const ator = atores.get(e.quem);
           if (!ator) continue;
