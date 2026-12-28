@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId } from './config';
 import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
+import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
   avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
-import { criarRivalProvisorio } from './logica/rivalProvisorio';
 import type { Ponto } from './logica/terreno';
 import { alinhar, criarCamera, encaixar } from './tela/camera';
 import { criarCampo } from './tela/campo';
@@ -73,7 +73,7 @@ function iniciar() {
     const outros = CROCS.filter((c) => c !== meuCroc);
     const semente = Math.floor(Math.random() * 2 ** 32);
     partida = criarPartida(semente, { jogador: meuCroc, rival: outros[semente % outros.length] });
-    rival = criarRivalProvisorio('rival', semente + 1);
+    rival = criarBot('rival', semente + 1);
     escolhida = passando = mira = null;
   };
   const comecar = (croc: CrocId) => {
@@ -82,20 +82,28 @@ function iniciar() {
     novaPartida();
     jogando = true;
     tela.anunciar('Valendo!');
+    tela.avisar(`Você contra ${CONFIG.crocs[partida.jogadores.rival.croc].nome}`);
   };
+  const escolherCroc = (titulo: string, linhas: string[]) => tela.abrirPainel(titulo, linhas, 'Jogar', meuCroc, comecar);
   const mostrarResultado = () => {
-    const vida = (lado: Lado) => crocDe(partida.briga, lado)?.vida ?? 0;
-    const titulo = { jogador: 'Você venceu!', rival: 'O rival venceu', empate: 'Empate!' }[partida.resultado!];
-    const { jogador, rival: ele } = partida.jogadores;
-    tela.abrirPainel(
+    const fim = partida.resultado!;
+    const titulo = { jogador: 'Você venceu!', rival: 'O rival venceu', empate: 'Empate!' }[fim];
+    const lado = (l: Lado, quem: string) => ({
+      quem,
+      croc: partida.jogadores[l].croc,
+      vida: Math.ceil(crocDe(partida.briga, l)?.vida ?? 0),
+      devorados: partida.jogadores[l].devorados,
+      venceu: fim === l,
+    });
+    if (fim === 'jogador') som.vitoria();
+    else som.derrota();
+    tela.abrirResultado(
+      fim,
       titulo,
-      [
-        `Em ${el('relogio').textContent}, sobrou ${vida('jogador')} de vida para você e ${vida('rival')} para o rival.`,
-        `Aliados devorados: você ${jogador.devorados.length}, rival ${ele.devorados.length}.`,
-      ],
-      'Jogar de novo',
-      meuCroc,
-      comecar,
+      `A partida durou ${el('relogio').textContent}.`,
+      [lado('jogador', 'Você'), lado('rival', 'Rival')],
+      () => comecar(meuCroc),
+      () => escolherCroc('Escolha seu Croc', ['Cada um tem uma skill diferente.']),
     );
   };
 
@@ -221,7 +229,7 @@ function iniciar() {
   const vigia = new ResizeObserver(ajustarTela);
   for (const id of ['arena', 'base']) vigia.observe(el(id));
   ajustarTela();
-  tela.abrirPainel(
+  escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
       'Arraste cartas para a sua metade e derrube o Croc rival.',
@@ -229,9 +237,6 @@ function iniciar() {
       `Depois de ${CONFIG.furia.comecaAos} segundos vem a Fúria: tudo acelera e bate mais forte.`,
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
-    'Jogar',
-    meuCroc,
-    comecar,
   );
 
   const passoFixo = 1 / CONFIG.briga.passosPorSegundo;

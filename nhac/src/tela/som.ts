@@ -57,6 +57,12 @@ export const som = {
   alerta() {
     for (const t of [0, 0.3]) nota(t, 520, 780, 0.22, 0.22, 'triangle');
   },
+  vitoria() {
+    [392, 523, 659, 784].forEach((n, i) => nota(i * 0.13, n, n * 1.01, i === 3 ? 0.5 : 0.16, 0.28, 'triangle'));
+  },
+  derrota() {
+    [330, 262, 196].forEach((n, i) => nota(i * 0.2, n, n * 0.94, i === 2 ? 0.6 : 0.2, 0.28, 'triangle'));
+  },
   splash() {
     ruido(0, 0.35, 1800, 0.8);
   },

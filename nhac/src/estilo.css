@@ -63,6 +63,21 @@ dd{margin:2px 0 0;font-weight:900}
 h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;text-wrap:balance}
 #painel p{margin:0 0 7px;font-size:15px;text-wrap:balance}
 #painel-botao{width:100%;min-height:58px;margin:8px 0 5px;background:var(--ferrugem);box-shadow:0 5px 0 #8c3a14;font-size:22px}
+#painel-outro{width:100%;margin-top:9px;background:#e6d3ae;box-shadow:0 4px 0 #b79c70}
+#painel-outro[hidden],#placar[hidden],#escolha[hidden]{display:none}
+#painel[data-fim=jogador] h2{color:#2c7a1f;font-size:38px}
+#painel[data-fim=rival] h2{color:#b3331d;font-size:34px}
+#placar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 14px}
+.lado{display:flex;flex-direction:column;align-items:center;padding:8px 6px 12px;border-radius:18px;background:#e6d3ae}
+.lado.venceu{background:#ffd23f;outline:3px solid var(--escura)}
+.lado>small{font-weight:900;font-size:14px}
+.lado>img{width:84px;height:84px;object-fit:contain}
+.lado:not(.venceu)>img{filter:saturate(.45)}
+.lado>b{font:400 19px/1.1 "Titan One",Nunito,system-ui,sans-serif}
+.lado>span{font-size:14px}
+.lado>strong{margin-top:7px;font:400 34px/1 "Titan One",Nunito,system-ui,sans-serif}
+.comidos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;min-height:28px;margin-top:6px}
+.comidos img{width:28px;height:28px;object-fit:contain}
 #crocs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 10px}
 #crocs button{padding:3px 0 7px;background:#e6d3ae;box-shadow:none;border-radius:14px}
 #crocs img{display:block;width:100%;aspect-ratio:1}

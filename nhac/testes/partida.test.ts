@@ -5,7 +5,7 @@ import {
   avancarPartida, criarPartida, jogarCarta, LADOS, marcarAlvo, nivelDaFuria, segundosDe,
   type EventoDePartida, type Partida,
 } from '../src/logica/partida';
-import { criarRivalProvisorio } from '../src/logica/rivalProvisorio';
+import { criarBot } from '../src/logica/bot';
 
 const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
 
@@ -142,10 +142,10 @@ describe('fim', () => {
   });
 });
 
-it('75 partidas no sorteio respeitam as regras e se repetem com a mesma semente', { timeout: 30000 }, () => {
+it('75 partidas de bot contra bot respeitam as regras e se repetem com a mesma semente', { timeout: 30000 }, () => {
   const jogar = (semente: number) => {
     const p = criarPartida(semente, { jogador: CROCS[semente % 5], rival: CROCS[Math.floor(semente / 5) % 5] });
-    const bots = [criarRivalProvisorio('jogador', semente * 2), criarRivalProvisorio('rival', semente * 2 + 1)];
+    const bots = [criarBot('jogador', semente * 2), criarBot('rival', semente * 2 + 1)];
     while (!p.acabou) {
       for (const bot of semente % 2 ? bots : [...bots].reverse()) bot(p);
       avancarPartida(p);

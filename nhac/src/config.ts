@@ -249,6 +249,28 @@ export const CONFIG = {
     'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo',
   ],
 
+  /** O rival. Para ele ficar mais fácil, aumente o tempo de pensar. */
+  bot: {
+    /** Segundos entre uma decisão e outra, sorteados entre os dois. */
+    pensa: [0.8, 1.8],
+    /** De quanto em quanto tempo ele repara se alguém seu está para cair. */
+    reparaACada: 1.2,
+    /** Devora um aliado seu com menos vida que isto. */
+    vidaParaDevorar: 0.3,
+    /** Chance de guardar crocmas para uma carta que ainda não consegue pagar. */
+    chanceDeEconomizar: 0.15,
+    /** Sem ninguém invadindo, junta crocmas até um número entre estes dois e ataca com mais de um aliado. */
+    juntaPara: [7, 9],
+    /** Com menos que isto o ataque terminou, e ele volta a juntar. */
+    fimDoAtaque: 3,
+    /** Distância do meio da arena em que ele monta o ataque: lá atrás, para os aliados avançarem juntos. */
+    montaEm: 5,
+    /** Chance de mandar um aliado pela areia, quando dá tempo. */
+    chanceDaAreia: 0.2,
+    /** Não manda ninguém pela areia se faltar menos que isto para a maré subir. */
+    folgaDaMare: 11,
+  },
+
   /** Só aparência: nada daqui muda o resultado de uma partida. */
   tela: {
     larguraDoCroc: LARGURA_DO_CROC,

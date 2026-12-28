@@ -1,5 +1,5 @@
-import { CONFIG, type CrocId } from '../config';
-import { devoraveisDe } from '../logica/briga';
+import { CONFIG, type CartaId, type CrocId } from '../config';
+import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import type { Explicacao } from './explicacoes';
 import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
@@ -8,6 +8,14 @@ export const el = <T extends HTMLElement>(id: string) => document.getElementById
 
 /** O que o próximo toque na arena faz. */
 export type Mira = 'devorar' | 'engolir' | null;
+
+export interface PlacarDoLado {
+  quem: string;
+  croc: CrocId;
+  vida: number;
+  devorados: CartaId[];
+  venceu: boolean;
+}
 
 /** Só mexe na página quando o texto muda de verdade. */
 function escrever(alvo: HTMLElement, texto: string) {
@@ -174,9 +182,60 @@ export function criarInterface(fotos: Record<string, string>) {
       });
     },
 
-    /** Painel de começo e de resultado, sempre com a escolha do Croc. */
+    /** Tela do fim: quem venceu e o que cada Croc devorou. */
+    abrirResultado(
+      fim: Lado | 'empate',
+      titulo: string,
+      resumo: string,
+      lados: PlacarDoLado[],
+      jogarDeNovo: () => void,
+      trocarDeCroc: () => void,
+    ) {
+      el('painel').dataset.fim = fim;
+      el('painel-titulo').textContent = titulo;
+      const texto = document.createElement('p');
+      texto.textContent = resumo;
+      el('painel-texto').replaceChildren(texto);
+      el('placar').replaceChildren();
+      for (const l of lados) {
+        const caixa = criar('div', l.venceu ? 'lado venceu' : 'lado', el('placar'));
+        criar('small', '', caixa).textContent = l.quem;
+        const foto = criar('img', '', caixa) as HTMLImageElement;
+        foto.src = fotos[l.croc];
+        foto.alt = '';
+        criar('b', '', caixa).textContent = CONFIG.crocs[l.croc].nome;
+        criar('span', '', caixa).textContent = l.vida ? `${l.vida} de vida` : 'Caiu';
+        criar('strong', '', caixa).textContent = String(l.devorados.length);
+        criar('span', '', caixa).textContent = l.devorados.length === 1 ? 'devorado' : 'devorados';
+        const comidos = criar('div', 'comidos', caixa);
+        for (const tipo of l.devorados) {
+          const aliado = criar('img', '', comidos) as HTMLImageElement;
+          aliado.src = fotos[tipo];
+          aliado.alt = CONFIG.cartas[tipo].nome.replaceAll('\u00AD', '');
+        }
+      }
+      el('placar').hidden = false;
+      el('escolha').hidden = true;
+      const b = el<HTMLButtonElement>('painel-botao');
+      b.textContent = 'Jogar de novo';
+      b.onclick = () => {
+        el('painel').hidden = true;
+        jogarDeNovo();
+      };
+      const outro = el<HTMLButtonElement>('painel-outro');
+      outro.hidden = false;
+      outro.onclick = trocarDeCroc;
+      el('painel').hidden = false;
+      b.focus({ preventScroll: true });
+    },
+
+    /** Painel de começo, com a escolha do Croc. */
     abrirPainel(titulo: string, linhas: string[], botao: string, atual: CrocId, aoTocar: (croc: CrocId) => void) {
       let croc = atual;
+      delete el('painel').dataset.fim;
+      el('placar').hidden = true;
+      el('painel-outro').hidden = true;
+      el('escolha').hidden = false;
       el('painel-titulo').textContent = titulo;
       el('painel-texto').replaceChildren(
         ...linhas.map((texto) => {
