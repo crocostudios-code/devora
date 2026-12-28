@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CONFIG } from '../config';
-import { bordaEm, distanciaDaIlha, JUNCOS, naBorda, VOLTA } from './contorno';
+import { CONTORNOS, JUNCOS, type Contorno } from './contorno';
 import { ruido, RUIDO_GLSL, sorteador } from './ruido';
 
-const CASA = CONFIG.arena.posicaoCroc.jogador;
 const RAIO = CONFIG.tela.raioDaPlataforma;
-type Medidas = [number, number, number];
+export type Medidas = [number, number, number];
 type Sorte = () => number;
 
 /** Largura da borda de pedra. */
@@ -16,7 +15,7 @@ const BORDA = 0.27;
  * Bloco de quinas chanfradas, um pouco torto. As quinas saem mais claras, como pedra gasta,
  * e a parte de baixo mais escura. posicionar leva cada vértice para o lugar dele no mapa.
  */
-function bloco(
+export function bloco(
   [l, a, p]: Medidas,
   chanfro: number,
   cor: THREE.ColorRepresentation,
@@ -65,7 +64,7 @@ function bloco(
 }
 
 /** Dobra um bloco reto para acompanhar a beirada da ilha. z negativo é para dentro. */
-function seguirBorda(s: number, recuo: number, y: number, giro = 0) {
+function seguirBorda({ naBorda }: Contorno, s: number, recuo: number, y: number, giro = 0) {
   return (v: THREE.Vector3) => {
     const b = naBorda(s - v.x);
     const fora = v.z - recuo + v.x * giro;
@@ -74,7 +73,7 @@ function seguirBorda(s: number, recuo: number, y: number, giro = 0) {
 }
 
 /** Pedra ou metal pintados à mão: manchas, musgo por cima e escorrido nos lados, tudo calculado no desenho. */
-function materialPintado(tipo: 'pedra' | 'metal') {
+export function materialPintado(tipo: 'pedra' | 'metal' | 'madeira') {
   const m = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: tipo === 'metal' ? 0.62 : 0.95,
@@ -115,12 +114,22 @@ function materialPintado(tipo: 'pedra' | 'metal') {
       float luz = dot(diffuseColor.rgb, vec3(0.333));
       diffuseColor.rgb = mix(diffuseColor.rgb * (0.82 + fino * 0.3), ferrugem * (0.45 + luz * 3.2), onde);
       diffuseColor.rgb = mix(diffuseColor.rgb, marrom, smoothstep(0.5, 0.75, escorre) * 0.75 * (1.0 - smoothstep(0.4, 0.8, vCima.y)));`;
+    const madeira = `
+      float grande = ruido(vOnde * 3.1);
+      float fino = ruido(vOnde * 12.0);
+      // Veios ao longo da tábua: musgo guarda para que lado ela corre.
+      float veio = ruido(vec3(vVeio.x * 1.6, vVeio.y * 24.0, grande * 2.0));
+      diffuseColor.rgb *= 0.66 + veio * 0.42 + grande * 0.26;
+      diffuseColor.rgb *= 1.0 - smoothstep(0.62, 0.7, ruido(vec3(vVeio.x * 0.9, vVeio.y * 34.0, 4.0))) * 0.4;`;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vVeio;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec2 rumo = vec2(cos(musgo), sin(musgo));\nvVeio = vec2(dot(position.xz, rumo), dot(position.xz, vec2(-rumo.y, rumo.x)) + position.y);');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying float vMusgo;\nvarying vec3 vOnde;\nvarying vec3 vCima;\n${RUIDO_GLSL}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vVeio;\nvarying float vMusgo;\nvarying vec3 vOnde;\nvarying vec3 vCima;\n${RUIDO_GLSL}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        ${tipo === 'pedra' ? pedra : metal}
+        ${{ pedra, metal, madeira }[tipo]}
         // Molhado e com limo perto da água.
         float molhado = smoothstep(-0.12, -0.5, vOnde.y + (fino - 0.5) * 0.12);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.4, 0.46, 0.4), molhado * 0.8);`,
@@ -131,17 +140,46 @@ function materialPintado(tipo: 'pedra' | 'metal') {
   return m;
 }
 
-const SOLO = { x: 7.2, z: 4.2, nitidez: 200 };
+/** O que muda de uma ilha para a outra. */
+export interface Receita {
+  id: string;
+  semente: number;
+  /** Tamanho da pintura do chão, e pontos por unidade. */
+  solo: { x: number; z: number; nitidez: number };
+  /** Raios da mancha de terra: esquerda, direita, frente e trás. */
+  terra: [number, number, number, number];
+  chapas: { x: number; frente: boolean; l: number; p: number; aba?: number; grade?: number; miolo?: boolean; y?: number; recuo?: number }[];
+  tufos: number[][];
+  /** Só a casa de um Croc tem plataforma, bandeiras e lanternas. */
+  bandeira?: 'azul' | 'vermelha';
+}
+
+/** Perto do caminho do meio não nasce capim, e a borda baixa para a ponte passar. */
+function naPonte(x: number, z: number, folga = 0.62) {
+  const meio = CONFIG.arena.caminhos.find((c) => !c.lateral)!.pontos;
+  return meio.slice(1).some(([bx, bz], n) => {
+    const [ax, az] = meio[n];
+    const [dx, dz] = [bx - ax, bz - az];
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - dx * t, z - az - dz * t) < folga;
+  });
+}
 
 /** Pinta a grama e a terra vistas de cima, com pinceladas sorteadas. */
-function pintarSolo(sorte: Sorte) {
+function pintarSolo(sorte: Sorte, { solo: SOLO, terra: raios, bandeira }: Receita, k: Contorno) {
+  const { naBorda, volta: VOLTA, distancia: distanciaDaIlha, forma } = k;
+  const CASA = { x: forma.x, z: forma.z - 0.1 * Math.sign(forma.z) };
+  if (!bandeira) CASA.z = forma.z;
+  const minimo = bandeira ? RAIO + 0.1 : 0.45;
+  const E = SOLO.nitidez / 200;
+  const area = (SOLO.x * SOLO.z) / 30.24;
   const c = document.createElement('canvas');
   c.width = SOLO.x * SOLO.nitidez;
   c.height = SOLO.z * SOLO.nitidez;
   const g = c.getContext('2d', { willReadFrequently: true })!;
   const U = SOLO.nitidez;
-  const px = (x: number, z: number) => [(x - CASA.x + SOLO.x / 2) * U, (z - CASA.z - 0.1 + SOLO.z / 2) * U] as const;
-  const deVolta = (u: number, v: number) => [u / U - SOLO.x / 2 + CASA.x, v / U - SOLO.z / 2 + CASA.z + 0.1] as const;
+  const px = (x: number, z: number) => [(x - forma.x + SOLO.x / 2) * U, (z - forma.z + SOLO.z / 2) * U] as const;
+  const deVolta = (u: number, v: number) => [u / U - SOLO.x / 2 + forma.x, v / U - SOLO.z / 2 + forma.z] as const;
   const um = (lista: string[]) => lista[Math.floor(sorte() * lista.length)];
 
   g.fillStyle = '#9fa02f';
@@ -149,14 +187,14 @@ function pintarSolo(sorte: Sorte) {
   // Pinceladas largas e depois finas. O tom segue manchas grandes.
   const verdes = [['#6d7d22', '#7b8a25', '#64731e'], ['#9aa42d', '#a5ab31', '#8f9b2a'], ['#c5c13c', '#d3ca48', '#b9ba36']];
   for (const [quantas, tamanho, forca] of [[900, 34, 0.35], [2600, 15, 0.4], [3800, 7, 0.45]]) {
-    for (let n = 0; n < quantas; n++) {
+    for (let n = 0; n < quantas * area; n++) {
       const [u, v] = [sorte() * c.width, sorte() * c.height];
       const [x, z] = deVolta(u, v);
       const tom = ruido(x * 1.3 + 5, z * 2.1) * 0.95 + sorte() * 0.26 + Math.min(0.12, -distanciaDaIlha(x, z) * 0.15) - 0.05;
       g.globalAlpha = forca;
       g.fillStyle = um(verdes[tom < 0.42 ? 0 : tom < 0.68 ? 1 : 2]);
       g.beginPath();
-      g.ellipse(u, v, tamanho * (0.6 + sorte()), tamanho * (0.3 + sorte() * 0.3), (sorte() - 0.5) * 1.2, 0, 7);
+      g.ellipse(u, v, E * tamanho * (0.6 + sorte()), E * tamanho * (0.3 + sorte() * 0.3), (sorte() - 0.5) * 1.2, 0, 7);
       g.fill();
     }
   }
@@ -167,11 +205,11 @@ function pintarSolo(sorte: Sorte) {
     for (let n = 0; n <= 260; n++) {
       const a = (n / 260) * Math.PI * 2;
       const [co, se] = [Math.cos(a), Math.sin(a)];
-      const [rx, rz] = [co < 0 ? 2.05 : 1.75, se > 0 ? 1.42 : 1.75];
+      const [rx, rz] = [co < 0 ? raios[0] : raios[1], se > 0 ? raios[2] : raios[3]];
       const r = 1 / ((Math.abs(co) / rx) ** 1.25 + (Math.abs(se) / rz) ** 1.25) ** (1 / 1.25);
       // Dentes largos na horizontal, como capim avançando sobre a terra.
       const dente = (ruido(co * 3.2 + 9, se * 7 + 4, semente) - 0.5) * 0.7 + (ruido(co * 9, se * 19, semente + 2) - 0.5) * 0.3 + (ruido(co * 24, se * 50, semente + 5) - 0.5) * 0.12;
-      const raio = Math.max(RAIO + 0.1, r + dente + folga);
+      const raio = Math.max(minimo, r + dente * (bandeira ? 1 : 0.6) + folga);
       const [u, v] = px(CASA.x + co * raio, CASA.z + se * raio);
       if (n) g.lineTo(u, v);
       else g.moveTo(u, v);
@@ -184,19 +222,19 @@ function pintarSolo(sorte: Sorte) {
     g.fillStyle = cor;
     terra(folga, folga < -0.1 ? 6 : 2);
   }
-  for (let n = 0; n < 900; n++) {
+  for (let n = 0; n < 900 * area; n++) {
     const a = sorte() * Math.PI * 2;
-    const r = RAIO + sorte() * 0.75;
+    const r = bandeira ? RAIO + sorte() * 0.75 : sorte() * 0.7;
     const [u, v] = px(CASA.x + Math.cos(a) * r * 1.15, CASA.z + Math.sin(a) * r * 0.85);
     g.globalAlpha = 0.16;
     g.fillStyle = um(['#f7d294', '#c98f4c', '#d79f58', '#f2c685']);
     g.beginPath();
-    g.ellipse(u, v, 6 + sorte() * 24, 2 + sorte() * 5, (sorte() - 0.5) * 0.5, 0, 7);
+    g.ellipse(u, v, E * (6 + sorte() * 24), E * (2 + sorte() * 5), (sorte() - 0.5) * 0.5, 0, 7);
     g.fill();
   }
 
   // Risquinhos de capim e florzinhas claras.
-  for (let n = 0; n < 1500; n++) {
+  for (let n = 0; n < 1500 * area; n++) {
     const [u, v] = [sorte() * c.width, sorte() * c.height];
     const p = g.getImageData(u, v, 1, 1).data;
     if (p[0] > 200 && p[1] < p[0] * 0.93) continue;
@@ -224,7 +262,7 @@ function pintarSolo(sorte: Sorte) {
     g.lineWidth = grossura * U;
     g.stroke(contorno);
   }
-  for (const [grossura, forca] of [[0.22, 0.12], [0.1, 0.22]]) {
+  for (const [grossura, forca] of bandeira ? [[0.22, 0.12], [0.1, 0.22]] : []) {
     g.strokeStyle = `rgba(110,62,24,${forca})`;
     g.lineWidth = grossura * U;
     g.beginPath();
@@ -237,7 +275,9 @@ function pintarSolo(sorte: Sorte) {
   return t;
 }
 
-function criarSolo(sorte: Sorte) {
+function criarSolo(sorte: Sorte, receita: Receita, k: Contorno) {
+  const { naBorda, volta: VOLTA, forma: F } = k;
+  const SOLO = receita.solo;
   const forma = new THREE.Shape();
   for (let s = 0, n = 0; s < VOLTA; s += 0.08, n++) {
     const b = naBorda(s);
@@ -249,13 +289,13 @@ function criarSolo(sorte: Sorte) {
   const p = geo.attributes.position;
   const uv = geo.attributes.uv;
   for (let i = 0; i < p.count; i++) {
-    uv.setXY(i, (p.getX(i) - CASA.x) / SOLO.x + 0.5, 0.5 - (p.getZ(i) - CASA.z - 0.1) / SOLO.z);
+    uv.setXY(i, (p.getX(i) - F.x) / SOLO.x + 0.5, 0.5 - (p.getZ(i) - F.z) / SOLO.z);
   }
-  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: pintarSolo(sorte), roughness: 1 }));
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: pintarSolo(sorte, receita, k), roughness: 1 }));
 }
 
 /** Tufos de capim de folhas curvas, escuras no pé e claras na ponta. */
-class Capim {
+export class Capim {
   private pos: number[] = [];
   private cor: number[] = [];
   constructor(private sorte: Sorte) {}
@@ -310,7 +350,10 @@ class Capim {
 }
 
 /** Bandeira azul rasgada na ponta, com dobras. A forma e as dobras vêm de um desenho feito aqui. */
-function panoDaBandeira() {
+function panoDaBandeira(cor: 'azul' | 'vermelha') {
+  const [clara, media, escura, dobra, luz, fio] = cor === 'azul'
+    ? ['#2f8af0', '#1c6fdc', '#1353b4', '#1557ba', '#4ba0f7', 'rgba(10,46,110,.55)']
+    : ['#f0503c', '#dc3323', '#ac2016', '#b8261a', '#f76f58', 'rgba(110,16,8,.55)'];
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 160;
@@ -327,12 +370,12 @@ function panoDaBandeira() {
   g.save();
   g.clip();
   const d = g.createLinearGradient(0, 0, 0, 160);
-  d.addColorStop(0, '#2f8af0');
-  d.addColorStop(0.55, '#1c6fdc');
-  d.addColorStop(1, '#1353b4');
+  d.addColorStop(0, clara);
+  d.addColorStop(0.55, media);
+  d.addColorStop(1, escura);
   g.fillStyle = d;
   g.fillRect(0, 0, 256, 160);
-  for (const [x, l, cor] of [[34, 26, '#1557ba'], [92, 20, '#4ba0f7'], [128, 30, '#1557ba'], [186, 22, '#3f96f4']] as const) {
+  for (const [x, l, cor] of [[34, 26, dobra], [92, 20, luz], [128, 30, dobra], [186, 22, luz]] as const) {
     g.globalAlpha = 0.55;
     g.fillStyle = cor;
     g.beginPath();
@@ -344,7 +387,7 @@ function panoDaBandeira() {
   }
   g.restore();
   g.lineWidth = 3;
-  g.strokeStyle = 'rgba(10,46,110,.55)';
+  g.strokeStyle = fio;
   g.stroke();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -364,12 +407,22 @@ function halo() {
   return new THREE.CanvasTexture(c);
 }
 
-/** A ilha do jogador, com acabamento final. É o modelo para as outras. */
-export function criarIlhaModelo() {
+/** Peças do mapa inteiro, juntadas no fim para o celular desenhar tudo de uma vez. */
+export interface Pecas {
+  pedras: THREE.BufferGeometry[];
+  metais: THREE.BufferGeometry[];
+  madeiras: THREE.BufferGeometry[];
+}
+
+/** Uma ilha inteira: borda de pedras, chapas, chão pintado e capim. A casa do Croc tem ainda plataforma, bandeiras e lanternas. */
+export function criarIlha(receita: Receita, { pedras, metais, madeiras: madeira }: Pecas) {
+  const k = CONTORNOS[receita.id];
+  const { naBorda, bordaEm, volta: VOLTA } = k;
+  const CASA = CONFIG.arena.ilhotas.find((i) => i.id === receita.id)!;
+  const { bandeira: corDaBandeira } = receita;
+  const doJogador = receita.id === 'jogador';
   const grupo = new THREE.Group();
-  const sorte = sorteador(41);
-  const pedras: THREE.BufferGeometry[] = [];
-  const metais: THREE.BufferGeometry[] = [];
+  const sorte = sorteador(receita.semente);
   const capim = new Capim(sorte);
 
   // Borda: pedras separadas, cada uma com o seu tamanho e a sua altura.
@@ -380,11 +433,12 @@ export function criarIlhaModelo() {
     const vira = Math.acos(Math.min(1, naBorda(s).nx * naBorda(s + l).nx + naBorda(s).nz * naBorda(s + l).nz));
     if (vira > 0.42) l = Math.max(0.26, (l * 0.42) / vira);
     if (VOLTA - s - l < 0.4) l = VOLTA - s;
-    const topo = 0.035 + sorte() * 0.055;
+    const pe = naBorda(s + l / 2);
+    const topo = naPonte(pe.x, pe.z, 0.66) ? -0.03 : 0.035 + sorte() * 0.055;
     const a = 0.9;
     pedras.push(
       bloco([l - 0.022, a, BORDA + sorte() * 0.05], 0.055, tons[Math.floor(sorte() * tons.length)],
-        seguirBorda(s + l / 2, BORDA / 2 + sorte() * 0.02, topo - a / 2, (sorte() - 0.5) * 0.05),
+        seguirBorda(k, s + l / 2, BORDA / 2 + sorte() * 0.02, topo - a / 2, (sorte() - 0.5) * 0.05),
         { torto: 0.028, semente: s * 7, musgo: 0.7 + sorte() * 0.7 }),
     );
     s += l;
@@ -411,45 +465,36 @@ export function criarIlhaModelo() {
   };
   const chapa = (s: number, l: number, p: number, { aba = 0, grade = 0, miolo: cinza = true, y = 0.11, recuo = p / 2 - 0.05 } = {}) => {
     const semente = s * 3;
-    metais.push(bloco([l, 0.07, p], 0.02, '#a8522a', seguirBorda(s, recuo, y), { torto: 0.008, semente }));
-    if (cinza) metais.push(bloco([l - 0.13, 0.03, p - 0.12], 0.01, '#80848c', seguirBorda(s, recuo, y + 0.036), { torto: 0.006, semente }));
+    metais.push(bloco([l, 0.07, p], 0.02, '#a8522a', seguirBorda(k, s, recuo, y), { torto: 0.008, semente }));
+    if (cinza) metais.push(bloco([l - 0.13, 0.03, p - 0.12], 0.01, '#80848c', seguirBorda(k, s, recuo, y + 0.036), { torto: 0.006, semente }));
     const fora = p / 2 - recuo;
     if (aba) {
-      metais.push(bloco([l, aba, 0.06], 0.018, '#a04c26', seguirBorda(s, -fora + 0.025, y - aba / 2 + 0.02), { torto: 0.008, semente }));
+      metais.push(bloco([l, aba, 0.06], 0.018, '#a04c26', seguirBorda(k, s, -fora + 0.025, y - aba / 2 + 0.02), { torto: 0.008, semente }));
       for (let n = 0; n < grade; n++) {
         const lado = (n - (grade - 1) / 2) * (l / (grade + 1.4));
         metais.push(bloco([0.055, aba * 0.52, 0.03], 0.01, '#120805', (v) => {
           v.x += lado;
-          seguirBorda(s, -fora - 0.012, y - aba * 0.56)(v);
+          seguirBorda(k, s, -fora - 0.012, y - aba * 0.56)(v);
         }, { torto: 0 }));
       }
     }
     for (const x of l < 0.45 ? [0] : [-l / 2 + 0.08, l / 2 - 0.08]) {
       for (const z of p < 0.3 || l < 0.45 ? [0] : [-p / 2 + 0.075, p / 2 - 0.075]) {
         const v = new THREE.Vector3(x, 0, z);
-        seguirBorda(s, recuo, y + 0.05)(v);
+        seguirBorda(k, s, recuo, y + 0.05)(v);
         rebite(v);
       }
       if (aba && !grade) {
         const v = new THREE.Vector3(x, 0, 0);
-        seguirBorda(s, -fora - 0.01, y - aba * 0.55)(v);
+        seguirBorda(k, s, -fora - 0.01, y - aba * 0.55)(v);
         rebite(v, 0.03);
       }
     }
   };
-  chapa(bordaEm(-2.2, true), 0.6, 0.42, { aba: 0.52, grade: 4 });
-  chapa(bordaEm(-1.52, true), 0.66, 0.24, { y: 0.12, recuo: 0.2 });
-  chapa(bordaEm(-0.66, true), 0.34, 0.34, { aba: 0.44, miolo: false });
-  chapa(bordaEm(0.92, true), 0.36, 0.34, { aba: 0.44, miolo: false });
-  chapa(bordaEm(2.3, true), 0.94, 0.52, { aba: 0.36, grade: 6, y: 0.13 });
-  chapa(bordaEm(3.12, true), 0.38, 0.38, { aba: 0.42, miolo: false });
-  chapa(bordaEm(-3.14, true), 0.38, 0.38, { aba: 0.42, miolo: false });
-  chapa(bordaEm(3.0, false), 0.42, 0.34, { aba: 0.4, miolo: false });
-  chapa(bordaEm(-1.36, false), 0.62, 0.24, { recuo: 0.16 });
-  chapa(bordaEm(1.42, false), 0.68, 0.24, { recuo: 0.16 });
+  for (const { x, frente, l, p, ...resto } of receita.chapas) chapa(bordaEm(CASA.x + x, frente), l, p, resto);
 
   // Plataforma redonda: um anel de blocos e o miolo liso, baixinhos.
-  const quantos = 12;
+  const quantos = corDaBandeira ? 12 : 0;
   for (let n = 0; n < quantos; n++) {
     const meio = ((n + 0.5) / quantos) * Math.PI * 2;
     const largo = RAIO * 0.2;
@@ -462,7 +507,7 @@ export function criarIlhaModelo() {
       }, { torto: 0.007, semente: n * 5 }),
     );
   }
-  pedras.push(
+  if (corDaBandeira) pedras.push(
     (() => {
       const cru = new THREE.CylinderGeometry(RAIO * 0.79, RAIO * 0.79, 0.1, 48);
       cru.deleteAttribute('uv');
@@ -477,17 +522,16 @@ export function criarIlhaModelo() {
   );
 
   // Capim: na beira de dentro da borda, no pé dos postes, na frente e nos juncos da água.
-  const naPonte = (x: number, z: number) => z < CASA.z && x > -0.35 && x < 0.85;
   for (let s = 0; s < VOLTA; s += 0.16 + sorte() * 0.3) {
     const b = naBorda(s);
     const d = BORDA + 0.05 + sorte() * 0.16;
     const [x, z] = [b.x - b.nx * d, b.z - b.nz * d];
     if (!naPonte(x, z)) capim.tufo(x, z, 0.55 + sorte() * 0.65);
   }
-  for (const [x, z, t] of [[-2.05, 6.82, 1.1], [2.35, 6.8, 1.1], [-1.35, 6.05, 1.2], [1.35, 6.12, 1.2], [-1.25, 8.35, 1.5], [-0.95, 8.5, 1.2], [1.2, 8.35, 1.7], [0.55, 8.62, 1.2], [2.1, 7.95, 1.1], [-2.8, 7.75, 1.3], [2.75, 7.7, 1.2], [-2.55, 6.85, 1.2]]) {
-    capim.tufo(x, z, t, 12);
+  for (const [x, z, t] of receita.tufos) {
+    capim.tufo(CASA.x + x, CASA.z + z, t, 12);
   }
-  for (const [x, z] of JUNCOS) {
+  for (const [x, z] of doJogador ? JUNCOS : []) {
     for (let n = 0; n < 9; n++) {
       const claro = n % 2;
       capim.folha(x + (sorte() - 0.5) * 0.2, -0.75, z + (sorte() - 0.5) * 0.12, 0.7 + sorte() * 0.75, 0.1, sorte() * 6.3, 0.12 + sorte() * 0.32,
@@ -511,7 +555,6 @@ export function criarIlhaModelo() {
   }
 
   // Mastros, lanternas e bandeiras.
-  const madeira: THREE.BufferGeometry[] = [];
   const cilindro = (lista: THREE.BufferGeometry[], r0: number, r1: number, h: number, cor: string, x: number, y: number, z: number, lados = 10) => {
     const geo = new THREE.CylinderGeometry(r0, r1, h, lados).translate(x, y, z).toNonIndexed();
     geo.deleteAttribute('uv');
@@ -521,13 +564,13 @@ export function criarIlhaModelo() {
     geo.setAttribute('musgo', new THREE.BufferAttribute(new Float32Array(n), 1));
     lista.push(geo);
   };
-  const texturaDoPano = panoDaBandeira();
+  const texturaDoPano = corDaBandeira ? panoDaBandeira(corDaBandeira) : null;
   const pano = new THREE.MeshStandardMaterial({ map: texturaDoPano, emissiveMap: texturaDoPano, emissive: 0xffffff, emissiveIntensity: 0.38, alphaTest: 0.4, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.9 });
   const bandeiras: { geo: THREE.PlaneGeometry; base: Float32Array; lado: number; fase: number }[] = [];
   const luzes: { luz: THREE.PointLight; brilho: THREE.Sprite; vidro: THREE.MeshBasicMaterial; fase: number }[] = [];
   const texturaDoHalo = halo();
-  for (const lado of [-1, 1]) {
-    const [mx, mz] = [CASA.x + lado * 2.2, 6.68];
+  for (const lado of corDaBandeira ? [-1, 1] : []) {
+    const [mx, mz] = [CASA.x + lado * 2.2, CASA.z - 0.52];
     cilindro(madeira, 0.055, 0.068, 1.2, '#7a4a2a', mx, 0.55, mz, 9);
     cilindro(metais, 0.078, 0.078, 0.1, '#5e3a2a', mx, 1.14, mz);
     for (const y of [0.42, 0.98]) cilindro(metais, 0.072, 0.072, 0.035, '#4a5560', mx, y, mz);
@@ -539,7 +582,7 @@ export function criarIlhaModelo() {
     grupo.add(bandeira);
     bandeiras.push({ geo, base: Float32Array.from(geo.attributes.position.array), lado, fase: lado * 1.3 });
 
-    const [lx, lz] = [CASA.x + lado * 1.86, 6.52];
+    const [lx, lz] = [CASA.x + lado * 1.86, CASA.z - 0.68];
     cilindro(metais, 0.13, 0.155, 0.1, '#a8522a', lx, 0.05, lz, 14);
     cilindro(metais, 0.115, 0.13, 0.04, '#a8522a', lx, 0.115, lz, 14);
     cilindro(metais, 0.125, 0.145, 0.07, '#a8522a', lx, 0.45, lz, 14);
@@ -551,29 +594,22 @@ export function criarIlhaModelo() {
     const vidro = new THREE.MeshBasicMaterial({ color: 0xff8a10 });
     const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.3, 16), vidro);
     corpo.position.set(lx, 0.28, lz);
-    const chama = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffef9a, depthTest: false }));
-    chama.position.set(lx, 0.27, lz);
+    const chama = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffef9a }));
+    chama.position.set(lx, 0.27 + 0.08, lz + 0.11);
     chama.scale.y = 1.5;
-    chama.renderOrder = 2;
     const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaDoHalo, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     brilho.position.set(lx, 0.3, lz + 0.2);
     brilho.scale.setScalar(0.8);
     brilho.renderOrder = 3;
     const luz = new THREE.PointLight(0xffa04a, 0.75, 2, 1.5);
     luz.position.set(lx, 0.42, lz + 0.05);
-    grupo.add(corpo, chama, brilho, luz);
+    grupo.add(corpo, chama, brilho);
+    // Luz de verdade só na sua ilha: cada uma pesa em tudo que aparece na tela.
+    if (doJogador) grupo.add(luz);
     luzes.push({ luz, brilho, vidro, fase: lado * 2 + 3 });
   }
 
-  const juntar = (lista: THREE.BufferGeometry[], material: THREE.Material) => {
-    const m = new THREE.Mesh(mergeGeometries(lista), material);
-    m.castShadow = m.receiveShadow = true;
-    grupo.add(m);
-  };
-  juntar(pedras, materialPintado('pedra'));
-  juntar(metais, materialPintado('metal'));
-  juntar(madeira, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-  const solo = criarSolo(sorte);
+  const solo = criarSolo(sorte, receita, k);
   solo.receiveShadow = true;
   grupo.add(solo, capim.malha());
 

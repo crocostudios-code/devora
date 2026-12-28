@@ -189,10 +189,11 @@ function iniciar() {
     }
   });
 
+  let nitidez: number = CONFIG.tela.nitidezMaxima;
   const ajustarTela = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, CONFIG.tela.nitidezMaxima));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, nitidez));
     renderer.setSize(w, h, false);
     const base = el('base').offsetHeight;
     const encaixe = encaixar(w, h, base);
@@ -235,11 +236,25 @@ function iniciar() {
 
   const passoFixo = 1 / CONFIG.briga.passosPorSegundo;
   let antes = 0;
+  let quadros = 0;
+  let somaDosQuadros = 0;
   let avisouMare = false;
   let sobra = 0;
   renderer.setAnimationLoop((ms) => {
     const agora = ms / 1000;
     const passo = Math.min(0.1, Math.max(0, agora - antes));
+    // Se o celular não dá conta por dois segundos seguidos, a imagem perde um pouco de nitidez. Voltar de outro aplicativo não conta.
+    if (agora - antes < 1) {
+      quadros++;
+      somaDosQuadros += agora - antes;
+    }
+    if (somaDosQuadros > 2) {
+      if (somaDosQuadros / quadros > 1 / 40 && nitidez > 1) {
+        nitidez = Math.max(1, Math.min(devicePixelRatio, nitidez) - 0.35);
+        ajustarTela();
+      }
+      quadros = somaDosQuadros = 0;
+    }
     antes = agora;
     // A lógica anda sempre em passos iguais, seja qual for a velocidade da tela.
     sobra = jogando ? sobra + passo : 0;
@@ -281,7 +296,8 @@ function iniciar() {
     }
     avisouMare = vaiSubir;
     const tempo = menosMovimento.matches ? 0 : agora;
-    mapa.animar(tempo, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
+    // Com "reduzir movimento" ligado no celular, a água e o vento ficam lentos, mas não param.
+    mapa.animar(menosMovimento.matches ? agora * 0.5 : agora, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
     let plano = null;
