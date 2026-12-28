@@ -9,9 +9,11 @@ export interface Explicacao {
 }
 
 const S = CONFIG.skills;
-const seg = (n: number) => `${String(n).replace('.', ',')} s`;
+const numero = (n: number) => String(n).replace('.', ',');
+const seg = (n: number) => `${numero(n)} s`;
 
-const CARTAS: Record<CartaId, string> = {
+/** São funções porque o painel de ajuste muda os números com o jogo aberto. */
+const CARTAS = (): Record<CartaId, string> => ({
   tatu: 'Corre direto para o Croc rival e ignora os outros aliados. Só o Caranguarda consegue pará-lo.',
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
@@ -20,9 +22,9 @@ const CARTAS: Record<CartaId, string> = {
   famiranha: `Vive na água e ataca quem está perto da beira, dando botes. Só dá para acertá-la fora da água. Ganha +${CONFIG.cartas.famiranha.danoPorQueda} de dano sempre que alguém cai.`,
   patrulha: `Entra com ${CONFIG.cartas.patrulha.patinhos} patinhos de ${CONFIG.invocados.patinho.dano} de dano e ${CONFIG.invocados.patinho.vida} de vida, que não podem ser devorados.`,
   coachmingo: `Bate de longe. Enquanto estiver na arena, seus outros aliados têm +${CONFIG.cartas.coachmingo.inspira} de dano.`,
-};
+});
 
-const DIGESTAO: Record<CartaId, string> = {
+const DIGESTAO = (): Record<CartaId, string> => ({
   tatu: `rola até o Croc rival e causa ${S.digestao.tatuDano} de dano`,
   caranguarda: `ganha um escudo de ${S.digestao.caranguardaEscudo}`,
   lontrombadinha: `rouba ${S.digestao.lontrombadinhaCrocmas} crocmas do rival`,
@@ -31,15 +33,15 @@ const DIGESTAO: Record<CartaId, string> = {
   famiranha: `+${S.digestao.famiranhaDano} de dano no Croc por ${seg(S.digestao.famiranhaSegundos)}`,
   patrulha: `chama ${S.digestao.patrulhaPatinhos} patinhos`,
   coachmingo: `+${S.digestao.coachmingoDano} de dano nos aliados por ${seg(S.digestao.coachmingoSegundos)}`,
-};
+});
 
-const SKILLS: Record<CrocId, string> = {
+const SKILLS = (): Record<CrocId, string> => ({
   croc: 'Usa o efeito do último aliado que o Croc devorou. Sem devorar ninguém, fica bloqueada.',
-  harry: `Engole um aliado rival à sua escolha, na hora. Na Fúria, engole ${S.bocarra.engoleNaFuria}.`,
+  harry: `Engole um aliado rival à sua escolha, na hora.${S.bocarra.engoleNaFuria > S.bocarra.engole ? ` Na Fúria, engole ${S.bocarra.engoleNaFuria}.` : ''}`,
   mike: `Atordoa todos os rivais por ${seg(S.grave.segundos)}, até o Croc.`,
-  tony: `Por ${seg(S.manobra.segundos)}, o Tony desvia de tudo e bate ${S.manobra.velocidadeDoGolpe} vezes mais rápido.`,
-  nina: `A Nina some, surge no Croc rival, dá ${S.bote.mordidas} mordidas de ${CONFIG.croc.dano * S.bote.vezesODano} e volta. Ninguém a acerta no caminho.`,
-};
+  tony: `Por ${seg(S.manobra.segundos)}, o Tony desvia de tudo e bate ${numero(S.manobra.velocidadeDoGolpe)} vezes mais rápido. Os aliados dele também aceleram: ${numero(S.manobra.velocidadeDosAliados)} vezes.`,
+  nina: `A Nina some, surge no Croc rival, dá ${S.bote.mordidas} mordidas de ${Math.round(CONFIG.croc.dano * S.bote.vezesODano)} e volta. Ninguém a acerta no caminho.`,
+});
 
 const ANDAR: Record<string, string> = { lento: 'lento', medio: 'médio', rapido: 'rápido' };
 
@@ -48,9 +50,9 @@ export function explicarCarta(id: CartaId): Explicacao {
   return {
     titulo: c.nome,
     linhas: [
-      CARTAS[id],
+      CARTAS()[id],
       `Devorado: +${c.dano} de dano para sempre no seu Croc e +1 carga de skill.`,
-      `Digestão do Croc: ${DIGESTAO[id]}.`,
+      `Digestão do Croc: ${DIGESTAO()[id]}.`,
     ],
     numeros: [
       ['Custo', `${c.custo}`],
@@ -63,10 +65,10 @@ export function explicarCarta(id: CartaId): Explicacao {
 }
 
 export function explicarSkill(j: Jogador): Explicacao {
-  const linhas = [SKILLS[j.croc]];
+  const linhas = [SKILLS()[j.croc]];
   if (j.croc === 'croc') {
     const ultimo = j.devorados.at(-1);
-    if (ultimo) linhas.push(`Agora (${CONFIG.cartas[ultimo].nome}): ${DIGESTAO[ultimo]}.`);
+    if (ultimo) linhas.push(`Agora (${CONFIG.cartas[ultimo].nome}): ${DIGESTAO()[ultimo]}.`);
     else linhas.push('Segure uma carta para ver o que ela vira na Digestão.');
   }
   linhas.push(`Precisa de ${CONFIG.croc.cargasDaSkill} cargas. Chega 1 a cada ${seg(CONFIG.croc.segundosPorCarga)}, e devorar dá +1.`);

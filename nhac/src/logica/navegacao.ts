@@ -28,7 +28,7 @@ interface Mapa {
 
 export type Meio = 'terra' | 'agua';
 
-const mapas = new Map<string, Mapa>();
+const mapas: Record<Meio, Partial<Record<Mare, Mapa>>> = { terra: {}, agua: {} };
 
 function centro(celula: number): Ponto {
   return {
@@ -65,13 +65,13 @@ function maiorPedaco(livre: boolean[]): boolean[] {
 }
 
 function mapaDa(mare: Mare, meio: Meio = 'terra'): Mapa {
-  let mapa = mapas.get(meio + mare);
+  let mapa = mapas[meio][mare];
   if (!mapa) {
     const serve = meio === 'agua' ? emAgua : emTerra;
     const bruto = Array.from({ length: COLUNAS * LINHAS }, (_, i) => serve(centro(i), mare));
     const livre = meio === 'agua' ? maiorPedaco(bruto) : bruto;
     mapa = { livre, vizinhos: livre.map((_, i) => vizinhosLivres(livre, i)), firmes: new Map(), distancias: new Map() };
-    mapas.set(meio + mare, mapa);
+    mapas[meio][mare] = mapa;
   }
   return mapa;
 }
@@ -134,8 +134,10 @@ function linhaLivre(mapa: Mapa, a: Ponto, b: Ponto): boolean {
   const passos = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / (TAMANHO / 2));
   for (let i = 1; i <= passos; i++) {
     const t = i / passos;
-    const celula = celulaDe({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
-    if (celula < 0 || !mapa.livre[celula]) return false;
+    // A mesma conta de celulaDe, sem criar um ponto a cada passo: isto roda o tempo todo.
+    const c = Math.floor((a.x + (b.x - a.x) * t) / TAMANHO + COLUNAS / 2);
+    const l = Math.floor((a.z + (b.z - a.z) * t) / TAMANHO + LINHAS / 2);
+    if (c < 0 || l < 0 || c >= COLUNAS || l >= LINHAS || !mapa.livre[l * COLUNAS + c]) return false;
   }
   return true;
 }
@@ -161,15 +163,18 @@ export function andar(p: Ponto, destino: Ponto, quanto: number, mare: Mare, gira
     const chegada = celulaFirme(mapa, ate);
     const d = distanciasAte(mapa, chegada);
     let celula = celulaFirme(mapa, daqui);
-    rumo = centro(celula);
+    const trilha = [celula];
     for (let i = 0; i < VISTA_A_FRENTE && celula !== chegada; i++) {
       let proxima = celula;
       for (const v of mapa.vizinhos[celula]) if (d[v.celula] < d[proxima]) proxima = v.celula;
       if (proxima === celula) break;
       celula = proxima;
-      // Mira no ponto mais distante que dá para ver em linha reta, para não andar em zigue-zague.
-      if (linhaLivre(mapa, daqui, centro(celula))) rumo = centro(celula);
+      trilha.push(celula);
     }
+    // Mira no ponto mais distante que dá para ver em linha reta, para não andar em zigue-zague.
+    let i = trilha.length - 1;
+    while (i > 0 && !linhaLivre(mapa, daqui, centro(trilha[i]))) i--;
+    rumo = centro(trilha[i]);
   }
   const dx = rumo.x - daqui.x;
   const dz = rumo.z - daqui.z;

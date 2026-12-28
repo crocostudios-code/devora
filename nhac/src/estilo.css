@@ -64,7 +64,50 @@ h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;te
 #painel p{margin:0 0 7px;font-size:15px;text-wrap:balance}
 #painel-botao{width:100%;min-height:58px;margin:8px 0 5px;background:var(--ferrugem);box-shadow:0 5px 0 #8c3a14;font-size:22px}
 #painel-outro{width:100%;margin-top:9px;background:#e6d3ae;box-shadow:0 4px 0 #b79c70}
-#painel-outro[hidden],#placar[hidden],#escolha[hidden]{display:none}
+#painel-ajuste{min-height:44px;margin-top:6px;padding:0 14px;background:none;box-shadow:none;font:900 15px/1 Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+#painel-ajuste:active:not(:disabled){box-shadow:none}
+#ajuste{position:fixed;inset:0;background:#e6d3ae;color:var(--escura);user-select:none}
+#ajuste[hidden],#ajuste [hidden]{display:none}
+#ajuste>div{display:flex;flex-direction:column;width:min(100%,520px);height:100%;margin:0 auto;background:var(--tinta)}
+#ajuste header{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px}
+#ajuste h2{margin:0;font-size:26px}
+#ajuste-fechar{padding:0 20px;background:var(--ferrugem);box-shadow:0 4px 0 #8c3a14}
+#abas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:4px 14px 10px}
+#abas button{min-height:44px;background:#e6d3ae;box-shadow:none;border-radius:12px;font:900 15px/1 Nunito,system-ui,sans-serif}
+#abas [aria-pressed=true]{background:var(--escura);color:var(--tinta)}
+#ajuste-corpo{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:2px 14px 16px;border-top:3px solid #e6d3ae}
+#ajuste-corpo p{margin:9px 0;font-size:15px}
+.grupo{margin-top:12px;padding:10px 12px;border-radius:16px;background:#f3e2bf}
+.grupo h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:19px}
+.grupo h3 img{width:42px;height:42px;margin:-4px 0;object-fit:contain}
+#ajuste .grupo p{margin:0 0 4px;font-size:14px}
+.numero{display:grid;grid-template-columns:minmax(0,1fr) 46px 70px 46px;align-items:center;min-height:52px}
+.numero>span{line-height:1.15}
+.numero button{min-height:42px;border-radius:12px;font-size:22px;line-height:1}
+.numero button:disabled{opacity:.35;cursor:default}
+.numero output{text-align:center;font:400 18px/1 "Titan One",Nunito,system-ui,sans-serif}
+.numero small{grid-column:2/-1;grid-row:2;text-align:center;font-weight:900;font-size:13px;color:#9a3411}
+.numero small:empty{display:none}
+.numero.mudou output{color:#b8400f}
+#ajuste footer{padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:3px solid #e6d3ae}
+#ajuste footer p{margin:0 0 7px;font-size:14px;text-align:center}
+#ajuste-lista{width:100%;margin-bottom:7px;padding:8px;border:2px solid var(--escura);border-radius:10px;background:#fff;color:var(--escura);font:700 13px/1.3 Nunito,system-ui,sans-serif;resize:none;user-select:text;-webkit-user-select:text}
+.dois{display:flex;gap:8px}
+.dois button{flex:1;padding:0 6px;background:#e6d3ae;font-size:16px}
+.dois button:disabled{opacity:.45;cursor:default}
+.dois .forte{background:var(--ferrugem);box-shadow:0 4px 0 #8c3a14}
+#ajuste .andamento{padding:7px 10px;border-radius:10px;text-align:center;font-weight:900;background:linear-gradient(90deg,#9fdcf0 var(--t,0%),#e6d3ae 0)}
+#ajuste .andamento:empty{display:none}
+#ajuste .velho{padding:8px 10px;border-radius:10px;background:#ffd23f}
+.barra{display:grid;grid-template-columns:34px 104px minmax(0,1fr) 46px;align-items:center;gap:0 7px;min-height:42px;font-size:14px;line-height:1.1}
+.barra img{width:34px;height:34px;object-fit:contain}
+.barra i{position:relative;overflow:hidden;height:18px;border-radius:6px;background:#d9c396}
+.barra i::before{content:"";position:absolute;inset:0;width:var(--t);background:#3f8f86}
+.barra .faixa::after{content:"";position:absolute;inset:0 45%;background:rgb(255 255 255/.55);outline:2px solid var(--escura)}
+.barra.fora i::before{background:var(--ferrugem)}
+.barra b{text-align:right;font:400 17px/1 "Titan One",Nunito,system-ui,sans-serif}
+.barra small{grid-column:3/-1;margin-bottom:4px;font-weight:900;font-size:13px;color:#9a3411}
+#painel-outro[hidden],#painel-ajuste[hidden],#placar[hidden],#escolha[hidden]{display:none}
 #painel[data-fim=jogador] h2{color:#2c7a1f;font-size:38px}
 #painel[data-fim=rival] h2{color:#b3331d;font-size:34px}
 #placar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 14px}

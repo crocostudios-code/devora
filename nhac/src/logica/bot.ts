@@ -13,6 +13,7 @@ export interface Visao {
   relogioDaMare: number;
   eu: Jogador;
   meuCroc: Lutador | undefined;
+  crocRival: Lutador | undefined;
   meus: Lutador[];
   /** Quem acabou de cair na arena só aparece quando começa a agir. Quem está escondido na água não aparece. */
   inimigos: Lutador[];
@@ -24,6 +25,7 @@ export function verArena(p: Partida, lado: Lado): Visao {
     relogioDaMare: p.relogioDaMare,
     eu: p.jogadores[lado],
     meuCroc: crocDe(p.briga, lado),
+    crocRival: crocDe(p.briga, outroLado(lado)),
     meus: aliadosDe(p.briga, lado),
     inimigos: miraveisDe(p.briga, outroLado(lado)).filter((l) => l.entrando <= 0),
   };
@@ -36,6 +38,16 @@ const parte = (l: Lutador) => l.vida / l.vidaMaxima;
 function invasor(v: Visao): Lutador | undefined {
   const s = para(v.lado);
   return v.inimigos.filter((i) => i.z * s > 0).sort((a, b) => b.z * s - a.z * s)[0];
+}
+
+/** Com a barra cheia, a Manobra ainda espera alguém brigando, e o Grave, alguém para atordoar. */
+function valeAPena(v: Visao): boolean {
+  if (v.eu.croc === 'mike') return v.inimigos.length >= B.rivaisParaOGrave;
+  if (v.eu.croc !== 'tony') return true;
+  // Os dois Crocs nunca ficam perto um do outro, então não precisam ser separados.
+  const meus = [v.meuCroc, ...v.meus];
+  const deles = [v.crocRival, ...v.inimigos];
+  return meus.some((m) => deles.some((i) => m && i && distancia(i, m) < B.pertoParaAManobra));
 }
 
 /** Quanto cada carta parece boa agora. O sorteio evita que ele jogue sempre igual. */
@@ -130,7 +142,7 @@ export function criarBot(lado: Lado, semente: number) {
     proxima = agora + entre(B.pensa);
     const v = verArena(p, lado);
 
-    if (!motivoParaNaoUsar(p, lado)) {
+    if (!motivoParaNaoUsar(p, lado) && valeAPena(v)) {
       // A Bocarra pega quem tem mais vida.
       const alvo = [...v.inimigos].sort((a, b) => b.vida - a.vida)[0];
       usarSkill(p, lado, alvo?.id ?? null);

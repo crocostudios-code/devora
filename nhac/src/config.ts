@@ -168,7 +168,7 @@ export const CONFIG = {
     croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Digestão', descricao: 'Usa o efeito do último aliado que devorou.' },
     harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.' },
     mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até o Croc.' },
-    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo e ataca duas vezes mais rápido.' },
+    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate duas vezes mais rápido.' },
     nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.' },
   },
 
@@ -184,12 +184,13 @@ export const CONFIG = {
       coachmingoDano: 10,
       coachmingoSegundos: 12,
     },
-    /** Na Fúria, engole também o aliado rival com mais vida entre os que sobraram. */
-    bocarra: { engole: 1, engoleNaFuria: 2 },
-    grave: { segundos: 2.5 },
-    manobra: { segundos: 5, velocidadeDoGolpe: 2 },
+    /** Se na Fúria engolir mais, os outros são os aliados rivais com mais vida entre os que sobraram. */
+    bocarra: { engole: 1, engoleNaFuria: 1 },
+    grave: { segundos: 3 },
+    /** Só o Croc desvia. velocidadeDosAliados 1 deixa a skill só para ele. */
+    manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 2 },
     /** As mordidas usam o dano inicial do Croc, sem somar os devorados. */
-    bote: { mordidas: 3, vezesODano: 1, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
+    bote: { mordidas: 3, vezesODano: 1.2, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 
   cartas: {
@@ -263,6 +264,10 @@ export const CONFIG = {
     juntaPara: [7, 9],
     /** Com menos que isto o ataque terminou, e ele volta a juntar. */
     fimDoAtaque: 3,
+    /** O Tony só solta a Manobra com um aliado seu, ou o próprio Croc, a até esta distância de um rival. */
+    pertoParaAManobra: 2,
+    /** O Mike só solta o Grave com tantos aliados do rival à vista. */
+    rivaisParaOGrave: 1,
     /** Distância do meio da arena em que ele monta o ataque: lá atrás, para os aliados avançarem juntos. */
     montaEm: 5,
     /** Chance de mandar um aliado pela areia, quando dá tempo. */

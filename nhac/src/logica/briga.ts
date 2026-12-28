@@ -298,6 +298,13 @@ export function danoDe(briga: Briga, l: Lutador): number {
   return Math.round(dano * briga.forca);
 }
 
+/** Quantas vezes mais rápido bate agora. A Manobra apressa o Croc e também os aliados dele. */
+function pressaDe(briga: Briga, l: Lutador): number {
+  const { velocidadeDoGolpe, velocidadeDosAliados } = CONFIG.skills.manobra;
+  if (l.tipo === 'croc') return l.esquiva > 0 ? velocidadeDoGolpe : 1;
+  return (crocDe(briga, l.lado)?.esquiva ?? 0) > 0 ? velocidadeDosAliados : 1;
+}
+
 /** Traz alguém para perto de um ponto, na hora. Quem nada fica encalhado no seco. */
 export function puxar(briga: Briga, quem: Lutador, ate: Ponto, folga: number) {
   const d = distancia(quem, ate);
@@ -451,7 +458,7 @@ export function avancar(briga: Briga): Evento[] {
     }
     if (alvo && distancia(l, alvo) - alvo.raio <= l.alcance) {
       if (l.recarga <= 1e-9) {
-        l.recarga = l.golpeACada / (l.esquiva > 0 ? CONFIG.skills.manobra.velocidadeDoGolpe : 1);
+        l.recarga = l.golpeACada / pressaDe(briga, l);
         const aqui = { x: l.x, z: l.z };
         if (l.nada) l.salto = { fase: 'indo', tempo: 0, agua: aqui, daqui: aqui, alvo: alvo.id };
         else golpes.push({ de: l, em: alvo, dano: danoDe(briga, l) });

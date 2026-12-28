@@ -8,6 +8,7 @@ import {
   type Partida, type Recusa,
 } from './logica/partida';
 import type { Ponto } from './logica/terreno';
+import { criarPainelDeAjuste, lembrarAjustes } from './tela/ajuste';
 import { alinhar, criarCamera, encaixar } from './tela/camera';
 import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
@@ -49,7 +50,9 @@ function criarCena() {
 function iniciar() {
   const canvas = el<HTMLCanvasElement>('arena');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
-  const tela = criarInterface(fotografar(renderer));
+  lembrarAjustes();
+  const fotos = fotografar(renderer);
+  const tela = criarInterface(fotos);
   renderer.shadowMap.enabled = true;
 
   const cena = criarCena();
@@ -229,7 +232,7 @@ function iniciar() {
   const vigia = new ResizeObserver(ajustarTela);
   for (const id of ['arena', 'base']) vigia.observe(el(id));
   ajustarTela();
-  escolherCroc(
+  const abrirComeco = () => escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
       'Arraste cartas para a sua metade e derrube o Croc rival.',
@@ -238,6 +241,16 @@ function iniciar() {
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
   );
+  const ajuste = criarPainelDeAjuste(fotos, () => {
+    // A partida que aparece atrás do painel já entra com os números novos.
+    novaPartida();
+    abrirComeco();
+  });
+  el('painel-ajuste').addEventListener('click', () => {
+    el('painel').hidden = true;
+    ajuste.abrir();
+  });
+  abrirComeco();
 
   const passoFixo = 1 / CONFIG.briga.passosPorSegundo;
   let antes = 0;
@@ -320,7 +333,8 @@ function iniciar() {
     campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare));
     campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => l.id) : [], agora);
     tela.mostrar(partida, escolhida, mira);
-    renderer.render(cena, camera);
+    // Com o painel aberto por cima, o celular fica livre para simular.
+    if (!ajuste.aberto()) renderer.render(cena, camera);
   });
 }
 

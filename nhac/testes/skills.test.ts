@@ -139,13 +139,13 @@ describe('skills', () => {
     expect(p.eventos.some((e) => e.tipo === 'crocmas')).toBe(false);
   });
 
-  it('Grave para todos os rivais por 2,5 segundos, até o Croc', () => {
+  it('Grave para todos os rivais por 3 segundos, até o Croc', () => {
     const p = nova('mike');
     const lontra = dele(p, 'lontrombadinha');
     usarSkill(p, 'jogador');
-    expect(crocDe(p.briga, 'rival')!.atordoado).toBe(2.5);
+    expect(crocDe(p.briga, 'rival')!.atordoado).toBe(3);
     const antes = { x: lontra.x, z: lontra.z };
-    passos(p, 74);
+    passos(p, 89);
     expect(distancia(antes, lontra)).toBeLessThan(0.01);
     passos(p, 10);
     expect(distancia(antes, lontra)).toBeGreaterThan(0.1);
@@ -168,6 +168,23 @@ describe('skills', () => {
     expect(tony.vida).toBeLessThan(1500);
   });
 
+  it('Manobra apressa também os aliados do Tony, só enquanto dura, e nunca os do rival', () => {
+    const intervalo = (ligar: boolean, lado: 'jogador' | 'rival') => {
+      const p = nova('tony');
+      const a = colocarAliado(p.briga, 'jogador', 'caranguarda', { x: 0, z: 0.3 })!;
+      const b = colocarAliado(p.briga, 'rival', 'caranguarda', { x: 0, z: -0.3 })!;
+      a.vida = b.vida = 99999;
+      if (ligar) usarSkill(p, 'jogador');
+      const de = lado === 'jogador' ? a : b;
+      const golpes: number[] = [];
+      for (let i = 0; i < 140; i++) if (avancarPartida(p).some((e) => e.tipo === 'golpe' && e.de === de.id)) golpes.push(i);
+      return golpes[1] - golpes[0];
+    };
+    expect(intervalo(false, 'jogador')).toBe(42);
+    expect(intervalo(true, 'jogador')).toBe(21);
+    expect(intervalo(true, 'rival')).toBe(42);
+  });
+
   it('Bote dá 3 mordidas, ninguém mira nela e ela volta para o lugar', () => {
     const p = nova('nina');
     usarSkill(p, 'jogador');
@@ -177,7 +194,7 @@ describe('skills', () => {
     avancarPartida(p);
     expect(tatu.alvo).toBeNull();
     passos(p, 120);
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 50);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 60);
     expect(nina.bote).toBeNull();
     expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBeLessThan(1.5);
   });

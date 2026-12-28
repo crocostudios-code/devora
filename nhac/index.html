@@ -42,6 +42,22 @@
     </div>
     <button id="painel-botao" type="button"></button>
     <button id="painel-outro" type="button">Trocar de Croc</button>
+    <button id="painel-ajuste" type="button"></button>
+  </div>
+</section>
+<section id="ajuste" role="dialog" aria-modal="true" aria-label="Ajustes e simulador" hidden>
+  <div>
+    <header><h2>Ajustes</h2><button id="ajuste-fechar" type="button">Pronto</button></header>
+    <nav id="abas"></nav>
+    <div id="ajuste-corpo"></div>
+    <footer>
+      <p id="ajuste-resumo" role="status"></p>
+      <textarea id="ajuste-lista" rows="4" readonly hidden aria-label="Números mudados"></textarea>
+      <div class="dois">
+        <button id="ajuste-voltar" type="button">Voltar ao original</button>
+        <button id="ajuste-copiar" type="button">Copiar mudanças</button>
+      </div>
+    </footer>
   </div>
 </section>
 <script type="module" src="/src/main.ts"></script>

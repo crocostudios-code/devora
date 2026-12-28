@@ -1,6 +1,7 @@
 import { CONFIG, type CartaId, type CrocId } from '../config';
 import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
+import { mudancas } from '../logica/ajustes';
 import type { Explicacao } from './explicacoes';
 import { motivoParaNaoUsar, nivelDaFuria, renda, segundosDe, type Partida } from '../logica/partida';
 
@@ -216,6 +217,7 @@ export function criarInterface(fotos: Record<string, string>) {
       }
       el('placar').hidden = false;
       el('escolha').hidden = true;
+      el('painel-ajuste').hidden = true;
       const b = el<HTMLButtonElement>('painel-botao');
       b.textContent = 'Jogar de novo';
       b.onclick = () => {
@@ -236,6 +238,9 @@ export function criarInterface(fotos: Record<string, string>) {
       el('placar').hidden = true;
       el('painel-outro').hidden = true;
       el('escolha').hidden = false;
+      const mudados = Object.keys(mudancas()).length;
+      el('painel-ajuste').hidden = false;
+      el('painel-ajuste').textContent = mudados ? `Ajustes e simulador (${mudados} mudados)` : 'Ajustes e simulador';
       el('painel-titulo').textContent = titulo;
       el('painel-texto').replaceChildren(
         ...linhas.map((texto) => {
