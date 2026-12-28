@@ -1,0 +1,3 @@
+// Gera papel.jpg e quarto.jpg a partir de quarto.html. Uso: node pintar.cjs
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log(e.message)); await p.goto('file://' + path.join(__dirname, 'quarto.html')); await p.waitForFunction('window.saida', null, { timeout: 110000 }); (await p.evaluate('window.saida')).forEach((u, i) => fs.writeFileSync(path.join(__dirname, ['papel.jpg', 'quarto.jpg', 'lembranca-fundo.png', 'lembranca-amigos.png'][i]), Buffer.from(u.split(',')[1], 'base64'))); await b.close(); })();
