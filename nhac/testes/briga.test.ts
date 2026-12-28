@@ -164,11 +164,15 @@ describe('colocar', () => {
     }
   });
 
-  it('a maré alta tira os aliados dos caminhos laterais', () => {
+  it('quem está na areia quando a maré sobe morre, e quem está na ilhota ou na ponte não', () => {
     const b = criarBriga('baixa');
-    const a = colocarAliado(b, 'jogador', 'tatu', { x: 4.1, z: 3.5 })!;
-    expect(emTerra(a, 'alta')).toBe(false);
-    mudarMare(b, 'alta');
-    expect(emTerra(a, 'alta')).toBe(true);
+    const naAreia = colocarAliado(b, 'jogador', 'caranguarda', { x: 4.1, z: 3.5 })!;
+    const rival = colocarAliado(b, 'rival', 'tatu', { x: -4.1, z: -3.5 })!;
+    const aSalvo = [[0, 0], [1.3, 3.2], [0.6, 1.6]].map(([x, z]) => colocarAliado(b, 'jogador', 'tatu', { x, z })!);
+    expect(mudarMare(b, 'alta').filter((e) => e.tipo === 'afogou')).toEqual(
+      [naAreia, rival].map((l) => ({ tipo: 'afogou', quem: l.id })),
+    );
+    expect(b.lutadores.filter((l) => l.tipo !== 'croc')).toEqual(aSalvo);
+    expect(mudarMare(b, 'baixa')).toEqual([]);
   });
 });

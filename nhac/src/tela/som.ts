@@ -53,6 +53,13 @@ export const som = {
   skill() {
     nota(0, 160, 720, 0.28, 0.25, 'sawtooth');
   },
+  /** Sirene curta: a maré vai subir. */
+  alerta() {
+    for (const t of [0, 0.3]) nota(t, 520, 780, 0.22, 0.22, 'triangle');
+  },
+  splash() {
+    ruido(0, 0.35, 1800, 0.8);
+  },
   grave() {
     for (const t of [0, 0.22, 0.44]) nota(t, 110, 38, 0.2, 0.7, 'sine');
   },

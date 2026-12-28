@@ -1,5 +1,6 @@
 import { CONFIG } from '../config';
 import { devoraveisDe, miraveisDe, outroLado, type Lado } from './briga';
+import { avisoDeMare } from './mare';
 import { devorar, jogarCarta, segundosDe, usarSkill, type Partida } from './partida';
 import { criarSorteio } from './sorteio';
 
@@ -20,8 +21,10 @@ export function criarRivalProvisorio(lado: Lado, semente: number) {
     const fraco = devoraveisDe(p.briga, lado).find((l) => l.vida / l.vidaMaxima < 0.35);
     if (fraco && sorteio() < 0.5) devorar(p, lado, fraco.id);
 
+    // Não joga na areia quando a maré está para subir.
+    const largura = avisoDeMare(segundosDe(p)) === 'vai subir' ? 2 : CONFIG.arena.largura - 2;
     // Escolhe uma carta e espera ter crocmas para ela.
-    const onde = { x: (sorteio() - 0.5) * (CONFIG.arena.largura - 2), z: s * (0.5 + sorteio() * 5.5) };
+    const onde = { x: (sorteio() - 0.5) * largura, z: s * (0.5 + sorteio() * 5.5) };
     if (jogarCarta(p, lado, querida, onde) !== 'sem crocmas') {
       querida = Math.floor(sorteio() * CONFIG.partida.cartasNaMao);
     }

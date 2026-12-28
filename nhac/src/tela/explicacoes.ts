@@ -17,7 +17,7 @@ const CARTAS: Record<CartaId, string> = {
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
   peligancho: `A cada ${CONFIG.cartas.peligancho.puxaACada} s, puxa para perto um inimigo a até ${CONFIG.cartas.peligancho.alcanceDoPuxao} passos, mesmo escondido na água.`,
-  famiranha: `Nada escondida: só dá para mirar nela quando ela ataca. Ganha +${CONFIG.cartas.famiranha.danoPorQueda} de dano sempre que alguém cai.`,
+  famiranha: `Vive na água e ataca quem está perto da beira, dando botes. Só dá para acertá-la fora da água. Ganha +${CONFIG.cartas.famiranha.danoPorQueda} de dano sempre que alguém cai.`,
   patrulha: `Entra com ${CONFIG.cartas.patrulha.patinhos} patinhos de ${CONFIG.invocados.patinho.dano} de dano e ${CONFIG.invocados.patinho.vida} de vida, que não podem ser devorados.`,
   coachmingo: `Bate de longe. Enquanto estiver na arena, seus outros aliados têm +${CONFIG.cartas.coachmingo.inspira} de dano.`,
 };

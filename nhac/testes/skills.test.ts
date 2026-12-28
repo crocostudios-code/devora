@@ -124,7 +124,7 @@ describe('skills', () => {
     const p = nova('harry');
     const fami = dele(p, 'famiranha');
     expect(usarSkill(p, 'jogador', fami.id)).toBe('sem alvo');
-    fami.visivel = 1;
+    fami.salto = { fase: 'encalhado', tempo: 0, agua: { x: 0, z: 0 }, daqui: { x: 0, z: 0 }, alvo: null };
     expect(usarSkill(p, 'jogador', fami.id)).toBeNull();
   });
 
@@ -168,7 +168,7 @@ describe('skills', () => {
     expect(tony.vida).toBeLessThan(1500);
   });
 
-  it('Bote dá 3 mordidas de dano dobrado, ninguém mira nela e ela volta para o lugar', () => {
+  it('Bote dá 3 mordidas, ninguém mira nela e ela volta para o lugar', () => {
     const p = nova('nina');
     usarSkill(p, 'jogador');
     const nina = crocDe(p.briga, 'jogador')!;
@@ -177,7 +177,7 @@ describe('skills', () => {
     avancarPartida(p);
     expect(tatu.alvo).toBeNull();
     passos(p, 120);
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 100);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 50);
     expect(nina.bote).toBeNull();
     expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBeLessThan(1.5);
   });

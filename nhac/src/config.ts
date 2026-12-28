@@ -12,7 +12,7 @@ const SEM_PODER = {
   alcanceDoPuxao: 0,
   /** Dano que ganha sempre que alguém cai, de qualquer lado. */
   danoPorQueda: 0,
-  /** Anda escondido por baixo de tudo, em linha reta. */
+  /** Vive na água, escondido, e sai dela em botes. Não atravessa ilhota nem areia. */
   nada: false,
   /** Quantos patinhos entram junto. */
   patinhos: 0,
@@ -67,7 +67,8 @@ export const CONFIG = {
 
   mare: {
     segundosPorMare: 25,
-    avisoAntes: 6,
+    /** Quem estiver na areia quando a maré subir morre. O aviso vem antes. */
+    avisoAntes: 8,
   },
 
   arena: {
@@ -125,7 +126,7 @@ export const CONFIG = {
     perseguicao: 5,
     velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
-    alcance: { perto: 0.8, longe: 4 },
+    alcance: { perto: 0.8, bote: 2, longe: 4 },
     raioAliado: 0.35,
   },
 
@@ -169,7 +170,7 @@ export const CONFIG = {
     grave: { segundos: 2.5 },
     manobra: { segundos: 5, velocidadeDoGolpe: 2 },
     /** As mordidas usam o dano inicial do Croc, sem somar os devorados. */
-    bote: { mordidas: 3, vezesODano: 2, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
+    bote: { mordidas: 3, vezesODano: 1, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 
   cartas: {
@@ -194,8 +195,8 @@ export const CONFIG = {
       andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5,
     },
     famiranha: {
-      ...SEM_PODER, nome: 'Famiranha', custo: 3, dano: 20, vida: 150, golpeACada: 0.8,
-      andar: 'medio', alcance: 'perto', danoPorQueda: 10, nada: true,
+      ...SEM_PODER, nome: 'Famiranha', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
+      andar: 'medio', alcance: 'bote', danoPorQueda: 10, nada: true,
     },
     patrulha: {
       ...SEM_PODER, nome: 'Patrulha', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
@@ -214,8 +215,15 @@ export const CONFIG = {
     },
   },
 
-  /** Aliados de água andam escondidos. Ao atacar ou ser puxados, aparecem por este tempo. */
-  segundosVisivel: 1.5,
+  /** O bote de quem vive na água. Fora dela, dá para acertar. */
+  salto: {
+    ida: 0.25,
+    volta: 0.65,
+    /** Tempo no seco depois de ser puxado, até conseguir voltar para a água. */
+    encalhado: 1.5,
+    /** Distância que mantém da beira das ilhotas. */
+    folgaDaBeira: 0.2,
+  },
 
   /** As 8 cartas do deck, iguais para os dois. */
   deck: [

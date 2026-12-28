@@ -36,6 +36,15 @@ export function emTerra(p: Ponto, mare: Mare): boolean {
   );
 }
 
+/** Diz se quem é de água pode nadar aqui. Passa por baixo das pontes, mas não das ilhotas nem da areia seca. */
+export function emAgua(p: Ponto, mare: Mare): boolean {
+  const f = CONFIG.salto.folgaDaBeira;
+  return (
+    !CONFIG.arena.ilhotas.some((i) => dentroDaIlhota(p, { ...i, raioX: i.raioX + f, raioZ: i.raioZ + f })) &&
+    !(mare === 'baixa' && CONFIG.arena.caminhos.some((c) => c.lateral && dentroDoCaminho(p, c)))
+  );
+}
+
 /** Ponto da borda da elipse mais perto de p, contando do centro da ilhota. */
 function bordaMaisProxima(p: Ponto, i: Ilhota, folga: number): Ponto {
   const a = i.raioX - folga;

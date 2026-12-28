@@ -214,6 +214,7 @@ function iniciar() {
   const passoFixo = 1 / CONFIG.briga.passosPorSegundo;
   let cheia = 0;
   let antes = 0;
+  let avisouMare = false;
   let sobra = 0;
   renderer.setAnimationLoop((ms) => {
     const agora = ms / 1000;
@@ -242,6 +243,7 @@ function iniciar() {
         if (e.tipo === 'crocmas' && e.lado === 'jogador') {
           tela.ganhar(`+${e.quanto} ${e.motivo === 'roubo' ? 'roubada' : 'por queda'}`);
         }
+        if (e.tipo === 'afogou') som.splash();
         if (e.tipo === 'furia' && e.nivel === 1) tela.anunciar('Fúria!');
         if (e.tipo === 'fim') {
           jogando = false;
@@ -252,6 +254,12 @@ function iniciar() {
     }
 
     const agoraNaPartida = segundosDe(partida);
+    const vaiSubir = jogando && avisoDeMare(agoraNaPartida) === 'vai subir';
+    if (vaiSubir && !avisouMare) {
+      tela.anunciar('Maré subindo!');
+      som.alerta();
+    }
+    avisouMare = vaiSubir;
     const alta = mareAos(agoraNaPartida) === 'alta' ? 1 : 0;
     const ritmo = menosMovimento.matches ? 1 : passo / CONFIG.tela.segundosParaMareMudar;
     cheia += THREE.MathUtils.clamp(alta - cheia, -ritmo, ritmo);

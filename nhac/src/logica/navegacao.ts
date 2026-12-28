@@ -1,9 +1,9 @@
 import { CONFIG } from '../config';
 import type { Mare } from './mare';
-import { emTerra, type Ponto } from './terreno';
+import { emAgua, emTerra, type Ponto } from './terreno';
 
 /**
- * Caminhos por terra, em uma grade de quadradinhos.
+ * Caminhos por terra ou por água, em uma grade de quadradinhos.
  * Para cada destino, guarda a distância andando de todos os quadradinhos até ele.
  *
  * O mapa gira 180° sobre si mesmo. Quem é do rival consulta o mapa girado, e assim
@@ -26,7 +26,9 @@ interface Mapa {
   distancias: Map<number, Float32Array>;
 }
 
-const mapas = new Map<Mare, Mapa>();
+export type Meio = 'terra' | 'agua';
+
+const mapas = new Map<string, Mapa>();
 
 function centro(celula: number): Ponto {
   return {
@@ -41,12 +43,35 @@ function celulaDe(p: Ponto): number {
   return c < 0 || l < 0 || c >= COLUNAS || l >= LINHAS ? -1 : l * COLUNAS + c;
 }
 
-function mapaDa(mare: Mare): Mapa {
-  let mapa = mapas.get(mare);
+/** Só o maior pedaço de água: na maré baixa, a areia separa as beiradas, e de lá não se chega a ninguém. */
+function maiorPedaco(livre: boolean[]): boolean[] {
+  let maior: number[] = [];
+  const visto = new Set<number>();
+  livre.forEach((ok, inicio) => {
+    if (!ok || visto.has(inicio)) return;
+    const pedaco = [inicio];
+    visto.add(inicio);
+    for (let i = 0; i < pedaco.length; i++) {
+      for (const { celula } of vizinhosLivres(livre, pedaco[i])) {
+        if (visto.has(celula)) continue;
+        visto.add(celula);
+        pedaco.push(celula);
+      }
+    }
+    if (pedaco.length > maior.length) maior = pedaco;
+  });
+  const dentro = new Set(maior);
+  return livre.map((_, i) => dentro.has(i));
+}
+
+function mapaDa(mare: Mare, meio: Meio = 'terra'): Mapa {
+  let mapa = mapas.get(meio + mare);
   if (!mapa) {
-    const livre = Array.from({ length: COLUNAS * LINHAS }, (_, i) => emTerra(centro(i), mare));
+    const serve = meio === 'agua' ? emAgua : emTerra;
+    const bruto = Array.from({ length: COLUNAS * LINHAS }, (_, i) => serve(centro(i), mare));
+    const livre = meio === 'agua' ? maiorPedaco(bruto) : bruto;
     mapa = { livre, vizinhos: livre.map((_, i) => vizinhosLivres(livre, i)), firmes: new Map(), distancias: new Map() };
-    mapas.set(mare, mapa);
+    mapas.set(meio + mare, mapa);
   }
   return mapa;
 }
@@ -117,9 +142,18 @@ function linhaLivre(mapa: Mapa, a: Ponto, b: Ponto): boolean {
 
 const girar = (p: Ponto, girado: boolean): Ponto => (girado ? { x: -p.x, z: -p.z } : { x: p.x, z: p.z });
 
-/** Anda de p em direção ao destino, sem sair da terra. Devolve a nova posição. */
-export function andar(p: Ponto, destino: Ponto, quanto: number, mare: Mare, girado: boolean): Ponto {
-  const mapa = mapaDa(mare);
+/** O ponto de água mais perto, para onde quem nada pode ir. */
+export function aguaMaisPerto(p: Ponto, mare: Mare, girado: boolean): Ponto {
+  const mapa = mapaDa(mare, 'agua');
+  const daqui = girar(p, girado);
+  const celula = celulaDe(daqui);
+  if (celula >= 0 && mapa.livre[celula]) return { x: p.x, z: p.z };
+  return girar(centro(celulaFirme(mapa, daqui)), girado);
+}
+
+/** Anda de p em direção ao destino, sem sair da terra (ou da água). Devolve a nova posição. */
+export function andar(p: Ponto, destino: Ponto, quanto: number, mare: Mare, girado: boolean, meio: Meio = 'terra'): Ponto {
+  const mapa = mapaDa(mare, meio);
   const daqui = girar(p, girado);
   const ate = girar(destino, girado);
   let rumo = ate;

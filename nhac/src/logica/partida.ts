@@ -222,8 +222,10 @@ export function avancarPartida(p: Partida): EventoDePartida[] {
 
     const mare = mareAos(agora);
     if (mare !== p.briga.mare) {
-      mudarMare(p.briga, mare);
       p.eventos.push({ tipo: 'mare', mare });
+      const afogados = mudarMare(p.briga, mare);
+      p.eventos.push(...afogados);
+      pagarQuedas(p, afogados);
     }
 
     for (const lado of LADOS) {

@@ -127,7 +127,10 @@ export function criarInterface(fotos: Record<string, string>) {
       let dica = '';
       if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
       else if (mira === 'devorar') dica = 'Toque no aliado que ele vai devorar';
-      else if (mare) dica = `A maré ${mare} em ${Math.ceil(segundosAteMudar(agora))}`;
+      else if (mare) {
+        const falta = Math.ceil(segundosAteMudar(agora));
+        dica = mare === 'vai subir' ? `Areia afunda em ${falta}: quem ficar morre` : `A maré vai baixar em ${falta}`;
+      }
       else if (agora < 20 && !meus) dica = 'Arraste uma carta para a arena';
       else if (meus && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
       escrever(el('aviso'), recado || (p.acabou ? '' : dica));
