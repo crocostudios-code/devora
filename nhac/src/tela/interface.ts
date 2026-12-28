@@ -1,11 +1,13 @@
-import { CONFIG } from '../config';
+import { CONFIG, type CrocId } from '../config';
 import { avisoDeMare, mareDaRodada } from '../logica/mare';
-import { crocmasLivres, segundosRestantes, type Partida } from '../logica/partida';
+import { cartaCondenada, crocmasLivres, forcaDaRodada, motivoParaNaoUsar, segundosRestantes, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const NOME_DA_FASE = { escolha: 'Escolha!', revelacao: 'Revelação!', briga: 'Briga!', fim: '' };
-const TOTAL = CONFIG.partida.rodadas;
+/** Quantas rodadas aparecem nas marcas de cima. */
+const MARCAS = 6;
+const porcento = (rodada: number) => `+${Math.round((forcaDaRodada(rodada) - 1) * 100)}%`;
 
 /** Só mexe na página quando o texto muda de verdade. */
 function escrever(alvo: HTMLElement, texto: string) {
@@ -34,11 +36,8 @@ export function criarInterface(fotos: Record<string, string>) {
       numeros: criar('span', '', botao),
     };
   });
-  const marcas = Array.from({ length: TOTAL }, (_, i) => {
-    const li = criar('li', '', el('marcas'));
-    li.classList.toggle('alta', mareDaRodada(i + 1) === 'alta');
-    return li;
-  });
+  const marcas = Array.from({ length: MARCAS }, () => criar('li', '', el('marcas')));
+  const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
 
   let recado = '';
@@ -52,8 +51,9 @@ export function criarInterface(fotos: Record<string, string>) {
       recadoAte = performance.now() + 1800;
     },
 
-    anunciar(texto: string) {
+    anunciar(texto: string, mordida = false) {
       const letreiro = el('letreiro');
+      letreiro.classList.toggle('mordida', mordida);
       letreiro.textContent = texto;
       for (const a of letreiro.getAnimations()) a.cancel();
       const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,20 +72,28 @@ export function criarInterface(fotos: Record<string, string>) {
     },
 
     anunciarFase(p: Partida) {
-      if (p.fase !== 'fim') this.anunciar(p.fase === 'escolha' ? `Rodada ${p.rodada}` : NOME_DA_FASE[p.fase]);
+      if (p.fase !== 'fim') this.anunciar(p.fase !== 'escolha' ? NOME_DA_FASE[p.fase] : forcaDaRodada(p.rodada) > 1 ? `Fúria ${porcento(p.rodada)}` : `Rodada ${p.rodada}`);
     },
 
-    mostrar(p: Partida, escolhida: number | null) {
+    mostrar(p: Partida, escolhida: number | null, mirando: boolean) {
       const eu = p.jogadores.jogador;
       const livres = crocmasLivres(eu);
       const escolhendo = p.fase === 'escolha' && !eu.jogada.pronto;
       const aviso = avisoDeMare(p.rodada);
 
-      escrever(el('rodada'), `Rodada ${p.rodada} de ${TOTAL}`);
-      escrever(el('mare'), mareDaRodada(p.rodada) === 'alta' ? 'Maré alta: só pelo meio' : 'Maré baixa');
+      escrever(el('rodada'), `Rodada ${p.rodada}`);
+      const furia = forcaDaRodada(p.rodada) > 1;
+      const mare = mareDaRodada(p.rodada) === 'alta' ? 'Maré alta' : 'Maré baixa';
+      escrever(el('mare'), furia ? `${mare} · ${porcento(p.rodada)}` : mare);
+      document.body.classList.toggle('furia', furia);
+      // As marcas andam junto quando a partida passa da sexta rodada.
+      const primeira = Math.max(1, p.rodada - MARCAS + 2);
       marcas.forEach((li, i) => {
-        li.classList.toggle('feita', i + 1 < p.rodada);
-        li.classList.toggle('atual', i + 1 === p.rodada);
+        const rodada = primeira + i;
+        li.classList.toggle('alta', mareDaRodada(rodada) === 'alta');
+        li.classList.toggle('brava', forcaDaRodada(rodada) > 1);
+        li.classList.toggle('feita', rodada < p.rodada);
+        li.classList.toggle('atual', rodada === p.rodada);
       });
 
       const segundos = Math.ceil(segundosRestantes(p));
@@ -94,9 +102,14 @@ export function criarInterface(fotos: Record<string, string>) {
       el('relogio').classList.toggle('pressa', p.fase === 'escolha' && segundos <= 5);
 
       if (performance.now() > recadoAte) recado = '';
-      const dica =
-        p.rodada === 1 && escolhendo && !eu.jogada.aliados.length ? 'Arraste uma carta para a sua metade' : '';
-      escrever(el('aviso'), recado || dica || (aviso && p.fase !== 'fim' ? `A maré ${aviso} na próxima rodada!` : ''));
+      const temAliado = p.briga.lutadores.some((l) => l.lado === 'jogador' && l.tipo !== 'croc');
+      let dica = '';
+      if (mirando) dica = 'Toque no rival que ele vai engolir';
+      else if (escolhendo && p.rodada === 1 && !eu.jogada.aliados.length) dica = 'Arraste uma carta para a arena';
+      else if (escolhendo && temAliado && !eu.devorados.length && eu.jogada.devorar === null) {
+        dica = 'Toque num aliado para devorá-lo';
+      } else if (escolhendo && !furia && forcaDaRodada(p.rodada + 1) > 1) dica = 'Próxima rodada: Fúria!';
+      escrever(el('aviso'), recado || dica || (aviso && p.fase !== 'fim' ? `Próxima rodada: maré ${aviso === 'vai subir' ? 'alta' : 'baixa'}` : ''));
 
       escrever(el('crocmas'), String(livres));
       moedas.forEach((m, i) => {
@@ -108,6 +121,15 @@ export function criarInterface(fotos: Record<string, string>) {
       pronto.disabled = !escolhendo;
       escrever(pronto, p.fase === 'escolha' ? 'Pronto!' : NOME_DA_FASE[p.fase] || 'Fim');
 
+      const skill = el<HTMLButtonElement>('skill');
+      const motivo = motivoParaNaoUsar(p, 'jogador');
+      escrever(el('skill-nome'), CONFIG.crocs[eu.croc].skill);
+      cargas.forEach((c, i) => c.classList.toggle('cheia', i < eu.cargas));
+      skill.disabled = !escolhendo;
+      skill.classList.toggle('pode', escolhendo && !motivo);
+      skill.setAttribute('aria-pressed', String(!!eu.jogada.skill || mirando));
+
+      const condenada = cartaCondenada(p, 'jogador');
       lugares.forEach(({ botao, foto, custo, nome, numeros }, i) => {
         const carta = eu.mao[i];
         botao.classList.toggle('vazia', !carta);
@@ -121,14 +143,16 @@ export function criarInterface(fotos: Record<string, string>) {
         }
         escrever(custo, String(ficha.custo));
         escrever(nome, ficha.nome);
-        escrever(numeros, posta ? 'Tirar' : `${ficha.dano} dano\n${ficha.vida} vida`);
+        escrever(numeros, carta.id === condenada ? 'Vai ser devorada' : posta ? 'Tirar' : `${ficha.dano} dano\n${ficha.vida} vida`);
         botao.classList.toggle('posta', posta);
-        botao.classList.toggle('cara', !posta && ficha.custo > livres);
+        botao.classList.toggle('cara', carta.id === condenada || (!posta && ficha.custo > livres));
         botao.setAttribute('aria-pressed', String(carta.id === escolhida));
       });
     },
 
-    abrirPainel(titulo: string, linhas: string[], botao: string, aoTocar: () => void) {
+    /** Painel de começo e de resultado, sempre com a escolha do Croc. */
+    abrirPainel(titulo: string, linhas: string[], botao: string, atual: CrocId, aoTocar: (croc: CrocId) => void) {
+      let croc = atual;
       el('painel-titulo').textContent = titulo;
       el('painel-texto').replaceChildren(
         ...linhas.map((texto) => {
@@ -137,11 +161,32 @@ export function criarInterface(fotos: Record<string, string>) {
           return p;
         }),
       );
+      const opcoes = (Object.keys(CONFIG.crocs) as CrocId[]).map((id) => {
+        const o = document.createElement('button');
+        o.type = 'button';
+        const foto = criar('img', '', o) as HTMLImageElement;
+        foto.src = fotos[id];
+        foto.alt = '';
+        criar('b', '', o).textContent = CONFIG.crocs[id].nome;
+        o.addEventListener('click', () => {
+          croc = id;
+          marcar();
+        });
+        return { id, o };
+      });
+      const marcar = () => {
+        for (const { id, o } of opcoes) o.setAttribute('aria-pressed', String(id === croc));
+        const ficha = CONFIG.crocs[croc];
+        el('croc-nome').textContent = `${ficha.nome}, ${ficha.apelido}`;
+        el('croc-skill').textContent = `${ficha.skill}: ${ficha.descricao}`;
+      };
+      el('crocs').replaceChildren(...opcoes.map(({ o }) => o));
+      marcar();
       const b = el<HTMLButtonElement>('painel-botao');
       b.textContent = botao;
       b.onclick = () => {
         el('painel').hidden = true;
-        aoTocar();
+        aoTocar(croc);
       };
       el('painel').hidden = false;
       b.focus({ preventScroll: true });

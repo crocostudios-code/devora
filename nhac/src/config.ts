@@ -5,11 +5,24 @@
  */
 export const CONFIG = {
   partida: {
-    rodadas: 6,
     segundosDeEscolha: 15,
     segundosDeRevelacao: 2,
     segundosDeBriga: 10,
     cartasNaMao: 4,
+    /** Momentos da revelação em que cada coisa acontece. Os devorados são logo no começo. */
+    skillsAos: 0.8,
+    entradasAos: 1.4,
+    /** Trava de segurança: se ninguém cair até aqui, vence quem tem mais vida. */
+    rodadaLimite: 20,
+  },
+
+  /** Depois da última rodada normal, tudo fica mais forte a cada rodada, até um Croc cair. */
+  furia: {
+    ultimaRodadaNormal: 6,
+    /** Quanto o dano e os poderes sobem por rodada. 0.5 é +50% na 7ª, +100% na 8ª. */
+    porRodada: 0.5,
+    /** Os poderes que duram segundos crescem mais devagar, para não travar o rival a briga toda. */
+    parteNaDuracao: 0.3,
   },
 
   crocmas: {
@@ -21,8 +34,8 @@ export const CONFIG = {
   },
 
   mare: {
-    /** Rodadas em que a maré fica alta. Nas outras, fica baixa. */
-    rodadasAltas: [3, 4] as readonly number[],
+    /** Duas rodadas de maré baixa, duas de alta, e assim por diante. */
+    rodadasPorMare: 2,
   },
 
   arena: {
@@ -91,6 +104,25 @@ export const CONFIG = {
     raio: 0.7,
     /** Tamanho da ponta da arena que o Croc defende. */
     areaDeDefesa: 4,
+    cargasDaSkill: 3,
+  },
+
+  /** Os 5 Crocs têm os mesmos números. Só a skill muda. */
+  crocs: {
+    croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Digestão', descricao: 'Usa o efeito do último aliado que devorou.' },
+    harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.' },
+    mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até o Croc.' },
+    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo e ataca duas vezes mais rápido.' },
+    nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.' },
+  },
+
+  skills: {
+    digestao: { tatuDano: 150, caranguardaEscudo: 300, lontrombadinhaCrocmas: 2 },
+    /** Na Fúria, engole também o aliado rival com mais vida entre os que sobraram. */
+    bocarra: { engole: 1, engoleNaFuria: 2 },
+    grave: { segundos: 2.5 },
+    manobra: { segundos: 5, velocidadeDoGolpe: 2 },
+    bote: { mordidas: 3, vezesODano: 2, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 
   cartas: {
@@ -99,7 +131,7 @@ export const CONFIG = {
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, provoca: 0,
     },
     caranguarda: {
-      nome: 'Caranguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4, roubaCrocmas: 0,
+      nome: 'Caran\u00ADguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4, roubaCrocmas: 0,
       andar: 'lento', alcance: 'perto', diretoNoCroc: false,
       /** Inimigos até esta distância são obrigados a atacá-lo. */
       provoca: 3,
@@ -132,5 +164,6 @@ export const CONFIG = {
 };
 
 export type CartaId = keyof typeof CONFIG.cartas;
+export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;
 export type Alcance = keyof typeof CONFIG.briga.alcance;

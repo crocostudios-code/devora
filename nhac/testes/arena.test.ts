@@ -31,15 +31,15 @@ function daParaAtravessar(mare: Mare, semMeio = false): boolean {
 }
 
 describe('maré', () => {
-  it('fica alta só nas rodadas 3 e 4', () => {
-    expect([1, 2, 3, 4, 5, 6].map(mareDaRodada)).toEqual([
-      'baixa', 'baixa', 'alta', 'alta', 'baixa', 'baixa',
+  it('sobe e desce a cada 2 rodadas', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(mareDaRodada)).toEqual([
+      'baixa', 'baixa', 'alta', 'alta', 'baixa', 'baixa', 'alta', 'alta', 'baixa',
     ]);
   });
 
   it('avisa a mudança uma rodada antes', () => {
     expect([1, 2, 3, 4, 5, 6].map(avisoDeMare)).toEqual([
-      null, 'vai subir', null, 'vai baixar', null, null,
+      null, 'vai subir', null, 'vai baixar', null, 'vai subir',
     ]);
   });
 });

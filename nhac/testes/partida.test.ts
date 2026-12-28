@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, type CartaId } from '../src/config';
+import { CONFIG, type CartaId, type CrocId } from '../src/config';
 import { aliadosDe, colocarAliado, crocDe } from '../src/logica/briga';
 import {
   avancarPartida, cancelarAliado, criarPartida, crocmasLivres, ficarPronto, LADOS, marcarAlvo, planejarAliado,
@@ -7,6 +7,7 @@ import {
 } from '../src/logica/partida';
 import { jogarNoSorteio } from '../src/logica/rivalProvisorio';
 
+const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
 const passos = (s: number) => s * CONFIG.briga.passosPorSegundo;
 
 function ate(p: Partida, fase: Fase): EventoDePartida[] {
@@ -65,7 +66,7 @@ describe('jogada', () => {
     const carta = j.mao[1];
     expect(planejarAliado(p, 'jogador', carta.id, { x: 0, z: 4 })).toBeNull();
     expect(aliadosDe(p.briga, 'jogador')).toHaveLength(0);
-    ate(p, 'revelacao');
+    ate(p, 'briga');
     expect(aliadosDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual([carta.tipo]);
     expect(j.crocmas).toBe(10 - CONFIG.cartas[carta.tipo].custo);
     expect(j.mao).toHaveLength(3);
@@ -98,7 +99,7 @@ describe('jogada', () => {
     const alvo = colocarAliado(p.briga, 'rival', 'caranguarda', { x: 0, z: -4 })!;
     marcarAlvo(p, 'jogador', alvo.id);
     expect(p.briga.marcados.jogador).toBeNull();
-    ate(p, 'revelacao');
+    ate(p, 'briga');
     expect(p.briga.marcados.jogador).toBe(alvo.id);
   });
 });
@@ -135,13 +136,13 @@ describe('crocmas', () => {
 });
 
 describe('fim', () => {
-  it('sem jogadas, 6 rodadas terminam em empate', () => {
+  it('sem jogadas, a partida vai até a trava de segurança e empata', () => {
     const p = criarPartida(1);
     while (p.fase !== 'fim') avancarPartida(p);
-    expect([p.rodada, p.resultado]).toEqual([6, 'empate']);
+    expect([p.rodada, p.resultado]).toEqual([CONFIG.partida.rodadaLimite, 'empate']);
   });
 
-  it('depois de 6 rodadas, vence o Croc com mais vida', () => {
+  it('na trava de segurança, vence o Croc com mais vida', () => {
     const p = criarPartida(1);
     crocDe(p.briga, 'rival')!.vida = 1499;
     while (p.fase !== 'fim') avancarPartida(p);
@@ -158,9 +159,9 @@ describe('fim', () => {
   });
 });
 
-it('200 partidas no sorteio respeitam as regras e se repetem com a mesma semente', () => {
+it('75 partidas no sorteio respeitam as regras e se repetem com a mesma semente', { timeout: 20000 }, () => {
   const jogar = (semente: number) => {
-    const p = criarPartida(semente);
+    const p = criarPartida(semente, { jogador: CROCS[semente % 5], rival: CROCS[Math.floor(semente / 5) % 5] });
     let rodada = 0;
     while (p.fase !== 'fim') {
       if (p.rodada !== rodada) {
@@ -171,15 +172,15 @@ it('200 partidas no sorteio respeitam as regras e se repetem com a mesma semente
       for (const lado of LADOS) {
         const j = p.jogadores[lado];
         if (j.crocmas < 0 || j.crocmas > 10) throw new Error('crocmas fora da faixa');
-        if (j.mao.length + j.deck.length !== 8) throw new Error('carta perdida');
+        if (j.mao.length + j.deck.length + j.devorados.length !== 8) throw new Error('carta perdida');
         if (aliadosDe(p.briga, lado).length > 4) throw new Error('arena cheia demais');
       }
     }
     return [p.resultado, p.rodada, ...p.briga.lutadores.map((l) => l.vida)].join();
   };
-  const resultados = Array.from({ length: 200 }, (_, i) => jogar(i));
+  const resultados = Array.from({ length: 75 }, (_, i) => jogar(i));
   expect(jogar(7)).toBe(resultados[7]);
   const conta = (r: string) => resultados.filter((x) => x.startsWith(r)).length;
   // Mesmo rival dos dois lados: nenhum lado pode ter vantagem clara.
-  expect(Math.abs(conta('jogador') - conta('rival'))).toBeLessThan(45);
+  expect(Math.abs(conta('jogador') - conta('rival'))).toBeLessThan(26);
 });

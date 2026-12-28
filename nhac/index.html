@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nhac! Maré de Ferrugem</title>
-<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. Uma partida de até 6 rodadas entre dois crocodilos no Pântano: a pessoa arrasta cartas de aliados para a sua metade, gasta crocmas, e a jogada dos dois é revelada junto antes da briga. A maré sobe e baixa. Jogo de cartas, arena e estratégia.">
+<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. A pessoa escolhe um de cinco crocodilos, arrasta cartas de aliados para a arena do Pântano, manda o Croc devorar os próprios aliados para ficar mais forte e solta a skill dele. A partir da sétima rodada, tudo bate mais forte até um Croc cair. Jogo de cartas, arena e estratégia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12383a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -20,7 +20,8 @@
 <p id="letreiro" aria-live="polite"></p>
 <footer id="base">
   <div id="acoes">
-    <div id="cofre"><strong id="crocmas"></strong><div><span>crocmas</span><div id="moedas" aria-hidden="true"></div></div></div>
+    <div id="cofre"><div><strong id="crocmas"></strong> <span>crocmas</span></div><div id="moedas" aria-hidden="true"></div></div>
+    <button id="skill" type="button"><span id="skill-nome"></span><span id="cargas" aria-hidden="true"></span></button>
     <button id="pronto" type="button"></button>
   </div>
   <div id="mao"></div>
@@ -29,6 +30,9 @@
   <div>
     <h2 id="painel-titulo"></h2>
     <div id="painel-texto"></div>
+    <div id="crocs" role="group" aria-label="Escolha seu Croc"></div>
+    <p id="croc-nome"></p>
+    <p id="croc-skill"></p>
     <button id="painel-botao" type="button"></button>
   </div>
 </section>
