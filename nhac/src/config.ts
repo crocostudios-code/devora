@@ -4,38 +4,48 @@
  * O centro da arena é (0, 0). O jogador fica embaixo (z positivo) e o rival em cima (z negativo).
  */
 export const CONFIG = {
+  /** A partida corre direto, sem rodadas. */
   partida: {
-    segundosDeEscolha: 15,
-    segundosDeRevelacao: 2,
-    segundosDeBriga: 10,
     cartasNaMao: 4,
-    /** Momentos da revelação em que cada coisa acontece. Os devorados são logo no começo. */
-    skillsAos: 0.8,
-    entradasAos: 1.4,
+    /** Tempo que o aliado leva para começar a agir depois de cair na arena. */
+    segundosDeEntrada: 0.8,
+    /** Descanso entre um devorado e outro. */
+    segundosEntreDevorados: 8,
     /** Trava de segurança: se ninguém cair até aqui, vence quem tem mais vida. */
-    rodadaLimite: 20,
-  },
-
-  /** Depois da última rodada normal, tudo fica mais forte a cada rodada, até um Croc cair. */
-  furia: {
-    ultimaRodadaNormal: 6,
-    /** Quanto o dano e os poderes sobem por rodada. 0.5 é +50% na 7ª, +100% na 8ª. */
-    porRodada: 0.5,
-    /** Os poderes que duram segundos crescem mais devagar, para não travar o rival a briga toda. */
-    parteNaDuracao: 0.3,
+    limiteDeSegundos: 300,
   },
 
   crocmas: {
-    porRodada: 3,
+    inicio: 4,
+    segundosPorCrocma: 2.5,
     /** Por aliado que cai, seu ou do rival. */
     porQueda: 1,
-    limiteDeBonusPorRodada: 2,
+    /** No máximo limiteDeBonus crocmas por queda a cada janelaDoBonus segundos. */
+    limiteDeBonus: 2,
+    janelaDoBonus: 10,
     maximo: 10,
   },
 
+  /** A partir de um tempo, tudo acelera e bate mais forte, até um Croc cair. */
+  furia: {
+    comecaAos: 90,
+    segundosPorNivel: 15,
+    /** Dano e poderes. 0.25 é +25% por nível. */
+    danoPorNivel: 0.25,
+    /** Velocidade de andar e de bater. */
+    ritmoPorNivel: 0.1,
+    ritmoMaximo: 1.6,
+    /** Velocidade com que chegam crocmas e cargas. */
+    rendaPorNivel: 0.25,
+    rendaMaxima: 3,
+    /** Os poderes que duram segundos crescem mais devagar, para não travar o rival. */
+    parteNaDuracao: 0.3,
+    duracaoMaxima: 8,
+  },
+
   mare: {
-    /** Duas rodadas de maré baixa, duas de alta, e assim por diante. */
-    rodadasPorMare: 2,
+    segundosPorMare: 25,
+    avisoAntes: 6,
   },
 
   arena: {
@@ -89,6 +99,11 @@ export const CONFIG = {
     maxAliados: 4,
     /** Até onde um aliado enxerga inimigos. */
     visao: 4,
+    /**
+     * Quanto o aliado aceita andar a mais para brigar com alguém. Ele segue direto para o
+     * Croc rival e só para por quem está no caminho. Zero é não desviar nada.
+     */
+    desvioMaximo: 1,
     velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
     alcance: { perto: 0.8, longe: 4 },
@@ -105,6 +120,8 @@ export const CONFIG = {
     /** Tamanho da ponta da arena que o Croc defende. */
     areaDeDefesa: 4,
     cargasDaSkill: 3,
+    /** Uma carga chega sozinha a cada tantos segundos. */
+    segundosPorCarga: 11,
   },
 
   /** Os 5 Crocs têm os mesmos números. Só a skill muda. */
@@ -122,6 +139,7 @@ export const CONFIG = {
     bocarra: { engole: 1, engoleNaFuria: 2 },
     grave: { segundos: 2.5 },
     manobra: { segundos: 5, velocidadeDoGolpe: 2 },
+    /** As mordidas usam o dano inicial do Croc, sem somar os devorados. */
     bote: { mordidas: 3, vezesODano: 2, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 

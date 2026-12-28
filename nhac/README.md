@@ -1,6 +1,6 @@
 # Nhac! Maré de Ferrugem
 
-Protótipo de uma partida contra um bot, em 3D com câmera de cima, para o navegador do celular em pé.
+Protótipo de uma partida em tempo real contra um bot, em 3D com câmera de cima, para o navegador do celular em pé.
 
 ```
 npm install
@@ -17,7 +17,7 @@ npm run build   # gera dist/index.html, um arquivo só
 
 - [x] 1. Arena e câmera
 - [x] 2. Briga
-- [x] 3. Rodadas
+- [x] 3. Partida em tempo real (era por rodadas)
 - [x] 4. Devorar e skills
 - [ ] 5. As 8 cartas
 - [ ] 6. Bot e telas

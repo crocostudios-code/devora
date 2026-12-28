@@ -1,13 +1,11 @@
 import { CONFIG, type CrocId } from '../config';
-import { avisoDeMare, mareDaRodada } from '../logica/mare';
-import { cartaCondenada, crocmasLivres, forcaDaRodada, motivoParaNaoUsar, segundosRestantes, type Partida } from '../logica/partida';
+import { avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
+import { motivoParaNaoUsar, nivelDaFuria, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-const NOME_DA_FASE = { escolha: 'Escolha!', revelacao: 'Revelação!', briga: 'Briga!', fim: '' };
-/** Quantas rodadas aparecem nas marcas de cima. */
-const MARCAS = 6;
-const porcento = (rodada: number) => `+${Math.round((forcaDaRodada(rodada) - 1) * 100)}%`;
+/** O que o próximo toque na arena faz. */
+export type Mira = 'devorar' | 'engolir' | null;
 
 /** Só mexe na página quando o texto muda de verdade. */
 function escrever(alvo: HTMLElement, texto: string) {
@@ -21,6 +19,15 @@ function criar(marca: string, classe: string, pai: HTMLElement) {
   return novo;
 }
 
+/** Enche uma fileira de marcas, com a que está chegando pela metade. */
+function encher(marcas: HTMLElement[], quanto: number) {
+  marcas.forEach((m, i) => {
+    const parte = Math.max(0, Math.min(1, quanto - i));
+    m.classList.toggle('cheia', parte === 1);
+    m.style.setProperty('--parte', `${Math.round(parte * 20) * 5}%`);
+  });
+}
+
 export function criarInterface(fotos: Record<string, string>) {
   // Os botões da mão são sempre os mesmos: trocar o elemento cortaria um arraste no meio.
   const lugares = Array.from({ length: CONFIG.partida.cartasNaMao }, () => {
@@ -29,14 +36,8 @@ export function criarInterface(fotos: Record<string, string>) {
     const foto = criar('img', '', botao) as HTMLImageElement;
     foto.alt = '';
     foto.draggable = false;
-    return {
-      botao, foto,
-      custo: criar('i', '', botao),
-      nome: criar('b', '', botao),
-      numeros: criar('span', '', botao),
-    };
+    return { botao, foto, custo: criar('i', '', botao), nome: criar('b', '', botao), numeros: criar('span', '', botao) };
   });
-  const marcas = Array.from({ length: MARCAS }, () => criar('li', '', el('marcas')));
   const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
 
@@ -64,89 +65,68 @@ export function criarInterface(fotos: Record<string, string>) {
               { opacity: 0, scale: 0.4 },
               { opacity: 1, scale: 1.12, offset: 0.18 },
               { opacity: 1, scale: 1, offset: 0.3 },
-              { opacity: 1, scale: 1, offset: 0.75 },
+              { opacity: 1, scale: 1, offset: 0.65 },
               { opacity: 0, scale: 1.25 },
             ],
-        { duration: 950, easing: 'ease-out' },
+        { duration: 800, easing: 'ease-out' },
       );
     },
 
-    anunciarFase(p: Partida) {
-      if (p.fase !== 'fim') this.anunciar(p.fase !== 'escolha' ? NOME_DA_FASE[p.fase] : forcaDaRodada(p.rodada) > 1 ? `Fúria ${porcento(p.rodada)}` : `Rodada ${p.rodada}`);
-    },
-
-    mostrar(p: Partida, escolhida: number | null, mirando: boolean) {
+    mostrar(p: Partida, escolhida: number | null, mira: Mira) {
       const eu = p.jogadores.jogador;
-      const livres = crocmasLivres(eu);
-      const escolhendo = p.fase === 'escolha' && !eu.jogada.pronto;
-      const aviso = avisoDeMare(p.rodada);
+      const agora = segundosDe(p);
+      const nivel = nivelDaFuria(agora);
 
-      escrever(el('rodada'), `Rodada ${p.rodada}`);
-      const furia = forcaDaRodada(p.rodada) > 1;
-      const mare = mareDaRodada(p.rodada) === 'alta' ? 'Maré alta' : 'Maré baixa';
-      escrever(el('mare'), furia ? `${mare} · ${porcento(p.rodada)}` : mare);
-      document.body.classList.toggle('furia', furia);
-      // As marcas andam junto quando a partida passa da sexta rodada.
-      const primeira = Math.max(1, p.rodada - MARCAS + 2);
-      marcas.forEach((li, i) => {
-        const rodada = primeira + i;
-        li.classList.toggle('alta', mareDaRodada(rodada) === 'alta');
-        li.classList.toggle('brava', forcaDaRodada(rodada) > 1);
-        li.classList.toggle('feita', rodada < p.rodada);
-        li.classList.toggle('atual', rodada === p.rodada);
-      });
-
-      const segundos = Math.ceil(segundosRestantes(p));
-      escrever(el('relogio'), String(segundos));
-      el('relogio').dataset.fase = p.fase;
-      el('relogio').classList.toggle('pressa', p.fase === 'escolha' && segundos <= 5);
+      const inteiros = Math.floor(agora);
+      escrever(el('relogio'), `${Math.floor(inteiros / 60)}:${String(inteiros % 60).padStart(2, '0')}`);
+      escrever(el('mare'), mareAos(agora) === 'alta' ? 'Maré alta' : 'Maré baixa');
+      const falta = CONFIG.furia.comecaAos - agora;
+      escrever(
+        el('furia'),
+        nivel ? `Fúria: dano +${Math.round((p.briga.forca - 1) * 100)}%` : `Fúria em ${Math.ceil(falta)} s`,
+      );
+      document.body.classList.toggle('furia', nivel > 0);
 
       if (performance.now() > recadoAte) recado = '';
-      const temAliado = p.briga.lutadores.some((l) => l.lado === 'jogador' && l.tipo !== 'croc');
+      const meus = p.briga.lutadores.some((l) => l.lado === 'jogador' && l.tipo !== 'croc');
+      const mare = avisoDeMare(agora);
       let dica = '';
-      if (mirando) dica = 'Toque no rival que ele vai engolir';
-      else if (escolhendo && p.rodada === 1 && !eu.jogada.aliados.length) dica = 'Arraste uma carta para a arena';
-      else if (escolhendo && temAliado && !eu.devorados.length && eu.jogada.devorar === null) {
-        dica = 'Toque num aliado para devorá-lo';
-      } else if (escolhendo && !furia && forcaDaRodada(p.rodada + 1) > 1) dica = 'Próxima rodada: Fúria!';
-      escrever(el('aviso'), recado || dica || (aviso && p.fase !== 'fim' ? `Próxima rodada: maré ${aviso === 'vai subir' ? 'alta' : 'baixa'}` : ''));
+      if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
+      else if (mira === 'devorar') dica = 'Toque no aliado que ele vai devorar';
+      else if (mare) dica = `A maré ${mare} em ${Math.ceil(segundosAteMudar(agora))}`;
+      else if (agora < 20 && !meus) dica = 'Arraste uma carta para a arena';
+      else if (meus && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar um aliado';
+      escrever(el('aviso'), recado || (p.acabou ? '' : dica));
 
-      escrever(el('crocmas'), String(livres));
-      moedas.forEach((m, i) => {
-        m.classList.toggle('cheia', i < livres);
-        m.classList.toggle('reservada', i >= livres && i < eu.crocmas);
-      });
+      escrever(el('crocmas'), String(Math.floor(eu.crocmas)));
+      encher(moedas, eu.crocmas);
 
-      const pronto = el<HTMLButtonElement>('pronto');
-      pronto.disabled = !escolhendo;
-      escrever(pronto, p.fase === 'escolha' ? 'Pronto!' : NOME_DA_FASE[p.fase] || 'Fim');
+      const nhac = el<HTMLButtonElement>('nhac');
+      nhac.classList.toggle('pode', !p.acabou && meus && eu.descanso <= 0);
+      nhac.setAttribute('aria-pressed', String(mira === 'devorar'));
+      escrever(el('nhac-estado'), eu.descanso > 0 ? `${Math.ceil(eu.descanso)} s` : 'devorar');
 
       const skill = el<HTMLButtonElement>('skill');
-      const motivo = motivoParaNaoUsar(p, 'jogador');
       escrever(el('skill-nome'), CONFIG.crocs[eu.croc].skill);
-      cargas.forEach((c, i) => c.classList.toggle('cheia', i < eu.cargas));
-      skill.disabled = !escolhendo;
-      skill.classList.toggle('pode', escolhendo && !motivo);
-      skill.setAttribute('aria-pressed', String(!!eu.jogada.skill || mirando));
+      encher(cargas, eu.cargas);
+      skill.classList.toggle('pode', !motivoParaNaoUsar(p, 'jogador'));
+      skill.setAttribute('aria-pressed', String(mira === 'engolir'));
 
-      const condenada = cartaCondenada(p, 'jogador');
       lugares.forEach(({ botao, foto, custo, nome, numeros }, i) => {
         const carta = eu.mao[i];
         botao.classList.toggle('vazia', !carta);
-        botao.disabled = !carta || !escolhendo;
+        botao.disabled = !carta || p.acabou;
         if (!carta) return;
         const ficha = CONFIG.cartas[carta.tipo];
-        const posta = eu.jogada.aliados.some((a) => a.carta.id === carta.id);
         if (botao.dataset.tipo !== carta.tipo) {
           botao.dataset.tipo = carta.tipo;
           foto.src = fotos[carta.tipo];
         }
         escrever(custo, String(ficha.custo));
         escrever(nome, ficha.nome);
-        escrever(numeros, carta.id === condenada ? 'Vai ser devorada' : posta ? 'Tirar' : `${ficha.dano} dano\n${ficha.vida} vida`);
-        botao.classList.toggle('posta', posta);
-        botao.classList.toggle('cara', carta.id === condenada || (!posta && ficha.custo > livres));
-        botao.setAttribute('aria-pressed', String(carta.id === escolhida));
+        escrever(numeros, `${ficha.dano} dano\n${ficha.vida} vida`);
+        botao.classList.toggle('cara', ficha.custo > eu.crocmas);
+        botao.setAttribute('aria-pressed', String(i === escolhida));
       });
     },
 

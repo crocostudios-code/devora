@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG } from '../src/config';
-import { avisoDeMare, mareDaRodada, type Mare } from '../src/logica/mare';
+import { avisoDeMare, mareAos, type Mare } from '../src/logica/mare';
 import { emTerra, levarParaTerra } from '../src/logica/terreno';
 
 const { arena } = CONFIG;
@@ -31,15 +31,15 @@ function daParaAtravessar(mare: Mare, semMeio = false): boolean {
 }
 
 describe('maré', () => {
-  it('sobe e desce a cada 2 rodadas', () => {
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(mareDaRodada)).toEqual([
-      'baixa', 'baixa', 'alta', 'alta', 'baixa', 'baixa', 'alta', 'alta', 'baixa',
-    ]);
+  const { segundosPorMare: m, avisoAntes } = CONFIG.mare;
+
+  it('sobe e desce sozinha com o tempo', () => {
+    expect([0, m - 0.1, m, 2 * m - 0.1, 2 * m].map(mareAos)).toEqual(['baixa', 'baixa', 'alta', 'alta', 'baixa']);
   });
 
-  it('avisa a mudança uma rodada antes', () => {
-    expect([1, 2, 3, 4, 5, 6].map(avisoDeMare)).toEqual([
-      null, 'vai subir', null, 'vai baixar', null, 'vai subir',
+  it('avisa um pouco antes de mudar', () => {
+    expect([0, m - avisoAntes - 0.1, m - 1, m, 2 * m - 1].map(avisoDeMare)).toEqual([
+      null, null, 'vai subir', null, 'vai baixar',
     ]);
   });
 });

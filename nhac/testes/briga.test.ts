@@ -46,6 +46,39 @@ describe('andar', () => {
   });
 });
 
+describe('seguir reto', () => {
+  it('quem está no caminho lateral não larga o caminho por alguém na ilhota do meio', () => {
+    const b = criarBriga('baixa');
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
+    for (const carta of ['lontrombadinha', 'caranguarda'] as const) {
+      const inimigo = colocarAliado(b, 'rival', carta, { x: 1.4, z: -0.2 })!;
+      inimigo.velocidade = 0;
+    }
+    rodar(b, 4, () => {
+      expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
+      expect(lontra.x).toBeGreaterThan(2.9);
+    });
+    expect(lontra.z).toBeLessThan(-3);
+  });
+
+  it('para e briga com quem está na frente, no mesmo caminho', () => {
+    const b = criarBriga('baixa');
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
+    const inimigo = colocarAliado(b, 'rival', 'lontrombadinha', { x: 3.8, z: -1.5 })!;
+    avancar(b);
+    expect(lontra.alvo).toBe(inimigo.id);
+  });
+
+  it('não volta atrás de quem já passou', () => {
+    const b = criarBriga('baixa');
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 0 })!;
+    const inimigo = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: 0 })!;
+    Object.assign(inimigo, { x: 1.3, z: 2.8 });
+    avancar(b);
+    expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
+  });
+});
+
 describe('alvo', () => {
   it('Tatu Rolimã ignora a Lontrombadinha e vai direto no Croc', () => {
     const b = criarBriga('baixa');

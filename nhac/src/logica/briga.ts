@@ -1,6 +1,6 @@
 import { CONFIG, type Alcance, type Andar, type CartaId } from '../config';
 import type { Mare } from './mare';
-import { andar, empurrar } from './navegacao';
+import { andar, distanciaAndando, empurrar } from './navegacao';
 import { levarParaTerra, type Ponto } from './terreno';
 
 export type Lado = 'jogador' | 'rival';
@@ -24,6 +24,8 @@ export interface Lutador extends Ponto {
   alvo: number | null;
   /** Número da carta que virou este aliado. */
   carta: number | null;
+  /** Segundos até começar a agir, logo depois de cair na arena. */
+  entrando: number;
   /** Segundos de briga sem poder agir. */
   atordoado: number;
   /** Segundos de briga desviando de tudo e batendo mais rápido (Manobra). */
@@ -47,6 +49,8 @@ export interface Briga {
   marcados: Record<Lado, number | null>;
   /** Multiplica o dano e os poderes. Sobe na Fúria. */
   forca: number;
+  /** Multiplica a velocidade de andar e de bater. Também sobe na Fúria. */
+  ritmo: number;
   proximoId: number;
   fim: Lado | 'empate' | null;
 }
@@ -84,6 +88,7 @@ function criarLutador(
     recarga: 0,
     alvo: null,
     carta: null,
+    entrando: 0,
     atordoado: 0,
     esquiva: 0,
     escudo: 0,
@@ -99,6 +104,7 @@ export function criarBriga(mare: Mare): Briga {
     lutadores: [],
     marcados: { jogador: null, rival: null },
     forca: 1,
+    ritmo: 1,
     proximoId: 1,
     fim: null,
   };
@@ -154,11 +160,23 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
       maisProximo(l, invasores)
     );
   }
-  const provocador = maisProximo(l, inimigos.filter((i) => i.provoca && distancia(l, i) <= i.provoca));
+  const aPe = (de: Ponto, ate: Ponto) => distanciaAndando(de, ate, briga.mare, l.lado === 'rival');
+  // Provocação conta a pé: quem está em outro caminho, do outro lado da água, não é puxado.
+  const provocador = maisProximo(
+    l,
+    inimigos.filter((i) => i.provoca && distancia(l, i) <= i.provoca && aPe(l, i) <= i.provoca),
+  );
   if (provocador) return provocador;
   const croc = inimigos.find((i) => i.tipo === 'croc') ?? null;
   if (l.diretoNoCroc) return croc;
-  return maisProximo(l, inimigos.filter((i) => distancia(l, i) <= B.visao)) ?? croc;
+  const chegada = CONFIG.arena.posicaoCroc[outroLado(l.lado)];
+  const noCaminho = (i: Lutador) => {
+    const d = distancia(l, i);
+    // Quem já está ao alcance apanha, mesmo que esteja atrás.
+    if (d - i.raio <= l.alcance) return true;
+    return d <= B.visao && aPe(l, i) + aPe(i, chegada) - aPe(l, chegada) <= B.desvioMaximo;
+  };
+  return maisProximo(l, inimigos.filter(noCaminho)) ?? croc;
 }
 
 /** Afasta quem está em cima do outro. Crocs não são empurrados. */
@@ -245,18 +263,18 @@ export function avancar(briga: Briga): Evento[] {
   const dt = 1 / B.passosPorSegundo;
   const eventos: Evento[] = [];
   const golpes: { de: Lutador; em: Lutador; dano: number }[] = [];
-  const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.bote ? null : escolherAlvo(briga, l)));
+  const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.entrando > 0 || l.bote ? null : escolherAlvo(briga, l)));
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
     const alvo = alvos[i];
     l.alvo = alvo?.id ?? null;
-    if (l.atordoado > 0) return { x: l.x, z: l.z };
+    if (l.atordoado > 0 || l.entrando > 0) return { x: l.x, z: l.z };
     if (l.bote) {
       const presa = crocDe(briga, outroLado(l.lado));
-      const { onde, mordeu } = passoDoBote(l, presa, dt);
-      if (mordeu && presa) golpes.push({ de: l, em: presa, dano: danoDe(briga, l) * CONFIG.skills.bote.vezesODano });
+      const { onde, mordeu } = passoDoBote(l, presa, dt * briga.ritmo);
+      if (mordeu && presa) golpes.push({ de: l, em: presa, dano: Math.round(CONFIG.croc.dano * CONFIG.skills.bote.vezesODano * briga.forca) });
       return onde;
     }
-    l.recarga = Math.max(0, l.recarga - dt);
+    l.recarga = Math.max(0, l.recarga - dt * briga.ritmo);
     if (alvo && distancia(l, alvo) - alvo.raio <= l.alcance) {
       if (l.recarga <= 1e-9) {
         l.recarga = l.golpeACada / (l.esquiva > 0 ? CONFIG.skills.manobra.velocidadeDoGolpe : 1);
@@ -266,7 +284,7 @@ export function avancar(briga: Briga): Evento[] {
     }
     // Sem alvo, o Croc volta para o lugar e o aliado segue para a ponta do rival.
     const destino = alvo ?? CONFIG.arena.posicaoCroc[l.tipo === 'croc' ? l.lado : outroLado(l.lado)];
-    return andar(l, destino, l.velocidade * dt, briga.mare, l.lado === 'rival');
+    return andar(l, destino, l.velocidade * briga.ritmo * dt, briga.mare, l.lado === 'rival');
   });
   briga.lutadores.forEach((l, i) => {
     l.x = destinos[i].x;
@@ -279,6 +297,7 @@ export function avancar(briga: Briga): Evento[] {
     eventos.push({ tipo: 'golpe', de: g.de.id, em: g.em.id, dano: g.dano });
   }
   for (const l of briga.lutadores) {
+    l.entrando = Math.max(0, l.entrando - dt);
     l.atordoado = Math.max(0, l.atordoado - dt);
     l.esquiva = Math.max(0, l.esquiva - dt);
   }

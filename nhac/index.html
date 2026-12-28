@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Nhac! Maré de Ferrugem</title>
-<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima. A pessoa escolhe um de cinco crocodilos, arrasta cartas de aliados para a arena do Pântano, manda o Croc devorar os próprios aliados para ficar mais forte e solta a skill dele. A partir da sétima rodada, tudo bate mais forte até um Croc cair. Jogo de cartas, arena e estratégia.">
+<meta name="claude:search" content="Protótipo de jogo em 3D para celular em pé, com câmera de cima, em tempo real. A pessoa escolhe um de cinco crocodilos, arrasta cartas de aliados para a arena do Pântano, manda o Croc devorar os próprios aliados para ficar mais forte e solta a skill dele. Depois de um minuto e meio tudo acelera, até um Croc cair. Jogo de cartas, arena e estratégia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12383a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Titan+One&display=swap">
@@ -12,18 +12,17 @@
 <body>
 <canvas id="arena" role="img" aria-label="Arena do Pântano vista de cima, com um Croc em cada ponta"></canvas>
 <header id="topo">
-  <div><h1 id="rodada"></h1><p id="mare"></p></div>
-  <ol id="marcas" aria-hidden="true"></ol>
-  <div id="relogio" role="timer" aria-label="Segundos que faltam"></div>
+  <div><h1 id="mare"></h1><p id="furia"></p></div>
+  <div id="relogio" role="timer" aria-label="Tempo de partida"></div>
 </header>
 <p id="aviso" role="status"></p>
 <p id="letreiro" aria-live="polite"></p>
 <footer id="base">
   <div id="acoes">
     <div id="cofre"><div><strong id="crocmas"></strong> <span>crocmas</span></div><div id="moedas" aria-hidden="true"></div></div>
+    <button id="nhac" type="button"><span>NHAC!</span><small id="nhac-estado"></small></button>
     <button id="skill" type="button"><span id="skill-nome"></span><span id="cargas" aria-hidden="true"></span></button>
-    <button id="pronto" type="button"></button>
-  </div>
+      </div>
   <div id="mao"></div>
 </footer>
 <section id="painel" role="dialog" aria-modal="true" aria-labelledby="painel-titulo" hidden>

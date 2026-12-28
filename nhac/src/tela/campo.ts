@@ -116,7 +116,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   let efeitos: Efeito[] = [];
 
   // A jogada planejada: bonecos transparentes que só o jogador vê.
-  const planos = new Map<string, { objeto: THREE.Group; boneco: Boneco }>();
+  const planos = new Map<CartaId, { objeto: THREE.Group; boneco: Boneco }>();
   const metade = new THREE.Mesh(
     new THREE.PlaneGeometry(CONFIG.arena.largura, CONFIG.arena.comprimento / 2).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: COR_DO_LADO.jogador, transparent: true, opacity: 0.2, depthWrite: false }),
@@ -132,11 +132,17 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     m.visible = false;
     return m;
   };
-  const marcas = { alvo: marcador(0xffd23f), devorar: marcador(0x9cff4a), engolir: marcador(0xff4fd0) };
-  const etiqueta = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, map: texturaDeTexto('NHAC!', '#9cff4a') }));
-  etiqueta.renderOrder = 21;
-  etiqueta.scale.set(1.9, 0.95, 1);
-  etiqueta.visible = false;
+  const marcaDoAlvo = marcador(0xffd23f);
+  const destaques = Array.from({ length: CONFIG.briga.maxAliados }, () => marcador(0x9cff4a));
+  // Pontinhos do caminho que o aliado vai seguir.
+  const pontinhos = Array.from({ length: 40 }, () => {
+    const m = new THREE.Mesh(
+      new THREE.CircleGeometry(0.13, 12).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }),
+    );
+    m.visible = false;
+    return m;
+  });
   // No Bote, a arena escurece e só os olhos prateados deslizam.
   const sombra = new THREE.Mesh(
     new THREE.PlaneGeometry(200, 200),
@@ -144,7 +150,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   );
   sombra.renderOrder = 5;
   sombra.visible = false;
-  grupo.add(metade, etiqueta, sombra, ...Object.values(marcas));
+  grupo.add(metade, sombra, marcaDoAlvo, ...destaques, ...pontinhos);
   const pocas = new Map<number, THREE.Group>();
 
   function criarPoca() {
@@ -334,36 +340,35 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       efeitos = [];
     },
 
-    /** Mostra os aliados planejados. ativo acende a metade onde dá para soltar. */
-    mostrarPlanos(lista: ({ chave: string; tipo: CartaId } & Ponto)[], ativo: boolean) {
+    /** Mostra onde a carta vai cair e por onde o aliado vai andar. ativo acende a sua metade. */
+    mostrarPlano(plano: ({ tipo: CartaId; rota: Ponto[] } & Ponto) | null, ativo: boolean) {
       metade.visible = ativo;
-      const vistos = new Set<string>();
-      for (const p of lista) {
-        const chave = `${p.chave} ${p.tipo}`;
-        vistos.add(chave);
-        let plano = planos.get(chave);
-        if (!plano) planos.set(chave, (plano = criarPlano(p.tipo)));
-        plano.objeto.position.set(p.x, CHAO, p.z);
+      if (plano && !planos.has(plano.tipo)) planos.set(plano.tipo, criarPlano(plano.tipo));
+      for (const [tipo, p] of planos) {
+        p.objeto.visible = tipo === plano?.tipo;
+        if (plano) p.objeto.position.set(plano.x, CHAO, plano.z);
       }
-      for (const [chave, p] of planos) {
-        if (vistos.has(chave)) continue;
-        descartar(p.objeto);
-        planos.delete(chave);
-      }
+      pontinhos.forEach((m, i) => {
+        const p = plano?.rota[i];
+        m.visible = !!p;
+        if (p) m.position.set(p.x, CHAO + 0.05, p.z);
+      });
     },
 
-    /** Mostra o que está marcado na escolha: alvo do Croc, quem vai ser devorado e quem a Bocarra engole. */
-    marcar(ids: Record<keyof typeof marcas, number | null>, tempo: number) {
-      for (const nome of Object.keys(marcas) as (keyof typeof marcas)[]) {
-        const id = ids[nome];
-        const ator = id === null ? undefined : atores.get(id);
-        const marca = marcas[nome];
+    /** alvo é quem o Croc persegue. toque são os aliados em que dá para tocar agora. */
+    marcar(alvo: number | null, toque: number[], tempo: number) {
+      const por = (marca: THREE.Mesh, id: number | null | undefined) => {
+        const ator = id == null ? undefined : atores.get(id);
         marca.visible = !!ator && !ator.queda;
-        if (ator) marca.position.copy(ator.raiz.position).setY(CHAO + 0.12);
+        if (!ator) return;
+        marca.position.copy(ator.raiz.position).setY(CHAO + 0.12);
         marca.rotation.y = tempo * 1.5;
-      }
-      etiqueta.visible = marcas.devorar.visible;
-      etiqueta.position.copy(marcas.devorar.position).y += 2 + Math.sin(tempo * 5) * 0.08;
+      };
+      por(marcaDoAlvo, alvo);
+      destaques.forEach((m, i) => {
+        por(m, toque[i]);
+        m.scale.setScalar(1.05 + Math.sin(tempo * 8) * 0.12);
+      });
     },
 
     receber(eventos: EventoDePartida[], briga: Briga) {
@@ -378,7 +383,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           if (ator) numero(`+${e.quanto}`, '#ffd23f', ator.raiz.position.clone().add(new THREE.Vector3(1.3, 1, 0)), 0.75);
           continue;
         }
-        if (e.tipo === 'fase') continue;
+        if (e.tipo === 'mare' || e.tipo === 'furia' || e.tipo === 'fim') continue;
         if (e.tipo === 'devorou') {
           const boca = crocNaTela(briga, e.lado);
           engolir(atores.get(e.quem), boca);
@@ -492,7 +497,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         const bote = Math.sin(a.golpe * Math.PI) * (a.croc ? 0.45 : 0.3);
         a.corpo.position.set(-Math.sin(a.corpo.rotation.y) * bote, bote * 0.3, -Math.cos(a.corpo.rotation.y) * bote);
         if (a.entrada > 0) {
-          a.entrada = Math.max(0, a.entrada - dt * 2.8);
+          a.entrada = Math.max(0, a.entrada - dt * 3.2);
           a.corpo.position.y += a.entrada ** 2 * 5;
           if (a.entrada === 0) {
             a.dor = 0.9;

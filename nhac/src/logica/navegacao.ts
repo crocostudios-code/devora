@@ -155,3 +155,23 @@ export function empurrar(p: Ponto, dx: number, dz: number, mare: Mare, girado: b
   }
   return p;
 }
+
+/** Distância a pé entre dois pontos, contornando a água. */
+export function distanciaAndando(p: Ponto, destino: Ponto, mare: Mare, girado: boolean): number {
+  const mapa = mapaDa(mare);
+  const daqui = girar(p, girado);
+  const ate = girar(destino, girado);
+  if (linhaLivre(mapa, daqui, ate)) return Math.hypot(ate.x - daqui.x, ate.z - daqui.z);
+  return distanciasAte(mapa, celulaFirme(mapa, ate))[celulaFirme(mapa, daqui)] * TAMANHO;
+}
+
+/** Pontos do caminho até o destino, para mostrar na tela antes de soltar a carta. */
+export function rota(p: Ponto, destino: Ponto, passo: number, mare: Mare, girado: boolean): Ponto[] {
+  const pontos: Ponto[] = [];
+  let atual = p;
+  while (Math.hypot(destino.x - atual.x, destino.z - atual.z) > passo && pontos.length < 80) {
+    atual = andar(atual, destino, passo, mare, girado);
+    pontos.push(atual);
+  }
+  return pontos;
+}
