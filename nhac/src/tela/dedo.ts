@@ -21,7 +21,7 @@ interface Acoes {
 /** Liga o dedo ao jogo: arrastar a carta para a arena, ou tocar nela e depois no lugar. */
 export function ligarDedo(canvas: HTMLCanvasElement, camera: THREE.Camera, botoes: HTMLElement[], acoes: Acoes) {
   const mira = new THREE.Raycaster();
-  const chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), -CONFIG.tela.alturaIlhota);
+  const chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const { largura, comprimento } = CONFIG.arena;
 
   const naArena = (x: number, y: number): Ponto | null => {

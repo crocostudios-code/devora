@@ -1,42 +1,59 @@
 import * as THREE from 'three';
 import { CONFIG } from '../config';
+import type { Ponto } from '../logica/terreno';
 
-const { arena, tela } = CONFIG;
+const { mapa, camera: C } = CONFIG.tela;
+const PERTO = 20;
+const LONGE = 120;
 
-/** Os cantos do que precisa aparecer: a arena inteira, com altura para a cabeça dos Crocs. */
-const CANTOS = [-1, 1].flatMap((lx) =>
-  [-1, 1].flatMap((lz) =>
-    [0, 1].map((y) => new THREE.Vector3((lx * arena.largura) / 2, y, (lz * arena.comprimento) / 2)),
-  ),
-);
+/** Onde a imagem do mapa fica na tela, em pixels da página. */
+export interface Encaixe {
+  escala: number;
+  x: number;
+  y: number;
+}
 
 export function criarCamera(): THREE.PerspectiveCamera {
-  const c = tela.camera;
-  const camera = new THREE.PerspectiveCamera(c.campoDeVisaoGraus, 1, 1, 100);
-  const inclinacao = THREE.MathUtils.degToRad(c.inclinacaoGraus);
-  camera.position.set(0, Math.sin(inclinacao) * c.distancia, Math.cos(inclinacao) * c.distancia);
-  camera.lookAt(0, 0, 0);
+  const camera = new THREE.PerspectiveCamera();
+  camera.position.set(0, C.altura, C.z);
+  camera.rotation.x = -C.inclinacao;
+  camera.updateMatrixWorld();
   return camera;
 }
 
-/** Encaixa a arena no espaço livre entre a faixa de cima e a de baixo, em pixels. */
-export function enquadrar(camera: THREE.PerspectiveCamera, largura: number, altura: number, topo: number, base: number) {
-  camera.aspect = largura / altura;
-  camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  const caixa = new THREE.Box2();
-  for (const canto of CANTOS) {
-    const p = canto.clone().project(camera);
-    caixa.expandByPoint(new THREE.Vector2(p.x, p.y));
-  }
-  const tamanho = caixa.getSize(new THREE.Vector2());
-  const centro = caixa.getCenter(new THREE.Vector2());
-  const alturaLivre = (2 * Math.max(1, altura - topo - base)) / altura;
-  const escala = Math.min(2 / tamanho.x, alturaLivre / tamanho.y);
-  const meioLivre = (base - topo) / altura;
-  const ajuste = new THREE.Matrix4()
-    .makeTranslation(-centro.x * escala, meioLivre - centro.y * escala, 0)
-    .multiply(new THREE.Matrix4().makeScale(escala, escala, 1));
-  camera.projectionMatrix.premultiply(ajuste);
+/**
+ * Encaixa a imagem pela largura. Se a tela for baixa demais para mostrar os dois Crocs
+ * acima dos botões, diminui a imagem inteira em vez de cortar.
+ */
+export function encaixar(largura: number, altura: number, base: number): Encaixe {
+  const livre = Math.max(1, altura - base);
+  const escala = Math.min(largura / mapa.largura, livre / (mapa.baseDaBriga - mapa.topoDaBriga));
+  return {
+    escala,
+    x: (largura - mapa.largura * escala) / 2,
+    y: Math.min(mapa.folgaNoTopo, livre - mapa.baseDaBriga * escala),
+  };
+}
+
+/** Faz a câmera 3D ver o chão exatamente onde ele está desenhado na imagem. */
+export function alinhar(camera: THREE.PerspectiveCamera, e: Encaixe, largura: number, altura: number) {
+  const foco = 2 * C.foco * e.escala;
+  const centroX = (2 * (e.x + C.centro[0] * e.escala)) / largura - 1;
+  const centroY = 1 - (2 * (e.y + C.centro[1] * e.escala)) / altura;
+  camera.projectionMatrix.set(
+    foco / largura, 0, -centroX, 0,
+    0, foco / altura, -centroY, 0,
+    0, 0, -(LONGE + PERTO) / (LONGE - PERTO), (-2 * LONGE * PERTO) / (LONGE - PERTO),
+    0, 0, -1, 0,
+  );
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
+/** Ponto do chão que aparece em um pixel da imagem. */
+export function chaoNoPixel(u: number, v: number): Ponto {
+  const lado = (u - C.centro[0]) / C.foco;
+  const cima = -(v - C.centro[1]) / C.foco;
+  const [cos, sen] = [Math.cos(C.inclinacao), Math.sin(C.inclinacao)];
+  const t = C.altura / (sen - cima * cos);
+  return { x: lado * t, z: C.z - (cos + cima * sen) * t };
 }

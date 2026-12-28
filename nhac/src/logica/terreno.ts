@@ -40,6 +40,7 @@ export function emTerra(p: Ponto, mare: Mare): boolean {
 export function emAgua(p: Ponto, mare: Mare): boolean {
   const f = CONFIG.salto.folgaDaBeira;
   return (
+    Math.abs(p.x) <= CONFIG.arena.larguraDaAgua / 2 &&
     !CONFIG.arena.ilhotas.some((i) => dentroDaIlhota(p, { ...i, raioX: i.raioX + f, raioZ: i.raioZ + f })) &&
     !(mare === 'baixa' && CONFIG.arena.caminhos.some((c) => c.lateral && dentroDoCaminho(p, c)))
   );

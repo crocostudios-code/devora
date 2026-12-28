@@ -13,7 +13,7 @@ function daParaAtravessar(mare: Mare, semMeio = false): boolean {
     Math.abs(x) <= arena.largura / 2 &&
     Math.abs(z) <= arena.comprimento / 2 &&
     emTerra({ x, z }, mare) &&
-    !(semMeio && Math.abs(z) < 0.2 && Math.abs(x) < 2.5);
+    !(semMeio && Math.abs(z) < 0.2 && Math.abs(x) < 2);
   const inicio = [Math.round(jogador.x / PASSO), Math.round(jogador.z / PASSO)];
   const vistos = new Set([inicio.join()]);
   const fila = [inicio];
@@ -76,7 +76,7 @@ describe('Pântano', () => {
 
 describe('levar para terra', () => {
   it('leva quem está no caminho lateral para a ilhota mais próxima', () => {
-    const antes = { x: 4.1, z: 3.5 };
+    const antes = { x: 3.15, z: 3.5 };
     expect(emTerra(antes, 'baixa')).toBe(true);
     expect(emTerra(antes, 'alta')).toBe(false);
     const depois = levarParaTerra(antes, 'alta');

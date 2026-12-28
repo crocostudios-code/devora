@@ -1,22 +1,23 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId } from './config';
 import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
-import { avisoDeMare, mareAos } from './logica/mare';
+import { avisoDeMare } from './logica/mare';
 import {
   avancarPartida, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, segundosDe, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import { criarRivalProvisorio } from './logica/rivalProvisorio';
 import type { Ponto } from './logica/terreno';
-import { criarCamera, enquadrar } from './tela/camera';
+import { alinhar, criarCamera, encaixar } from './tela/camera';
+import { criarCenario } from './tela/cenario';
 import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
 import { ligarDedo, ligarSegurar } from './tela/dedo';
 import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
 import { criarInterface, el, type Mira } from './tela/interface';
-import { criarPantano } from './tela/pantano';
 import { fotografar } from './tela/retratos';
 import { ligarSom, som } from './tela/som';
+import { criarModoDeTeste } from './tela/teste';
 
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
@@ -45,15 +46,16 @@ function criarCena() {
 
 function iniciar() {
   const canvas = el<HTMLCanvasElement>('arena');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
   const tela = criarInterface(fotografar(renderer));
   renderer.shadowMap.enabled = true;
 
   const cena = criarCena();
   const camera = criarCamera();
-  const pantano = criarPantano();
+  const cenario = criarCenario();
+  const teste = criarModoDeTeste();
   const campo = criarCampo(camera, (lado) => CRIAR_CROC[partida.jogadores[lado].croc]());
-  cena.add(pantano.grupo, campo.grupo);
+  cena.add(cenario.objeto, teste, campo.grupo);
 
   let partida: Partida;
   let rival: (p: Partida) => void;
@@ -190,13 +192,28 @@ function iniciar() {
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, CONFIG.tela.nitidezMaxima));
     renderer.setSize(w, h, false);
-    enquadrar(camera, w, h, el('topo').offsetHeight, el('base').offsetHeight);
+    const base = el('base').offsetHeight;
+    const encaixe = encaixar(w, h, base);
+    alinhar(camera, encaixe, w, h);
+    cenario.encaixar(encaixe, w, h);
+    // O aviso fica na água de baixo, para não cobrir o Croc rival.
+    el('aviso').style.bottom = `${base + 2}px`;
   };
+
+  // Três toques seguidos no relógio ligam e desligam o modo de teste.
+  let toques: number[] = [];
+  el('relogio').addEventListener('click', () => {
+    const agora = performance.now();
+    toques = [...toques.filter((t) => agora - t < 1500), agora];
+    if (toques.length < 3) return;
+    toques = [];
+    teste.visible = !teste.visible;
+  });
 
   novaPartida();
   tela.mostrar(partida!, null, null);
   const vigia = new ResizeObserver(ajustarTela);
-  for (const id of ['arena', 'topo', 'base']) vigia.observe(el(id));
+  for (const id of ['arena', 'base']) vigia.observe(el(id));
   ajustarTela();
   tela.abrirPainel(
     'Nhac! Maré de Ferrugem',
@@ -212,7 +229,6 @@ function iniciar() {
   );
 
   const passoFixo = 1 / CONFIG.briga.passosPorSegundo;
-  let cheia = 0;
   let antes = 0;
   let avisouMare = false;
   let sobra = 0;
@@ -260,11 +276,7 @@ function iniciar() {
       som.alerta();
     }
     avisouMare = vaiSubir;
-    const alta = mareAos(agoraNaPartida) === 'alta' ? 1 : 0;
-    const ritmo = menosMovimento.matches ? 1 : passo / CONFIG.tela.segundosParaMareMudar;
-    cheia += THREE.MathUtils.clamp(alta - cheia, -ritmo, ritmo);
     const tempo = menosMovimento.matches ? 0 : agora;
-    pantano.animar(tempo, THREE.MathUtils.smoothstep(cheia, 0, 1), avisoDeMare(agoraNaPartida) === 'vai subir');
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
     let plano = null;

@@ -25,6 +25,12 @@ const SEM_PODER = {
  * Distâncias em unidades da arena e tempos em segundos.
  * O centro da arena é (0, 0). O jogador fica embaixo (z positivo) e o rival em cima (z negativo).
  */
+/** Meio do caminho de areia da direita. O da esquerda é este girado. */
+const AREIA = [
+  [2.4, 6.4], [2.88, 5.4], [3.02, 4.5], [3.15, 3.5], [3.14, 2.4], [2.98, 1.2], [2.95, 0.2],
+  [2.95, -0.5], [3.06, -1.6], [3.14, -2.5], [3.09, -3.6], [2.96, -4.6], [2.85, -5.3], [2.4, -6.3],
+];
+
 export const CONFIG = {
   /** A partida corre direto, sem rodadas. */
   partida: {
@@ -78,13 +84,20 @@ export const CONFIG = {
     /** Quanto para dentro da ilhota fica quem é levado pela maré. */
     folgaResgate: 0.4,
 
-    /** Ilhotas em forma de elipse. O mapa gira 180° sobre si mesmo, para ser justo com os dois lados. */
+    /** Quem nada não passa disto para os lados: depois vem o mangue. */
+    larguraDaAgua: 8.4,
+
+    /**
+     * Áreas invisíveis por onde se anda, medidas em cima da imagem do mapa.
+     * Para conferir, toque 3 vezes no relógio: o modo de teste desenha tudo por cima.
+     * O mapa gira 180° sobre si mesmo, para ser justo com os dois lados.
+     */
     ilhotas: [
-      { id: 'rival', x: 0, z: -7, raioX: 4.4, raioZ: 1.8 },
-      { id: 'norte', x: -1.3, z: -3.2, raioX: 1.7, raioZ: 1.1 },
-      { id: 'centro', x: 0, z: 0, raioX: 2, raioZ: 1.2 },
-      { id: 'sul', x: 1.3, z: 3.2, raioX: 1.7, raioZ: 1.1 },
-      { id: 'jogador', x: 0, z: 7, raioX: 4.4, raioZ: 1.8 },
+      { id: 'rival', x: 0, z: -7.2, raioX: 3.05, raioZ: 1.7 },
+      { id: 'norte', x: -0.68, z: -3.36, raioX: 1.42, raioZ: 1.26 },
+      { id: 'centro', x: 0, z: 0, raioX: 1.6, raioZ: 1.17 },
+      { id: 'sul', x: 0.68, z: 3.36, raioX: 1.42, raioZ: 1.26 },
+      { id: 'jogador', x: 0, z: 7.2, raioX: 3.05, raioZ: 1.7 },
     ],
 
     /** Os caminhos laterais somem na maré alta. */
@@ -92,21 +105,14 @@ export const CONFIG = {
       {
         id: 'meio',
         lateral: false,
-        largura: 1.4,
-        pontos: [[0, 7], [1.3, 3.2], [0, 0], [-1.3, -3.2], [0, -7]],
+        largura: 0.85,
+        pontos: [
+          [0, 7.2], [0.24, 5.86], [0.53, 4.36], [0.5, 2.33], [0.16, 1.05], [0, 0],
+          [-0.16, -1.05], [-0.5, -2.33], [-0.53, -4.36], [-0.24, -5.86], [0, -7.2],
+        ],
       },
-      {
-        id: 'direita',
-        lateral: true,
-        largura: 1.1,
-        pontos: [[3.2, 6.6], [4.1, 3.5], [3.7, 0], [4.1, -3.5], [3.2, -6.6]],
-      },
-      {
-        id: 'esquerda',
-        lateral: true,
-        largura: 1.1,
-        pontos: [[-3.2, -6.6], [-4.1, -3.5], [-3.7, 0], [-4.1, 3.5], [-3.2, 6.6]],
-      },
+      { id: 'direita', lateral: true, largura: 0.95, pontos: AREIA },
+      { id: 'esquerda', lateral: true, largura: 0.95, pontos: AREIA.map(([x, z]) => [-x, -z]) },
     ],
 
     /** Onde cada Croc fica parado. */
@@ -232,15 +238,24 @@ export const CONFIG = {
 
   /** Só aparência: nada daqui muda o resultado de uma partida. */
   tela: {
-    camera: { inclinacaoGraus: 60, campoDeVisaoGraus: 30, distancia: 34 },
+    /** Medidas em pixels da imagem do mapa, menos a folga. */
+    mapa: {
+      largura: 941,
+      altura: 1672,
+      /** O que precisa ficar à vista, da cabeça do rival até os pés do seu Croc. */
+      topoDaBriga: 40,
+      baseDaBriga: 1100,
+      /** Em tela comprida o mapa desce até isto, em pixels da tela, para o rival sair de trás do placar. */
+      folgaNoTopo: 56,
+      /** Daqui para baixo é só água. Ela se repete espelhada quando falta altura. */
+      soAgua: 1290,
+    },
+    /** Câmera calculada pelos dois círculos de pedra da imagem. foco e centro em pixels dela. */
+    camera: { inclinacao: 0.62173, foco: 5391.2, altura: 33.504, z: 46.834, centro: [470.5, 589.13] },
     /** Nitidez máxima. Acima de 2, o celular esquenta e a diferença quase não aparece. */
     nitidezMaxima: 2,
     /** Aumenta só o desenho dos aliados, para dar para reconhecer no celular. */
     tamanhoAliado: 1.25,
-    segundosParaMareMudar: 1.6,
-    alturaAgua: { baixa: -0.1, alta: 0.17 },
-    alturaIlhota: 0.4,
-    alturaCaminhoLateral: { baixa: 0.3, alta: -0.32 },
   },
 };
 

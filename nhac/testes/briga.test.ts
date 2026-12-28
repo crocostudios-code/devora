@@ -72,13 +72,13 @@ describe('perseguir', () => {
 
   it('não larga o caminho lateral por alguém do outro lado da água', () => {
     const b = criarBriga('baixa');
-    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3.8, z: 1.5 })!;
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 3, z: 1.5 })!;
     for (const carta of ['lontrombadinha', 'caranguarda'] as const) {
-      colocarAliado(b, 'rival', carta, { x: 1.4, z: -0.2 })!.velocidade = 0;
+      colocarAliado(b, 'rival', carta, { x: 1.3, z: -0.2 })!.velocidade = 0;
     }
     rodar(b, 2, () => {
       expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
-      expect(lontra.x).toBeGreaterThan(2.9);
+      expect(lontra.x).toBeGreaterThan(2.7);
     });
   });
 });
@@ -166,9 +166,9 @@ describe('colocar', () => {
 
   it('quem está na areia quando a maré sobe morre, e quem está na ilhota ou na ponte não', () => {
     const b = criarBriga('baixa');
-    const naAreia = colocarAliado(b, 'jogador', 'caranguarda', { x: 4.1, z: 3.5 })!;
-    const rival = colocarAliado(b, 'rival', 'tatu', { x: -4.1, z: -3.5 })!;
-    const aSalvo = [[0, 0], [1.3, 3.2], [0.6, 1.6]].map(([x, z]) => colocarAliado(b, 'jogador', 'tatu', { x, z })!);
+    const naAreia = colocarAliado(b, 'jogador', 'caranguarda', { x: 3.15, z: 3.5 })!;
+    const rival = colocarAliado(b, 'rival', 'tatu', { x: -3.15, z: -3.5 })!;
+    const aSalvo = [[0, 0], [0.68, 3.36], [0.35, 1.7]].map(([x, z]) => colocarAliado(b, 'jogador', 'tatu', { x, z })!);
     expect(mudarMare(b, 'alta').filter((e) => e.tipo === 'afogou')).toEqual(
       [naAreia, rival].map((l) => ({ tipo: 'afogou', quem: l.id })),
     );

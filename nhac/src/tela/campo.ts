@@ -12,6 +12,7 @@ interface Ator {
   /** Tudo que se inclina e pula no golpe. O anel fica fora, parado no chão. */
   corpo: THREE.Group;
   raiz: THREE.Group;
+  lado: Lado;
   barra: THREE.Group;
   recheio: THREE.Mesh;
   materiais: THREE.MeshStandardMaterial[];
@@ -41,9 +42,9 @@ interface Efeito {
   mover(t: number, dt: number): void;
 }
 
-const CHAO = CONFIG.tela.alturaIlhota + 0.04;
-/** Pouco acima da maré alta e abaixo das pontes. */
-const ALTURA_DO_RASTRO = 0.24;
+/** O chão da imagem do mapa. */
+const CHAO = 0;
+const ALTURA_DO_RASTRO = 0.02;
 const plano = new THREE.PlaneGeometry(1, 1);
 const texturas = new Map<string, THREE.Texture>();
 
@@ -247,7 +248,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const rastro = l.nada ? criarRastro(l.lado) : null;
     if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator = { boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
+    const ator = { lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
   }
@@ -610,7 +611,9 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           m.emissiveIntensity = a.dor > 0 ? a.dor * 0.7 : m.userData.brilho.forca;
         }
         a.barra.quaternion.copy(camera.quaternion);
-        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, a.croc ? 2.9 : 1.55, 0));
+        // A do Croc rival fica aos pés dele: em cima, o topo da tela cobriria.
+        const aosPes = a.croc && a.lado === 'rival';
+        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, aosPes ? 0 : a.croc ? 2.9 : 1.55, aosPes ? 1.25 : 0));
         if (a.mastigada > 0) {
           const m = Math.abs(Math.sin(a.mastigada * Math.PI * 3)) * a.mastigada;
           a.corpo.scale.x *= 1 + m * 0.22;

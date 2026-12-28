@@ -9,10 +9,10 @@ body{margin:0;overflow:hidden;background:var(--fundo);color:var(--tinta);font:70
 #topo>div:first-child{flex:none}
 h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nunito,system-ui,sans-serif}
 #furia{margin:2px 0 0;white-space:nowrap;font-size:15px}
-#aviso{top:calc(68px + env(safe-area-inset-top,0px));width:max-content;max-width:calc(100% - 32px);padding:8px 18px;border-radius:14px;background:var(--ferrugem);color:var(--escura);font-weight:900;font-size:clamp(14px,4vw,16px);text-align:center;transition:opacity .25s,scale .25s;pointer-events:none}
+#aviso{bottom:0;width:max-content;max-width:calc(100% - 32px);padding:4px 14px;border-radius:12px;background:var(--ferrugem);color:var(--escura);font-weight:900;font-size:14px;text-align:center;transition:opacity .25s,scale .25s;pointer-events:none}
 #aviso:empty{opacity:0;scale:.9}
 #base{bottom:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-#relogio{flex:none;display:grid;place-items:center;height:46px;min-width:76px;padding:0 14px;border-radius:16px;background:var(--tinta);color:var(--escura);font:400 24px/1 "Titan One",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#relogio{pointer-events:auto;user-select:none;flex:none;display:grid;place-items:center;height:46px;min-width:76px;padding:0 14px;border-radius:16px;background:var(--tinta);color:var(--escura);font:400 24px/1 "Titan One",Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #letreiro{position:fixed;inset:36% 0 auto;margin:0;opacity:0;text-align:center;pointer-events:none;color:var(--tinta);font:400 clamp(40px,14vw,72px)/1 "Titan One",Nunito,system-ui,sans-serif;-webkit-text-stroke:10px var(--escura);paint-order:stroke fill}
 button{min-height:48px;border:0;border-radius:16px;background:var(--tinta);color:var(--escura);box-shadow:0 4px 0 #b79c70;font:400 18px/1.1 "Titan One",Nunito,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
 button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #b79c70}
