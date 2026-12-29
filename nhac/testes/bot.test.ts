@@ -74,7 +74,7 @@ describe('bot', () => {
     l.vida = l.vidaMaxima * 0.31;
     expect(correr(p, 2, bot).some((e) => e.tipo === 'devorou')).toBe(false);
     l.vida = l.vidaMaxima * 0.29;
-    expect(correr(p, CONFIG.bot.reparaACada + 0.1, bot)).toContainEqual(expect.objectContaining({ tipo: 'devorou', lado: 'rival', quem: l.id }));
+    expect(correr(p, CONFIG.bot.niveis.dificil.reparaACada + 0.1, bot)).toContainEqual(expect.objectContaining({ tipo: 'devorou', lado: 'rival', quem: l.id }));
   });
 
   it('usa a skill quando a barra enche', () => {
@@ -99,5 +99,35 @@ describe('bot', () => {
     const esperas = eventos.slice(1).map((e, i) => e.aos - eventos[i].aos);
     expect(Math.min(...esperas)).toBeLessThan(3);
     expect(Math.max(...esperas)).toBeGreaterThan(6);
+  });
+});
+
+describe('dificuldade', () => {
+  it('o rival recebe menos crocmas e cargas no fácil, e o jogador recebe sempre o mesmo', () => {
+    const { facil, normal, dificil } = CONFIG.bot.niveis;
+    expect(facil.ritmo).toBeLessThan(normal.ritmo);
+    expect(normal.ritmo).toBeLessThan(dificil.ritmo);
+    expect(dificil.ritmo).toBe(1);
+    const p = criarPartida(1);
+    p.jogadores.rival.ritmo = facil.ritmo;
+    for (let i = 0; i < 300; i++) avancarPartida(p);
+    const { jogador, rival } = p.jogadores;
+    expect((rival.crocmas - CONFIG.crocmas.inicio) / (jogador.crocmas - CONFIG.crocmas.inicio)).toBeCloseTo(facil.ritmo);
+    expect(rival.cargas / jogador.cargas).toBeCloseTo(facil.ritmo);
+  });
+
+  it('o fácil perde quase sempre para o difícil', { timeout: 30000 }, () => {
+    let vitorias = 0;
+    for (let n = 0; n < 16; n++) {
+      const p = criarPartida(n);
+      p.jogadores.rival.ritmo = CONFIG.bot.niveis.facil.ritmo;
+      const bots = [criarBot('jogador', n * 2), criarBot('rival', n * 2 + 1, CONFIG.bot.niveis.facil)];
+      while (!p.acabou) {
+        for (const b of bots) b(p);
+        avancarPartida(p);
+      }
+      if (p.resultado === 'rival') vitorias++;
+    }
+    expect(vitorias).toBeLessThan(4);
   });
 });

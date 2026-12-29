@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CONFIG, type CrocId } from './config';
+import { CONFIG, type CrocId, type Nivel } from './config';
 import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
@@ -14,13 +14,15 @@ import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
 import { ligarDedo, ligarSegurar } from './tela/dedo';
 import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
-import { criarInterface, el, type Mira } from './tela/interface';
+import { criarInterface, NIVEIS, el, type Mira } from './tela/interface';
 import { criarMapa } from './tela/mapa';
 import { fotografar } from './tela/retratos';
 import { ligarSom, som } from './tela/som';
 import { criarModoDeTeste } from './tela/teste';
 
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+/** Onde ficam guardados o último Croc e a última dificuldade. */
+const ESCOLHA = 'nhac-escolha';
 const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
 const RECUSAS: Record<Recusa, string> = {
   acabou: 'A partida acabou',
@@ -71,24 +73,40 @@ function iniciar() {
   let passando: Ponto | null = null;
   let mira: Mira = null;
   let meuCroc: CrocId = 'croc';
+  let nivel: Nivel = 'normal';
+  // O navegador pode proibir guardar. Aí a escolha vale só até fechar a página.
+  try {
+    const [c, n] = (localStorage.getItem(ESCOLHA) ?? '').split(',');
+    if (c in CONFIG.crocs) meuCroc = c as CrocId;
+    if (n in CONFIG.bot.niveis) nivel = n as Nivel;
+  } catch {
+    /* sem problema */
+  }
 
   const novaPartida = () => {
     campo.limpar();
     const outros = CROCS.filter((c) => c !== meuCroc);
     const semente = Math.floor(Math.random() * 2 ** 32);
     partida = criarPartida(semente, { jogador: meuCroc, rival: outros[semente % outros.length] });
-    rival = criarBot('rival', semente + 1);
+    partida.jogadores.rival.ritmo = CONFIG.bot.niveis[nivel].ritmo;
+    rival = criarBot('rival', semente + 1, CONFIG.bot.niveis[nivel]);
     escolhida = passando = mira = null;
   };
-  const comecar = (croc: CrocId) => {
+  const comecar = (croc: CrocId, dificuldade: Nivel) => {
     ligarSom();
     meuCroc = croc;
+    nivel = dificuldade;
+    try {
+      localStorage.setItem(ESCOLHA, `${croc},${dificuldade}`);
+    } catch {
+      /* sem problema */
+    }
     novaPartida();
     jogando = true;
     tela.anunciar('Valendo!');
     tela.avisar(`Você contra ${CONFIG.crocs[partida.jogadores.rival.croc].nome}`);
   };
-  const escolherCroc = (titulo: string, linhas: string[]) => tela.abrirPainel(titulo, linhas, 'Jogar', meuCroc, comecar);
+  const escolherCroc = (titulo: string, linhas: string[]) => tela.abrirPainel(titulo, linhas, 'Jogar', meuCroc, nivel, comecar);
   const mostrarResultado = () => {
     const fim = partida.resultado!;
     const titulo = { jogador: 'Você venceu!', rival: 'O rival venceu', empate: 'Empate!' }[fim];
@@ -104,9 +122,9 @@ function iniciar() {
     tela.abrirResultado(
       fim,
       titulo,
-      `A partida durou ${el('relogio').textContent}.`,
+      `Dificuldade ${NIVEIS[nivel]}. A partida durou ${el('relogio').textContent}.`,
       [lado('jogador', 'Você'), lado('rival', 'Rival')],
-      () => comecar(meuCroc),
+      () => comecar(meuCroc, nivel),
       () => escolherCroc('Escolha seu Croc', ['Cada um tem uma skill diferente.']),
     );
   };
@@ -237,9 +255,8 @@ function iniciar() {
   const abrirComeco = () => escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
-      'Arraste cartas para a sua metade e derrube o Croc rival.',
+      'Arraste cartas para a arena e derrube o Croc rival.',
       'Aperte NHAC! para devorar um aliado: quanto mais inteiro, mais força e vida para o seu Croc.',
-      `Depois de ${CONFIG.furia.comecaAos} segundos vem a Fúria: tudo acelera e bate mais forte.`,
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
   );
@@ -332,7 +349,13 @@ function iniciar() {
       const furia = Math.min(0.2, (partida.briga.forca - 1) * 0.1);
       return 1 + furia + (croc === 'harry' ? Math.min(0.4, devorados.length * 0.08) : 0);
     };
-    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare));
+    // As rachaduras da Nina acendem conforme a skill carrega.
+    const brilho = (lado: Lado) => {
+      const { croc, cargas } = partida.jogadores[lado];
+      const cheio = cargas / CONFIG.croc.cargasDaSkill;
+      return croc === 'nina' ? 0.3 + cheio * 1.2 + (cheio >= 1 ? 1 + Math.sin(agora * 6) * 0.6 : 0) : 1;
+    };
+    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare), { jogador: brilho('jogador'), rival: brilho('rival') });
     campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id, premio: mira === 'devorar' ? premioDe(partida, l) : null })) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     // Com o painel aberto por cima, o celular fica livre para simular.

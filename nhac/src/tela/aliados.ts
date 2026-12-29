@@ -1,283 +1,358 @@
 import * as THREE from 'three';
 import type { AliadoId } from '../config';
-import { argola, caixa, capsula, disco, esfera, tinta } from './formas';
+import { fabrica, parte, type Boneco } from './boneco';
+import { argola, bloco, casca, disco, esfera, espinho, miudo, olhos, rolo, tinta } from './formas';
 
-/** Um boneco desenhado, Croc ou aliado. Olha para -z. */
-export interface Boneco {
-  grupo: THREE.Group;
-  /** andado é a distância percorrida, para as pernas e a bola girarem no ritmo certo. */
-  animar(tempo: number, andado: number): void;
-}
+const PRETO = 0x241d2b;
+const CREME = 0xfff4dc;
 
-function olhinhos(grupo: THREE.Object3D, x: number, y: number, z: number, raio: number) {
-  const branco = tinta(0xfff6e0);
-  const preto = tinta(0x14100c);
-  for (const lado of [-1, 1]) {
-    grupo.add(esfera(branco, raio, [lado * x, y, z]));
-    grupo.add(esfera(preto, raio * 0.55, [lado * x, y + raio * 0.4, z - raio * 0.6]));
-  }
-}
+/** Vira um disco ou uma argola de pé, de frente para x. */
+const deLado = <T extends THREE.Object3D>(m: T, x: number, y: number) => {
+  m.rotation.set(x, y, 0);
+  return m;
+};
 
-/** Tatu Rolimã: bola cinza que rola, com cintas e rodinhas de rolimã. */
-function criarTatu(): Boneco {
-  const grupo = new THREE.Group();
-  const bola = new THREE.Group();
-  bola.position.y = 0.42;
-  bola.add(esfera(tinta(0x9a9ca3), 0.42, [0, 0, 0]));
-  const cinta = tinta(0x62656e);
-  for (const x of [-0.2, 0, 0.2]) {
-    const a = argola(cinta, Math.sqrt(0.42 ** 2 - x ** 2), 0.045, [x, 0, 0]);
-    a.rotation.set(0, Math.PI / 2, 0);
-    bola.add(a);
-  }
-  const metal = tinta(0xe9edf2, { metalness: 0.4, roughness: 0.35 });
-  for (const lado of [-1, 1]) bola.add(esfera(metal, 0.13, [lado * 0.4, 0, 0], [0.6, 1, 1]));
-  grupo.add(bola);
-  return {
-    grupo,
-    animar(_tempo, andado) {
-      bola.rotation.x = -andado / 0.42;
-    },
-  };
-}
-
-/** Caranguarda: caixa vermelha larga, com duas pinças. */
-function criarCaranguarda(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const vermelho = tinta(0xd63a2f);
-  const escuro = tinta(0x8f211c);
-  corpo.add(caixa(vermelho, [1.05, 0.5, 0.62], [0, 0.48, 0]));
-  corpo.add(caixa(escuro, [1.12, 0.12, 0.68], [0, 0.78, 0]));
-  olhinhos(corpo, 0.2, 0.95, -0.2, 0.12);
-  const pincas = [-1, 1].map((lado) => {
-    const pinca = new THREE.Group();
-    pinca.position.set(lado * 0.62, 0.5, -0.35);
-    pinca.add(esfera(vermelho, 0.24, [0, 0, 0], [0.9, 0.8, 1.1]));
-    for (const d of [-1, 1]) pinca.add(caixa(escuro, [0.09, 0.14, 0.26], [d * 0.1, 0, -0.3]));
-    corpo.add(pinca);
-    return pinca;
-  });
-  const pernas = [-0.4, -0.14, 0.14, 0.4].map((x) => caixa(escuro, [0.1, 0.28, 0.5], [x, 0.14, 0.12]));
-  grupo.add(corpo, ...pernas);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      pernas.forEach((p, i) => (p.position.z = 0.12 + Math.sin(andado * 9 + i * Math.PI) * 0.08));
-      pincas.forEach((p, i) => (p.rotation.y = Math.sin(tempo * 3 + i * 2) * 0.15));
-    },
-  };
-}
-
-/** Lontrombadinha: cápsula marrom, com boné virado e rabo chato. */
-function criarLontrombadinha(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const marrom = tinta(0xa5673a);
-  const creme = tinta(0xe2bd8c);
-  const bone = tinta(0xf2c84b);
-  corpo.add(capsula(marrom, 0.28, 0.5, [0, 0.62, 0]));
-  corpo.add(esfera(creme, 0.2, [0, 0.8, -0.16], [1.05, 0.75, 0.9]));
-  corpo.add(esfera(tinta(0x14100c), 0.06, [0, 0.86, -0.34]));
-  corpo.add(esfera(bone, 0.27, [0, 1.06, 0.03], [1.02, 0.6, 1.02]));
-  corpo.add(caixa(bone, [0.34, 0.05, 0.24], [0, 1.03, 0.32]));
-  olhinhos(corpo, 0.13, 0.97, -0.24, 0.075);
-  for (const lado of [-1, 1]) corpo.add(esfera(marrom, 0.1, [lado * 0.3, 0.6, -0.14]));
-  const rabo = capsula(marrom, 0.12, 0.42, [0, 0.2, 0.42]);
-  rabo.rotation.x = Math.PI / 2;
-  rabo.scale.set(1.3, 1, 0.6);
-  grupo.add(corpo, rabo);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      corpo.position.y = Math.abs(Math.sin(andado * 5)) * 0.1;
-      corpo.rotation.z = Math.sin(andado * 5) * 0.1;
-      rabo.position.x = Math.sin(tempo * 4) * 0.08;
-    },
-  };
-}
-
-/** Cruz de duas caixas, virada para o lado da normal. */
-function cruz(mat: THREE.Material, tamanho: number, pos: [number, number, number], deitada = false) {
+/** Tatu Rolimã: a carapaça é uma roda que gira de verdade, com a cara de óculos na frente. */
+function desenharTatu() {
+  const cinza = tinta(0xa9b0bd);
+  const placa = tinta(0x6f7787);
+  const pele = tinta(0xd8a98a);
+  const metal = tinta(0xf1f5fa, { metalness: 0.4, roughness: 0.35 });
+  const amarelo = tinta(0xffc22e);
   const g = new THREE.Group();
-  g.add(caixa(mat, [tamanho, tamanho * 0.34, 0.05], [0, 0, 0]), caixa(mat, [tamanho * 0.34, tamanho, 0.05], [0, 0, 0]));
-  g.position.set(...pos);
-  if (deitada) g.rotation.x = -Math.PI / 2;
+  const bola = parte('bola', [0, 0.5, 0.08]);
+  bola.add(esfera(cinza, 0.44, [0, 0, 0], [0.92, 1, 1]));
+  for (const x of [-0.24, -0.08, 0.08, 0.24]) bola.add(deLado(argola(placa, Math.sqrt(0.46 ** 2 - x ** 2) - 0.02, 0.06, [x, 0, 0]), 0, Math.PI / 2));
+  // Placas salientes, para dar para ver que ele rola.
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    bola.add(bloco(i % 2 ? amarelo : cinza, [0.56, 0.1, 0.16], [0, Math.cos(a) * 0.46, Math.sin(a) * 0.46], 0.04, [a, 0, 0]));
+  }
+  // Rolimãs: roda de metal com bolinhas.
+  for (const l of [-1, 1]) {
+    const roda = disco(metal, 0.27, 0.12, [l * 0.44, 0, 0]);
+    roda.rotation.z = Math.PI / 2;
+    const miolo = disco(tinta(0xf4506a), 0.13, 0.15, [l * 0.45, 0, 0]);
+    miolo.rotation.z = Math.PI / 2;
+    bola.add(roda, miolo);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      bola.add(miudo(esfera(placa, 0.045, [l * 0.5, Math.cos(a) * 0.2, Math.sin(a) * 0.2])));
+    }
+  }
+  const cara = parte('cara', [0, 0.46, -0.42]);
+  cara.add(rolo(pele, [[0, 0.06, 0.06, 0.24, 0.22], [0, 0.02, -0.16, 0.2, 0.17], [0, -0.05, -0.38, 0.1, 0.09]]), esfera(tinta(PRETO), 0.07, [0, -0.03, -0.48]));
+  for (const l of [-1, 1]) {
+    cara.add(rolo(pele, [[l * 0.13, 0.2, 0.04, 0.05, 0.03], [l * 0.2, 0.42, 0.08, 0.08, 0.03]], { lados: 8 }));
+    const lente = argola(amarelo, 0.105, 0.035, [l * 0.11, 0.17, -0.16]);
+    lente.rotation.x = 0.55;
+    cara.add(lente);
+  }
+  cara.add(...olhos({ x: 0.11, y: 0.15, z: -0.14, raio: 0.095 }));
+  g.add(bola, cara);
   return g;
 }
 
-/** Dra. Sanguessuga: cápsula vinho com cruz, chapéu de enfermeira e boca de ventosa. */
-function criarSanguessuga(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const vinho = tinta(0x9c2450);
-  const branco = tinta(0xfff6e8);
-  const vermelho = tinta(0xe5322d);
-  corpo.add(capsula(vinho, 0.3, 0.5, [0, 0.62, 0]));
-  for (const y of [0.4, 0.58, 0.76]) corpo.add(argola(tinta(0x6e1437), 0.3, 0.03, [0, y, 0]));
-  corpo.add(esfera(tinta(0xf08aa6), 0.13, [0, 0.72, -0.27], [1, 1, 0.5]));
-  corpo.add(esfera(tinta(0x3d0a1e), 0.07, [0, 0.72, -0.33], [1, 1, 0.5]));
-  corpo.add(caixa(branco, [0.5, 0.2, 0.34], [0, 1.16, 0.02]));
-  corpo.add(cruz(vermelho, 0.24, [0, 1.27, 0.02], true), cruz(vermelho, 0.17, [0, 1.16, -0.16]));
-  corpo.add(cruz(branco, 0.3, [0, 0.62, 0.31]));
-  olhinhos(corpo, 0.13, 0.96, -0.24, 0.08);
-  grupo.add(corpo);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      const estica = Math.sin(andado * 6 + tempo * 1.5) * 0.06;
-      corpo.scale.set(1 - estica, 1 + estica, 1 - estica);
-    },
-  };
-}
-
-/** Peligancho: cápsula branca com bico amarelo enorme, em forma de gancho. */
-function criarPeligancho(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const branco = tinta(0xfdf7ea);
-  const amarelo = tinta(0xffb21f);
-  const preto = tinta(0x2c2a33);
-  corpo.add(capsula(branco, 0.3, 0.42, [0, 0.62, 0.05]));
-  corpo.add(esfera(branco, 0.22, [0, 1.1, -0.08]));
-  const bico = new THREE.Group();
-  bico.position.set(0, 1.04, -0.22);
-  bico.add(caixa(amarelo, [0.2, 0.09, 0.72], [0, 0, -0.34]), caixa(amarelo, [0.14, 0.24, 0.1], [0, -0.1, -0.68]));
-  bico.add(esfera(tinta(0xff8c3a), 0.19, [0, -0.13, -0.26], [0.7, 0.8, 1.5]));
-  corpo.add(bico);
-  olhinhos(corpo, 0.15, 1.18, -0.2, 0.075);
-  const asas = [-1, 1].map((lado) => {
-    const asa = new THREE.Group();
-    asa.position.set(lado * 0.3, 0.75, 0.08);
-    asa.add(esfera(branco, 0.24, [lado * 0.06, -0.08, 0], [0.35, 1, 1.1]), esfera(preto, 0.17, [lado * 0.08, -0.22, 0.14], [0.35, 1, 1]));
-    corpo.add(asa);
-    return asa;
+/** Caranguarda: segurança de baile. Carapaça larga, pinças enormes, óculos escuros e gravata. */
+function desenharCaranguarda() {
+  const vermelho = tinta(0xe5382c);
+  const escuro = tinta(0x9c1f22);
+  const claro = tinta(0xffb48a);
+  const preto = tinta(PRETO);
+  const g = new THREE.Group();
+  const corpo = parte('corpo', [0, 0.48, 0]);
+  corpo.add(rolo(vermelho, [[-0.5, 0, 0, 0.24, 0.22], [-0.25, 0.05, 0, 0.36, 0.32], [0.25, 0.05, 0, 0.36, 0.32], [0.5, 0, 0, 0.24, 0.22]], { lados: 14 }));
+  corpo.add(rolo(claro, [[-0.4, -0.1, -0.06, 0.24, 0.2], [0.4, -0.1, -0.06, 0.24, 0.2]]));
+  for (const x of [-0.45, -0.22, 0, 0.22, 0.45]) corpo.add(espinho(escuro, 0.09, 0.2, [x, 0.33 - Math.abs(x) * 0.25, 0.14], [0.6, 0, -x * 0.7]));
+  for (const l of [-1, 1]) {
+    corpo.add(rolo(vermelho, [[l * 0.16, 0.25, -0.12, 0.07], [l * 0.18, 0.46, -0.16, 0.07]], { lados: 8 }));
+    corpo.add(bloco(preto, [0.27, 0.19, 0.1], [l * 0.17, 0.5, -0.26], 0.05, [-0.35, 0, l * -0.08]), miudo(bloco(tinta(0x8fd8ff), [0.1, 0.035, 0.03], [l * 0.17 - 0.03, 0.55, -0.325], 0.012, [-0.35, 0, 0.5])));
+    // Gravata-borboleta.
+    corpo.add(espinho(preto, 0.1, 0.16, [l * 0.08, 0.02, -0.39], [0, 0, l * Math.PI / 2], 1, 4));
+  }
+  corpo.add(bloco(preto, [0.12, 0.05, 0.07], [0, 0.52, -0.28], 0.02), esfera(tinta(0xffc22e), 0.05, [0, 0.02, -0.42]));
+  for (const [nome, l, t] of [['pincaE', -1, 1.15], ['pincaD', 1, 0.95]] as const) {
+    const p = parte(nome, [l * 0.52, 0.02, -0.14]);
+    p.add(rolo(escuro, [[0, 0, 0, 0.09], [l * 0.18, 0.05, -0.12, 0.1]], { lados: 8 }));
+    p.add(esfera(vermelho, 0.25 * t, [l * 0.22, 0.08, -0.3], [0.85, 0.85, 1.15]));
+    for (const d of [-1, 1]) p.add(rolo(d > 0 ? escuro : vermelho, [[l * 0.22 + d * 0.12, 0.08, -0.48, 0.11 * t], [l * 0.22 + d * 0.16, 0.08, -0.66, 0.08 * t], [l * 0.22 + d * 0.05, 0.08, -0.82, 0.03 * t]], { lados: 8 }));
+    corpo.add(p);
+  }
+  g.add(corpo);
+  [-0.42, -0.16, 0.16, 0.42].forEach((x, i) => {
+    const l = Math.sign(x);
+    g.add(parte(`perna${i}`, [x, 0.36, 0.14], rolo(escuro, [[0, 0, 0, 0.07], [l * 0.16, -0.06, 0.1, 0.065], [l * 0.22, -0.34, 0.12, 0.035]], { lados: 7 })));
   });
-  for (const lado of [-1, 1]) grupo.add(caixa(amarelo, [0.14, 0.06, 0.24], [lado * 0.14, 0.05, -0.04]));
-  grupo.add(corpo);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      corpo.rotation.z = Math.sin(andado * 5) * 0.12;
-      bico.rotation.x = Math.sin(tempo * 3) * 0.07;
-      asas.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * (0.12 + Math.abs(Math.sin(andado * 5)) * 0.35)));
-    },
-  };
+  return g;
 }
 
-/** Famiranha: cunha vermelha com dentes. */
-function criarFamiranha(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  corpo.position.y = 0.45;
-  const vermelho = tinta(0xe23b35);
-  const escuro = tinta(0x8d1a22);
-  const dente = tinta(0xfffbea);
-  const cunha = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 24).rotateX(Math.PI / 2), vermelho);
-  cunha.position.z = 0.12;
-  cunha.scale.set(0.85, 1, 1);
-  cunha.castShadow = true;
-  corpo.add(cunha, esfera(vermelho, 0.42, [0, 0, -0.33], [0.86, 1, 0.5]));
-  corpo.add(esfera(escuro, 0.3, [0, -0.1, -0.45], [0.95, 0.45, 0.5]));
-  for (let i = 0; i < 5; i++) {
-    for (const lado of [-1, 1]) {
-      const d = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.15, 6), dente);
-      d.position.set((i - 2) * 0.105, lado * 0.09 - 0.1, -0.6 + Math.abs(i - 2) * 0.03);
-      d.rotation.x = lado > 0 ? Math.PI : 0;
-      corpo.add(d);
-    }
+/** Lontrombadinha: boné virado, moletom, corrente e um saco de crocmas nas costas. */
+function desenharLontrombadinha() {
+  const marrom = tinta(0xa9683a);
+  const creme = tinta(0xf3d3a4);
+  const bone = tinta(0xffc22e);
+  const moletom = tinta(0x2f7fd1);
+  const manga = tinta(0x1f5fa8);
+  const preto = tinta(PRETO);
+  const ouro = tinta(0xffd23f, { metalness: 0.35, roughness: 0.4 });
+  const g = new THREE.Group();
+  const corpo = parte('corpo');
+  corpo.add(rolo(moletom, [[0, 0.24, 0, 0.26, 0.24], [0, 0.45, 0.01, 0.31, 0.28], [0, 0.7, 0, 0.23, 0.21]]), argola(manga, 0.2, 0.07, [0, 0.74, 0.02]));
+  corpo.add(bloco(manga, [0.3, 0.13, 0.06], [0, 0.37, -0.27], 0.03));
+  corpo.add(argola(ouro, 0.17, 0.028, [0, 0.67, -0.1]), miudo(esfera(ouro, 0.065, [0, 0.6, -0.27], [1, 1, 0.5])));
+  const cab = parte('cabeca', [0, 0.95, -0.03]);
+  cab.add(esfera(marrom, 0.28, [0, 0, 0], [1.08, 0.92, 1]), esfera(creme, 0.17, [0, -0.07, -0.2], [1.25, 0.8, 0.9]), esfera(preto, 0.06, [0, 0.01, -0.36], [1.3, 0.85, 1]));
+  for (const l of [-1, 1]) {
+    cab.add(esfera(marrom, 0.085, [l * 0.27, 0.06, 0.04]));
+    cab.add(miudo(bloco(tinta(0xffffff), [0.05, 0.08, 0.03], [l * 0.028, -0.17, -0.335], 0.01)));
   }
-  const barbatana = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), escuro);
-  barbatana.position.set(0, 0.46, 0.02);
-  barbatana.rotation.x = 0.45;
-  barbatana.scale.x = 0.3;
-  const rabo = new THREE.Group();
-  rabo.position.z = 0.55;
-  for (const lado of [-1, 1]) {
-    const r = caixa(escuro, [0.07, 0.36, 0.18], [0, lado * 0.15, 0.1]);
-    r.rotation.x = -lado * 0.6;
-    rabo.add(r);
+  cab.add(...olhos({ x: 0.13, y: 0.09, z: -0.21, raio: 0.085, palpebra: marrom, bravo: 0.3 }));
+  // Aba para trás.
+  cab.add(casca(bone, 0.295, [0, 0.07, 0.03], 0.46, [0.2, 0, 0], [1.06, 0.95, 1.02]), rolo(tinta(0xe89a12), [[0, 0.06, 0.26, 0.2, 0.03], [0, 0, 0.5, 0.17, 0.025]]), miudo(esfera(tinta(0xe89a12), 0.045, [0, 0.36, 0])));
+  corpo.add(cab);
+  for (const [nome, l] of [['bracoE', -1], ['bracoD', 1]] as const) {
+    corpo.add(parte(nome, [l * 0.24, 0.62, 0], rolo(manga, [[0, 0, 0, 0.09], [l * 0.12, -0.16, -0.06, 0.09], [l * 0.1, -0.24, -0.2, 0.08]], { lados: 9 }), esfera(marrom, 0.085, [l * 0.09, -0.25, -0.27])));
   }
-  corpo.add(barbatana, rabo);
-  olhinhos(corpo, 0.25, 0.2, -0.4, 0.1);
-  grupo.add(corpo);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      const onda = Math.sin(tempo * 7 + andado * 5);
-      rabo.rotation.y = onda * 0.6;
-      corpo.rotation.y = onda * 0.1;
-    },
-  };
+  // Saco do roubo.
+  corpo.add(esfera(tinta(0xcdb489), 0.25, [0.16, 0.5, 0.34], [1, 1.1, 0.9]), esfera(tinta(0xa98f62), 0.09, [0.16, 0.78, 0.32]), miudo(disco(ouro, 0.1, 0.04, [0.18, 0.56, 0.56])));
+  (corpo.children.at(-1) as THREE.Mesh).rotation.x = Math.PI / 2 - 0.25;
+  const rabo = parte('cauda', [-0.05, 0.2, 0.22], rolo(tinta(0x7d4a28), [[0, 0, 0, 0.11, 0.09], [0, -0.05, 0.28, 0.15, 0.06], [0, -0.08, 0.52, 0.09, 0.04]]));
+  g.add(corpo, rabo);
+  for (const l of [-1, 1]) g.add(parte(l < 0 ? 'peE' : 'peD', [l * 0.14, 0.09, -0.04], esfera(tinta(0xf4f1ea), 0.13, [0, 0, -0.03], [0.85, 0.65, 1.35]), bloco(tinta(0xe5382c), [0.2, 0.05, 0.32], [0, -0.06, -0.03], 0.02)));
+  return g;
 }
 
-function criarPato(tamanho: number, quepe: boolean): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const amarelo = tinta(quepe ? 0xffcf2e : 0xffe169);
-  const laranja = tinta(0xf5821f);
-  corpo.add(esfera(amarelo, 0.38, [0, 0.42, 0.06], [1, 0.85, 1.1]), esfera(amarelo, 0.27, [0, 0.88, -0.14]));
-  corpo.add(esfera(laranja, 0.14, [0, 0.83, -0.42], [1.1, 0.42, 1]), esfera(amarelo, 0.13, [0, 0.56, 0.46], [1, 0.8, 1]));
-  olhinhos(corpo, 0.13, 0.96, -0.33, 0.07);
-  if (quepe) {
-    const azul = tinta(0x2456b8);
-    corpo.add(disco(azul, 0.29, 0.14, [0, 1.15, -0.1]), disco(azul, 0.34, 0.06, [0, 1.25, -0.08]));
-    corpo.add(caixa(tinta(0x14204a), [0.4, 0.04, 0.2], [0, 1.09, -0.38]), esfera(tinta(0xffe27a), 0.06, [0, 1.18, -0.39]));
+/** Cruz de duas barras. */
+function cruz(mat: THREE.Material, t: number, pos: [number, number, number], giro: [number, number, number] = [0, 0, 0]) {
+  return [[t, t * 0.34], [t * 0.34, t]].map(([l, a]) => miudo(bloco(mat, [l, a, 0.05], pos, 0.012, giro)));
+}
+
+/** Dra. Sanguessuga: corpo de gomos, jaleco, chapéu com cruz, boca de ventosa e uma seringa. */
+function desenharSanguessuga() {
+  const vinho = tinta(0xb02a5e);
+  const escuro = tinta(0x7a1743);
+  const rosa = tinta(0xff9dba);
+  const branco = tinta(0xfffaf0);
+  const sombra = tinta(0xd9d6e4);
+  const vermelho = tinta(0xe5322d);
+  const g = new THREE.Group();
+  const corpo = parte('corpo');
+  corpo.add(rolo(branco, [[0, 0.16, 0.02, 0.33, 0.31], [0, 0.4, 0.01, 0.3, 0.28], [0, 0.62, 0, 0.24, 0.22]]), rolo(escuro, [[0, 0.12, 0.05, 0.27, 0.25], [0, 0.08, 0.34, 0.2, 0.12], [0, 0.07, 0.6, 0.1, 0.07]]));
+  corpo.add(bloco(sombra, [0.04, 0.42, 0.04], [0, 0.36, -0.3], 0.015, [0.12, 0, 0]));
+  for (const l of [-1, 1]) corpo.add(bloco(sombra, [0.13, 0.22, 0.05], [l * 0.1, 0.56, -0.24], 0.02, [0.2, 0, l * 0.5]));
+  corpo.add(...cruz(vermelho, 0.26, [0, 0.42, 0.29], [-0.12, 0, 0]));
+  const cab = parte('cabeca', [0, 0.84, -0.02]);
+  cab.add(esfera(vinho, 0.28, [0, 0, 0], [1.05, 0.98, 1]));
+  for (const y of [-0.13, 0.02]) cab.add(argola(escuro, Math.sqrt(0.29 ** 2 - y * y), 0.028, [0, y, 0.02]));
+  const labio = argola(rosa, 0.12, 0.05, [0, -0.06, -0.27]);
+  labio.rotation.x = -0.15;
+  cab.add(labio, miudo(esfera(tinta(0x3d0a1e), 0.11, [0, -0.06, -0.26], [1, 1, 0.4])));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    cab.add(miudo(espinho(tinta(CREME), 0.025, 0.07, [Math.cos(a) * 0.075, -0.06 + Math.sin(a) * 0.075, -0.31], [0, 0, a + Math.PI / 2])));
   }
-  const asas = [-1, 1].map((lado) => esfera(amarelo, 0.2, [lado * 0.37, 0.45, 0.08], [0.35, 0.7, 1.1]));
-  corpo.add(...asas);
-  const pes = [-1, 1].map((lado) => caixa(laranja, [0.16, 0.06, 0.24], [lado * 0.15, 0.04, -0.04]));
-  const tudo = new THREE.Group();
-  tudo.add(corpo, ...pes);
-  tudo.scale.setScalar(tamanho);
-  grupo.add(tudo);
-  return {
-    grupo,
-    animar(_tempo, andado) {
-      corpo.rotation.z = Math.sin(andado * 6) * 0.16;
-      pes.forEach((p, i) => (p.position.z = -0.04 + Math.sin(andado * 6 + i * Math.PI) * 0.12));
-      asas.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * Math.abs(Math.sin(andado * 6)) * 0.4));
-    },
-  };
+  cab.add(...olhos({ x: 0.14, y: 0.13, z: -0.2, raio: 0.09, iris: 0x7a1743, palpebra: escuro }));
+  cab.add(rolo(branco, [[0, 0.22, 0.02, 0.21, 0.17], [0, 0.4, 0.05, 0.27, 0.2]], { lados: 14, ponta: 0.2 }), ...cruz(vermelho, 0.24, [0, 0.46, 0.06], [-Math.PI / 2, 0, 0]), ...cruz(vermelho, 0.15, [0, 0.33, -0.17], [0.15, 0, 0]));
+  corpo.add(cab);
+  const seringa = parte('bracoD', [0.27, 0.52, -0.02], rolo(branco, [[0, 0, 0, 0.08], [0.12, -0.12, -0.12, 0.075]], { lados: 9 }), esfera(vinho, 0.08, [0.14, -0.13, -0.18]));
+  const tubo = disco(tinta(0x9fe6ff), 0.065, 0.3, [0.14, -0.06, -0.3]);
+  const liquido = disco(vermelho, 0.07, 0.12, [0.14, -0.045, -0.36]);
+  const embolo = disco(sombra, 0.09, 0.04, [0.14, -0.09, -0.12]);
+  for (const m of [tubo, liquido, embolo]) m.rotation.x = -Math.PI / 2 + 0.2;
+  seringa.add(tubo, liquido, embolo, miudo(espinho(sombra, 0.02, 0.2, [0.14, -0.015, -0.54], [-Math.PI / 2 + 0.2, 0, 0])));
+  corpo.add(seringa, parte('bracoE', [-0.27, 0.52, -0.02], rolo(branco, [[0, 0, 0, 0.08], [-0.13, -0.16, -0.05, 0.075]], { lados: 9 }), esfera(vinho, 0.08, [-0.14, -0.2, -0.09])));
+  g.add(corpo);
+  return g;
 }
 
-/** Coachmingo: cápsula rosa alta, com faixa na testa, apito e pescoço comprido. */
-function criarCoachmingo(): Boneco {
-  const grupo = new THREE.Group();
-  const corpo = new THREE.Group();
-  const rosa = tinta(0xff7fb0);
-  const forte = tinta(0xe84c8b);
-  const preto = tinta(0x2a1c24);
-  corpo.add(esfera(rosa, 0.34, [0, 0.72, 0.1], [0.95, 0.8, 1.15]), esfera(forte, 0.2, [0, 0.76, 0.44], [0.8, 0.7, 1]));
-  const pescoco = new THREE.Group();
-  pescoco.position.set(0, 0.85, -0.12);
-  pescoco.add(capsula(rosa, 0.11, 0.55, [0, 0.32, 0]), esfera(rosa, 0.19, [0, 0.72, -0.05]));
-  pescoco.add(argola(tinta(0x3fd8c6), 0.185, 0.045, [0, 0.79, -0.05]));
-  pescoco.add(esfera(tinta(0xffd9a8), 0.1, [0, 0.68, -0.25], [0.8, 0.7, 1.2]), esfera(preto, 0.08, [0, 0.62, -0.35], [0.8, 1, 0.8]));
-  pescoco.add(argola(tinta(0xffd23f), 0.15, 0.03, [0, 0.16, 0]), esfera(tinta(0xffd23f), 0.07, [0, 0.1, -0.17]));
-  olhinhos(pescoco, 0.1, 0.79, -0.18, 0.065);
-  corpo.add(pescoco);
-  for (const lado of [-1, 1]) corpo.add(esfera(forte, 0.22, [lado * 0.31, 0.74, 0.12], [0.3, 0.75, 1.2]));
-  const pernas = [-1, 1].map((lado) => capsula(forte, 0.045, 0.45, [lado * 0.13, 0.28, 0.08]));
-  grupo.add(corpo, ...pernas);
-  return {
-    grupo,
-    animar(tempo, andado) {
-      corpo.position.y = Math.abs(Math.sin(andado * 4)) * 0.07;
-      pescoco.rotation.x = Math.sin(tempo * 4) * 0.08;
-      pernas.forEach((p, i) => (p.rotation.x = Math.sin(andado * 4 + i * Math.PI) * 0.45));
-    },
-  };
+/** Peligancho: pelicano de capacete, papo laranja e um gancho de ferro na ponta do bico. */
+function desenharPeligancho() {
+  const branco = tinta(0xfffaf0);
+  const ponta = tinta(0x55607a);
+  const bicoCor = tinta(0xffb21f);
+  const papo = tinta(0xff8136);
+  const ferro = tinta(0xc8d2de, { metalness: 0.4, roughness: 0.35 });
+  const g = new THREE.Group();
+  const corpo = parte('corpo');
+  corpo.add(rolo(branco, [[0, 0.34, 0.3, 0.16, 0.14], [0, 0.42, 0.1, 0.32, 0.29], [0, 0.52, -0.1, 0.26, 0.25]]), rolo(ponta, [[0, 0.38, 0.32, 0.13, 0.05], [0, 0.42, 0.56, 0.17, 0.03]]));
+  corpo.add(rolo(branco, [[0, 0.56, -0.06, 0.17], [0, 0.78, -0.02, 0.12], [0, 0.96, -0.08, 0.14]]), esfera(branco, 0.23, [0, 1.02, -0.1]));
+  const bico = parte('bico', [0, 0.98, -0.24]);
+  bico.add(rolo(bicoCor, [[0, 0.02, 0.04, 0.13, 0.07], [0, 0, -0.35, 0.12, 0.05], [0, -0.02, -0.7, 0.08, 0.05]], { lados: 10 }));
+  bico.add(rolo(papo, [[0, -0.07, 0.02, 0.1, 0.07], [0, -0.17, -0.2, 0.13, 0.17], [0, -0.1, -0.46, 0.09, 0.08], [0, -0.05, -0.64, 0.05, 0.03]], { lados: 10 }));
+  bico.add(rolo(ferro, [[0, 0.0, -0.66, 0.055], [0, -0.01, -0.84, 0.055], [0, -0.14, -0.93, 0.05], [0, -0.27, -0.84, 0.045], [0, -0.26, -0.7, 0.02]], { lados: 8, passos: 4 }), argola(ferro, 0.09, 0.035, [0, 0, -0.64]));
+  (bico.children.at(-1) as THREE.Mesh).rotation.x = 0;
+  corpo.add(bico, ...olhos({ x: 0.15, y: 1.09, z: -0.23, raio: 0.09, palpebra: branco }));
+  // Capacete de obra.
+  corpo.add(casca(papo, 0.25, [0, 1.1, -0.05], 0.48, [0.12, 0, 0]), disco(papo, 0.29, 0.035, [0, 1.12, -0.07]), bloco(bicoCor, [0.09, 0.06, 0.42], [0, 1.33, -0.04], 0.03));
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) {
+    corpo.add(parte(nome, [l * 0.27, 0.62, 0.02], rolo(branco, [[0, 0, -0.06, 0.07, 0.13], [l * 0.06, -0.08, 0.16, 0.06, 0.16], [l * 0.05, -0.12, 0.34, 0.04, 0.1]], { lados: 9 }), rolo(ponta, [[l * 0.06, -0.15, 0.28, 0.05, 0.1], [l * 0.05, -0.16, 0.5, 0.03, 0.05]], { lados: 8 })));
+  }
+  g.add(corpo);
+  for (const l of [-1, 1]) g.add(parte(l < 0 ? 'peE' : 'peD', [l * 0.13, 0.26, 0.06], rolo(bicoCor, [[0, 0, 0, 0.045], [0, -0.2, 0, 0.04]], { lados: 7 }), esfera(bicoCor, 0.12, [0, -0.22, -0.07], [0.95, 0.3, 1.3])));
+  return g;
 }
 
-export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
-  tatu: criarTatu,
-  caranguarda: criarCaranguarda,
-  lontrombadinha: criarLontrombadinha,
-  sanguessuga: criarSanguessuga,
-  peligancho: criarPeligancho,
-  famiranha: criarFamiranha,
-  patrulha: () => criarPato(1, true),
-  patinho: () => criarPato(0.58, false),
-  coachmingo: criarCoachmingo,
+/** Famiranha: quase só boca. Queixo para a frente, dentes enormes, olhar bravo e barbatanas. */
+function desenharFamiranha() {
+  const vermelho = tinta(0xf0412f);
+  const escuro = tinta(0x8d1a2e);
+  const barriga = tinta(0xffc27a);
+  const dente = tinta(CREME);
+  const g = new THREE.Group();
+  const corpo = parte('corpo', [0, 0.48, 0]);
+  corpo.add(rolo(vermelho, [[0, 0, 0.5, 0.07, 0.14], [0, 0.02, 0.26, 0.22, 0.31], [0, 0.04, -0.04, 0.33, 0.42], [0, 0.08, -0.3, 0.32, 0.3], [0, 0.1, -0.46, 0.24, 0.16]], { lados: 14 }));
+  corpo.add(rolo(barriga, [[0, -0.16, 0.24, 0.14, 0.15], [0, -0.17, -0.05, 0.25, 0.22], [0, -0.14, -0.24, 0.25, 0.14]]));
+  for (const [x, y, z] of [[0.29, 0.02, 0.12], [0.25, 0.16, 0.24], [0.24, -0.04, 0.3]]) for (const l of [-1, 1]) corpo.add(miudo(esfera(escuro, 0.045, [l * x, y, z], [0.4, 1, 1])));
+  const queixo = parte('queixo', [0, -0.12, -0.12]);
+  queixo.add(rolo(escuro, [[0, -0.02, 0, 0.28, 0.13], [0, -0.03, -0.26, 0.3, 0.12], [0, 0.0, -0.44, 0.24, 0.09]]));
+  for (let i = 0; i < 7; i++) {
+    const a = ((i - 3) / 3) * 1.25;
+    queixo.add(miudo(espinho(dente, 0.065, i % 2 ? 0.26 : 0.2, [Math.sin(a) * 0.26, 0.13, -0.24 - Math.cos(a) * 0.24], [-0.1, 0, Math.sin(a) * -0.1])));
+  }
+  corpo.add(queixo);
+  for (let i = 0; i < 6; i++) {
+    const a = ((i - 2.5) / 2.5) * 1.15;
+    corpo.add(miudo(espinho(dente, 0.055, 0.17, [Math.sin(a) * 0.23, -0.04, -0.28 - Math.cos(a) * 0.22], [Math.PI, 0, 0])));
+  }
+  corpo.add(...olhos({ x: 0.24, y: 0.28, z: -0.24, raio: 0.12, iris: 0xffc22e, palpebra: escuro, bravo: 0.9 }));
+  corpo.add(rolo(escuro, [[0, 0.36, -0.14, 0.035, 0.08], [0, 0.56, 0.08, 0.035, 0.13], [0, 0.5, 0.3, 0.025, 0.08]], { lados: 8 }));
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) corpo.add(parte(nome, [l * 0.3, -0.08, 0], rolo(escuro, [[0, 0, 0, 0.05, 0.06], [l * 0.2, -0.04, 0.12, 0.13, 0.03], [l * 0.32, -0.08, 0.24, 0.07, 0.02]], { lados: 8 })));
+  const cauda = parte('cauda', [0, 0, 0.5]);
+  for (const l of [-1, 1]) cauda.add(rolo(escuro, [[0, 0, 0, 0.05, 0.08], [0, l * 0.17, 0.16, 0.04, 0.09], [0, l * 0.3, 0.32, 0.025, 0.05]], { lados: 8 }));
+  corpo.add(cauda);
+  g.add(corpo);
+  return g;
+}
+
+/** Pato. O chefe da patrulha tem quepe, distintivo e cassetete. */
+const desenharPato = (chefe: boolean) => () => {
+  const amarelo = tinta(chefe ? 0xffcd2b : 0xffe36e);
+  const sombra = tinta(chefe ? 0xf0a91c : 0xf7c945);
+  const laranja = tinta(0xff8420);
+  const azul = tinta(0x2a5fd0);
+  const marinho = tinta(0x18295e);
+  const ouro = tinta(0xffe27a, { metalness: 0.35, roughness: 0.4 });
+  const g = new THREE.Group();
+  const corpo = parte('corpo');
+  corpo.add(rolo(amarelo, [[0, 0.5, 0.42, 0.1, 0.09], [0, 0.4, 0.22, 0.3, 0.26], [0, 0.4, -0.06, 0.34, 0.3], [0, 0.46, -0.2, 0.24, 0.24]]), espinho(sombra, 0.12, 0.26, [0, 0.6, 0.48], [0.9, 0, 0], 1.2));
+  const cab = parte('cabeca', [0, 0.84, -0.14]);
+  cab.add(esfera(amarelo, 0.29, [0, 0, 0], [1.02, 0.95, 1]));
+  cab.add(rolo(laranja, [[0, -0.04, -0.22, 0.15, 0.06], [0, -0.05, -0.38, 0.17, 0.045], [0, -0.02, -0.5, 0.12, 0.03]], { lados: 12 }), rolo(tinta(0xd95f12), [[0, -0.12, -0.2, 0.12, 0.035], [0, -0.13, -0.42, 0.12, 0.025]], { lados: 10 }));
+  cab.add(...olhos({ x: 0.14, y: 0.1, z: -0.21, raio: 0.09, palpebra: sombra, bravo: chefe ? 0.6 : 0 }));
+  if (chefe) {
+    cab.add(rolo(azul, [[0, 0.2, 0.02, 0.27, 0.26], [0, 0.32, 0.04, 0.36, 0.34], [0, 0.38, 0.05, 0.3, 0.28]], { lados: 16, ponta: 0.3 }), argola(marinho, 0.26, 0.05, [0, 0.2, 0.02]));
+    cab.add(rolo(marinho, [[0, 0.18, -0.24, 0.2, 0.03], [0, 0.12, -0.4, 0.16, 0.02]], { lados: 10 }), miudo(esfera(ouro, 0.075, [0, 0.31, -0.3], [1, 1.1, 0.5])));
+    corpo.add(rolo(azul, [[0, 0.26, 0.08, 0.35, 0.36], [0, 0.4, 0.03, 0.39, 0.4], [0, 0.55, -0.06, 0.3, 0.33]], { lados: 16, ponta: 0.25 }), miudo(esfera(ouro, 0.07, [0.14, 0.52, -0.375], [1, 1.1, 0.5])), argola(marinho, 0.37, 0.05, [0, 0.27, 0.07]));
+  } else {
+    cab.add(rolo(sombra, [[0, 0.24, 0, 0.04], [0.03, 0.38, 0.06, 0.03]], { lados: 6 }));
+  }
+  corpo.add(cab);
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) {
+    const asa = parte(nome, [l * 0.33, 0.5, 0.02], rolo(chefe ? azul : sombra, [[0, 0, -0.08, 0.06, 0.12], [l * 0.05, -0.05, 0.12, 0.06, 0.13], [l * 0.05, -0.02, 0.32, 0.03, 0.06]], { lados: 9 }));
+    if (chefe && l > 0) asa.add(rolo(marinho, [[0.1, -0.05, -0.02, 0.045], [0.12, 0.02, -0.44, 0.05]], { lados: 8 }));
+    corpo.add(asa);
+  }
+  g.add(corpo);
+  for (const l of [-1, 1]) g.add(parte(l < 0 ? 'peE' : 'peD', [l * 0.15, 0.05, -0.03], esfera(laranja, 0.13, [0, 0, -0.05], [0.9, 0.35, 1.3])));
+  return g;
 };
+
+/** Coachmingo: flamingo personal. Faixa na testa, agasalho aberto, apito e cronômetro. */
+function desenharCoachmingo() {
+  const rosa = tinta(0xff86b8);
+  const forte = tinta(0xf0508f);
+  const preto = tinta(PRETO);
+  const verde = tinta(0x23c4b0);
+  const branco = tinta(0xfffaf0);
+  const ouro = tinta(0xffd23f, { metalness: 0.35, roughness: 0.4 });
+  const g = new THREE.Group();
+  const corpo = parte('corpo');
+  corpo.add(rolo(rosa, [[0, 0.78, 0.38, 0.13, 0.12], [0, 0.72, 0.16, 0.29, 0.26], [0, 0.74, -0.08, 0.25, 0.24]]), espinho(forte, 0.17, 0.42, [0, 0.82, 0.5], [1.1, 0, 0], 1.3));
+  // Agasalho.
+  corpo.add(rolo(verde, [[0, 0.73, 0.22, 0.315, 0.29], [0, 0.75, -0.06, 0.285, 0.275]], { lados: 14, ponta: 0.25 }), bloco(branco, [0.05, 0.03, 0.42], [-0.17, 0.98, 0.09], 0.012), bloco(branco, [0.05, 0.03, 0.42], [0.17, 0.98, 0.09], 0.012));
+  const p = parte('pescoco', [0, 0.84, -0.16]);
+  p.add(rolo(rosa, [[0, -0.06, 0.02, 0.13], [0, 0.14, -0.1, 0.095], [0, 0.36, -0.04, 0.085], [0, 0.56, -0.02, 0.1]], { lados: 10, passos: 4 }), esfera(rosa, 0.19, [0, 0.66, -0.06], [1, 0.95, 1.08]));
+  p.add(rolo(tinta(0xffe3c4), [[0, 0.63, -0.2, 0.09, 0.08], [0, 0.6, -0.34, 0.075, 0.07]], { lados: 9 }), rolo(preto, [[0, 0.58, -0.37, 0.07, 0.07], [0, 0.47, -0.45, 0.045, 0.045]], { lados: 9 }));
+  p.add(argola(verde, 0.185, 0.05, [0, 0.74, -0.05]), rolo(verde, [[0.05, 0.73, 0.14, 0.05, 0.02], [0.12, 0.62, 0.28, 0.05, 0.015]], { lados: 7 }));
+  for (const [x, z, a] of [[0, 0.02, 0.1], [-0.05, 0.05, 0.35], [0.05, 0.05, -0.35]]) p.add(espinho(forte, 0.05, 0.2, [x, 0.9, z], [0.4, 0, a]));
+  p.add(argola(ouro, 0.15, 0.026, [0, 0.06, -0.06]), miudo(esfera(ouro, 0.075, [0, -0.04, -0.2])), miudo(bloco(ouro, [0.06, 0.05, 0.12], [0, -0.01, -0.28], 0.02)));
+  p.add(...olhos({ x: 0.115, y: 0.72, z: -0.17, raio: 0.075, palpebra: forte, bravo: 0.4 }));
+  corpo.add(p);
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) {
+    corpo.add(parte(nome, [l * 0.28, 0.82, 0], rolo(verde, [[0, 0, 0, 0.075, 0.1], [l * 0.08, -0.12, 0.1, 0.07, 0.11]], { lados: 9 }), rolo(forte, [[l * 0.08, -0.14, 0.12, 0.05, 0.12], [l * 0.08, -0.16, 0.36, 0.03, 0.06]], { lados: 8 })));
+  }
+  g.add(corpo);
+  for (const l of [-1, 1]) {
+    g.add(parte(l < 0 ? 'peE' : 'peD', [l * 0.12, 0.54, 0.08], rolo(forte, [[0, 0, 0, 0.05], [0, -0.24, 0.05, 0.045], [0, -0.46, 0, 0.04]], { lados: 7 }), esfera(branco, 0.1, [0, -0.47, -0.05], [0.85, 0.6, 1.4]), argola(verde, 0.05, 0.022, [0, -0.36, 0.02])));
+  }
+  return g;
+}
+
+const G = 0.02;
+const bate = (golpe = 0) => Math.sin(golpe * Math.PI);
+export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
+  tatu: fabrica(desenharTatu, (p, tempo, andado) => {
+    p.bola.rotation.x = -andado / 0.5;
+    p.cara.position.y = 0.46 + Math.sin(tempo * 5) * 0.012;
+  }, G),
+  caranguarda: fabrica(desenharCaranguarda, (p, tempo, andado, { golpe }) => {
+    p.corpo.position.y = 0.48 + Math.abs(Math.sin(andado * 9)) * 0.03;
+    for (let i = 0; i < 4; i++) p[`perna${i}`].rotation.x = Math.sin(andado * 9 + i * Math.PI) * 0.35;
+    p.pincaE.rotation.set(bate(golpe) * 0.7, Math.sin(tempo * 3) * 0.12, 0);
+    p.pincaD.rotation.set(bate(golpe) * 0.7, Math.sin(tempo * 3 + 2) * 0.12, 0);
+  }, G),
+  lontrombadinha: fabrica(desenharLontrombadinha, (p, tempo, andado, { golpe }) => {
+    const passo = Math.sin(andado * 7);
+    p.corpo.position.y = Math.abs(passo) * 0.05;
+    p.corpo.rotation.z = passo * 0.08;
+    p.peE.rotation.x = passo * 0.5;
+    p.peD.rotation.x = -passo * 0.5;
+    p.bracoE.rotation.x = -passo * 0.4;
+    p.bracoD.rotation.x = passo * 0.4 + bate(golpe) * 1.5;
+    p.cauda.rotation.y = Math.sin(tempo * 4) * 0.2;
+  }, G),
+  sanguessuga: fabrica(desenharSanguessuga, (p, tempo, andado, { golpe }) => {
+    const estica = Math.sin(andado * 6 + tempo * 1.5) * 0.05;
+    p.corpo.scale.set(1 - estica, 1 + estica, 1 - estica);
+    p.cabeca.rotation.z = Math.sin(tempo * 2) * 0.05;
+    p.bracoD.position.z = -0.02 - bate(golpe) * 0.25;
+  }, G),
+  peligancho: fabrica(desenharPeligancho, (p, tempo, andado, { golpe }) => {
+    const passo = Math.sin(andado * 7);
+    p.corpo.rotation.z = passo * 0.09;
+    p.peE.rotation.x = passo * 0.6;
+    p.peD.rotation.x = -passo * 0.6;
+    p.bico.rotation.x = Math.sin(tempo * 3) * 0.05 - bate(golpe) * 0.6;
+    p.asaE.rotation.z = -Math.abs(passo) * 0.4;
+    p.asaD.rotation.z = Math.abs(passo) * 0.4;
+  }, G),
+  famiranha: fabrica(desenharFamiranha, (p, tempo, andado, { golpe }) => {
+    const onda = Math.sin(tempo * 7 + andado * 5);
+    p.cauda.rotation.y = onda * 0.6;
+    p.corpo.rotation.y = onda * 0.08;
+    p.asaE.rotation.z = -onda * 0.3;
+    p.asaD.rotation.z = onda * 0.3;
+    p.queixo.rotation.x = -Math.max(0, Math.sin(tempo * 5)) * 0.18 - bate(golpe) * 0.5;
+  }, G),
+  patrulha: fabrica(desenharPato(true), moverPato, G),
+  patinho: fabrica(desenharPato(false), moverPato, 0.03),
+  coachmingo: fabrica(desenharCoachmingo, (p, tempo, andado, { golpe }) => {
+    const passo = Math.sin(andado * 5);
+    p.corpo.position.y = Math.abs(passo) * 0.05;
+    p.pescoco.rotation.x = Math.sin(tempo * 4) * 0.05 - bate(golpe) * 0.35;
+    p.peE.rotation.x = passo * 0.5;
+    p.peD.rotation.x = -passo * 0.5;
+    p.asaD.rotation.z = Math.max(0, Math.sin(tempo * 4)) * 0.35;
+  }, G),
+};
+
+function moverPato(p: Record<string, THREE.Group>, tempo: number, andado: number, { golpe }: { golpe?: number }) {
+  const passo = Math.sin(andado * 7);
+  p.corpo.rotation.z = passo * 0.14;
+  p.cabeca.rotation.x = Math.sin(tempo * 2.5) * 0.04 - bate(golpe) * 0.3;
+  p.peE.position.z = -0.03 + passo * 0.1;
+  p.peD.position.z = -0.03 - passo * 0.1;
+  p.asaE.rotation.z = -Math.abs(passo) * 0.35;
+  p.asaD.rotation.z = Math.abs(passo) * 0.35;
+  p.asaD.rotation.x = bate(golpe) * -0.9;
+}

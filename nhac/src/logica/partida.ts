@@ -18,6 +18,8 @@ export interface Jogador {
   croc: CrocId;
   /** Tem casas depois da vírgula: a parte quebrada é a próxima crocma chegando. */
   crocmas: number;
+  /** Quanto chega de crocma e de carga: 1 é o normal. Nos níveis fáceis, o rival recebe menos. */
+  ritmo: number;
   /** Cada carta fica sempre no mesmo lugar da mão. null é lugar vazio. */
   mao: (Carta | null)[];
   /** A próxima carta é a primeira. */
@@ -79,6 +81,7 @@ export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', 
     return {
       croc,
       crocmas: C.inicio,
+      ritmo: 1,
       mao: deck.splice(0, P.cartasNaMao),
       deck,
       cargas: 0,
@@ -254,8 +257,8 @@ export function avancarPartida(p: Partida): EventoDePartida[] {
 
     for (const lado of LADOS) {
       const j = p.jogadores[lado];
-      j.crocmas = Math.min(C.maximo, j.crocmas + (dt * renda(nivel)) / C.segundosPorCrocma);
-      j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + (dt * renda(nivel)) / CONFIG.croc.segundosPorCarga);
+      j.crocmas = Math.min(C.maximo, j.crocmas + (dt * renda(nivel) * j.ritmo) / C.segundosPorCrocma);
+      j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + (dt * renda(nivel) * j.ritmo) / CONFIG.croc.segundosPorCarga);
       j.descanso = Math.max(0, j.descanso - dt);
     }
 

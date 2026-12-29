@@ -46,16 +46,25 @@ dl{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-betwe
 dt{font-size:13px;line-height:1.1}
 dd{margin:2px 0 0;font-weight:900}
 #mao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.carta{position:relative;height:122px;padding:3px 2px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;touch-action:none;transition:translate .15s,opacity .2s}
-.carta img{height:52px;width:52px;object-fit:contain;pointer-events:none}
-.carta b{display:grid;place-items:center;min-height:2.1em;font:900 clamp(12px,3.3vw,14px)/1.05 Nunito,system-ui,sans-serif;letter-spacing:-.03em}
-.carta span{margin-top:3px;white-space:pre-line;font:700 13px/1.15 Nunito,system-ui,sans-serif}
+[data-turma=Feira]{--turma:#ffb52e;--turma2:#e8791c}
+[data-turma=Baile]{--turma:#ff86c0;--turma2:#b83a8f}
+[data-turma=Oficina]{--turma:#9fc4d4;--turma2:#4d7f98}
+[data-turma="Fundo do Rio"]{--turma:#4fd0c0;--turma2:#14697c}
+.carta{position:relative;height:122px;padding:4px;border-radius:16px;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1.15fr);justify-items:center;touch-action:none;transition:translate .15s,opacity .2s}
+.carta::before{content:"";grid-area:1/1/2/3;justify-self:stretch;border-radius:12px;background:radial-gradient(circle at 50% 38%,var(--turma),var(--turma2));box-shadow:inset 0 0 0 2px rgb(29 21 16/.28)}
+.carta img{grid-area:1/1/2/3;align-self:end;height:calc(100% + 8px);max-width:100%;margin-top:-8px;object-fit:contain;pointer-events:none}
+.carta b{grid-area:2/1/3/3;display:grid;place-items:center;min-height:2.15em;font:900 clamp(12px,3.3vw,14px)/1 Nunito,system-ui,sans-serif;letter-spacing:-.03em}
+.carta span{display:flex;align-items:center;gap:2px;letter-spacing:-.03em;font:900 clamp(12px,3.4vw,13.5px)/1.15 Nunito,system-ui,sans-serif}
+.carta span::before{content:"";flex:none;width:11px;height:11px;background:#c4431b;clip-path:polygon(50% 0,64% 34%,100% 38%,72% 61%,82% 100%,50% 78%,18% 100%,28% 61%,0 38%,36% 34%)}
+.carta .vida::before{background:#2c8a3a;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.turma{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:8px;background:var(--turma);color:var(--escura);font-weight:900;font-size:13px}
 .carta i{position:absolute;top:-6px;left:-4px;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd23f;border:3px solid var(--escura);font:400 14px/1 "Titan One",Nunito,system-ui,sans-serif}
 .carta[aria-pressed=true]{translate:0 -8px;outline:3px solid #ffd23f}
-.carta.cara img,.carta.cara b,.carta.cara span{opacity:.38}
+.carta.cara img,.carta.cara b,.carta.cara span{opacity:.62}
+.carta.cara::before{filter:grayscale(.6);opacity:.6}
 .carta:disabled{opacity:.6;cursor:default}
 .carta.vazia{background:rgb(0 0 0/.18);box-shadow:none;opacity:1}
-.carta.vazia>*{visibility:hidden}
+.carta.vazia>*,.carta.vazia::before{visibility:hidden}
 #letreiro.mordida{color:#9cff4a;font-size:clamp(72px,24vw,150px);rotate:-7deg}
 #painel{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgb(10 32 33/.62)}
 #painel[hidden]{display:none}
@@ -128,7 +137,11 @@ h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;te
 #crocs [aria-pressed=true]{background:#9fdcf0;outline:3px solid var(--escura)}
 #painel #croc-nome{margin:0;font:400 19px/1.2 "Titan One",Nunito,system-ui,sans-serif}
 #painel #croc-skill{min-height:2.6em}
+#niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
+#niveis button{min-height:44px;background:#e6d3ae;box-shadow:none;border-radius:12px;font:900 15px/1 Nunito,system-ui,sans-serif}
+#painel #nivel-texto{margin:0;font-size:13px}
+#niveis [aria-pressed=true]{background:var(--escura);color:var(--tinta)}
 .furia #relogio{background:var(--ferrugem)}
-@media(max-height:640px){#explicacao{bottom:238px;padding:10px 14px 12px}#explicacao p{font-size:14px;line-height:1.25;margin-top:6px}h3{font-size:20px;margin-bottom:6px}#acoes button{height:46px}.carta{height:98px}.carta img{height:36px;width:36px}.carta span{font-size:12px;line-height:1.05}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
+@media(max-height:640px){#explicacao{bottom:238px;padding:10px 14px 12px}#explicacao p{font-size:14px;line-height:1.25;margin-top:6px}h3{font-size:20px;margin-bottom:6px}#acoes button{height:46px}.carta{height:98px}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
 :focus-visible{outline:3px solid var(--ferrugem);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 type Vetor = [number, number, number];
 
@@ -16,7 +17,7 @@ function peca(geo: THREE.BufferGeometry, mat: THREE.Material, pos: Vetor): THREE
 }
 
 export function esfera(mat: THREE.Material, raio: number, pos: Vetor, escala: Vetor = [1, 1, 1]) {
-  const m = peca(new THREE.SphereGeometry(raio, raio < 0.15 ? 10 : 18, raio < 0.15 ? 8 : 12), mat, pos);
+  const m = peca(new THREE.SphereGeometry(raio, raio < 0.15 ? 9 : 16, raio < 0.15 ? 6 : 11), mat, pos);
   m.scale.set(...escala);
   // Peça pequena quase não faz sombra, e cada sombra é um desenho a mais para o celular.
   m.castShadow = raio >= 0.18;
@@ -32,11 +33,118 @@ export function capsula(mat: THREE.Material, raio: number, comprimento: number, 
 }
 
 export function disco(mat: THREE.Material, raio: number, altura: number, pos: Vetor) {
-  return peca(new THREE.CylinderGeometry(raio, raio, altura, 40), mat, pos);
+  return peca(new THREE.CylinderGeometry(raio, raio, altura, raio < 0.5 ? 18 : 40), mat, pos);
 }
 
 export function argola(mat: THREE.Material, raio: number, grossura: number, pos: Vetor) {
-  const m = peca(new THREE.TorusGeometry(raio, grossura, 10, 32), mat, pos);
+  const m = peca(new THREE.TorusGeometry(raio, grossura, 7, 24), mat, pos);
   m.rotation.x = Math.PI / 2;
   return m;
+}
+
+/** Caixa de quinas arredondadas. */
+export function bloco(mat: THREE.Material, medidas: Vetor, pos: Vetor, raio = 0.05, giro: Vetor = [0, 0, 0]) {
+  const m = peca(new RoundedBoxGeometry(...medidas, 2, Math.min(raio, ...medidas.map((v) => v / 2 - 0.001))), mat, pos);
+  m.rotation.set(...giro);
+  return m;
+}
+
+export function espinho(mat: THREE.Material, raio: number, altura: number, pos: Vetor, giro: Vetor = [0, 0, 0], achatado = 1, lados = 7) {
+  const m = peca(new THREE.ConeGeometry(raio, altura, lados), mat, pos);
+  m.rotation.set(...giro);
+  m.scale.x = achatado;
+  return m;
+}
+
+/** Casca de esfera: boné, touca, pálpebra, capacete. abertura vai de 0 a 1, a esfera inteira. */
+export function casca(mat: THREE.Material, raio: number, pos: Vetor, abertura: number, giro: Vetor = [0, 0, 0], escala: Vetor = [1, 1, 1]) {
+  const g = new THREE.SphereGeometry(raio, 16, 8, 0, Math.PI * 2, 0, Math.PI * abertura);
+  const m = peca(g, mat, pos);
+  m.rotation.set(...giro);
+  m.scale.set(...escala);
+  return m;
+}
+
+/** Peça pequena demais para ter contorno. */
+export function miudo<T extends THREE.Object3D>(m: T): T {
+  m.userData.miudo = true;
+  return m;
+}
+
+/** Um ponto do caminho: x, y, z e o raio para os lados e para cima (ou para a frente, se o caminho subir). */
+export type Estacao = [number, number, number, number, number?];
+
+/**
+ * Forma roliça que segue um caminho mudando de grossura, com pontas redondas.
+ * Serve para focinho, barriga, braço, pescoço, bico e rabo.
+ */
+export function rolo(mat: THREE.Material, estacoes: Estacao[], { lados = 12, passos = 3, ponta = 0.7 } = {}) {
+  const pontos = estacoes.map((e) => [e[0], e[1], e[2], e[3], e[4] ?? e[3]]);
+  const n = pontos.length;
+  const mistura = (i: number, t: number, k: number) => {
+    const [a, b, c, d] = [pontos[Math.max(0, i - 1)][k], pontos[i][k], pontos[Math.min(n - 1, i + 1)][k], pontos[Math.min(n - 1, i + 2)][k]];
+    return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
+  };
+  const aneis: { c: THREE.Vector3; rx: number; ry: number }[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    for (let s = 0; s < passos; s++) {
+      const [x, y, z, rx, ry] = [0, 1, 2, 3, 4].map((k) => mistura(i, s / passos, k));
+      aneis.push({ c: new THREE.Vector3(x, y, z), rx: Math.max(0.004, rx), ry: Math.max(0.004, ry) });
+    }
+  }
+  const fim = pontos[n - 1];
+  aneis.push({ c: new THREE.Vector3(fim[0], fim[1], fim[2]), rx: fim[3], ry: fim[4] });
+  // Pontas redondas.
+  const tampar = (ultimo: (typeof aneis)[0], vizinho: (typeof aneis)[0]) => {
+    const fora = ultimo.c.clone().sub(vizinho.c).normalize();
+    const r = Math.min(ultimo.rx, ultimo.ry) * ponta;
+    return [0.35, 0.7, 0.93, 1].map((t) => {
+      const e = Math.max(0.02, Math.sqrt(1 - t * t));
+      return { c: ultimo.c.clone().addScaledVector(fora, r * t), rx: ultimo.rx * e, ry: ultimo.ry * e };
+    });
+  };
+  const todos = [...tampar(aneis[0], aneis[1]).reverse(), ...aneis, ...tampar(aneis.at(-1)!, aneis.at(-2)!)];
+  const geral = todos.at(-1)!.c.clone().sub(todos[0].c).normalize();
+  const cima = Math.abs(geral.y) > 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const pos: number[] = [];
+  todos.forEach(({ c, rx, ry }, i) => {
+    const t = todos[Math.min(todos.length - 1, i + 1)].c.clone().sub(todos[Math.max(0, i - 1)].c).normalize();
+    const r = cima.clone().cross(t).normalize();
+    const u = t.clone().cross(r);
+    for (let j = 0; j < lados; j++) {
+      const a = (j / lados) * Math.PI * 2;
+      const p = c.clone().addScaledVector(r, Math.cos(a) * rx).addScaledVector(u, Math.sin(a) * ry);
+      pos.push(p.x, p.y, p.z);
+    }
+  });
+  const indice: number[] = [];
+  for (let i = 0; i < todos.length - 1; i++) {
+    for (let j = 0; j < lados; j++) {
+      const k = (j + 1) % lados;
+      const [a, b, c, d] = [i * lados + j, i * lados + k, (i + 1) * lados + j, (i + 1) * lados + k];
+      indice.push(a, b, c, b, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(indice);
+  geo.computeVertexNormals();
+  return peca(geo, mat, [0, 0, 0]);
+}
+
+/** Dois olhos vivos: globo, íris, pupila, reflexo e, se pedir, pálpebra. */
+export function olhos(
+  { x, y, z, raio, iris = 0x3a2a18, globo = 0xfffaf0, brilho = 0, palpebra, bravo = 0 }:
+  { x: number; y: number; z: number; raio: number; iris?: number; globo?: number; brilho?: number; palpebra?: THREE.Material; bravo?: number },
+): THREE.Mesh[] {
+  const [cor, preto, luz] = [iris, 0x0f0b10, 0xffffff].map((c) => tinta(c));
+  const branco = tinta(globo, brilho ? { emissive: globo, emissiveIntensity: brilho } : {});
+  return [-1, 1].flatMap((lado) => {
+    // Olha para a frente e um pouco para cima, porque a câmera vê de cima.
+    const na = (f: number, r: number, m: THREE.Material, dx = 0, dy = 0) =>
+      esfera(m, raio * r, [lado * x + raio * (dx - lado * 0.08 * f), y + raio * (0.5 * f + dy), z - raio * 0.72 * f]);
+    const pecas = [esfera(branco, raio, [lado * x, y, z]), ...[na(0.6, 0.62, cor), na(0.86, 0.4, preto), na(1.12, 0.17, luz, 0.2, 0.2)].map(miudo)];
+    if (palpebra) pecas.push(casca(palpebra, raio * 1.14, [lado * x, y, z], 0.42, [0.75 - bravo * 0.5, 0, lado * -bravo * 0.6]));
+    return pecas;
+  });
 }

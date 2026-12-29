@@ -3,7 +3,8 @@ import { CONFIG, type CartaId } from '../config';
 import { escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
-import { CRIAR_ALIADO, type Boneco } from './aliados';
+import { CRIAR_ALIADO } from './aliados';
+import type { Boneco } from './boneco';
 
 export const COR_DO_LADO: Record<Lado, number> = { jogador: 0x3fd0ff, rival: 0xff5a3c };
 
@@ -123,7 +124,9 @@ function descartar(objeto: THREE.Object3D) {
   objeto.removeFromParent();
   objeto.traverse((o) => {
     if (o instanceof THREE.Mesh) {
-      if (o.geometry !== plano) o.geometry.dispose();
+      // As dos bonecos são de todas as cópias.
+      if (o.geometry !== plano && !o.geometry.userData.fixa) o.geometry.dispose();
+      if (o.userData.contorno) return;
       const material = o.material as THREE.MeshBasicMaterial;
       if (material.map) material.map.dispose();
       material.dispose();
@@ -197,6 +200,10 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     objeto.add(boneco.grupo);
     boneco.grupo.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
+      if (o.userData.contorno) {
+        o.visible = false;
+        return;
+      }
       o.castShadow = false;
       Object.assign(o.material, { transparent: true, opacity: 0.6 });
     });
@@ -570,8 +577,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
       }
     },
 
-    /** tamanhos: o quanto cada Croc cresceu. altura: a da água. */
-    animar(briga: Briga, tempo: number, dt: number, tamanhos: Record<Lado, number>, altura: number) {
+    /** tamanhos: o quanto cada Croc cresceu. altura: a da água. brilhos: o quanto as luzes de cada Croc acendem. */
+    animar(briga: Briga, tempo: number, dt: number, tamanhos: Record<Lado, number>, altura: number, brilhos: Record<Lado, number>) {
       const suave = 1 - Math.exp(-dt * 18);
       const vivos = new Set<number>();
       for (const l of briga.lutadores) {
@@ -642,7 +649,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.mastigada = Math.max(0, a.mastigada - dt * 2.5);
         a.golpe = Math.max(0, a.golpe - dt * 5);
         a.dor = Math.max(0, a.dor - dt * 6);
-        a.boneco.animar(tempo + id, a.andado);
+        a.boneco.animar(tempo + id, a.andado, { golpe: a.golpe, mastigada: a.mastigada });
         const bote = Math.sin(a.golpe * Math.PI) * (a.croc ? 0.45 : 0.3);
         a.corpo.position.set(-Math.sin(a.corpo.rotation.y) * bote, bote * 0.3, -Math.cos(a.corpo.rotation.y) * bote);
         const salto = briga.lutadores.find((l) => l.id === id)?.salto;
@@ -664,7 +671,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.corpo.scale.set(1 + a.dor * 0.14, 1 - a.dor * 0.16, 1 + a.dor * 0.14);
         for (const m of a.materiais) {
           m.emissive.setHex(a.dor > 0 ? 0xffffff : m.userData.brilho.cor);
-          m.emissiveIntensity = a.dor > 0 ? a.dor * 0.7 : m.userData.brilho.forca;
+          m.emissiveIntensity = a.dor > 0 ? a.dor * 0.7 : m.userData.brilho.forca * (a.croc ? brilhos[a.lado] : 1);
         }
         a.barra.quaternion.copy(camera.quaternion);
         // A do Croc rival fica aos pés dele: em cima, o topo da tela cobriria.

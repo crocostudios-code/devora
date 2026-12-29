@@ -203,35 +203,35 @@ export const CONFIG = {
 
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', custo: 2, dano: 30, vida: 200, golpeACada: 0.7,
+      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 200, golpeACada: 0.7,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 350,
     },
     caranguarda: {
-      ...SEM_PODER, nome: 'Caran\u00ADguarda', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
+      ...SEM_PODER, nome: 'Caran\u00ADguarda', turma: 'Baile', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
       andar: 'lento', alcance: 'perto', provoca: 3,
     },
     lontrombadinha: {
-      ...SEM_PODER, nome: 'Lontrom\u00ADbadinha', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      ...SEM_PODER, nome: 'Lontrom\u00ADbadinha', turma: 'Feira', custo: 3, dano: 30, vida: 150, golpeACada: 1,
       andar: 'medio', alcance: 'perto', roubaCrocmas: 1,
     },
     sanguessuga: {
-      ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', custo: 3, dano: 20, vida: 150, golpeACada: 1,
+      ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', turma: 'Oficina', custo: 3, dano: 20, vida: 150, golpeACada: 1,
       andar: 'medio', alcance: 'perto', cura: 30,
     },
     peligancho: {
-      ...SEM_PODER, nome: 'Peligan\u00ADcho', custo: 3, dano: 20, vida: 200, golpeACada: 1.2,
+      ...SEM_PODER, nome: 'Peligan\u00ADcho', turma: 'Oficina', custo: 3, dano: 20, vida: 200, golpeACada: 1.2,
       andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5,
     },
     famiranha: {
-      ...SEM_PODER, nome: 'Famiranha', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
+      ...SEM_PODER, nome: 'Famiranha', turma: 'Fundo do Rio', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
       andar: 'medio', alcance: 'bote', danoPorQueda: 10, nada: true,
     },
     patrulha: {
-      ...SEM_PODER, nome: 'Patrulha', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
+      ...SEM_PODER, nome: 'Patrulha', turma: 'Feira', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
       andar: 'medio', alcance: 'perto', patinhos: 3,
     },
     coachmingo: {
-      ...SEM_PODER, nome: 'Coach\u00ADmingo', custo: 4, dano: 10, vida: 150, golpeACada: 1.2,
+      ...SEM_PODER, nome: 'Coach\u00ADmingo', turma: 'Baile', custo: 4, dano: 10, vida: 150, golpeACada: 1.2,
       andar: 'medio', alcance: 'longe', inspira: 10,
     },
   },
@@ -260,20 +260,26 @@ export const CONFIG = {
 
   /** O rival. Para ele ficar mais fácil, aumente o tempo de pensar. */
   bot: {
-    /** Segundos entre uma decisão e outra, sorteados entre os dois. */
-    pensa: [0.8, 1.8],
-    /** De quanto em quanto tempo ele repara se alguém seu está para cair. */
-    reparaACada: 1.2,
-    /** Devora um aliado seu com menos vida que isto. */
-    vidaParaDevorar: 0.3,
-    /** Com o Croc abaixo disto, devora até um aliado saudável, para se curar. */
-    crocMachucado: 0.5,
+    /**
+     * As dificuldades. Quase tudo que facilita vem do ritmo: pensar devagar atrapalha pouco o bot.
+     * ritmo: quanto chega de crocma e de carga para ele. 1 é igual a você.
+     * pensa: segundos entre uma decisão e outra, sorteados entre os dois.
+     * reparaACada: de quanto em quanto tempo ele vê se deve devorar alguém.
+     * vidaParaDevorar: devora um aliado seu com menos vida que isto.
+     * crocMachucado: com o Croc abaixo disto, devora até um aliado saudável, para se curar.
+     * juntaPara: sem ninguém invadindo, junta crocmas até um número entre estes dois e ataca.
+     * descuido: chance de jogar qualquer carta, sem pensar.
+     * usaASkill: chance de usar a skill cheia a cada decisão.
+     */
+    niveis: {
+      facil: { ritmo: 0.6, pensa: [2.2, 4], reparaACada: 6, vidaParaDevorar: 0.3, crocMachucado: 0, juntaPara: [5, 8], descuido: 0.6, usaASkill: 0.25 },
+      normal: { ritmo: 0.8, pensa: [1.4, 2.8], reparaACada: 3, vidaParaDevorar: 0.3, crocMachucado: 0.25, juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
+      dificil: { ritmo: 1, pensa: [0.8, 1.8], reparaACada: 1.2, vidaParaDevorar: 0.3, crocMachucado: 0.5, juntaPara: [7, 9], descuido: 0, usaASkill: 1 },
+    },
     /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */
     medoDoTatu: 0.5,
     /** Chance de guardar crocmas para uma carta que ainda não consegue pagar. */
     chanceDeEconomizar: 0.15,
-    /** Sem ninguém invadindo, junta crocmas até um número entre estes dois e ataca com mais de um aliado. */
-    juntaPara: [7, 9],
     /** Com menos que isto o ataque terminou, e ele volta a juntar. */
     fimDoAtaque: 3,
     /** O Tony só solta a Manobra com um aliado seu, ou o próprio Croc, a até esta distância de um rival. */
@@ -311,6 +317,7 @@ export const CONFIG = {
 export type CartaId = keyof typeof CONFIG.cartas;
 /** Tudo que pode estar na arena além dos Crocs. */
 export type AliadoId = CartaId | keyof typeof CONFIG.invocados;
+export type Nivel = 'facil' | 'normal' | 'dificil';
 export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;
 export type Alcance = keyof typeof CONFIG.briga.alcance;

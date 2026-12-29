@@ -4,6 +4,8 @@ import type { Jogador } from '../logica/partida';
 /** O que aparece quando a pessoa segura uma carta ou um botão. Os números vêm sempre da configuração. */
 export interface Explicacao {
   titulo: string;
+  /** A turma da carta. */
+  etiqueta?: string;
   linhas: string[];
   numeros?: [string, string][];
 }
@@ -55,6 +57,7 @@ export function explicarCarta(id: CartaId): Explicacao {
       `Devorado inteiro: +${Math.round(c.dano * (1 + P.danoPorEstarInteiro))} de dano para sempre e até +${Math.round(c.vida * P.curaDoDevorado)} de vida no seu Croc. Quase morto: +${c.dano} de dano e quase nada de vida.`,
       `Digestão do Croc: ${DIGESTAO()[id]}.`,
     ],
+    etiqueta: c.turma,
     numeros: [
       ['Custo', `${c.custo}`],
       ['Dano', `${c.dano}`],

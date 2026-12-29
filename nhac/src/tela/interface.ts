@@ -1,4 +1,4 @@
-import { CONFIG, type CartaId, type CrocId } from '../config';
+import { CONFIG, type CartaId, type CrocId, type Nivel } from '../config';
 import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
@@ -17,6 +17,8 @@ export interface PlacarDoLado {
   devorados: CartaId[];
   venceu: boolean;
 }
+
+export const NIVEIS: Record<Nivel, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
 
 /** Só mexe na página quando o texto muda de verdade. */
 function escrever(alvo: HTMLElement, texto: string) {
@@ -47,7 +49,7 @@ export function criarInterface(fotos: Record<string, string>) {
     const foto = criar('img', '', botao) as HTMLImageElement;
     foto.alt = '';
     foto.draggable = false;
-    return { botao, foto, custo: criar('i', '', botao), nome: criar('b', '', botao), numeros: criar('span', '', botao) };
+    return { botao, foto, custo: criar('i', '', botao), nome: criar('b', '', botao), dano: criar('span', 'dano', botao), vida: criar('span', 'vida', botao) };
   });
   const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
@@ -59,10 +61,15 @@ export function criarInterface(fotos: Record<string, string>) {
     botoesDaMao: lugares.map((l) => l.botao),
 
     /** Quadro que fica aberto enquanto a pessoa segura uma carta ou um botão. */
-    explicar({ titulo, linhas, numeros = [] }: Explicacao) {
+    explicar({ titulo, etiqueta, linhas, numeros = [] }: Explicacao) {
       const quadro = el('explicacao');
       quadro.replaceChildren();
       criar('h3', '', quadro).textContent = titulo;
+      if (etiqueta) {
+        const turma = criar('small', 'turma', quadro);
+        turma.textContent = `Turma: ${etiqueta}`;
+        turma.dataset.turma = etiqueta;
+      }
       if (numeros.length) {
         const lista = criar('dl', '', quadro);
         for (const [nome, valor] of numeros) {
@@ -169,7 +176,7 @@ export function criarInterface(fotos: Record<string, string>) {
       skill.classList.toggle('pode', !motivoParaNaoUsar(p, 'jogador'));
       skill.setAttribute('aria-pressed', String(mira === 'engolir'));
 
-      lugares.forEach(({ botao, foto, custo, nome, numeros }, i) => {
+      lugares.forEach(({ botao, foto, custo, nome, dano, vida }, i) => {
         const carta = eu.mao[i];
         botao.classList.toggle('vazia', !carta);
         botao.disabled = !carta || p.acabou;
@@ -178,10 +185,13 @@ export function criarInterface(fotos: Record<string, string>) {
         if (botao.dataset.tipo !== carta.tipo) {
           botao.dataset.tipo = carta.tipo;
           foto.src = fotos[carta.tipo];
+          botao.dataset.turma = ficha.turma;
         }
         escrever(custo, String(ficha.custo));
         escrever(nome, ficha.nome);
-        escrever(numeros, `${ficha.dano} dano\n${ficha.vida} vida`);
+        escrever(dano, String(ficha.dano));
+        escrever(vida, String(ficha.vida));
+        botao.setAttribute('aria-label', `${ficha.nome.replaceAll('\u00AD', '')}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
         botao.classList.toggle('cara', ficha.custo > eu.crocmas);
         botao.setAttribute('aria-pressed', String(i === escolhida));
       });
@@ -236,8 +246,26 @@ export function criarInterface(fotos: Record<string, string>) {
     },
 
     /** Painel de começo, com a escolha do Croc. */
-    abrirPainel(titulo: string, linhas: string[], botao: string, atual: CrocId, aoTocar: (croc: CrocId) => void) {
+    abrirPainel(titulo: string, linhas: string[], botao: string, atual: CrocId, dificuldade: Nivel, aoTocar: (croc: CrocId, nivel: Nivel) => void) {
       let croc = atual;
+      let nivel = dificuldade;
+      const contarNivel = () => {
+        const menos = Math.round((1 - CONFIG.bot.niveis[nivel].ritmo) * 100);
+        el('nivel-texto').textContent = menos ? `O rival ganha crocmas ${menos}% mais devagar que você.` : 'O rival ganha crocmas no mesmo ritmo que você.';
+      };
+      contarNivel();
+      el('niveis').replaceChildren(...(Object.keys(NIVEIS) as Nivel[]).map((id) => {
+        const o = document.createElement('button');
+        o.type = 'button';
+        o.textContent = NIVEIS[id];
+        o.setAttribute('aria-pressed', String(id === nivel));
+        o.addEventListener('click', () => {
+          nivel = id;
+          contarNivel();
+          for (const irmao of el('niveis').children) irmao.setAttribute('aria-pressed', String(irmao === o));
+        });
+        return o;
+      }));
       delete el('painel').dataset.fim;
       el('placar').hidden = true;
       el('painel-outro').hidden = true;
@@ -278,7 +306,7 @@ export function criarInterface(fotos: Record<string, string>) {
       b.textContent = botao;
       b.onclick = () => {
         el('painel').hidden = true;
-        aoTocar(croc);
+        aoTocar(croc, nivel);
       };
       el('painel').hidden = false;
       b.focus({ preventScroll: true });

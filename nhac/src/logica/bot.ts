@@ -88,11 +88,15 @@ function lugarPara(v: Visao, tipo: CartaId, sorteio: Sorteio): Ponto {
   return { x: torto(1.6), z: s * (B.montaEm + sorteio()) };
 }
 
+/** O que muda de uma dificuldade para outra. */
+type Jeito = { -readonly [K in keyof typeof B.niveis.dificil]: (typeof B.niveis)['dificil'][K] };
+
 /** O rival. Joga pelas mesmas funções que o jogador, então segue as mesmas regras. */
-export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vidaParaDevorar' | 'crocMachucado'> = B) {
+export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}) {
+  const J: Jeito = { ...B.niveis.dificil, ...jeito };
   const sorteio = criarSorteio(semente);
   const entre = ([a, b]: number[]) => a + sorteio() * (b - a);
-  let proxima = 1 + entre(B.pensa);
+  let proxima = 1 + entre(J.pensa);
   let vaiReparar = 0;
   /** Quantas crocmas ele quer antes do próximo ataque. null é no meio de um. Começa atacando. */
   let meta: number | null = null;
@@ -104,6 +108,11 @@ export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vida
     const mao = v.eu.mao.flatMap((c, lugar) => (c ? [{ ...c, lugar, custo: CONFIG.cartas[c.tipo].custo }] : []));
     if (!mao.length) return null;
     const pode = (c: { custo: number }) => c.custo <= v.eu.crocmas;
+    // No descuido, joga a primeira que der, sem pensar.
+    if (J.descuido && sorteio() < J.descuido) {
+      const qualquer = mao.filter(pode);
+      return qualquer[Math.floor(sorteio() * qualquer.length)]?.lugar ?? null;
+    }
     const escudo = mao.find((c) => c.tipo === 'caranguarda');
     const jaTem = v.meus.some((l) => l.tipo === 'caranguarda');
     if (escudo && !jaTem && v.inimigos.some((i) => i.tipo === 'tatu')) {
@@ -113,7 +122,7 @@ export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vida
     const guardada = mao.find((c) => c.id === guardando);
     if (guardada) return pode(guardada) ? guardada.lugar : v.eu.crocmas < CONFIG.crocmas.maximo ? null : (mao.find(pode)?.lugar ?? null);
     guardando = null;
-    if (meta === null && v.eu.crocmas < B.fimDoAtaque) meta = entre(B.juntaPara);
+    if (meta === null && v.eu.crocmas < B.fimDoAtaque) meta = entre(J.juntaPara);
     if (meta !== null && v.eu.crocmas < meta && !invasor(v)) return null;
     meta = null;
     const ordem = mao.map((c) => ({ ...c, nota: gosto(v, c.tipo, sorteio) })).sort((a, b) => b.nota - a.nota);
@@ -128,10 +137,10 @@ export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vida
     if (p.jogadores[lado].descanso > 0) return;
     const croc = crocDe(p.briga, lado);
     const meus = devoraveisDe(p.briga, lado).filter((l) => l.entrando <= 0);
-    const fraco = meus.filter((l) => parte(l) < fome.vidaParaDevorar).sort((a, b) => parte(a) - parte(b))[0];
+    const fraco = meus.filter((l) => parte(l) < J.vidaParaDevorar).sort((a, b) => parte(a) - parte(b))[0];
     // Machucado, prefere quem mais cura, desde que não desperdice.
     const cura = (l: Lutador) => l.vida * CONFIG.partida.curaDoDevorado;
-    const prato = croc && parte(croc) < fome.crocMachucado
+    const prato = croc && parte(croc) < J.crocMachucado
       ? meus.filter((l) => cura(l) <= croc.vidaMaxima - croc.vida).sort((a, b) => b.vida - a.vida)[0]
       : undefined;
     const escolhido = prato ?? fraco;
@@ -143,14 +152,14 @@ export function criarBot(lado: Lado, semente: number, fome: Pick<typeof B, 'vida
     const agora = segundosDe(p);
     if (p.acabou) return;
     if (agora >= vaiReparar) {
-      vaiReparar = agora + B.reparaACada;
+      vaiReparar = agora + J.reparaACada;
       devorarFraco(p);
     }
     if (agora < proxima) return;
-    proxima = agora + entre(B.pensa);
+    proxima = agora + entre(J.pensa);
     const v = verArena(p, lado);
 
-    if (!motivoParaNaoUsar(p, lado) && valeAPena(v)) {
+    if (!motivoParaNaoUsar(p, lado) && valeAPena(v) && (J.usaASkill === 1 || sorteio() < J.usaASkill)) {
       // A Bocarra pega quem tem mais vida.
       const alvo = [...v.inimigos].sort((a, b) => b.vida - a.vida)[0];
       usarSkill(p, lado, alvo?.id ?? null);
