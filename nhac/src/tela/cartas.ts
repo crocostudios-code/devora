@@ -29,7 +29,7 @@ interface Pose {
 }
 const POSES: Record<CartaId, Pose> = {
   tatu: { de: [0, 0.02], andado: 0, golpe: 0, tomba: 0, gira: 0, corta: 0.24, passa: 1.17, lado: 0.07 },
-  caranguarda: { de: [0.4, 0.4], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.28, corta: -0.22 },
+  caranguarda: { de: [0, 0.1], andado: 0, golpe: 0, tomba: 0, gira: 0, corta: 0.06, passa: 1.06 },
   lontrombadinha: { de: [0.7, 0.3], andado: 0.25, golpe: 0.5, tomba: 0.1, gira: 0.3, corta: 0.2 },
   sanguessuga: { de: [0.6, 0.25], andado: 0, golpe: 0.5, tomba: -0.08, gira: 0.3, corta: 0.22 },
   peligancho: { de: [0.8, 0.3], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.5, corta: 0.12 },

@@ -1,55 +1,48 @@
 import * as THREE from 'three';
 import { fabrica, parte } from '../tela/boneco';
-import { argola, bloco, disco, esfera, miudo, olhos, rolo, tinta } from '../tela/formas';
+import { bloco, esfera, espinho, miudo, rolo, tinta } from '../tela/formas';
 
 /** Como os personagens eram antes, só para comparar na sala de teste. Sai daqui quando o novo for aprovado. */
-const deLado = <T extends THREE.Object3D>(m: T, x: number, y: number) => {
-  m.rotation.set(x, y, 0);
-  return m;
-};
+const PRETO = 0x241d2b;
+const G = 0.02;
+const bate = (golpe = 0) => Math.sin(golpe * Math.PI);
 
-/** Tatu Rolimã: a carapaça é uma roda que gira de verdade, com a cara de óculos na frente. */
-function desenharTatu() {
-  const cinza = tinta(0xa9b0bd);
-  const placa = tinta(0x6f7787);
-  const pele = tinta(0xd8a98a);
-  const metal = tinta(0xf1f5fa, { metalness: 0.4, roughness: 0.35 });
-  const amarelo = tinta(0xffc22e);
+/** Caranguarda: segurança de baile. Carapaça larga, pinças enormes, óculos escuros e gravata. */
+function desenharCaranguarda() {
+  const vermelho = tinta(0xe5382c);
+  const escuro = tinta(0x9c1f22);
+  const claro = tinta(0xffb48a);
+  const preto = tinta(PRETO);
   const g = new THREE.Group();
-  const bola = parte('bola', [0, 0.5, 0.08]);
-  bola.add(esfera(cinza, 0.44, [0, 0, 0], [0.92, 1, 1]));
-  for (const x of [-0.24, -0.08, 0.08, 0.24]) bola.add(deLado(argola(placa, Math.sqrt(0.46 ** 2 - x ** 2) - 0.02, 0.06, [x, 0, 0]), 0, Math.PI / 2));
-  // Placas salientes, para dar para ver que ele rola.
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    bola.add(bloco(i % 2 ? amarelo : cinza, [0.56, 0.1, 0.16], [0, Math.cos(a) * 0.46, Math.sin(a) * 0.46], 0.04, [a, 0, 0]));
-  }
-  // Rolimãs: roda de metal com bolinhas.
+  const corpo = parte('corpo', [0, 0.48, 0]);
+  corpo.add(rolo(vermelho, [[-0.5, 0, 0, 0.24, 0.22], [-0.25, 0.05, 0, 0.36, 0.32], [0.25, 0.05, 0, 0.36, 0.32], [0.5, 0, 0, 0.24, 0.22]], { lados: 14 }));
+  corpo.add(rolo(claro, [[-0.4, -0.1, -0.06, 0.24, 0.2], [0.4, -0.1, -0.06, 0.24, 0.2]]));
+  for (const x of [-0.45, -0.22, 0, 0.22, 0.45]) corpo.add(espinho(escuro, 0.09, 0.2, [x, 0.33 - Math.abs(x) * 0.25, 0.14], [0.6, 0, -x * 0.7]));
   for (const l of [-1, 1]) {
-    const roda = disco(metal, 0.27, 0.12, [l * 0.44, 0, 0]);
-    roda.rotation.z = Math.PI / 2;
-    const miolo = disco(tinta(0xf4506a), 0.13, 0.15, [l * 0.45, 0, 0]);
-    miolo.rotation.z = Math.PI / 2;
-    bola.add(roda, miolo);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      bola.add(miudo(esfera(placa, 0.045, [l * 0.5, Math.cos(a) * 0.2, Math.sin(a) * 0.2])));
-    }
+    corpo.add(rolo(vermelho, [[l * 0.16, 0.25, -0.12, 0.07], [l * 0.18, 0.46, -0.16, 0.07]], { lados: 8 }));
+    corpo.add(bloco(preto, [0.27, 0.19, 0.1], [l * 0.17, 0.5, -0.26], 0.05, [-0.35, 0, l * -0.08]), miudo(bloco(tinta(0x8fd8ff), [0.1, 0.035, 0.03], [l * 0.17 - 0.03, 0.55, -0.325], 0.012, [-0.35, 0, 0.5])));
+    // Gravata-borboleta.
+    corpo.add(espinho(preto, 0.1, 0.16, [l * 0.08, 0.02, -0.39], [0, 0, l * Math.PI / 2], 1, 4));
   }
-  const cara = parte('cara', [0, 0.46, -0.42]);
-  cara.add(rolo(pele, [[0, 0.06, 0.06, 0.24, 0.22], [0, 0.02, -0.16, 0.2, 0.17], [0, -0.05, -0.38, 0.1, 0.09]]), esfera(tinta(0x241d2b), 0.07, [0, -0.03, -0.48]));
-  for (const l of [-1, 1]) {
-    cara.add(rolo(pele, [[l * 0.13, 0.2, 0.04, 0.05, 0.03], [l * 0.2, 0.42, 0.08, 0.08, 0.03]], { lados: 8 }));
-    const lente = argola(amarelo, 0.105, 0.035, [l * 0.11, 0.17, -0.16]);
-    lente.rotation.x = 0.55;
-    cara.add(lente);
+  corpo.add(bloco(preto, [0.12, 0.05, 0.07], [0, 0.52, -0.28], 0.02), esfera(tinta(0xffc22e), 0.05, [0, 0.02, -0.42]));
+  for (const [nome, l, t] of [['pincaE', -1, 1.15], ['pincaD', 1, 0.95]] as const) {
+    const p = parte(nome, [l * 0.52, 0.02, -0.14]);
+    p.add(rolo(escuro, [[0, 0, 0, 0.09], [l * 0.18, 0.05, -0.12, 0.1]], { lados: 8 }));
+    p.add(esfera(vermelho, 0.25 * t, [l * 0.22, 0.08, -0.3], [0.85, 0.85, 1.15]));
+    for (const d of [-1, 1]) p.add(rolo(d > 0 ? escuro : vermelho, [[l * 0.22 + d * 0.12, 0.08, -0.48, 0.11 * t], [l * 0.22 + d * 0.16, 0.08, -0.66, 0.08 * t], [l * 0.22 + d * 0.05, 0.08, -0.82, 0.03 * t]], { lados: 8 }));
+    corpo.add(p);
   }
-  cara.add(...olhos({ x: 0.11, y: 0.15, z: -0.14, raio: 0.095 }));
-  g.add(bola, cara);
+  g.add(corpo);
+  [-0.42, -0.16, 0.16, 0.42].forEach((x, i) => {
+    const l = Math.sign(x);
+    g.add(parte(`perna${i}`, [x, 0.36, 0.14], rolo(escuro, [[0, 0, 0, 0.07], [l * 0.16, -0.06, 0.1, 0.065], [l * 0.22, -0.34, 0.12, 0.035]], { lados: 7 })));
+  });
   return g;
 }
 
-export const tatuAntigo = fabrica(desenharTatu, (p, tempo, andado) => {
-  p.bola.rotation.x = -andado / 0.5;
-  p.cara.position.y = 0.46 + Math.sin(tempo * 5) * 0.012;
-}, 0.02);
+export const caranguardaAntigo = fabrica(desenharCaranguarda, (p, tempo, andado, { golpe }) => {
+    p.corpo.position.y = 0.48 + Math.abs(Math.sin(andado * 9)) * 0.03;
+    for (let i = 0; i < 4; i++) p[`perna${i}`].rotation.x = Math.sin(andado * 9 + i * Math.PI) * 0.35;
+    p.pincaE.rotation.set(bate(golpe) * 0.7, Math.sin(tempo * 3) * 0.12, 0);
+    p.pincaD.rotation.set(bate(golpe) * 0.7, Math.sin(tempo * 3 + 2) * 0.12, 0);
+  }, G);

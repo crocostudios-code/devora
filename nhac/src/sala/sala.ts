@@ -6,7 +6,7 @@ import { alinhar, criarCamera, encaixar } from '../tela/camera';
 import { criarCampo } from '../tela/campo';
 import { pintarCartas } from '../tela/cartas';
 import { criarMapa } from '../tela/mapa';
-import { tatuAntigo } from './antes';
+import { caranguardaAntigo } from './antes';
 
 /**
  * Sala de teste: usa o mesmo campo da partida, com lutadores que obedecem aos botões.
@@ -15,8 +15,11 @@ import { tatuAntigo } from './antes';
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const PASSO = 1 / CONFIG.briga.passosPorSegundo;
-const TIPO = 'tatu' as const;
-const novo = CRIAR_ALIADO[TIPO];
+/** Quem já passou pela sala, com a versão de antes enquanto ainda falta aprovar. */
+const ELENCO = { caranguarda: { novo: CRIAR_ALIADO.caranguarda, antigo: caranguardaAntigo }, tatu: { novo: CRIAR_ALIADO.tatu, antigo: null } };
+type Quem = keyof typeof ELENCO;
+let TIPO: Quem = 'caranguarda';
+const nomeDe = (q: Quem) => CONFIG.cartas[q].nome.replaceAll('\u00AD', '');
 /** Rodando os botões de andar, ele mostra o embalo inteiro e começa de novo depois deste tempo disparado. */
 const DISPARADO = 2.4;
 
@@ -122,7 +125,7 @@ function iniciar() {
       briga.lutadores.push(torre);
     } else if (acao === 'apanhando') {
       porEle(0, 7.2);
-      const bravo = colocarAliado(briga, 'rival', 'caranguarda', { x: 0, z: -5 })!;
+      const bravo = colocarAliado(briga, 'rival', 'lontrombadinha', { x: 0, z: -5 })!;
       Object.assign(bravo, { x: 0.1, z: 6.55, entrando: 0, vida: 99999, vidaMaxima: 99999, alvo: ele.id });
     } else porEle(0, 7.2, acao === 'entrando');
     foco.set(ele.x, 0, ele.z);
@@ -204,7 +207,7 @@ function iniciar() {
 
   let cartaDe: string | null = null;
   const mostrarCarta = () => {
-    const qual = antigo ? 'antigo' : 'novo';
+    const qual = TIPO + antigo;
     el('cartas').hidden = vista !== 'carta';
     if (vista !== 'carta' || cartaDe === qual) return;
     cartaDe = qual;
@@ -261,11 +264,27 @@ function iniciar() {
     if (id === 'perto' && acao === 'valendo') acao = 'atacando';
     verDe(id);
   });
-  el('versao').addEventListener('click', () => {
-    antigo = !antigo;
-    CRIAR_ALIADO[TIPO] = antigo ? tatuAntigo : novo;
+  const vestir = () => {
+    const e = ELENCO[TIPO];
+    antigo &&= !!e.antigo;
+    CRIAR_ALIADO[TIPO] = antigo ? e.antigo! : e.novo;
+    el('versao').hidden = !e.antigo;
     el('versao').setAttribute('aria-pressed', String(antigo));
     el('versao').textContent = antigo ? 'Vendo o antigo' : 'Ver como era antes';
+    el('nome').textContent = nomeDe(TIPO);
+    for (const b of el('quem').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === TIPO));
+  };
+  for (const q of Object.keys(ELENCO) as Quem[]) botao('quem', q, nomeDe(q), () => {
+    antigo = false;
+    TIPO = q;
+    vestir();
+    mostrarCarta();
+    comecar(acao);
+  });
+  vestir();
+  el('versao').addEventListener('click', () => {
+    antigo = !antigo;
+    vestir();
     mostrarCarta();
     comecar(acao);
   });

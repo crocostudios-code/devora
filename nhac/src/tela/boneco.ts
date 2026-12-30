@@ -200,3 +200,14 @@ export function parte(nome: string, pos: [number, number, number] = [0, 0, 0], .
   if (pecas.length) g.add(...pecas);
   return g;
 }
+
+const daqui = new THREE.Vector3();
+const dali = new THREE.Vector3();
+/** Vira e estica uma perna para a ponta dela chegar em alvo, contando de onde a perna sai. x, y e z são a ponta no desenho. */
+export function alcancar(perna: THREE.Group, alvo: THREE.Vector3, x: number, y: number, z: number) {
+  daqui.set(x, y, z);
+  dali.copy(alvo);
+  const estica = dali.length() / daqui.length();
+  perna.quaternion.setFromUnitVectors(daqui.normalize(), dali.normalize());
+  perna.scale.setScalar(estica);
+}

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 type Vetor = [number, number, number];
@@ -120,6 +121,52 @@ export function olhoDeCupula(raio: number, { iris, pele, cima = 0, lado = 0 }: {
   return { aberto, fechado };
 }
 
+/** Corte de uma roupa: de t, 0 embaixo e 1 em cima, para a altura e as medidas dos lados e da frente. */
+export type Corte = (t: number) => [y: number, lado: number, frente: number];
+
+/**
+ * Pano que segue o corte, de um ângulo a outro (0 é bem na frente). Camisa e lapela usam o mesmo
+ * corte do paletó com um fio de folga, e por isso encostam sem atravessar.
+ */
+export function veste(mat: THREE.Material, corte: Corte, de: number, ate: number, angulos: (t: number) => [number, number], folga = 0, lados = 16, fatias = 10) {
+  const pos: number[] = [];
+  const indice: number[] = [];
+  for (let i = 0; i <= fatias; i++) {
+    const t = de + (ate - de) * (i / fatias);
+    const [y, x, z] = corte(t);
+    // Da barra até em cima, t recomeça do 0 para o recorte.
+    const [a0, a1] = angulos(i / fatias);
+    for (let j = 0; j <= lados; j++) {
+      const a = a0 + (a1 - a0) * (j / lados);
+      pos.push(Math.sin(a) * (x + folga), y, -Math.cos(a) * (z + folga));
+      if (i < fatias && j < lados) {
+        const k = i * (lados + 1) + j;
+        indice.push(k, k + lados + 1, k + 1, k + 1, k + lados + 1, k + lados + 2);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(indice);
+  geo.computeVertexNormals();
+  return peca(geo, mat, [0, 0, 0]);
+}
+
+/** Chapinha com o desenho que quiser e a quina toda arredondada: lente, crachá, emblema. */
+export function lamina(mat: THREE.Material, forma: THREE.Shape, fundo: number, quina: number, espelhada = false) {
+  const g = new THREE.ExtrudeGeometry(forma, { depth: fundo, bevelThickness: quina, bevelSize: quina, bevelOffset: -quina, bevelSegments: 2, curveSegments: 5 });
+  g.deleteAttribute('uv');
+  g.deleteAttribute('normal');
+  const lisa = mergeVertices(g.translate(0, 0, -fundo / 2), 1e-4);
+  if (espelhada) {
+    // Virada no espelho, os triângulos ficam do avesso.
+    lisa.scale(-1, 1, 1);
+    lisa.setIndex([...lisa.index!.array].reverse());
+  }
+  lisa.computeVertexNormals();
+  return peca(lisa, mat, [0, 0, 0]);
+}
+
 /** Peça pequena demais para ter contorno. */
 export function miudo<T extends THREE.Object3D>(m: T): T {
   m.userData.miudo = true;
@@ -133,7 +180,7 @@ export type Estacao = [number, number, number, number, number?];
  * Forma roliça que segue um caminho mudando de grossura, com pontas redondas.
  * Serve para focinho, barriga, braço, pescoço, bico e rabo.
  */
-export function rolo(mat: THREE.Material, estacoes: Estacao[], { lados = 12, passos = 3, ponta = 0.7 } = {}) {
+export function rolo(mat: THREE.Material, estacoes: Estacao[], { lados = 12, passos = 3, ponta = 0.7, apoio }: { lados?: number; passos?: number; ponta?: number; apoio?: Vetor } = {}) {
   const pontos = estacoes.map((e) => [e[0], e[1], e[2], e[3], e[4] ?? e[3]]);
   const n = pontos.length;
   const mistura = (i: number, t: number, k: number) => {
@@ -160,7 +207,8 @@ export function rolo(mat: THREE.Material, estacoes: Estacao[], { lados = 12, pas
   };
   const todos = [...tampar(aneis[0], aneis[1]).reverse(), ...aneis, ...tampar(aneis.at(-1)!, aneis.at(-2)!)];
   const geral = todos.at(-1)!.c.clone().sub(todos[0].c).normalize();
-  const cima = Math.abs(geral.y) > 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  // apoio é a direção que o caminho nunca toma. Quem dobra de deitado para em pé precisa dela para não torcer.
+  const cima = apoio ? new THREE.Vector3(...apoio) : Math.abs(geral.y) > 0.75 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
   const pos: number[] = [];
   todos.forEach(({ c, rx, ry }, i) => {
     const t = todos[Math.min(todos.length - 1, i + 1)].c.clone().sub(todos[Math.max(0, i - 1)].c).normalize();
