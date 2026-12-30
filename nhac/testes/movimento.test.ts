@@ -135,7 +135,7 @@ describe('pancada, entrada e queda', () => {
 describe('bonecos com a base nova', () => {
   const vivos = (Object.keys(CONFIG.cartas) as CartaId[]).filter((id) => CRIAR_ALIADO[id]().jeito);
 
-  it('só quem já foi refeito', () => expect(vivos).toEqual(['tatu', 'caranguarda']));
+  it('só quem já foi refeito', () => expect(vivos).toEqual(['tatu', 'caranguarda', 'lontrombadinha']));
 
   it.each(vivos)('%s nunca atravessa o chão nem perde uma parte', (id) => {
     const b = CRIAR_ALIADO[id]();

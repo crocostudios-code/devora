@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { alcancar, fabricaViva, parte, type Mover, type Partes } from './boneco';
-import { bloco, calota, casca, esfera, lamina, miudo, rolo, tinta, veste, type Corte, type Estacao } from './formas';
+import { bloco, calota, casca, esfera, lamina, mancha, miudo, rolo, tinta, veste, type Corte, type Estacao } from './formas';
 import { mistura, Mola, pisar, suave, type Corpo, type Jeito } from './movimento';
 
 /** Altura do quadril. O paletó, a casca e os braços contam daqui. */
@@ -18,16 +18,7 @@ const BRACOS = [['E', -1, 0.95], ['D', 1, 1.22]] as const;
 /** Paletó: estreito na cintura e largo no ombro. t vai de baixo, 0, até em cima, 1. */
 const TERNO: Corte = (t) => [-0.12 + t * 0.52, 0.27 + 0.19 * suave(t * 1.1), 0.22 + 0.1 * suave(t * 1.1)];
 
-/** Um pedaço pintado na própria casca, sem nada saltado. */
-function naCasca(mat: THREE.Material, tamanho: number, cima: number, lado: number) {
-  const m = calota(mat, 1.012, tamanho, cima, lado, 14);
-  m.updateMatrix();
-  m.geometry.applyMatrix4(m.matrix);
-  m.rotation.set(0, 0, 0);
-  m.position.set(0, CASCA.y, 0);
-  m.scale.set(CASCA.x, CASCA.alto, CASCA.z);
-  return miudo(m);
-}
+const naCasca = (mat: THREE.Material, tamanho: number, cima: number, lado: number) => mancha(mat, [0, CASCA.y, 0], [CASCA.x, CASCA.alto, CASCA.z], tamanho, cima, lado);
 
 /** Caranguarda: segurança de balada. Armário de paletó, óculos escuros, ponto no ouvido e uma pinça que é só músculo. */
 function desenhar() {

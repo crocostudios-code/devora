@@ -88,6 +88,17 @@ export function calota(mat: THREE.Material, raio: number, angulo: number, cima =
   return m;
 }
 
+/** Uma mancha pintada em cima de uma bola achatada, sem nada saltado. tamanho é a metade da abertura. */
+export function mancha(mat: THREE.Material, meio: Vetor, medidas: Vetor, tamanho: number, cima: number, lado: number, folga = 1.012) {
+  const m = calota(mat, folga, tamanho, cima, lado, 14);
+  m.updateMatrix();
+  m.geometry.applyMatrix4(m.matrix);
+  m.rotation.set(0, 0, 0);
+  m.position.set(...meio);
+  m.scale.set(...medidas);
+  return miudo(m);
+}
+
 /** Pedaço de argola deitada, com o meio virado para a frente. altura deixa a tira mais larga que grossa. */
 export function arco(mat: THREE.Material, raio: number, grossura: number, abertura: number, altura = 1, lados = 24) {
   const g = new THREE.TorusGeometry(raio, grossura, 8, lados, abertura).rotateZ(Math.PI / 2 - abertura / 2).scale(1, 1, altura).rotateX(-Math.PI / 2);

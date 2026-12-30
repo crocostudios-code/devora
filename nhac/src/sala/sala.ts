@@ -6,7 +6,7 @@ import { alinhar, criarCamera, encaixar } from '../tela/camera';
 import { criarCampo } from '../tela/campo';
 import { pintarCartas } from '../tela/cartas';
 import { criarMapa } from '../tela/mapa';
-import { caranguardaAntigo } from './antes';
+import { lontrombadinhaAntiga } from './antes';
 
 /**
  * Sala de teste: usa o mesmo campo da partida, com lutadores que obedecem aos botões.
@@ -16,9 +16,13 @@ import { caranguardaAntigo } from './antes';
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const PASSO = 1 / CONFIG.briga.passosPorSegundo;
 /** Quem já passou pela sala, com a versão de antes enquanto ainda falta aprovar. */
-const ELENCO = { caranguarda: { novo: CRIAR_ALIADO.caranguarda, antigo: caranguardaAntigo }, tatu: { novo: CRIAR_ALIADO.tatu, antigo: null } };
+const ELENCO = {
+  lontrombadinha: { novo: CRIAR_ALIADO.lontrombadinha, antigo: lontrombadinhaAntiga },
+  caranguarda: { novo: CRIAR_ALIADO.caranguarda, antigo: null },
+  tatu: { novo: CRIAR_ALIADO.tatu, antigo: null },
+};
 type Quem = keyof typeof ELENCO;
-let TIPO: Quem = 'caranguarda';
+let TIPO: Quem = 'lontrombadinha';
 const nomeDe = (q: Quem) => CONFIG.cartas[q].nome.replaceAll('\u00AD', '');
 /** Rodando os botões de andar, ele mostra o embalo inteiro e começa de novo depois deste tempo disparado. */
 const DISPARADO = 2.4;
@@ -125,7 +129,7 @@ function iniciar() {
       briga.lutadores.push(torre);
     } else if (acao === 'apanhando') {
       porEle(0, 7.2);
-      const bravo = colocarAliado(briga, 'rival', 'lontrombadinha', { x: 0, z: -5 })!;
+      const bravo = colocarAliado(briga, 'rival', 'caranguarda', { x: 0, z: -5 })!;
       Object.assign(bravo, { x: 0.1, z: 6.55, entrando: 0, vida: 99999, vidaMaxima: 99999, alvo: ele.id });
     } else porEle(0, 7.2, acao === 'entrando');
     foco.set(ele.x, 0, ele.z);
@@ -382,3 +386,7 @@ setTimeout(() => {
     el('aviso').textContent = 'Este navegador não conseguiu abrir o 3D. Tente em outro.';
   }
 }, 60);
+
+// A carta começa logo abaixo dos botões, em quantas linhas eles couberem.
+const topo = document.querySelector('header')!;
+new ResizeObserver(() => document.documentElement.style.setProperty('--topo', `${topo.offsetHeight}px`)).observe(topo);

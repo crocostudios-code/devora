@@ -12,7 +12,7 @@ npm run sala    # sala de teste dos personagens, em dist-sala/sala.html (não en
 
 - `src/config.ts`: todos os números do jogo.
 - `src/logica/`: regras da partida. Não importa nada de `src/tela/` nem do Three.js.
-- `src/tela/`: desenho, câmera e interface. `movimento.ts` é a base de movimento dos personagens; por enquanto, usam o Tatu e o Caranguarda.
+- `src/tela/`: desenho, câmera e interface. `movimento.ts` é a base de movimento dos personagens; por enquanto, usam o Tatu, o Caranguarda e a Lontrombadinha.
 - `src/sala/`: a sala de teste. `antes.ts` guarda o boneco antigo só para comparar.
 
 ## Etapas

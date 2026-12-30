@@ -88,7 +88,7 @@ const CHAO = 0;
 const LARGURA_DO_CROC = CONFIG.tela.larguraDoCroc;
 
 /** Quem sai do tamanho comum. O Morceco é largo só por causa das asas. */
-const PORTE: Partial<Record<Lutador['tipo'], number>> = { patinho: 0.6, patinhos: 1.35, morceco: 1.75, tatu: 1.25, caranguarda: 1.4, vagaflash: 1.2, cigarrock: 0.9 };
+const PORTE: Partial<Record<Lutador['tipo'], number>> = { patinho: 0.6, patinhos: 1.35, morceco: 1.75, tatu: 1.25, caranguarda: 1.4, lontrombadinha: 1.12, vagaflash: 1.2, cigarrock: 0.9 };
 
 /** Quanto encolher cada boneco para o Croc ter a largura pedida e o aliado caber em metade dela. */
 function escalaDe(tipo: Lutador['tipo'], boneco: Boneco): number {
