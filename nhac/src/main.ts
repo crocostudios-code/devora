@@ -1,20 +1,19 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId, type Nivel } from './config';
-import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
+import { crocDe, crocDorme, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
-  avancarPartida, cartasDe, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, nivelDaFuria, premioDe, segundosDe, testarMare, usarSkill,
+  avancarPartida, criarPartida, jogarCarta, marcarAlvo, motivoParaNaoUsar, nivelDaFuria, segundosDe, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import type { Ponto } from './logica/terreno';
 import { criarPainelDeAjuste, lembrarAjustes } from './tela/ajuste';
 import { alinhar, criarCamera, encaixar } from './tela/camera';
 import { criarCampo } from './tela/campo';
-import { CRIAR_CROC } from './tela/crocs';
 import { pintarCartas } from './tela/cartas';
 import { ligarDedo, ligarSegurar } from './tela/dedo';
-import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
+import { explicarCarta, explicarCrocmas, explicarSkill } from './tela/explicacoes';
 import { criarInterface, NIVEIS, el, type Mira } from './tela/interface';
 import { criarMapa } from './tela/mapa';
 import { fotografar } from './tela/retratos';
@@ -26,16 +25,6 @@ const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 const ESCOLHA = 'nhac-escolha';
 const SOM = 'nhac-som';
 const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
-const RECUSAS: Record<Recusa, string> = {
-  acabou: 'A partida acabou',
-  'sem crocmas': 'Faltam crocmas para essa carta',
-  descansando: 'O Croc ainda está mastigando',
-  'sem carga': 'A skill ainda está carregando',
-  'sem cartas': 'Suas últimas cartas não podem ser devoradas',
-  'sem devorado': 'Devore um aliado para liberar a Digestão',
-  'sem alvo': 'Não há aliado para isso na arena',
-};
-
 function criarCena() {
   const cena = new THREE.Scene();
   cena.background = new THREE.Color(0x12383a);
@@ -65,7 +54,7 @@ function iniciar() {
   const camera = criarCamera();
   const mapa = criarMapa();
   const teste = criarModoDeTeste();
-  const campo = criarCampo(camera, (lado) => CRIAR_CROC[partida.jogadores[lado].croc]());
+  const campo = criarCampo(camera, (lado) => partida.jogadores[lado].croc, arte.pecas);
   cena.add(mapa.grupo, teste, campo.grupo);
 
   let partida: Partida;
@@ -109,8 +98,7 @@ function iniciar() {
     recomecarMusica();
     skillPronta = false;
     jogando = true;
-    tela.anunciar('Valendo!');
-    tela.avisar(`Você contra ${CONFIG.crocs[partida.jogadores.rival.croc].nome}`);
+    tela.zerarPlacar();
   };
   const escolherCroc = (titulo: string, linhas: string[]) => tela.abrirPainel(titulo, linhas, 'Jogar', meuCroc, nivel, comecar);
   const mostrarResultado = () => {
@@ -120,7 +108,7 @@ function iniciar() {
       quem,
       croc: partida.jogadores[l].croc,
       vida: Math.ceil(crocDe(partida.briga, l)?.vida ?? 0),
-      devorados: partida.jogadores[l].devorados,
+      dentes: tela.dentesDe(l),
       venceu: fim === l,
     });
     if (fim === 'jogador') som.vitoria();
@@ -136,18 +124,20 @@ function iniciar() {
   };
 
   const eu = () => partida.jogadores.jogador;
-  /** Em quem dá para tocar agora: nos seus, para devorar, ou nos do rival que estão à vista. */
-  const tocaveis = () => (mira === 'devorar' ? devoraveisDe(partida.briga, 'jogador') : miraveisDe(partida.briga, 'rival'));
+  /** Em quem dá para tocar agora: nos do rival que estão à vista. */
+  const tocaveis = () => miraveisDe(partida.briga, 'rival');
   const naMinhaMetade = (p: Ponto) => p.z > -0.6;
   const responder = (recusa: Recusa | null) => {
-    if (!recusa) return;
+    if (!recusa || recusa === 'acabou') return;
     som.recusou();
-    tela.avisar(RECUSAS[recusa]);
+    // Nada de texto: treme o que está faltando.
+    tela.negar(recusa === 'sem crocmas' ? 'cofre' : 'skill');
   };
   const soltarEm = (p: Ponto) => {
     if (escolhida === null) return;
     if (!naMinhaMetade(p)) {
-      tela.avisar('Solte na sua metade, a de baixo');
+      som.recusou();
+      campo.negar();
       return;
     }
     responder(jogarCarta(partida, 'jogador', escolhida, p));
@@ -162,7 +152,6 @@ function iniciar() {
     }, tela.pararDeExplicar),
   );
   ligarSegurar(el('skill'), () => tela.explicar(explicarSkill(eu())), tela.pararDeExplicar);
-  ligarSegurar(el('nhac'), () => tela.explicar(explicarDevorar()), tela.pararDeExplicar);
   ligarSegurar(el('cofre'), () => tela.explicar(explicarCrocmas()), tela.pararDeExplicar);
 
   ligarDedo(canvas, camera, tela.botoesDaMao, {
@@ -193,28 +182,10 @@ function iniciar() {
         .filter((l) => distancia(l, p) < 1.2)
         .sort((a, b) => distancia(a, p) - distancia(b, p))[0];
       if (!perto) return;
-      if (mira === 'devorar') responder(devorar(partida, 'jogador', perto.id));
-      else if (mira === 'engolir') responder(usarSkill(partida, 'jogador', perto.id));
-      else {
-        marcarAlvo(partida, 'jogador', perto.id);
-        if (partida.briga.marcados.jogador) tela.avisar('Alvo marcado para o Croc e as guaritas');
-      }
+      if (mira === 'engolir') responder(usarSkill(partida, 'jogador', perto.id));
+      else marcarAlvo(partida, 'jogador', perto.id);
       mira = null;
     },
-  });
-  el('nhac').addEventListener('click', () => {
-    escolhida = null;
-    if (mira === 'devorar') mira = null;
-    else if (eu().descanso > 0) responder('descansando');
-    else if (cartasDe(eu()) <= CONFIG.partida.cartasMinimas) responder('sem cartas');
-    else {
-      // Com um aliado só, não há o que escolher.
-      const meus = devoraveisDe(partida.briga, 'jogador');
-      mira = null;
-      if (!meus.length) responder('sem alvo');
-      else if (meus.length === 1) responder(devorar(partida, 'jogador', meus[0].id));
-      else mira = 'devorar';
-    }
   });
   el('skill').addEventListener('click', () => {
     escolhida = null;
@@ -241,7 +212,6 @@ function iniciar() {
     const nome = { tudo: 'Som: tudo ligado', efeitos: 'Som: sem música', mudo: 'Som: desligado' }[modoDeSom];
     el('som').dataset.modo = modoDeSom;
     el('som').setAttribute('aria-label', nome);
-    return nome;
   };
   usarModo();
   el('som').addEventListener('click', () => {
@@ -252,7 +222,7 @@ function iniciar() {
     } catch {
       /* sem problema */
     }
-    tela.avisar(usarModo());
+    usarModo();
   });
 
   let nitidez: number = CONFIG.tela.nitidezMaxima;
@@ -290,8 +260,7 @@ function iniciar() {
   const abrirComeco = () => escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
-      'Arraste cartas para a arena, quebre uma guarita e derrube o Croc rival.',
-      'Aperte NHAC! para devorar um aliado: quanto mais inteiro, mais força e vida para o seu Croc.',
+      'Derrube as duas guaritas para acordar o Croc rival, e depois acabe com ele.',
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
   );
@@ -336,7 +305,7 @@ function iniciar() {
       const eventos = avancarPartida(partida);
       campo.receber(eventos, partida.briga);
       for (const e of eventos) {
-        if (e.tipo === 'devorou' || e.tipo === 'engoliu') {
+        if (e.tipo === 'engoliu') {
           // Espera o aliado chegar na boca.
           setTimeout(() => {
             som.nhac();
@@ -344,11 +313,10 @@ function iniciar() {
           }, 330);
         }
         if (e.tipo === 'skill') {
-          tela.anunciar(`${CONFIG.crocs[e.croc].skill}!`);
           som.skill(e.croc);
         }
         if (e.tipo === 'crocmas' && e.lado === 'jogador') {
-          tela.ganhar(`+${e.quanto} ${e.motivo === 'roubo' ? 'roubada' : 'por queda'}`);
+          tela.ganhar(`+${e.quanto}`);
         }
         if (e.tipo === 'afogou') som.splash();
         if (e.tipo === 'entrou') som.carta();
@@ -359,9 +327,13 @@ function iniciar() {
         if (e.tipo === 'mare') som.mare();
         if (e.tipo === 'caiu' && e.oQue === 'guarita') {
           som.desabou();
-          tela.anunciar(e.lado === 'rival' ? 'Guarita no chão!' : 'Perdeu a guarita!');
-          tela.avisar(e.lado === 'rival' ? 'O Croc rival ficou sem proteção: ataque!' : 'Seu Croc ficou sem proteção!');
-        } else if (e.tipo === 'caiu') som.caiu(e.oQue === 'croc');
+          tela.ganharDente(e.lado === 'rival' ? 'jogador' : 'rival', campo.naTela(e.quem), () => som.dente(e.lado === 'rival'));
+          // Era a última: o Croc acorda.
+          if (!crocDorme(partida.briga, e.lado)) som.acordou();
+        } else if (e.tipo === 'caiu') {
+          som.caiu(e.oQue === 'croc');
+          if (e.oQue === 'croc') tela.ganharDente(e.lado === 'rival' ? 'jogador' : 'rival', campo.naTela(e.quem), () => som.dente(e.lado === 'rival'));
+        }
         if (e.tipo === 'golpe') {
           const [quem, alvo] = [e.de, e.em].map((id) => partida.briga.lutadores.find((l) => l.id === id));
           if (!e.dano) som.desviou();
@@ -371,20 +343,17 @@ function iniciar() {
           else som.golpe(alvo?.tipo === 'croc');
         }
         if (e.tipo === 'furia' && e.nivel === 1) som.furia();
-        if (e.tipo === 'furia' && e.nivel === 1) tela.anunciar('Fúria!');
+        if (e.tipo === 'furia' && e.nivel === 1) tela.piscarFuria();
         if (e.tipo === 'fim') {
           jogando = false;
           escolhida = passando = mira = null;
-          setTimeout(mostrarResultado, 1600);
+          setTimeout(mostrarResultado, 2300);
         }
       }
     }
 
     const vaiSubir = jogando && avisoDeMare(partida.relogioDaMare) === 'vai subir';
-    if (vaiSubir && !avisouMare) {
-      tela.anunciar('Maré subindo!');
-      som.alerta();
-    }
+    if (vaiSubir && !avisouMare) som.alerta();
     avisouMare = vaiSubir;
     const tempo = menosMovimento.matches ? 0 : agora;
     // Com "reduzir movimento" ligado no celular, a água e o vento ficam lentos, mas não param.
@@ -403,11 +372,11 @@ function iniciar() {
       plano = { tipo: carta.tipo, ...onde };
     }
     campo.mostrarPlano(plano, escolhida !== null);
-    // O Harry cresce a cada devorado. Na Fúria, todos crescem um pouco.
+    // O Harry cresce a cada um que engole. Na Fúria, todos crescem um pouco.
     const tamanho = (lado: Lado) => {
-      const { croc, devorados } = partida.jogadores[lado];
+      const { croc, engolidos } = partida.jogadores[lado];
       const furia = Math.min(0.2, (partida.briga.forca - 1) * 0.1);
-      return 1 + furia + (croc === 'harry' ? Math.min(0.4, devorados.length * 0.08) : 0);
+      return 1 + furia + (croc === 'harry' ? Math.min(0.4, engolidos * 0.08) : 0);
     };
     // As rachaduras da Nina acendem conforme a skill carrega.
     const brilho = (lado: Lado) => {
@@ -416,7 +385,7 @@ function iniciar() {
       return croc === 'nina' ? 0.3 + cheio * 1.2 + (cheio >= 1 ? 1 + Math.sin(agora * 6) * 0.6 : 0) : 1;
     };
     campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare), { jogador: brilho('jogador'), rival: brilho('rival') });
-    campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id, premio: mira === 'devorar' ? premioDe(partida, l) : null })) : [], agora);
+    campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id })) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     // Com o painel aberto por cima, o celular fica livre para simular.
     if (!ajuste.aberto()) {

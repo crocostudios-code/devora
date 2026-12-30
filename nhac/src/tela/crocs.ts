@@ -50,6 +50,13 @@ function cabeca({ pele, claro, escuro, pos, largo: l, comprido: c, grosso = 0.72
     }
   }
   cab.add(...olhos({ x: l * 0.52, y: l * 0.8, z: -l * 0.16, raio: l * olho, iris, globo, brilho, palpebra: escuro, bravo }));
+  // Pálpebras de dormir: ficam escondidas dentro da cabeça e cobrem os olhos.
+  const sono = parte('sono');
+  for (const lado of [-1, 1]) {
+    sono.add(esfera(escuro, l * olho * 1.13, [lado * l * 0.52, l * 0.8, -l * 0.16], [1, 1, 1.04]));
+    sono.add(miudo(rolo(tinta(0x1b1512), [[lado * l * 0.52 - l * olho * 0.8, l * 0.78, -l * 0.16 - l * olho * 0.95, l * 0.035], [lado * l * 0.52, l * 0.68, -l * 0.16 - l * olho * 1.2, l * 0.045], [lado * l * 0.52 + l * olho * 0.8, l * 0.78, -l * 0.16 - l * olho * 0.95, l * 0.035]], { lados: 6 })));
+  }
+  cab.add(sono);
   const queixo = parte('queixo', [0, -l * 0.3, l * 0.1]);
   queixo.add(rolo(claro, [
     [0, -0.02, 0, l * 0.74, l * 0.22],
@@ -112,6 +119,15 @@ const viver = (aberta: number, folego: number, jeito: Mover = () => {}): Mover =
   p.bracoE.rotation.x = Math.sin(tempo * folego) * 0.08 + morde * 0.9;
   p.bracoD.rotation.x = -Math.sin(tempo * folego) * 0.08 + morde * 0.9;
   jeito(p, tempo, andado, agora);
+  const sono = agora.sono ?? 0;
+  p.sono.visible = sono > 0.5;
+  if (!sono) return;
+  // Cabeça no peito, boca mole e um ronco bem devagar.
+  const ronco = Math.sin(tempo * 1.7);
+  p.cabeca.rotation.x += (-0.5 + ronco * 0.06 - p.cabeca.rotation.x) * sono;
+  p.cabeca.rotation.z += (0.16 - p.cabeca.rotation.z) * sono;
+  p.queixo.rotation.x += (-0.12 - Math.max(0, ronco) * 0.14 - p.queixo.rotation.x) * sono;
+  p.corpo.scale.y += (1 + ronco * 0.035 - p.corpo.scale.y) * sono;
 };
 
 /** Croc, o inicial: médio e gordinho, verde, com argola no pescoço. */

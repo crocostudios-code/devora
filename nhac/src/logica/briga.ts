@@ -22,6 +22,10 @@ export interface Lutador extends Ponto {
   diretoNoCroc: boolean;
   /** Distância em que obriga inimigos a atacá-lo. Zero é não provoca. */
   provoca: number;
+  voa: boolean;
+  miraNoAr: boolean;
+  /** Para onde o gancho está arrastando. Enquanto isso, não age. */
+  arrasto: (Ponto & { velocidade: number }) | null;
   /** Aliado de água: nada escondido e sai em botes. */
   nada: boolean;
   /** Fora da água: indo morder, voltando ou encalhado depois de um puxão. Só para quem nada. */
@@ -64,7 +68,7 @@ export interface Briga {
   lutadores: Lutador[];
   /** Alvo que cada jogador marcou para o seu Croc. */
   marcados: Record<Lado, number | null>;
-  /** Segundos que ainda valem os bônus de dano da Digestão, para o Croc e para os aliados. */
+  /** Segundos que ainda valem os bônus de dano do Repeteco, para o Croc e para os aliados. */
   reforco: Record<Lado, { croc: number; aliados: number }>;
   /** Multiplica o dano e os poderes. Sobe na Fúria. */
   forca: number;
@@ -105,6 +109,9 @@ function criarLutador(
     fixo: tipo === 'croc' || tipo === 'guarita',
     diretoNoCroc: false,
     provoca: 0,
+    voa: false,
+    miraNoAr: tipo === 'croc' || tipo === 'guarita',
+    arrasto: null,
     nada: false,
     salto: null,
     recargaDoPuxao: 0,
@@ -152,10 +159,10 @@ export const aliadosDe = (briga: Briga, lado: Lado) => briga.lutadores.filter(eA
 
 export const guaritasDe = (briga: Briga, lado: Lado) => briga.lutadores.filter((l) => l.tipo === 'guarita' && l.lado === lado);
 
-/** Com todas as guaritas de pé, os aliados do outro lado não alcançam o Croc. As skills alcançam. */
-export const crocProtegido = (briga: Briga, lado: Lado) => {
-  const total = CONFIG.guarita.lugares.length;
-  return total > 0 && guaritasDe(briga, lado).length >= total;
+/** Dormindo, o Croc não ataca, e os aliados do outro lado não o atacam. As skills ainda acertam. */
+export const crocDorme = (briga: Briga, lado: Lado) => {
+  const { lugares, quedasParaAcordar } = CONFIG.guarita;
+  return lugares.length - guaritasDe(briga, lado).length < Math.min(lugares.length, quedasParaAcordar);
 };
 
 /** Escondido: ninguém consegue mirar nele. */
@@ -164,15 +171,21 @@ export const escondido = (l: Lutador) => l.nada && !l.salto;
 /** Os aliados deste lado que o outro consegue mirar. */
 export const miraveisDe = (briga: Briga, lado: Lado) => aliadosDe(briga, lado).filter((l) => !escondido(l));
 
-/** Os aliados que o Croc deste lado pode devorar. Invocados não contam. */
-export const devoraveisDe = (briga: Briga, lado: Lado) =>
-  aliadosDe(briga, lado).filter((l) => eCarta(l.tipo));
-
 /** Onde um aliado entra de verdade: na metade do dono e em chão firme, ou na água se ele nada. */
 export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto, tipo: AliadoId): Ponto {
   const s = sinal(lado);
   const naMetade = { x: p.x, z: s * Math.max(0, p.z * s) };
+  if (fichaDe(tipo).voa) return { x: Math.max(-4.5, Math.min(4.5, naMetade.x)), z: s * Math.min(8.6, naMetade.z * s) };
   if (fichaDe(tipo).nada) return aguaMaisPerto(naMetade, briga.mare, lado === 'rival');
+  // Quem cai em cima de uma construção começa já do lado dela.
+  for (const o of briga.lutadores) {
+    const falta = o.fixo ? o.raio + B.raioAliado - distancia(o, naMetade) : 0;
+    if (falta <= 0) continue;
+    const d = distancia(o, naMetade);
+    const [ux, uz] = d > 1e-6 ? [(naMetade.x - o.x) / d, (naMetade.z - o.z) / d] : [0, -s];
+    naMetade.x += ux * falta;
+    naMetade.z += uz * falta;
+  }
   return levarParaTerra(naMetade, briga.mare);
 }
 
@@ -182,6 +195,8 @@ function porAliado(briga: Briga, lado: Lado, tipo: AliadoId, p: Ponto): Lutador 
   lutador.diretoNoCroc = ficha.diretoNoCroc;
   lutador.provoca = ficha.provoca;
   lutador.nada = ficha.nada;
+  lutador.voa = ficha.voa;
+  lutador.miraNoAr = ficha.miraNoAr;
   return lutador;
 }
 
@@ -209,17 +224,19 @@ export function mudarMare(briga: Briga, mare: Mare): Evento[] {
   const eventos: Evento[] = [];
   const r = B.raioAliado;
   for (const l of briga.lutadores) {
-    if (l.fixo) continue;
+    if (l.fixo || l.voa) continue;
     if (l.nada) {
       const agua = aguaMaisPerto(l.salto?.agua ?? l, mare, l.lado === 'rival');
       if (l.salto) l.salto.agua = agua;
-      else Object.assign(l, agua);
+      else if (distancia(l, agua) > 1e-6) l.arrasto = { ...agua, velocidade: B.velocidade.rapido };
       continue;
     }
     // Quem está com um pé na ilhota ou na ponte se salva.
     const seSalva = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([x, z]) => emTerra({ x: l.x + x, z: l.z + z }, mare));
-    if (seSalva) Object.assign(l, levarParaTerra(l, mare));
-    else {
+    if (seSalva) {
+      const firme = levarParaTerra(l.arrasto ?? l, mare);
+      if (distancia(l, firme) > 1e-6) l.arrasto = { ...firme, velocidade: l.arrasto?.velocidade ?? B.velocidade.rapido };
+    } else {
       l.vida = 0;
       eventos.push({ tipo: 'afogou', quem: l.id });
     }
@@ -234,8 +251,9 @@ function maisProximo(de: Ponto, lista: Lutador[]): Lutador | null {
 }
 
 function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
-  const inimigos = briga.lutadores.filter((i) => i.lado !== l.lado && !i.bote && !escondido(i));
+  const inimigos = briga.lutadores.filter((i) => i.lado !== l.lado && !i.bote && !escondido(i) && (!i.voa || l.miraNoAr));
   if (l.fixo) {
+    if (l.tipo === 'croc' && crocDorme(briga, l.lado)) return null;
     // Do lugar dele, só interessa quem está ao alcance.
     const perto = inimigos.filter((i) => distancia(l, i) - i.raio <= l.alcance);
     return (
@@ -244,8 +262,10 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
       maisProximo(l, perto)
     );
   }
-  const semCroc = crocProtegido(briga, outroLado(l.lado));
+  const semCroc = crocDorme(briga, outroLado(l.lado));
   const construcoes = inimigos.filter((i) => i.fixo && !(semCroc && i.tipo === 'croc'));
+  // Lá de cima ninguém provoca ele: vai na construção mais perto.
+  if (l.voa && l.diretoNoCroc) return maisProximo(l, construcoes);
   const outros = inimigos.filter((i) => !i.fixo);
   if (l.nada) {
     // Só interessa quem dá para morder sem sair de perto da água.
@@ -257,7 +277,7 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
       maisProximo(l, construcoes.filter(aoAlcance))
     );
   }
-  const aPe = (de: Ponto, ate: Ponto) => distanciaAndando(de, ate, briga.mare, l.lado === 'rival');
+  const aPe = (de: Ponto, ate: Ponto) => l.voa ? distancia(de, ate) : distanciaAndando(de, ate, briga.mare, l.lado === 'rival');
   // Provocação conta a pé: quem está em outro caminho, do outro lado da água, não é puxado.
   const provocador = maisProximo(
     l,
@@ -287,19 +307,26 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
   return melhor;
 }
 
-/** Afasta quem está em cima do outro. Crocs e guaritas não são empurrados. */
+/** Afasta aos poucos quem está em cima do outro. Crocs e guaritas não são empurrados, e quem voa só esbarra em quem voa. */
 function desgrudar(briga: Briga) {
   const fotos = briga.lutadores.map((l) => ({ x: l.x, z: l.z }));
   briga.lutadores.forEach((l, i) => {
-    if (l.fixo || l.nada) return;
+    if (l.fixo || l.nada || l.arrasto) return;
     let dx = 0;
     let dz = 0;
+    // A torre não cede: contra ela, a volta desconta também o passo que a pessoa deu.
+    let [fx, fz] = [0, 0];
     briga.lutadores.forEach((o, j) => {
-      if (i === j || o.bote || o.nada) return;
+      if (i === j || o.bote || o.nada || o.voa !== l.voa) return;
       const minimo = l.raio + o.raio;
       const d = distancia(fotos[i], fotos[j]);
       if (d >= minimo) return;
-      const parte = (minimo - d) * (o.fixo ? 1 : 0.5);
+      if (o.fixo && d > 1e-6) {
+        fx += ((fotos[i].x - fotos[j].x) / d) * (minimo - d);
+        fz += ((fotos[i].z - fotos[j].z) / d) * (minimo - d);
+        return;
+      }
+      const parte = (minimo - d) * 0.5;
       if (d > 1e-6) {
         dx += ((fotos[i].x - fotos[j].x) / d) * parte;
         dz += ((fotos[i].z - fotos[j].z) / d) * parte;
@@ -308,13 +335,18 @@ function desgrudar(briga: Briga) {
         dx += (l.lado === o.lado ? (i < j ? 1 : -1) : 1) * sinal(l.lado) * parte;
       }
     });
-    if (dx || dz) Object.assign(l, empurrar(l, dx, dz, briga.mare, l.lado === 'rival'));
+    const freio = Math.min(1, B.velocidadeDoEmpurrao / B.passosPorSegundo / Math.max(1e-6, Math.hypot(dx, dz)));
+    const teto = (l.velocidade * briga.ritmo + B.velocidadeDoEmpurrao) / B.passosPorSegundo;
+    const parede = Math.min(1, teto / Math.max(1e-6, Math.hypot(fx, fz)));
+    [dx, dz] = [dx * freio + fx * parede, dz * freio + fz * parede];
+    if (!dx && !dz) return;
+    Object.assign(l, l.voa ? { x: l.x + dx, z: l.z + dz } : empurrar(l, dx, dz, briga.mare, l.lado === 'rival'));
   });
 }
 
-/** Dano do golpe agora, com os bônus de quem está na arena, da Digestão e da Fúria. */
+/** Dano do golpe agora, com os bônus de quem está na arena, do Repeteco e da Fúria. */
 export function danoDe(briga: Briga, l: Lutador): number {
-  const D = CONFIG.skills.digestao;
+  const D = CONFIG.skills.repeteco;
   const reforco = briga.reforco[l.lado];
   let dano = l.dano;
   if (l.tipo === 'croc') dano += reforco.croc > 0 ? D.famiranhaDano : 0;
@@ -332,24 +364,26 @@ function pressaDe(briga: Briga, l: Lutador): number {
   return (crocDe(briga, l.lado)?.esquiva ?? 0) > 0 ? velocidadeDosAliados : 1;
 }
 
-/** Traz alguém para perto de um ponto, na hora. Quem nada fica encalhado no seco. */
+/** Começa a arrastar alguém para perto de um ponto. Quem nada fica encalhado no seco. */
 export function puxar(briga: Briga, quem: Lutador, ate: Ponto, folga: number) {
   const d = distancia(quem, ate);
   if (d > folga) {
     const p = { x: ate.x + ((quem.x - ate.x) / d) * folga, z: ate.z + ((quem.z - ate.z) / d) * folga };
-    Object.assign(quem, quem.nada ? p : levarParaTerra(p, briga.mare));
+    quem.arrasto = { ...(quem.nada || quem.voa ? p : levarParaTerra(p, briga.mare)), velocidade: B.velocidadeDoPuxao };
   }
   if (quem.nada) quem.salto = { fase: 'encalhado', tempo: 0, agua: { ...ate }, daqui: { ...ate }, alvo: null };
 }
 
-/** O Peligancho puxa o inimigo mais longe dentro do alcance, mesmo escondido. */
+/** O Peligancho é pescador: fisga primeiro quem vive na água, mesmo escondido. Sem peixe, puxa o mais longe ao alcance. */
 function escolherPuxado(briga: Briga, l: Lutador, alcance: number): Lutador | null {
   let melhor: Lutador | null = null;
   let maior = l.alcance + B.raioAliado;
   for (const i of aliadosDe(briga, outroLado(l.lado))) {
     const d = distancia(l, i);
-    if (d <= alcance && d > maior + 1e-6) {
-      maior = d;
+    // Peixe vale mais que qualquer distância.
+    const nota = d + (i.nada ? 100 : 0);
+    if (d <= alcance && !i.arrasto && d > l.alcance + B.raioAliado && nota > maior + 1e-6) {
+      maior = nota;
       melhor = i;
     }
   }
@@ -456,10 +490,17 @@ export function avancar(briga: Briga): Evento[] {
   const eventos: Evento[] = [];
   const golpes: { de: Lutador; em: Lutador; dano: number; trombada?: boolean }[] = [];
   const puxoes: { de: Lutador; quem: Lutador }[] = [];
-  const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.entrando > 0 || l.bote || l.salto ? null : escolherAlvo(briga, l)));
+  const alvos = briga.lutadores.map((l) => (l.atordoado > 0 || l.entrando > 0 || l.arrasto || l.bote || l.salto ? null : escolherAlvo(briga, l)));
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
     const alvo = alvos[i];
     l.alvo = alvo?.id ?? null;
+    if (l.arrasto) {
+      const falta = distancia(l, l.arrasto);
+      const t = Math.min(1, l.arrasto.velocidade / B.passosPorSegundo / Math.max(1e-6, falta));
+      const onde = { x: l.x + (l.arrasto.x - l.x) * t, z: l.z + (l.arrasto.z - l.z) * t };
+      if (t >= 1) l.arrasto = null;
+      return onde;
+    }
     if (l.atordoado > 0 || l.entrando > 0) return { x: l.x, z: l.z };
     if (l.bote) {
       const presa = crocDe(briga, outroLado(l.lado));
@@ -492,7 +533,8 @@ export function avancar(briga: Briga): Evento[] {
           // Chega embalado: o primeiro golpe no Croc ou na guarita leva a trombada junto.
           const tromba = alvo.fixo && ficha && l.trombou !== alvo.id ? ficha.trombada : 0;
           if (tromba) l.trombou = alvo.id;
-          golpes.push({ de: l, em: alvo, dano: danoDe(briga, l) + Math.round(tromba * briga.forca), trombada: tromba > 0 });
+          const vezes = alvo.nada && ficha ? ficha.contraPeixe : 1;
+          golpes.push({ de: l, em: alvo, dano: danoDe(briga, l) * vezes + Math.round(tromba * briga.forca), trombada: tromba > 0 });
         }
       }
       return { x: l.x, z: l.z };
@@ -501,6 +543,10 @@ export function avancar(briga: Briga): Evento[] {
     // Sem alvo, segue para a ponta do rival.
     const destino = alvo ?? CONFIG.arena.posicaoCroc[outroLado(l.lado)];
     const quanto = l.velocidade * briga.ritmo * dt;
+    if (l.voa) {
+      const d = Math.max(1e-6, distancia(l, destino));
+      return { x: l.x + ((destino.x - l.x) / d) * Math.min(d, quanto), z: l.z + ((destino.z - l.z) / d) * Math.min(d, quanto) };
+    }
     return andar(l, destino, quanto, briga.mare, l.lado === 'rival', l.nada ? 'agua' : 'terra');
   });
   briga.lutadores.forEach((l, i) => {

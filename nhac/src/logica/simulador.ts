@@ -16,8 +16,6 @@ export interface Resultado {
   cartas: Record<CartaId, Conta>;
   /** Duração de cada partida, em segundos. */
   duracoes: number[];
-  /** Quantos aliados cada lado devorou, somando todas as partidas. */
-  devorados: number;
 }
 
 export const taxa = (c: Conta) => (c.vezes ? c.vitorias / c.vezes : 0.5);
@@ -36,7 +34,6 @@ export function criarSimulador(quantas: number, semente: number) {
     crocs: zerado(CROCS),
     cartas: zerado(Object.keys(CONFIG.cartas) as CartaId[]),
     duracoes: [],
-    devorados: 0,
   };
   let partida: Partida;
   let bots: ((p: Partida) => void)[];
@@ -52,9 +49,8 @@ export function criarSimulador(quantas: number, semente: number) {
     resultado.feitas++;
     resultado.duracoes.push(segundosDe(partida));
     for (const lado of LADOS) {
-      const { croc, devorados } = partida.jogadores[lado];
+      const { croc } = partida.jogadores[lado];
       const venceu = partida.resultado === 'empate' ? 0.5 : partida.resultado === lado ? 1 : 0;
-      resultado.devorados += devorados.length;
       for (const conta of [resultado.crocs[croc], ...jogadas[lado].map((c) => resultado.cartas[c])]) {
         conta.vitorias += venceu;
         conta.vezes++;

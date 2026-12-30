@@ -288,6 +288,51 @@ function desenharCoachmingo() {
   return g;
 }
 
+/** Cigarrock: cigarra roqueira. Moicano rosa, asas de vitral e uma guitarra menor que o ego dela. */
+function desenharCigarrock() {
+  const verde = tinta(0x58c94d);
+  const escuro = tinta(0x24803f);
+  const claro = tinta(0xd6f09a);
+  const preto = tinta(PRETO);
+  const rosa = tinta(0xff3f97);
+  const vidro = tinta(0x9df3ff, { emissive: 0x3fc6e8, emissiveIntensity: 0.35 });
+  const nervura = tinta(0x2b8fb8);
+  const g = new THREE.Group();
+  const corpo = parte('corpo', [0, 0.5, 0]);
+  corpo.add(rolo(verde, [[0, 0.1, 0, 0.24, 0.21], [0, -0.06, 0.12, 0.23, 0.2], [0, -0.24, 0.3, 0.17, 0.15], [0, -0.36, 0.46, 0.08, 0.07]]));
+  for (const [y, z, r] of [[-0.04, 0.13, 0.225], [-0.16, 0.24, 0.19], [-0.27, 0.35, 0.14]]) {
+    const anel = argola(escuro, r, 0.03, [0, y, z]);
+    anel.rotation.x = 0.85;
+    corpo.add(anel);
+  }
+  // Colete de couro com tachas.
+  corpo.add(casca(preto, 0.265, [0, 0.13, 0.02], 0.55, [0, 0, 0], [1, 0.95, 0.95]));
+  for (const l of [-1, 1]) for (const y of [0.12, 0.22]) corpo.add(miudo(esfera(tinta(0xf1f5fa), 0.028, [l * 0.19, y, -0.17])));
+  const cab = parte('cabeca', [0, 0.38, -0.06]);
+  cab.add(esfera(verde, 0.24, [0, 0, 0], [1.25, 0.88, 0.95]), esfera(claro, 0.13, [0, -0.08, -0.15], [1.2, 0.7, 0.8]));
+  // Olhos nas pontas da cabeça, como os de cigarra.
+  for (const l of [-1, 1]) cab.add(esfera(tinta(0xd3242f), 0.125, [l * 0.27, 0.06, -0.06]), miudo(esfera(tinta(0xffffff), 0.035, [l * 0.29, 0.12, -0.16])));
+  cab.add(miudo(rolo(preto, [[-0.09, -0.09, -0.25, 0.018], [0, -0.13, -0.27, 0.022], [0.1, -0.06, -0.25, 0.018]], { lados: 6 })));
+  cab.add(bloco(preto, [0.34, 0.075, 0.04], [0, 0.03, -0.215], 0.02));
+  for (let i = 0; i < 5; i++) cab.add(espinho(i % 2 ? rosa : tinta(0xff79b9), 0.075, 0.32 - Math.abs(i - 1.5) * 0.04, [0, 0.27 - Math.max(0, i - 2) * 0.05, -0.14 + i * 0.085], [-0.35 + i * 0.28, 0, 0], 0.6, 5));
+  corpo.add(cab);
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) {
+    const asa = parte(nome, [l * 0.12, 0.2, 0.14]);
+    asa.add(rolo(vidro, [[0, 0, 0, 0.05, 0.018], [l * 0.26, 0.05, 0.12, 0.17, 0.016], [l * 0.52, 0.06, 0.24, 0.19, 0.014], [l * 0.74, 0.03, 0.34, 0.09, 0.012]], { lados: 10 }));
+    asa.add(rolo(vidro, [[0, -0.05, 0.04, 0.04, 0.016], [l * 0.2, -0.06, 0.26, 0.13, 0.014], [l * 0.36, -0.08, 0.46, 0.08, 0.012]], { lados: 10 }));
+    asa.add(miudo(rolo(nervura, [[0, 0.01, -0.02, 0.03], [l * 0.3, 0.08, 0.0, 0.025], [l * 0.74, 0.05, 0.28, 0.015]], { lados: 6 })), miudo(rolo(nervura, [[0, 0.01, 0, 0.02], [l * 0.34, 0.08, 0.15, 0.016], [l * 0.66, 0.06, 0.32, 0.01]], { lados: 6 })));
+    corpo.add(asa);
+  }
+  const guitarra = parte('guitarra', [0.02, 0.02, -0.3]);
+  guitarra.add(esfera(rosa, 0.15, [-0.13, 0, 0], [1.05, 1, 0.45]), esfera(rosa, 0.12, [0.03, 0.06, 0], [1, 1, 0.5]), espinho(rosa, 0.09, 0.2, [-0.26, 0.12, 0], [0, 0, 0.9], 1, 5));
+  guitarra.add(miudo(esfera(preto, 0.05, [-0.08, 0.02, -0.06], [1, 1, 0.4])), bloco(tinta(0x5b3520), [0.36, 0.05, 0.04], [0.26, 0.14, 0], 0.015, [0, 0, 0.38]), bloco(tinta(0xffc22e), [0.11, 0.09, 0.045], [0.46, 0.22, 0], 0.02, [0, 0, 0.38]));
+  corpo.add(guitarra);
+  for (const [nome, l] of [['bracoE', -1], ['bracoD', 1]] as const) corpo.add(parte(nome, [l * 0.21, 0.12, -0.06], rolo(escuro, [[0, 0, 0, 0.045], [l * 0.08, -0.08, -0.12, 0.04], [l * -0.02, l > 0 ? 0.02 : -0.1, -0.29, 0.045]], { lados: 7 })));
+  for (const l of [-1, 1]) corpo.add(rolo(escuro, [[l * 0.12, -0.12, 0.06, 0.045], [l * 0.17, -0.3, 0, 0.035], [l * 0.13, -0.4, 0.08, 0.03]], { lados: 7 }));
+  g.add(corpo);
+  return g;
+}
+
 const G = 0.02;
 const bate = (golpe = 0) => Math.sin(golpe * Math.PI);
 export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
@@ -336,6 +381,16 @@ export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
   }, G),
   patrulha: fabrica(desenharPato(true), moverPato, G),
   patinho: fabrica(desenharPato(false), moverPato, 0.03),
+  cigarrock: fabrica(desenharCigarrock, (p, tempo, _andado, { golpe }) => {
+    // As asas batem rápido, e o golpe é um acorde com o corpo todo.
+    const asa = 0.45 + Math.sin(tempo * 42 + 3.6) * 0.55;
+    p.asaE.rotation.z = -asa;
+    p.asaD.rotation.z = asa;
+    p.corpo.rotation.x = -0.12 - bate(golpe) * 0.3;
+    p.cabeca.rotation.x = Math.sin(tempo * 9) * 0.1 - bate(golpe) * 0.35;
+    p.bracoE.rotation.x = Math.sin(tempo * 18) * 0.18 - bate(golpe) * 0.7;
+    p.guitarra.rotation.z = Math.sin(tempo * 9) * 0.05 + bate(golpe) * 0.35;
+  }, G),
   coachmingo: fabrica(desenharCoachmingo, (p, tempo, andado, { golpe }) => {
     const passo = Math.sin(andado * 5);
     p.corpo.position.y = Math.abs(passo) * 0.05;

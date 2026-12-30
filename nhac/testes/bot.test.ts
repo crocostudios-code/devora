@@ -28,7 +28,7 @@ describe('bot', () => {
         bot(p);
         // Roubo de crocmas depende das crocmas do jogador, então fica de fora da comparação.
         p.jogadores.rival.crocmas = Math.max(p.jogadores.rival.crocmas, 4);
-        for (const e of avancarPartida(p)) if (e.tipo === 'entrou' || e.tipo === 'devorou') historia.push(`${i} ${JSON.stringify(e)}`);
+        for (const e of avancarPartida(p)) if (e.tipo === 'entrou') historia.push(`${i} ${JSON.stringify(e)}`);
       }
       return historia;
     };
@@ -64,17 +64,6 @@ describe('bot', () => {
       expect(posto!.z).toBeGreaterThan(croc.z - CONFIG.croc.raio);
       expect(posto!.z).toBeLessThan(tatu.z);
     }
-  });
-
-  it('devora só quem está com menos de 30% da vida', () => {
-    const p = criarPartida(1);
-    p.jogadores.rival.crocmas = 0;
-    const l = colocarAliado(p.briga, 'rival', 'caranguarda', { x: 0, z: -5 })!;
-    const bot = criarBot('rival', 1);
-    l.vida = l.vidaMaxima * 0.31;
-    expect(correr(p, 2, bot).some((e) => e.tipo === 'devorou')).toBe(false);
-    l.vida = l.vidaMaxima * 0.29;
-    expect(correr(p, CONFIG.bot.niveis.dificil.reparaACada + 0.1, bot)).toContainEqual(expect.objectContaining({ tipo: 'devorou', lado: 'rival', quem: l.id }));
   });
 
   it('usa a skill quando a barra enche', () => {

@@ -139,7 +139,7 @@ export function criarPainelDeAjuste(fotos: Record<string, string>, aoFechar: () 
     const ordem = [...r.duracoes].sort((a, b) => a - b);
     const meio = Math.round(ordem[Math.floor(ordem.length / 2)]);
     if (quando !== JSON.stringify(mudancas())) criar('p', 'velho', pai, 'Você mudou números depois desta simulação. Rode de novo.');
-    criar('p', '', pai, `${r.feitas} partidas. Duração do meio: ${Math.floor(meio / 60)}:${String(meio % 60).padStart(2, '0')}. Cada Croc devora ${(r.devorados / r.feitas / 2).toFixed(1).replace('.', ',')} aliados.`);
+    criar('p', '', pai, `${r.feitas} partidas. Duração do meio: ${Math.floor(meio / 60)}:${String(meio % 60).padStart(2, '0')}.`);
     const crocs = criar('section', 'grupo', pai);
     criar('h3', '', crocs, 'Vitórias de cada Croc');
     for (const id of Object.keys(r.crocs) as CrocId[]) barra(crocs, id, CONFIG.crocs[id].nome, r.crocs[id], true);

@@ -36,6 +36,7 @@ export const AJUSTES_DAS_GUARITAS: Ajuste[] = [
   n('guarita.vida', 'Vida', 50, 2000, 50),
   n('guarita.dano', 'Dano', 0, 100, 5),
   n('guarita.golpeACada', 'Um tiro a cada', 0.3, 4, 0.1, ' s'),
+  n('guarita.quedasParaAcordar', 'Caem quantas para o Croc acordar', 1, 2, 1),
 ];
 
 /** Valem para os 5 Crocs. */
@@ -48,13 +49,14 @@ export const AJUSTES_DOS_CROCS: Ajuste[] = [
 
 export const AJUSTES_DAS_SKILLS: Record<CrocId, Ajuste[]> = {
   croc: [
-    n('skills.digestao.tatuDano', 'Tatu: dano', 0, 600, 10),
-    n('skills.digestao.caranguardaEscudo', 'Caranguarda: escudo', 0, 1000, 25),
-    n('skills.digestao.lontrombadinhaCrocmas', 'Lontrombadinha: crocmas', 0, 10, 1),
-    n('skills.digestao.sanguessugaVida', 'Sanguessuga: vida sugada', 0, 600, 10),
-    n('skills.digestao.famiranhaDano', 'Famiranha: dano a mais', 0, 100, 5),
-    n('skills.digestao.patrulhaPatinhos', 'Patrulha: patinhos', 0, 8, 1),
-    n('skills.digestao.coachmingoDano', 'Coachmingo: dano a mais', 0, 60, 5),
+    n('skills.repeteco.tatuDano', 'Tatu: dano', 0, 600, 10),
+    n('skills.repeteco.caranguardaEscudo', 'Caranguarda: escudo', 0, 1000, 25),
+    n('skills.repeteco.lontrombadinhaCrocmas', 'Lontrombadinha: crocmas', 0, 10, 1),
+    n('skills.repeteco.sanguessugaVida', 'Sanguessuga: vida sugada', 0, 600, 10),
+    n('skills.repeteco.famiranhaDano', 'Famiranha: dano a mais', 0, 100, 5),
+    n('skills.repeteco.patrulhaPatinhos', 'Patrulha: patinhos', 0, 8, 1),
+    n('skills.repeteco.cigarrockDano', 'Cigarrock: dano em todos', 0, 300, 10),
+    n('skills.repeteco.coachmingoDano', 'Coachmingo: dano a mais', 0, 60, 5),
   ],
   harry: [
     n('skills.bocarra.engole', 'Engole', 1, 5, 1),
@@ -75,10 +77,6 @@ export const AJUSTES_DAS_SKILLS: Record<CrocId, Ajuste[]> = {
 export const AJUSTES_DA_PARTIDA: Ajuste[] = [
   n('crocmas.inicio', 'Crocmas no começo', 0, 10, 1),
   n('crocmas.segundosPorCrocma', 'Uma crocma a cada', 0.5, 8, 0.25, ' s'),
-  n('partida.segundosEntreDevorados', 'Descanso entre devorados', 0, 40, 1, ' s'),
-  n('partida.danoPorEstarInteiro', 'Devorar inteiro: dano extra', 0, 5, 0.5, '×'),
-  n('partida.curaDoDevorado', 'Devorar: cura', 0, 3, 0.25, '×'),
-  n('partida.cartasMinimas', 'Cartas que não se devora', 0, 7, 1),
   n('furia.comecaAos', 'A Fúria começa aos', 15, 280, 15, ' s'),
 ];
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId } from '../src/config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, crocProtegido, distancia, guaritasDe, mudarMare, type Briga, type Evento,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, crocDorme, distancia, guaritasDe, mudarMare, type Briga, type Evento,
 } from '../src/logica/briga';
 import { emTerra } from '../src/logica/terreno';
 
@@ -18,7 +18,7 @@ function rodar(briga: Briga, segundos: number, aCadaPasso?: (e: Evento[], tempo:
 describe('andar', () => {
   it('todos chegam ao Croc rival sem pisar na água, nas duas marés', () => {
     for (const mare of ['baixa', 'alta'] as const) {
-      for (const carta of CARTAS.filter((c) => !CONFIG.cartas[c].nada)) {
+      for (const carta of CARTAS.filter((c) => !CONFIG.cartas[c].nada && !CONFIG.cartas[c].voa)) {
         for (const x of [-4, 0, 4]) {
           const b = criarBriga(mare);
           const a = colocarAliado(b, 'jogador', carta, { x, z: 5 })!;
@@ -34,6 +34,20 @@ describe('andar', () => {
         }
       }
     }
+  });
+
+  it('ninguém dá pulo: todo passo cabe na velocidade de quem anda', () => {
+    const { passosPorSegundo, velocidadeDoEmpurrao } = CONFIG.briga;
+    const b = criarBriga('baixa');
+    for (let i = 0; i < 6; i++) for (const lado of ['jogador', 'rival'] as const) {
+      const s = lado === 'jogador' ? 1 : -1;
+      for (const carta of ['tatu', 'lontrombadinha', 'caranguarda'] as const) colocarAliado(b, lado, carta, { x: s * (i - 2.5) * 0.2, z: s * (i % 3) * 0.4 });
+    }
+    let antes = new Map(b.lutadores.map((l) => [l.id, { x: l.x, z: l.z }]));
+    rodar(b, 20, () => {
+      for (const l of b.lutadores) expect(distancia(l, antes.get(l.id)!)).toBeLessThanOrEqual((2 * (l.velocidade + velocidadeDoEmpurrao)) / passosPorSegundo + 1e-6);
+      antes = new Map(b.lutadores.map((l) => [l.id, { x: l.x, z: l.z }]));
+    });
   });
 
   it('anda na velocidade da ficha', () => {
@@ -100,8 +114,9 @@ describe('alvo', () => {
     expect(tatu.alvo).toBe(guarda.id);
   });
 
-  it('Croc fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {
+  it('Croc acordado fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {
     const b = criarBriga('baixa');
+    b.lutadores = b.lutadores.filter((l) => l.tipo !== 'guarita');
     const croc = crocDe(b, 'jogador')!;
     const casa = CONFIG.arena.posicaoCroc.jogador;
     const tatu = colocarAliado(b, 'rival', 'tatu', { x: 0, z: 0 })!;
@@ -111,8 +126,8 @@ describe('alvo', () => {
     Object.assign(tatu, { x: 0, z: 4 });
     avancar(b);
     expect(croc.alvo).toBeNull();
-    Object.assign(tatu, { x: 0, z: 6.2 });
-    Object.assign(lontra, { x: 1.4, z: 7.2 });
+    Object.assign(tatu, { x: 0, z: 6.8 });
+    Object.assign(lontra, { x: 1.4, z: 7.8 });
     avancar(b);
     expect(croc.alvo).toBe(tatu.id);
     b.marcados.jogador = lontra.id;
@@ -124,19 +139,21 @@ describe('alvo', () => {
 });
 
 describe('guaritas', () => {
-  it('protegem o Croc até a primeira cair, e a que sobra continua atirando', () => {
+  it('o Croc dorme até as duas caírem: não morde nem é atacado, e depois acorda', () => {
     const b = criarBriga('baixa');
     const croc = crocDe(b, 'rival')!;
     const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 1 })!;
-    lontra.vida = 99999;
-    let caiu = 0;
-    rodar(b, 60, (ev, t) => {
-      if (crocProtegido(b, 'rival')) expect(croc.vida).toBe(CONFIG.croc.vida);
-      if (ev.some((e) => e.tipo === 'caiu' && e.oQue === 'guarita')) caiu ||= t;
+    lontra.vida = 999999;
+    lontra.dano = 90;
+    let [quedas, mordeu] = [0, false];
+    rodar(b, 90, (ev) => {
+      const morde = ev.some((e) => e.tipo === 'golpe' && e.de === croc.id);
+      quedas += ev.filter((e) => e.tipo === 'caiu' && e.oQue === 'guarita').length;
+      if (quedas < 2) expect([crocDorme(b, 'rival') || quedas === 2, croc.vida, morde]).toEqual([true, CONFIG.croc.vida, false]);
+      mordeu ||= morde;
     });
-    expect(caiu).toBeGreaterThan(0);
+    expect([quedas, mordeu, crocDorme(b, 'rival'), crocDorme(b, 'jogador')]).toEqual([2, true, false, true]);
     expect(croc.vida).toBeLessThan(CONFIG.croc.vida);
-    expect(b.lutadores.filter((l) => l.lado === 'jogador' && l.tipo === 'guarita')).toHaveLength(2);
   });
 
   it('atiram só em quem chega perto e não atrapalham quem sai de casa', () => {
@@ -176,7 +193,7 @@ describe('golpes', () => {
     for (const mare of ['baixa', 'alta'] as const) {
       const b = criarBriga(mare);
       for (const [carta, x, z] of [['tatu', 2, 5], ['caranguarda', 0, 1], ['lontrombadinha', -3, 6], ['lontrombadinha', 1, 3],
-        ['peligancho', 2, 2], ['famiranha', -4, 2], ['patrulha', 1, 6], ['coachmingo', 0, 5], ['sanguessuga', -1, 4]] as const) {
+        ['peligancho', 2, 2], ['famiranha', -4, 2], ['patrulha', 1, 6], ['coachmingo', 0, 5], ['sanguessuga', -1, 4], ['cigarrock', 3, 5]] as const) {
         colocarAliado(b, 'jogador', carta, { x, z });
         colocarAliado(b, 'rival', carta, { x: -x, z: -z });
       }
@@ -188,6 +205,7 @@ describe('golpes', () => {
 
   it('a briga acaba quando um Croc cai', () => {
     const b = criarBriga('baixa');
+    b.lutadores = b.lutadores.filter((l) => l.tipo !== 'guarita');
     crocDe(b, 'rival')!.vida = 30;
     colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 0 });
     rodar(b, 10);

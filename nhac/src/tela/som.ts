@@ -127,6 +127,17 @@ const SKILLS: Record<CrocId, () => void> = {
 };
 
 export const som = {
+  /** Dente de ouro no placar: brilha se for seu, e cai se for do rival. */
+  dente(meu: boolean) {
+    if (meu) [784, 1047, 1319, 1568].forEach((n, i) => nota(i * 0.06, n, n, 0.3, 0.2, 'triangle'));
+    else [523, 392].forEach((n, i) => nota(i * 0.11, n, n * 0.96, 0.26, 0.22, 'triangle'));
+  },
+  /** O Croc acorda com um rugido. */
+  acordou() {
+    ruido(0.1, 0.7, 420, 1.2, { ate: 160, ataque: 0.12 });
+    nota(0.1, 92, 58, 0.7, 0.5, 'sawtooth');
+  },
+
   /** Boca fechando e duas mastigadas. */
   nhac() {
     nota(0, 420, 70, 0.14, 0.5, 'square');

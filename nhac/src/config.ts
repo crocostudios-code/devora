@@ -23,6 +23,12 @@ const SEM_PODER = {
   alcanceDoPuxao: 0,
   /** Dano que ganha sempre que alguém cai, de qualquer lado. */
   danoPorQueda: 0,
+  /** Voa: vai em linha reta por cima da água, a maré não o pega, e só alguns o alcançam. */
+  voa: false,
+  /** Consegue bater em quem voa. O Croc e as guaritas sempre conseguem. */
+  miraNoAr: false,
+  /** Quantas vezes mais forte bate em quem vive na água. */
+  contraPeixe: 1,
   /** Vive na água, escondido, e sai dela em botes. Não atravessa ilhota nem areia. */
   nada: false,
   /** Quantos patinhos entram junto. */
@@ -48,14 +54,8 @@ export const CONFIG = {
     cartasNaMao: 4,
     /** Tempo que o aliado leva para começar a agir depois de cair na arena. */
     segundosDeEntrada: 0.8,
-    /** Descanso entre um devorado e outro. */
-    segundosEntreDevorados: 8,
-    /** Quanto da vida que o aliado ainda tinha vira vida do Croc. 1 é tudo, 0 é nada. */
-    curaDoDevorado: 1,
-    /** Dano a mais, para sempre, por estar inteiro: 2 triplica o de quem está com a vida cheia. Quase morto dá só o dano base. */
-    danoPorEstarInteiro: 2,
-    /** Com tantas cartas no total (mão e deck), não dá mais para devorar: ninguém fica sem ter o que jogar. */
-    cartasMinimas: 4,
+    /** Quantas cartas de CONFIG.deck cada um leva para a partida, sorteadas. */
+    cartasNoDeck: 8,
     /** Trava de segurança: se ninguém cair até aqui, vence quem tem mais vida. */
     limiteDeSegundos: 300,
   },
@@ -138,8 +138,8 @@ export const CONFIG = {
 
     /** Onde cada Croc fica parado. */
     posicaoCroc: {
-      jogador: { x: 0, z: 7.2 },
-      rival: { x: 0, z: -7.2 },
+      jogador: { x: 0, z: 7.8 },
+      rival: { x: 0, z: -7.8 },
     },
   },
 
@@ -155,26 +155,39 @@ export const CONFIG = {
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
     alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, longe: 3.5, trono: 1.7, guarita: 3.6 },
     raioAliado: LARGURA_DO_CROC * 0.225,
+    /** Quem está em cima do outro se afasta no máximo a esta velocidade, para ninguém dar pulo. */
+    velocidadeDoEmpurrao: 1.5,
+    /** O puxão do gancho arrasta a esta velocidade. */
+    velocidadeDoPuxao: 11,
   },
 
   /**
-   * As torres de cada lado, na entrada dos caminhos de areia. Atiram em quem chega perto.
-   * Enquanto todas estão de pé, nenhum aliado consegue atacar o Croc.
+   * As torres de cada lado, uma de cada lado do Croc. O animal de cima atira em quem chega perto.
+   * O Croc dorme até caírem quedasParaAcordar delas: dormindo, não ataca nem pode ser atacado pelos aliados.
    */
   guarita: {
-    vida: 350,
-    dano: 15,
+    vida: 1000,
+    dano: 25,
     golpeACada: 1,
+    quedasParaAcordar: 2,
     andar: 'parado',
     alcance: 'guarita',
     raio: 0.36,
     /** Onde ficam as do jogador. As do rival são estas giradas. Lista vazia joga sem guaritas. */
-    lugares: [{ x: 1.75, z: 5.95 }, { x: -1.75, z: 5.95 }],
+    lugares: [{ x: 1.6, z: 6.5 }, { x: -1.6, z: 6.5 }],
+  },
+
+  /** O animal que cuida da guarita, um por turma. Os números são os mesmos: só o jeito muda. */
+  guardas: {
+    Feira: { nome: 'Mico' },
+    Baile: { nome: 'Corujão' },
+    Oficina: { nome: 'Guaxinim' },
+    'Fundo do Rio': { nome: 'Baiacu' },
   },
 
   croc: {
-    vida: 1200,
-    dano: 50,
+    vida: 2400,
+    dano: 80,
     golpeACada: 1.8,
     /** Ele não sai do trono: só o pescoço alcança quem chega perto. */
     andar: 'parado',
@@ -185,40 +198,40 @@ export const CONFIG = {
     segundosPorCarga: 11,
   },
 
-  /** Os 5 Crocs têm os mesmos números. Só a skill muda. */
+  /** Os 5 Crocs têm os mesmos números. Mudam a skill e a turma de quem cuida das duas guaritas. */
   crocs: {
-    croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Digestão', descricao: 'Usa o efeito do último aliado que devorou.' },
-    harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.' },
-    mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até o Croc.' },
-    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate mais rápido.' },
-    nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.' },
+    croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Repeteco', descricao: 'Usa o poder do último aliado que você jogou.', guardas: ['Feira', 'Fundo do Rio'] },
+    harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.', guardas: ['Feira', 'Feira'] },
+    mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até as guaritas.', guardas: ['Baile', 'Baile'] },
+    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate mais rápido.', guardas: ['Oficina', 'Oficina'] },
+    nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.', guardas: ['Fundo do Rio', 'Fundo do Rio'] },
   },
 
   skills: {
-    digestao: {
-      tatuDano: 150,
-      caranguardaEscudo: 300,
+    repeteco: {
+      tatuDano: 250,
+      caranguardaEscudo: 500,
       lontrombadinhaCrocmas: 2,
-      sanguessugaVida: 150,
+      sanguessugaVida: 250,
       famiranhaDano: 20,
       famiranhaSegundos: 12,
       patrulhaPatinhos: 3,
-      coachmingoDano: 10,
+      coachmingoDano: 5,
       coachmingoSegundos: 12,
+      cigarrockDano: 50,
     },
     /** Se na Fúria engolir mais, os outros são os aliados rivais com mais vida entre os que sobraram. */
     bocarra: { engole: 1, engoleNaFuria: 1 },
     grave: { segundos: 3.5 },
     /** Só o Croc desvia. velocidadeDosAliados 1 deixa a skill só para ele. */
     manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 1.75 },
-    /** As mordidas usam o dano inicial do Croc, sem somar os devorados. */
     bote: { mordidas: 3, vezesODano: 1.3, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
   },
 
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 300, golpeACada: 0.7,
-      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 350,
+      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 400, golpeACada: 0.7,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 400,
     },
     caranguarda: {
       ...SEM_PODER, nome: 'Caran\u00ADguarda', turma: 'Baile', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
@@ -230,11 +243,11 @@ export const CONFIG = {
     },
     sanguessuga: {
       ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', turma: 'Oficina', custo: 3, dano: 20, vida: 150, golpeACada: 1,
-      andar: 'medio', alcance: 'perto', cura: 30,
+      andar: 'medio', alcance: 'perto', cura: 15,
     },
     peligancho: {
-      ...SEM_PODER, nome: 'Peligan\u00ADcho', turma: 'Oficina', custo: 3, dano: 20, vida: 200, golpeACada: 1.2,
-      andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5,
+      ...SEM_PODER, nome: 'Peligan\u00ADcho', turma: 'Oficina', custo: 3, dano: 20, vida: 150, golpeACada: 1.2,
+      andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5, miraNoAr: true, contraPeixe: 4,
     },
     famiranha: {
       ...SEM_PODER, nome: 'Famiranha', turma: 'Fundo do Rio', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
@@ -246,11 +259,15 @@ export const CONFIG = {
     },
     coachmingo: {
       ...SEM_PODER, nome: 'Coach\u00ADmingo', turma: 'Baile', custo: 4, dano: 10, vida: 150, golpeACada: 1.2,
-      andar: 'medio', alcance: 'longe', inspira: 10,
+      andar: 'medio', alcance: 'longe', inspira: 10, miraNoAr: true,
+    },
+    cigarrock: {
+      ...SEM_PODER, nome: 'Cigarrock', turma: 'Baile', custo: 3, dano: 80, vida: 200, golpeACada: 0.8,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, voa: true,
     },
   },
 
-  /** Quem entra sem carta. Não pode ser devorado e a queda dele não dá bônus a ninguém. */
+  /** Quem entra sem carta. A queda dele não dá bônus a ninguém. */
   invocados: {
     patinho: {
       ...SEM_PODER, nome: 'Patinho', custo: 0, dano: 10, vida: 50, golpeACada: 1, andar: 'medio', alcance: 'perto',
@@ -262,14 +279,14 @@ export const CONFIG = {
     ida: 0.25,
     volta: 0.65,
     /** Tempo no seco depois de ser puxado, até conseguir voltar para a água. */
-    encalhado: 1.5,
+    encalhado: 3,
     /** Distância que mantém da beira das ilhotas. */
     folgaDaBeira: 0.2,
   },
 
-  /** As 8 cartas do deck, iguais para os dois. */
+  /** As cartas liberadas. Cada partida sorteia cartasNoDeck delas para cada um, até existir a montagem de deck. */
   deck: [
-    'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo',
+    'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo', 'cigarrock',
   ],
 
   /** O rival. Para ele ficar mais fácil, aumente o tempo de pensar. */
@@ -278,17 +295,14 @@ export const CONFIG = {
      * As dificuldades. Quase tudo que facilita vem do ritmo: pensar devagar atrapalha pouco o bot.
      * ritmo: quanto chega de crocma e de carga para ele. 1 é igual a você.
      * pensa: segundos entre uma decisão e outra, sorteados entre os dois.
-     * reparaACada: de quanto em quanto tempo ele vê se deve devorar alguém.
-     * vidaParaDevorar: devora um aliado seu com menos vida que isto.
-     * crocMachucado: com o Croc abaixo disto, devora até um aliado saudável, para se curar.
      * juntaPara: sem ninguém invadindo, junta crocmas até um número entre estes dois e ataca.
      * descuido: chance de jogar qualquer carta, sem pensar.
      * usaASkill: chance de usar a skill cheia a cada decisão.
      */
     niveis: {
-      facil: { ritmo: 0.6, pensa: [2.2, 4], reparaACada: 6, vidaParaDevorar: 0.3, crocMachucado: 0, juntaPara: [5, 8], descuido: 0.6, usaASkill: 0.25 },
-      normal: { ritmo: 0.9, pensa: [1.4, 2.8], reparaACada: 3, vidaParaDevorar: 0.3, crocMachucado: 0.25, juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
-      dificil: { ritmo: 1, pensa: [0.8, 1.8], reparaACada: 1.2, vidaParaDevorar: 0.3, crocMachucado: 0.5, juntaPara: [7, 9], descuido: 0, usaASkill: 1 },
+      facil: { ritmo: 0.6, pensa: [2.2, 4], juntaPara: [5, 8], descuido: 0.6, usaASkill: 0.25 },
+      normal: { ritmo: 0.93, pensa: [1.4, 2.8], juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
+      dificil: { ritmo: 1, pensa: [0.8, 1.8], juntaPara: [7, 9], descuido: 0, usaASkill: 1 },
     },
     /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */
     medoDoTatu: 0.5,

@@ -5,7 +5,7 @@ import { roubarCrocmas, type Partida } from './partida';
 export type EventoDeSkill =
   | Extract<Evento, { tipo: 'curou' | 'puxou' }>
   | { tipo: 'entrou'; quem: number }
-  | { tipo: 'skill'; lado: Lado; croc: CrocId; digerido: CartaId | null }
+  | { tipo: 'skill'; lado: Lado; croc: CrocId; repetido: CartaId | null }
   | { tipo: 'engoliu'; lado: Lado; quem: number }
   /** Dano de skill. dano 0 é desviado. */
   | { tipo: 'atingiu'; em: number; dano: number }
@@ -24,8 +24,8 @@ export function soltarSkill(p: Partida, lado: Lado, marcado: number | null): Eve
   const { forca } = briga;
   const duracao = (segundos: number) =>
     Math.min(CONFIG.furia.duracaoMaxima, segundos * (1 + (forca - 1) * CONFIG.furia.parteNaDuracao));
-  const digerido = j.croc === 'croc' ? (j.devorados.at(-1) ?? null) : null;
-  const eventos: EventoDeSkill[] = [{ tipo: 'skill', lado, croc: j.croc, digerido }];
+  const repetido = j.croc === 'croc' ? j.ultima : null;
+  const eventos: EventoDeSkill[] = [{ tipo: 'skill', lado, croc: j.croc, repetido }];
 
   switch (j.croc) {
     case 'tony':
@@ -44,37 +44,41 @@ export function soltarSkill(p: Partida, lado: Lado, marcado: number | null): Eve
       const fila = [...porVida.filter((l) => l.id === marcado), ...porVida.filter((l) => l.id !== marcado)];
       for (const l of fila.slice(0, forca > 1 ? S.bocarra.engoleNaFuria : S.bocarra.engole)) {
         briga.lutadores = briga.lutadores.filter((x) => x !== l);
+        j.engolidos++;
         eventos.push({ tipo: 'engoliu', lado, quem: l.id });
       }
       break;
     }
     case 'croc': {
-      const D = S.digestao;
-      if (digerido === 'tatu') {
-        eventos.push({ tipo: 'atingiu', em: alvo.id, dano: ferir(alvo, Math.round(S.digestao.tatuDano * forca)) });
+      const D = S.repeteco;
+      if (repetido === 'tatu') {
+        eventos.push({ tipo: 'atingiu', em: alvo.id, dano: ferir(alvo, Math.round(S.repeteco.tatuDano * forca)) });
       }
-      if (digerido === 'caranguarda') croc.escudo += Math.round(S.digestao.caranguardaEscudo * forca);
-      if (digerido === 'lontrombadinha') roubarCrocmas(p, lado, Math.round(S.digestao.lontrombadinhaCrocmas * forca));
-      if (digerido === 'sanguessuga') {
+      if (repetido === 'caranguarda') croc.escudo += Math.round(S.repeteco.caranguardaEscudo * forca);
+      if (repetido === 'lontrombadinha') roubarCrocmas(p, lado, Math.round(S.repeteco.lontrombadinhaCrocmas * forca));
+      if (repetido === 'sanguessuga') {
         const dano = ferir(alvo, Math.round(D.sanguessugaVida * forca));
         const quanto = Math.min(dano, croc.vidaMaxima - croc.vida);
         croc.vida += quanto;
         eventos.push({ tipo: 'atingiu', em: alvo.id, dano }, { tipo: 'curou', de: alvo.id, em: croc.id, quanto });
       }
-      if (digerido === 'peligancho') {
+      if (repetido === 'peligancho') {
         const forte = aliadosDe(briga, outro).sort((a, b) => b.dano - a.dano || b.vida - a.vida || a.id - b.id)[0];
         if (forte) {
           puxar(briga, forte, croc, croc.raio + 0.6);
           eventos.push({ tipo: 'puxou', de: croc.id, quem: forte.id });
         }
       }
-      if (digerido === 'famiranha') briga.reforco[lado].croc = D.famiranhaSegundos;
-      if (digerido === 'patrulha') {
+      if (repetido === 'famiranha') briga.reforco[lado].croc = D.famiranhaSegundos;
+      if (repetido === 'patrulha') {
         for (const l of chamarPatinhos(briga, lado, D.patrulhaPatinhos, { x: 0, z: croc.z * 0.72 })) {
           eventos.push({ tipo: 'entrou', quem: l.id });
         }
       }
-      if (digerido === 'coachmingo') briga.reforco[lado].aliados = D.coachmingoSegundos;
+      if (repetido === 'cigarrock') {
+        for (const l of miraveisDe(briga, outro)) eventos.push({ tipo: 'atingiu', em: l.id, dano: ferir(l, Math.round(D.cigarrockDano * forca)) });
+      }
+      if (repetido === 'coachmingo') briga.reforco[lado].aliados = D.coachmingoSegundos;
     }
   }
   return eventos;

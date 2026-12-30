@@ -1,7 +1,7 @@
 import { CONFIG, type CartaId } from '../config';
-import { aliadosDe, crocDe, devoraveisDe, distancia, miraveisDe, outroLado, type Lado, type Lutador } from './briga';
+import { aliadosDe, crocDe, distancia, miraveisDe, outroLado, type Lado, type Lutador } from './briga';
 import { mareAos, segundosAteMudar } from './mare';
-import { devorar, jogarCarta, motivoParaNaoUsar, segundosDe, usarSkill, type Jogador, type Partida } from './partida';
+import { jogarCarta, motivoParaNaoUsar, segundosDe, usarSkill, type Jogador, type Partida } from './partida';
 import { criarSorteio, type Sorteio } from './sorteio';
 import type { Ponto } from './terreno';
 
@@ -59,6 +59,8 @@ function gosto(v: Visao, tipo: CartaId, sorteio: Sorteio): number {
   if (tipo === 'tatu') nota -= tem('caranguarda') ? 2.5 : v.inimigos.length ? B.medoDoTatu : 0;
   if (tipo === 'sanguessuga') nota += v.meus.some((l) => parte(l) < 0.7) ? 0.9 : -0.6;
   if (tipo === 'coachmingo') nota += v.meus.length > 1 ? 0.9 : -0.6;
+  if (tipo === 'cigarrock') nota += invasor(v) ? -0.8 : tem('coachmingo') ? -0.4 : 0.4;
+  if (tipo === 'peligancho' && tem('famiranha')) nota += 1.5;
   if (tipo === 'famiranha') nota += v.inimigos.length ? 0.3 : -0.3;
   return nota;
 }
@@ -69,7 +71,7 @@ function lugarPara(v: Visao, tipo: CartaId, sorteio: Sorteio): Ponto {
   const croc = CONFIG.arena.posicaoCroc[v.lado];
   const torto = (quanto: number) => (sorteio() - 0.5) * quanto;
   const perigo = tipo === 'caranguarda' ? (v.inimigos.find((i) => i.tipo === 'tatu') ?? invasor(v)) : invasor(v);
-  if (perigo && tipo !== 'tatu') {
+  if (perigo && tipo !== 'tatu' && tipo !== 'cigarrock') {
     // Entre quem vem vindo e o Croc.
     const d = Math.max(1e-6, distancia(perigo, croc));
     const passo = Math.min(d * 0.6, 1.3);
@@ -98,7 +100,6 @@ export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}
   const sorteio = criarSorteio(semente);
   const entre = ([a, b]: number[]) => a + sorteio() * (b - a);
   let proxima = 1 + entre(J.pensa);
-  let vaiReparar = 0;
   /** Quantas crocmas ele quer antes do próximo ataque. null é no meio de um. Começa atacando. */
   let meta: number | null = null;
   /** Número da carta para a qual ele está guardando crocmas. */
@@ -134,28 +135,10 @@ export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}
     return ordem.find(pode)?.lugar ?? null;
   };
 
-  const devorarFraco = (p: Partida) => {
-    if (p.jogadores[lado].descanso > 0) return;
-    const croc = crocDe(p.briga, lado);
-    const meus = devoraveisDe(p.briga, lado).filter((l) => l.entrando <= 0);
-    const fraco = meus.filter((l) => parte(l) < J.vidaParaDevorar).sort((a, b) => parte(a) - parte(b))[0];
-    // Machucado, prefere quem mais cura, desde que não desperdice.
-    const cura = (l: Lutador) => l.vida * CONFIG.partida.curaDoDevorado;
-    const prato = croc && parte(croc) < J.crocMachucado
-      ? meus.filter((l) => cura(l) <= croc.vidaMaxima - croc.vida).sort((a, b) => b.vida - a.vida)[0]
-      : undefined;
-    const escolhido = prato ?? fraco;
-    if (escolhido) devorar(p, lado, escolhido.id);
-  };
-
   /** Chamar antes de cada passo da partida. */
   return (p: Partida) => {
     const agora = segundosDe(p);
     if (p.acabou) return;
-    if (agora >= vaiReparar) {
-      vaiReparar = agora + J.reparaACada;
-      devorarFraco(p);
-    }
     if (agora < proxima) return;
     proxima = agora + entre(J.pensa);
     const v = verArena(p, lado);

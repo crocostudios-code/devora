@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Turma } from '../config';
+import type { CrocId, Turma } from '../config';
 
 /** A placa da carta, de madeira pintada e gasta, com rebaixos de verdade para a janela, o nome e os números. */
 
@@ -134,36 +134,67 @@ function filete(area: Area, planta: Pick<Planta, 'w' | 'h'>, mat: THREE.Material
   return malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos, true), 220, grossura * U, 8, true), mat);
 }
 
-/** Uma crocma: moeda grossa, com três dentadas na beira. raio em pontos. */
-function modeloDaMoeda(raio: number) {
+const circulo = (raio: number, x = 0, y = 0) => {
+  const f = new THREE.Shape();
+  f.absarc(x, y, raio, 0, Math.PI * 2, false);
+  return f;
+};
+const fosco = (cor: THREE.ColorRepresentation, roughness = 0.45) => new THREE.MeshStandardMaterial({ color: cor, roughness });
+
+/** Cara de croc vista de frente, em relevo: dois olhos em cima e o focinho com dentes. Cabe em um raio 1. */
+function caraDeCroc(cor: number, escura: number) {
   const g = new THREE.Group();
-  const ouro = new THREE.MeshStandardMaterial({ color: 0xf3a21c, roughness: 0.38 });
+  const claro = fosco(cor, 0.35);
+  const fundo = fosco(escura, 0.6);
+  const cabeca = new THREE.Shape();
+  cabeca.moveTo(-0.66, 0.3);
+  cabeca.absarc(-0.38, 0.42, 0.29, Math.PI * 0.95, Math.PI * 0.12, true);
+  cabeca.absarc(0.38, 0.42, 0.29, Math.PI * 0.88, Math.PI * 0.05, true);
+  cabeca.bezierCurveTo(0.72, 0.05, 0.62, -0.1, 0.66, -0.3);
+  cabeca.absarc(0.38, -0.42, 0.29, 0.3, -Math.PI / 2, true);
+  cabeca.lineTo(-0.38, -0.71);
+  cabeca.absarc(-0.38, -0.42, 0.29, -Math.PI / 2, Math.PI - 0.3, true);
+  cabeca.bezierCurveTo(-0.62, -0.1, -0.72, 0.05, -0.66, 0.3);
+  g.add(malha(new THREE.ExtrudeGeometry(cabeca, { depth: 0.04, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelOffset: -0.07, bevelSegments: 3, curveSegments: 12 }), claro));
+  for (const l of [-1, 1]) {
+    g.add(malha(new THREE.CircleGeometry(0.125, 20), fundo, l * 0.38, 0.43, 0.116), malha(new THREE.CircleGeometry(0.055, 14), fundo, l * 0.17, -0.16, 0.116));
+    for (const x of [0.16, 0.42]) {
+      const d = malha(new THREE.ShapeGeometry(new THREE.Shape([[-0.1, 0], [0.1, 0], [0, -0.2]].map(([a, b]) => new THREE.Vector2(a, b)))), fundo, l * x, -0.4, 0.117);
+      g.add(d);
+    }
+  }
+  return g;
+}
+
+/**
+ * Uma crocma: moeda grossa de beira serrilhada, aro alto e miolo fundo e claro.
+ * Lisa, para levar um número em cima, ou com a cara do croc. raio em pontos.
+ */
+function modeloDaMoeda(raio: number, lisa = true) {
+  const g = new THREE.Group();
   const r = raio * U;
-  /** Contorno de um disco mordido. Quanto menor o disco, maior a dentada, para a beira ficar com a mesma largura. */
-  const mordida = (alvo: number) => {
-    const dentadas = [-0.3, -0.72, -1.14].map((a) => ({ x: Math.cos(a) * r * 1.02, y: Math.sin(a) * r * 1.02, t: r * 0.29 + (r - alvo) * 0.75 }));
-    // Onde dois círculos se cruzam.
-    const cruzar = (a: { x: number; y: number; t: number }, b: { x: number; y: number; t: number }) => {
-      const d = Math.hypot(b.x - a.x, b.y - a.y);
-      const k = (a.t ** 2 - b.t ** 2 + d ** 2) / (2 * d);
-      const h = Math.sqrt(Math.max(0, a.t ** 2 - k ** 2));
-      const [ux, uy] = [(b.x - a.x) / d, (b.y - a.y) / d];
-      return [1, -1].map((l) => ({ x: a.x + ux * k - uy * h * l, y: a.y + uy * k + ux * h * l }));
-    };
-    const disco = { x: 0, y: 0, t: alvo };
-    const angulo = (c: { x: number; y: number }, p: { x: number; y: number }) => Math.atan2(p.y - c.y, p.x - c.x);
-    const meio = (ps: { x: number; y: number }[]) => ps.reduce((a, b) => (Math.hypot(a.x, a.y) < Math.hypot(b.x, b.y) ? a : b));
-    const entra = cruzar(disco, dentadas[2]).reduce((a, b) => (angulo(disco, a) < angulo(disco, b) ? a : b));
-    const sai = cruzar(disco, dentadas[0]).reduce((a, b) => (angulo(disco, a) > angulo(disco, b) ? a : b));
-    const quinas = [entra, meio(cruzar(dentadas[2], dentadas[1])), meio(cruzar(dentadas[1], dentadas[0])), sai];
-    const forma = new THREE.Shape();
-    forma.absarc(0, 0, alvo, angulo(disco, sai), angulo(disco, entra) + Math.PI * 2, false);
-    [dentadas[2], dentadas[1], dentadas[0]].forEach((m, k) => forma.absarc(m.x, m.y, m.t, angulo(m, quinas[k]), angulo(m, quinas[k + 1]), true));
-    return forma;
-  };
-  g.add(malha(relevo(mordida(r), r * 0.16, r * 0.07), ouro));
-  // O miolo é rebaixado: um disco mais claro, com um aro alto em volta.
-  g.add(malha(relevo(mordida(r * 0.8), r * 0.02, r * 0.03), new THREE.MeshStandardMaterial({ color: 0xffcb3d, roughness: 0.45 }), 0, 0, r * 0.22));
+  const serrilha = new THREE.Shape();
+  const dentes = 22;
+  for (let i = 0; i <= dentes * 8; i++) {
+    const a = (i / (dentes * 8)) * Math.PI * 2;
+    const d = r * (0.972 + Math.max(-0.6, Math.cos(a * dentes)) * 0.028);
+    if (i) serrilha.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+    else serrilha.moveTo(d, 0);
+  }
+  g.add(malha(relevo(serrilha, r * 0.14, r * 0.06), fosco(0xc9720f, 0.5)));
+  const aro = circulo(r * 0.87);
+  aro.holes.push(circulo(r * 0.7));
+  g.add(malha(relevo(aro, r * 0.1, r * 0.05), fosco(0xffc02b, 0.3), 0, 0, r * 0.18));
+  g.add(malha(new THREE.CircleGeometry(r * 0.73, 48), fosco(0xffd95a, 0.5), 0, 0, r * 0.245));
+  // Risco de luz no aro, para parecer polida.
+  const luz = new THREE.MeshBasicMaterial({ color: 0xfffbe0, transparent: true, opacity: 0.85 });
+  for (const [de, quanto] of [[1.95, 0.75], [2.82, 0.16], [5.35, 0.35]]) g.add(new THREE.Mesh(new THREE.RingGeometry(r * 0.765, r * 0.815, 24, 1, de, quanto).translate(0, 0, r * 0.4), luz));
+  if (!lisa) {
+    const cara = caraDeCroc(0xf0a01e, 0x9a5208);
+    cara.scale.setScalar(r * 0.68);
+    cara.position.set(0, -r * 0.01, r * 0.25);
+    g.add(cara);
+  }
   return g;
 }
 
@@ -174,6 +205,19 @@ function dente(): THREE.Shape {
   f.bezierCurveTo(1, 0.45, 0.62, -0.35, 0.12, -1.1);
   f.quadraticCurveTo(0, -1.24, -0.12, -1.1);
   f.bezierCurveTo(-0.62, -0.35, -1, 0.45, -0.62, 0.8);
+  return f;
+}
+/** Dente de duas raízes, o do placar: esse todo mundo reconhece de longe. */
+function molar(): THREE.Shape {
+  const f = new THREE.Shape();
+  f.moveTo(0, 0.78);
+  f.bezierCurveTo(0.3, 1.08, 0.98, 1.02, 0.96, 0.4);
+  f.bezierCurveTo(0.95, 0, 0.72, -0.2, 0.7, -0.6);
+  f.bezierCurveTo(0.68, -1.12, 0.28, -1.2, 0.24, -0.72);
+  f.bezierCurveTo(0.2, -0.32, -0.2, -0.32, -0.24, -0.72);
+  f.bezierCurveTo(-0.28, -1.2, -0.68, -1.12, -0.7, -0.6);
+  f.bezierCurveTo(-0.72, -0.2, -0.95, 0, -0.96, 0.4);
+  f.bezierCurveTo(-0.98, 1.02, -0.3, 1.08, 0, 0.78);
   return f;
 }
 function coracao(): THREE.Shape {
@@ -289,4 +333,148 @@ export function cameraDaPlaca(w: number, h: number) {
 }
 
 /** Só a moeda, para a barra de crocmas. */
-export const cenaDaMoeda = () => estudio(modeloDaMoeda(50));
+export const cenaDaMoeda = (lisa: boolean) => estudio(modeloDaMoeda(50, lisa));
+
+/** Dente de ouro: o que se ganha por derrubar uma guarita ou o Croc. Vale o que vale a coroa em outros jogos. */
+export function cenaDoDente(apagado = false) {
+  const g = new THREE.Group();
+  const forma = (tamanho: number, fundo: number, mat: THREE.Material, z: number) => {
+    const m = malha(new THREE.ExtrudeGeometry(molar(), { depth: fundo, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.24, bevelOffset: -0.16, bevelSegments: 6, curveSegments: 14 }), mat, 0, 0.04 * tamanho, z);
+    m.scale.setScalar(tamanho);
+    g.add(m);
+  };
+  if (apagado) {
+    forma(0.43, 0.05, fosco(0x9fb3b4, 1), 0);
+    forma(0.345, 0.05, fosco(0x24474b, 1), 0.12);
+    return estudio(g);
+  }
+  forma(0.43, 0.1, fosco(0x8a4a08, 0.7), -0.1);
+  forma(0.385, 0.2, fosco(0xffc02b, 0.28), 0.04);
+  const luz = new THREE.MeshBasicMaterial({ color: 0xfffce8, transparent: true, opacity: 0.9 });
+  const brilho = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.16, 4, 10), luz);
+  brilho.position.set(-0.2, 0.17, 0.5);
+  brilho.rotation.z = -0.12;
+  const pingo = new THREE.Mesh(new THREE.CircleGeometry(0.03, 14), luz);
+  pingo.position.set(-0.21, -0.01, 0.5);
+  g.add(brilho, pingo);
+  return estudio(g);
+}
+
+/** Símbolo de cada skill, em relevo, desenhado em um raio 1. */
+const SIMBOLOS: Record<CrocId, { fundo: number; desenhar(g: THREE.Group): void }> = {
+  /** Repeteco: duas setas que correm em roda, com um dente no meio. */
+  croc: {
+    fundo: 0x2f8a34,
+    desenhar(g) {
+      const creme = fosco(0xfff1cf);
+      for (const meia of [0, Math.PI]) {
+        const seta = new THREE.Shape();
+        seta.absarc(0, 0, 0.7, 0.35, 2.45, false);
+        const ponta = (a: number, r: number) => new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+        for (const [a, r] of [[2.45, 0.88], [2.98, 0.6], [2.45, 0.27], [2.45, 0.46]]) seta.lineTo(...(ponta(a, r).toArray() as [number, number]));
+        seta.absarc(0, 0, 0.46, 2.45, 0.35, true);
+        const m = malha(new THREE.ExtrudeGeometry(seta, GORDO), creme);
+        m.rotation.z = meia;
+        g.add(m);
+      }
+      const d = malha(new THREE.ExtrudeGeometry(dente(), { ...GORDO, bevelSize: 0.16 }), fosco(0xffc22e, 0.35), 0, 0, 0.02);
+      d.scale.set(0.27, 0.27, 0.5);
+      g.add(d);
+    },
+  },
+  /** Bocarra: a boca aberta vista de frente, com duas fileiras de dentes. */
+  harry: {
+    fundo: 0xe08a1c,
+    desenhar(g) {
+      g.add(malha(new THREE.ExtrudeGeometry(circulo(0.74), GORDO), fosco(0x4f7d2e)));
+      g.add(malha(new THREE.CircleGeometry(0.6, 36), fosco(0x5a0f16, 0.9), 0, 0, 0.17));
+      const lingua = malha(new THREE.SphereGeometry(0.3, 18, 12), fosco(0xf0607a), 0, -0.26, 0.17);
+      lingua.scale.set(1.1, 0.75, 0.3);
+      g.add(lingua);
+      for (const l of [-1, 1]) {
+        for (const [a, t] of [[0, 1], [-0.52, 0.95], [0.52, 0.95], [-1.02, 0.75], [1.02, 0.75]]) {
+          const d = malha(new THREE.ConeGeometry(0.135 * t, 0.42 * t, 5), fosco(0xfff6df, 0.3), Math.sin(a) * 0.52, Math.cos(a) * 0.52 * l, 0.23);
+          d.rotation.z = l > 0 ? Math.PI - a : a;
+          g.add(d);
+        }
+      }
+    },
+  },
+  /** Grave: o alto-falante e as ondas saindo dos dois lados. */
+  mike: {
+    fundo: 0x7a2fb0,
+    desenhar(g) {
+      const caixa = arredondado(new THREE.Shape(), [0, 0, 0.78 / U, 1.24 / U, 0.14 / U], { w: 0.78 / U, h: 1.24 / U }) as THREE.Shape;
+      g.add(malha(new THREE.ExtrudeGeometry(caixa, GORDO), fosco(0x2a1838)));
+      for (const [y, r] of [[-0.2, 0.31], [0.36, 0.17]]) {
+        g.add(malha(new THREE.TorusGeometry(r, 0.055, 10, 32), fosco(0xffc22e, 0.35), 0, y, 0.2), malha(new THREE.CircleGeometry(r, 28), fosco(0xff5fc4), 0, y, 0.19), malha(new THREE.SphereGeometry(r * 0.42, 16, 10), fosco(0xfff1cf), 0, y, 0.2));
+      }
+      for (const l of [0, Math.PI]) {
+        for (const [r, t] of [[0.62, 0.055], [0.82, 0.05]]) {
+          const m = malha(new THREE.TorusGeometry(r, t, 8, 20, 1.15), fosco(0x7ff0ff, 0.3), 0, 0, 0.1);
+          m.rotation.z = l - 0.575;
+          g.add(m);
+        }
+      }
+    },
+  },
+  /** Manobra: o skate no ar, com faísca e vento. */
+  tony: {
+    fundo: 0x1f8f86,
+    desenhar(g) {
+      const skate = new THREE.Group();
+      const prancha = new THREE.CatmullRomCurve3([[-0.78, 0.2], [-0.52, 0.02], [0, -0.02], [0.52, 0.02], [0.78, 0.2]].map(([x, y]) => new THREE.Vector3(x, y, 0.16)));
+      skate.add(malha(new THREE.TubeGeometry(prancha, 40, 0.1, 10), fosco(0xffa64a)), malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(prancha.points.map((p) => p.clone().add(new THREE.Vector3(0, 0.07, 0.03)))), 40, 0.055, 8), fosco(0x2b1c17, 0.8)));
+      for (const p of [prancha.points[0], prancha.points[4]]) skate.add(malha(new THREE.SphereGeometry(0.1, 12, 10), fosco(0xffa64a), p.x, p.y, p.z));
+      for (const x of [-0.42, 0.42]) skate.add(malha(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 22).rotateX(Math.PI / 2), fosco(0xfff1cf), x, -0.24, 0.17), malha(new THREE.CircleGeometry(0.075, 16), fosco(0xd3432b), x, -0.24, 0.235));
+      skate.rotation.z = 0.5;
+      skate.position.set(0.04, 0.1, 0);
+      g.add(skate);
+      for (const [x, y, c] of [[-0.42, -0.42, 0.5], [-0.12, -0.6, 0.62], [-0.62, -0.2, 0.26]]) {
+        const v = malha(new THREE.CapsuleGeometry(0.045, c, 4, 10), fosco(0xd8fff2, 0.4), x, y, 0.1);
+        v.rotation.z = 0.5 + Math.PI / 2;
+        g.add(v);
+      }
+    },
+  },
+  /** Bote: dois olhos no escuro e três garras rasgando. */
+  nina: {
+    fundo: 0x2c3a5c,
+    desenhar(g) {
+      for (const l of [-1, 1]) {
+        const olho = malha(new THREE.SphereGeometry(0.21, 20, 12), fosco(0xe9f6ff, 0.25), l * 0.36, 0.44, 0.1);
+        olho.scale.set(1.35, 0.72, 0.5);
+        olho.rotation.z = l * 0.42;
+        const pupila = malha(new THREE.SphereGeometry(0.1, 12, 10), fosco(0x10131f), l * 0.34, 0.43, 0.18);
+        pupila.scale.set(0.42, 1.25, 0.6);
+        g.add(olho, pupila);
+      }
+      for (const [x, c] of [[-0.42, 0.72], [0.02, 0.9], [0.44, 0.72]]) {
+        const corte = new THREE.Shape();
+        corte.moveTo(0.12, c / 2);
+        corte.quadraticCurveTo(0.13, 0, -0.1, -c / 2);
+        corte.quadraticCurveTo(-0.16, 0.05, 0.12, c / 2);
+        const m = malha(new THREE.ExtrudeGeometry(corte, { ...GORDO, bevelSize: 0.035, bevelOffset: 0 }), fosco(0xff4d5e, 0.35), x, -0.32, 0);
+        g.add(m);
+      }
+    },
+  },
+};
+const GORDO = { depth: 0.08, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelOffset: -0.06, bevelSegments: 3, curveSegments: 18 };
+
+/** Botão da skill: medalhão esmaltado com aro de latão. O anel que enche fica por conta da página. */
+export function cenaDaSkill(croc: CrocId) {
+  const { fundo, desenhar } = SIMBOLOS[croc];
+  const g = new THREE.Group();
+  const cor = new THREE.Color(fundo);
+  g.add(malha(new THREE.ExtrudeGeometry(circulo(0.84), GORDO), fosco(cor, 0.35), 0, 0, -0.1));
+  // Miolo mais escuro, para o desenho saltar.
+  g.add(malha(new THREE.RingGeometry(0.62, 0.76, 48), fosco(cor.clone().lerp(new THREE.Color(0xffffff), 0.22), 0.4), 0, 0, 0.045));
+  g.add(malha(new THREE.TorusGeometry(0.87, 0.075, 12, 60), fosco(0xe8bf7c, 0.35), 0, 0, 0.04));
+  const simbolo = new THREE.Group();
+  desenhar(simbolo);
+  simbolo.scale.setScalar(0.78);
+  simbolo.position.z = 0.05;
+  g.add(simbolo);
+  return estudio(g);
+}

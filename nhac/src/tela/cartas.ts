@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { CONFIG, type CartaId, type Turma } from '../config';
+import { CONFIG, type CartaId, type CrocId, type Turma } from '../config';
 import { CRIAR_ALIADO } from './aliados';
 import { criarDiorama } from './diorama';
-import { CALHA, cameraDaPlaca, cenaDaMoeda, criarCalha, criarPlaca, criarTabua, type Planta } from './moldura';
+import { CALHA, cameraDaPlaca, cenaDaMoeda, cenaDaSkill, cenaDoDente, criarCalha, criarPlaca, criarTabua, type Planta } from './moldura';
 
 /**
  * Fotografa as cartas em 3D toda vez que o jogo abre: a placa, o cenário e o aliado em pose.
@@ -32,6 +32,7 @@ const POSES: Record<CartaId, Pose> = {
   famiranha: { de: [0.8, 0.15], andado: 0, golpe: 0.5, tomba: -0.16, gira: 0.35, sobe: 0.5, corta: -0.1 },
   patrulha: { de: [0.7, 0.2], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.3, corta: 0.16 },
   coachmingo: { de: [0.8, 0.25], andado: 0.2, golpe: 0.5, tomba: -0.06, gira: 0.4, corta: 0.3 },
+  cigarrock: { de: [0.5, 0.3], andado: 0, golpe: 0.2, tomba: 0.08, gira: 0.42, corta: 0.2 },
 };
 
 /** Quanto o personagem pode passar da beira de cima da carta. Só ele pode. */
@@ -199,10 +200,22 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     cartas[id] = { ...montarMao(vista('mao', 1, 0), placa.mao), cenario: grande.cenario, boneco: grande.boneco, placa: placa.grande.base, canto: placa.grande.canto };
   }
   const reta = cameraDaPlaca(104, 104);
-  const cenaMoeda = cenaDaMoeda();
-  const moeda = foto(cenaMoeda, reta, 160, 160).toDataURL();
-  const pecas: Record<string, string> = { moeda };
-  const soltas = [cenaMoeda];
+  const pecas: Record<string, string> = {};
+  const soltas: THREE.Scene[] = [];
+  const miuda = (nome: string, cena: THREE.Scene, lado: number, camera = reta) => {
+    pecas[nome] = foto(cena, camera, lado, lado).toDataURL();
+    soltas.push(cena);
+  };
+  miuda('moeda', cenaDaMoeda(true), 200);
+  miuda('moeda-croc', cenaDaMoeda(false), 160);
+  // Estes são desenhados em um raio 1.
+  const larga = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 20);
+  larga.position.z = 8;
+  const justa = new THREE.OrthographicCamera(-0.52, 0.52, 0.52, -0.52, 0.1, 20);
+  justa.position.z = 8;
+  miuda('dente', cenaDoDente(), 256, justa);
+  miuda('dente-vazio', cenaDoDente(true), 96, justa);
+  for (const id of Object.keys(CONFIG.crocs) as CrocId[]) miuda(`skill-${id}`, cenaDaSkill(id), 224, larga);
   const peca = (nome: string, cena: THREE.Scene, w: number, h: number, escala: number) => {
     pecas[nome] = foto(cena, cameraDaPlaca(w, h), w * escala, h * escala).toDataURL();
     soltas.push(cena);

@@ -1,7 +1,7 @@
 import { CONFIG, eCarta, type CartaId, type CrocId } from '../config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, guaritasDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
-  type Briga, type Evento, type Lado, type Lutador,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, guaritasDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
+  type Briga, type Evento, type Lado,
 } from './briga';
 import { adiantarMare, mareAos, type Mare } from './mare';
 import { soltarSkill, type EventoDeSkill } from './skills';
@@ -26,10 +26,10 @@ export interface Jogador {
   deck: Carta[];
   /** Cargas da skill, também com a parte que está chegando. */
   cargas: number;
-  /** O que o Croc já devorou, em ordem. */
-  devorados: CartaId[];
-  /** Segundos até poder devorar de novo. */
-  descanso: number;
+  /** Última carta que jogou, para o Repeteco. */
+  ultima: CartaId | null;
+  /** Quantos rivais a Bocarra já engoliu. */
+  engolidos: number;
   /** Bônus de queda já recebido na janela atual. */
   bonus: { janela: number; quanto: number };
 }
@@ -50,14 +50,13 @@ export type EventoDePartida =
   | Evento
   | EventoDeSkill
   | { tipo: 'entrou'; quem: number }
-  | { tipo: 'devorou'; lado: Lado; quem: number; ganhou: number; curou: number }
   | { tipo: 'mare'; mare: Mare }
   | { tipo: 'furia'; nivel: number }
   | { tipo: 'fim' };
 
 export type Crocs = Record<Lado, CrocId>;
 
-export type Recusa = 'acabou' | 'sem crocmas' | 'descansando' | 'sem carga' | 'sem devorado' | 'sem cartas' | 'sem alvo';
+export type Recusa = 'acabou' | 'sem crocmas' | 'sem carga' | 'sem jogada' | 'sem alvo';
 
 export const LADOS: readonly Lado[] = ['jogador', 'rival'];
 const P = CONFIG.partida;
@@ -77,7 +76,7 @@ export const renda = (nivel: number) => Math.min(F.rendaMaxima, 1 + nivel * F.re
 export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', rival: 'croc' }): Partida {
   const sorteio = criarSorteio(semente);
   const criarJogador = (croc: CrocId): Jogador => {
-    const deck = embaralhar(CONFIG.deck as CartaId[], sorteio).map((tipo, id) => ({ id, tipo }));
+    const deck = embaralhar(CONFIG.deck as CartaId[], sorteio).slice(0, P.cartasNoDeck).map((tipo, id) => ({ id, tipo }));
     return {
       croc,
       crocmas: C.inicio,
@@ -85,8 +84,8 @@ export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', 
       mao: deck.splice(0, P.cartasNaMao),
       deck,
       cargas: 0,
-      devorados: [],
-      descanso: 0,
+      ultima: null,
+      engolidos: 0,
       bonus: { janela: 0, quanto: 0 },
     };
   };
@@ -111,6 +110,7 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
   const aliado = colocarAliado(p.briga, lado, carta.tipo, onde, carta.id);
   if (!aliado) return 'acabou';
   j.crocmas -= custo;
+  j.ultima = carta.tipo;
   j.deck.push(carta);
   j.mao[lugar] = j.deck.shift() ?? null;
   // Quem veio junto tem número maior que o dele.
@@ -118,42 +118,6 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
     l.entrando = P.segundosDeEntrada;
     p.eventos.push({ tipo: 'entrou', quem: l.id });
   }
-  return null;
-}
-
-/** Quantas cartas ainda estão na partida. Quem está na arena já voltou para o ciclo. */
-export const cartasDe = (j: Jogador) => j.mao.filter(Boolean).length + j.deck.length;
-
-/** O que o Croc ganha se comer este aliado agora. Quanto mais inteiro ele estiver, melhor. */
-export function premioDe(p: Partida, comido: Lutador): { ganhou: number; curou: number } {
-  const croc = crocDe(p.briga, comido.lado);
-  if (!croc || !eCarta(comido.tipo)) return { ganhou: 0, curou: 0 };
-  return {
-    ganhou: Math.round(CONFIG.cartas[comido.tipo].dano * (1 + (comido.vida / comido.vidaMaxima) * P.danoPorEstarInteiro)),
-    curou: Math.min(Math.round(comido.vida * P.curaDoDevorado), croc.vidaMaxima - croc.vida),
-  };
-}
-
-/** O Croc come um aliado seu: ganha dano para sempre, vida e uma carga, e a carta sai da partida. */
-export function devorar(p: Partida, lado: Lado, id: number): Recusa | null {
-  const j = p.jogadores[lado];
-  const croc = crocDe(p.briga, lado);
-  if (p.acabou || !croc) return 'acabou';
-  if (j.descanso > 0) return 'descansando';
-  if (cartasDe(j) <= P.cartasMinimas) return 'sem cartas';
-  const comido = devoraveisDe(p.briga, lado).find((l) => l.id === id);
-  if (!comido || !eCarta(comido.tipo)) return 'sem alvo';
-  const { ganhou, curou } = premioDe(p, comido);
-  p.briga.lutadores = p.briga.lutadores.filter((l) => l !== comido);
-  // A carta já voltou para o ciclo. Se estiver na mão, a próxima do deck entra no lugar.
-  j.deck = j.deck.filter((c) => c.id !== comido.carta);
-  j.mao = j.mao.map((c) => (c && c.id === comido.carta ? (j.deck.shift() ?? null) : c));
-  croc.dano += ganhou;
-  j.devorados.push(comido.tipo);
-  j.descanso = P.segundosEntreDevorados;
-  j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + 1);
-  croc.vida += curou;
-  p.eventos.push({ tipo: 'devorou', lado, quem: comido.id, ganhou, curou });
   return null;
 }
 
@@ -168,9 +132,9 @@ export function motivoParaNaoUsar(p: Partida, lado: Lado): Recusa | null {
   const j = p.jogadores[lado];
   if (p.acabou) return 'acabou';
   if (j.cargas < CONFIG.croc.cargasDaSkill) return 'sem carga';
-  if (j.croc === 'croc' && !j.devorados.length) return 'sem devorado';
+  if (j.croc === 'croc' && !j.ultima) return 'sem jogada';
   if (j.croc === 'harry' && !miraveisDe(p.briga, outroLado(lado)).length) return 'sem alvo';
-  if (j.croc === 'croc' && j.devorados.at(-1) === 'peligancho' && !aliadosDe(p.briga, outroLado(lado)).length) return 'sem alvo';
+  if (j.croc === 'croc' && j.ultima === 'peligancho' && !aliadosDe(p.briga, outroLado(lado)).length) return 'sem alvo';
   return null;
 }
 
@@ -261,7 +225,6 @@ export function avancarPartida(p: Partida): EventoDePartida[] {
       const j = p.jogadores[lado];
       j.crocmas = Math.min(C.maximo, j.crocmas + (dt * renda(nivel) * j.ritmo) / C.segundosPorCrocma);
       j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + (dt * renda(nivel) * j.ritmo) / CONFIG.croc.segundosPorCarga);
-      j.descanso = Math.max(0, j.descanso - dt);
     }
 
     const daBriga = avancar(p.briga);

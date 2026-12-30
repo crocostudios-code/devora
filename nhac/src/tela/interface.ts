@@ -1,26 +1,29 @@
 import { CONFIG, type CartaId, type CrocId, type Nivel } from '../config';
-import { devoraveisDe, type Lado } from '../logica/briga';
+import type { Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
 import { PLANTAS, SALTO, type Arte } from './cartas';
 import type { Explicacao } from './explicacoes';
 import { CALHA } from './moldura';
-import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, segundosDe, type Partida } from '../logica/partida';
+import { motivoParaNaoUsar, nivelDaFuria, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 /** O que o próximo toque na arena faz. */
-export type Mira = 'devorar' | 'engolir' | null;
+export type Mira = 'engolir' | null;
 
 export interface PlacarDoLado {
   quem: string;
   croc: CrocId;
   vida: number;
-  devorados: CartaId[];
+  dentes: number;
   venceu: boolean;
 }
 
 export const NIVEIS: Record<Nivel, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
+
+/** Dentes de ouro que cada lado pode ganhar: um por guarita e um pelo Croc. */
+const DENTES = CONFIG.guarita.lugares.length + 1;
 
 const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -70,7 +73,13 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
     });
     return { botao, viva, cinza, custo: criar('i', '', botao) };
   });
-  const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
+  const encaixes = Object.fromEntries((['rival', 'jogador'] as Lado[]).map((lado) => {
+    const time = criar('div', `time ${lado}`, el('dentes'));
+    return [lado, Array.from({ length: DENTES }, () => criar('i', '', time))];
+  })) as Record<Lado, HTMLElement[]>;
+  const ganhos: Record<Lado, number> = { jogador: 0, rival: 0 };
+  const contarDentes = () => el('dentes').setAttribute('aria-label', `Dentes de ouro: você ${ganhos.jogador}, rival ${ganhos.rival}`);
+  contarDentes();
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, (_, i) => {
     const m = criar('i', '', el('moedas'));
     m.style.left = `${((CALHA.primeiro + i * CALHA.passo - CALHA.raio) / CALHA.w) * 100}%`;
@@ -154,9 +163,6 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
     quadro.hidden = false;
   };
 
-  let recado = '';
-  let recadoAte = 0;
-
   return {
     botoesDaMao: lugares.map((l) => l.botao),
 
@@ -189,9 +195,68 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
       );
     },
 
-    avisar(texto: string) {
-      recado = texto;
-      recadoAte = performance.now() + 1800;
+    dentesDe: (lado: Lado) => ganhos[lado],
+
+    zerarPlacar() {
+      ganhos.jogador = ganhos.rival = 0;
+      for (const i of Object.values(encaixes).flat()) i.classList.remove('cheio');
+      contarDentes();
+    },
+
+    /** O dente salta de onde a torre caiu, brilha grande no meio e voa para o placar de quem derrubou. */
+    ganharDente(lado: Lado, de: [number, number] | null, aoChegar: () => void) {
+      const vaga = encaixes[lado][ganhos[lado]];
+      if (!vaga) return;
+      ganhos[lado]++;
+      contarDentes();
+      const chegar = () => {
+        vaga.classList.add('cheio');
+        aoChegar();
+        if (!parado()) vaga.animate([{ scale: 2.1, filter: 'brightness(2)' }, { scale: 0.85, offset: 0.55 }, { scale: 1, filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
+      };
+      if (parado() || !de) {
+        chegar();
+        return;
+      }
+      const tela = el('arena').getBoundingClientRect();
+      const fim = vaga.getBoundingClientRect();
+      const voo = criar('div', `voo ${lado}`, document.body);
+      criar('i', 'raios', voo);
+      const dente = criar('i', 'ouro', voo);
+      const lugar = (x: number, y: number, escala: number, giro = 0) => `translate(${x}px, ${y}px) scale(${escala}) rotate(${giro}deg)`;
+      const [x0, y0] = [de[0] * tela.width, de[1] * tela.height];
+      // O próprio deslize respeita as beiradas: guarita de canto não joga o dente para fora.
+      const [xm, ym] = [Math.max(80, Math.min(tela.width - 80, x0)), Math.max(120, y0 - 34)];
+      const [x1, y1] = [fim.left - tela.left + fim.width / 2, fim.top - tela.top + fim.height / 2];
+      voo.animate([
+        { transform: lugar(x0, y0, 0.1), easing: 'cubic-bezier(.2,1.5,.5,1)' },
+        { transform: lugar(xm, ym, 1), offset: 0.24 },
+        { transform: lugar(xm, ym, 1), offset: 0.62, easing: 'cubic-bezier(.5,0,.8,.5)' },
+        { transform: lugar(x1, y1, fim.width / 110) },
+      ], { duration: 1450 }).finished.then(() => {
+        voo.remove();
+        // A partida pode ter recomeçado no caminho.
+        if (ganhos[lado]) chegar();
+      }, () => voo.remove());
+      dente.animate([{ transform: 'rotate(-22deg)' }, { transform: 'rotate(10deg)', offset: 0.24 }, { transform: 'rotate(-4deg)', offset: 0.4 }, { transform: 'none', offset: 0.6 }, { transform: 'rotate(360deg)' }], { duration: 1450, easing: 'ease-in-out' });
+    },
+
+    /** Não deu: treme o que está faltando, sem texto. */
+    negar(qual: 'cofre' | 'skill') {
+      for (const a of el(qual).getAnimations()) if (a.id === 'nega') a.cancel();
+      const a = el(qual).animate(
+        parado()
+          ? [{ filter: 'brightness(1.8)' }, { filter: 'none' }]
+          : [0, -7, 7, -5, 5, -2, 0].map((x, i) => ({ translate: `${x}px 0`, filter: i && i < 6 ? 'brightness(1.35) saturate(1.5)' : 'none' })),
+        { duration: 340 },
+      );
+      a.id = 'nega';
+    },
+
+    /** A Fúria começa: a beirada da tela acende e o relógio pula. */
+    piscarFuria() {
+      el('brasa').animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.4, offset: 0.45 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], { duration: 1500 });
+      if (!parado()) el('relogio').animate([{ scale: 1 }, { scale: 1.35, offset: 0.3 }, { scale: 1 }], { duration: 600, iterations: 2, easing: 'ease-out' });
     },
 
     anunciar(texto: string, mordida = false) {
@@ -233,25 +298,15 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
       );
       document.body.classList.toggle('furia', nivel > 0);
 
-      if (performance.now() > recadoAte) recado = '';
-      const meus = devoraveisDe(p.briga, 'jogador');
-      const mare = avisoDeMare(p.relogioDaMare);
-      let dica = '';
-      if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
-      else if (mira === 'devorar') dica = 'Quem ele devora? Inteiro vale mais';
-      else if (mare) {
-        const falta = Math.ceil(ateMudar);
-        dica = mare === 'vai subir' ? `A areia some em ${falta}` : `A areia volta em ${falta}`;
-      }
-      else if (agora < 20 && !meus.length) dica = 'Arraste uma carta para a arena';
-      else if (meus.length && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
-      if (!dica && eu.crocmas >= CONFIG.crocmas.maximo) dica = 'Barra cheia! Jogue uma carta';
+      // O único aviso que sobra é o da maré, que enche de água junto com a contagem.
+      const mare = p.acabou ? null : avisoDeMare(p.relogioDaMare);
       const aviso = el('aviso');
-      escrever(aviso, recado || (p.acabou ? '' : dica));
-      // O aviso da maré enche de água junto com a contagem.
-      const daMare = !recado && !mira && !p.acabou && mare;
-      aviso.classList.toggle('subindo', daMare === 'vai subir');
-      aviso.style.setProperty('--agua', `${daMare ? Math.round((1 - ateMudar / CONFIG.mare.avisoAntes) * 100) : 0}%`);
+      const faltam = Math.ceil(ateMudar);
+      escrever(aviso, !mare ? '' : mare === 'vai subir' ? `A areia some em ${faltam}` : `A areia volta em ${faltam}`);
+      aviso.classList.toggle('subindo', mare === 'vai subir');
+      aviso.style.setProperty('--agua', `${mare ? Math.round((1 - ateMudar / CONFIG.mare.avisoAntes) * 100) : 0}%`);
+      // Quem ainda não jogou nada vê as cartas acenarem.
+      el('mao').classList.toggle('convida', !p.acabou && !eu.ultima && agora > 2.5);
 
       escrever(el('crocmas'), String(Math.floor(eu.crocmas)));
       encher(moedas, eu.crocmas);
@@ -259,19 +314,18 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
       festejar(Math.floor(eu.crocmas));
       el('cofre').classList.toggle('cheio', cheio);
 
-      const nhac = el<HTMLButtonElement>('nhac');
-      const podeComer = !p.acabou && eu.descanso <= 0 && cartasDe(eu) > CONFIG.partida.cartasMinimas;
-      nhac.classList.toggle('pode', podeComer && meus.length > 0);
-      nhac.setAttribute('aria-pressed', String(mira === 'devorar'));
-      escrever(el('nhac-estado'), eu.descanso > 0 ? `${Math.ceil(eu.descanso)} s`
-        : cartasDe(eu) <= CONFIG.partida.cartasMinimas ? 'acabou'
-        // Com um aliado só, o toque já devora, então o prêmio aparece antes, aqui.
-        : meus.length === 1 ? `+${premioDe(p, meus[0]).ganhou} dano` : 'devorar');
-
       const skill = el<HTMLButtonElement>('skill');
-      escrever(el('skill-nome'), CONFIG.crocs[eu.croc].skill);
-      encher(cargas, eu.cargas);
-      skill.classList.toggle('pode', !motivoParaNaoUsar(p, 'jogador'));
+      if (skill.dataset.croc !== eu.croc) {
+        skill.dataset.croc = eu.croc;
+        skill.style.setProperty('--simbolo', `var(--skill-${eu.croc})`);
+      }
+      const parte = Math.min(1, eu.cargas / CONFIG.croc.cargasDaSkill);
+      skill.style.setProperty('--carga', `${Math.round(parte * 100)}%`);
+      const pronta = !motivoParaNaoUsar(p, 'jogador');
+      const nome = CONFIG.crocs[eu.croc].skill;
+      const estado = `Skill ${nome}, ${pronta ? 'pronta' : 'carregando'}`;
+      if (skill.getAttribute('aria-label') !== estado) skill.setAttribute('aria-label', estado);
+      skill.classList.toggle('pode', pronta);
       skill.setAttribute('aria-pressed', String(mira === 'engolir'));
 
       const depois = eu.deck[0]?.tipo ?? '';
@@ -318,7 +372,7 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
       });
     },
 
-    /** Tela do fim: quem venceu e o que cada Croc devorou. */
+    /** Tela do fim: quem venceu e quantos dentes de ouro cada um ganhou. */
     abrirResultado(
       fim: Lado | 'empate',
       titulo: string,
@@ -341,14 +395,10 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
         foto.alt = '';
         criar('b', '', caixa).textContent = CONFIG.crocs[l.croc].nome;
         criar('span', '', caixa).textContent = l.vida ? `${l.vida} de vida` : 'Caiu';
-        criar('strong', '', caixa).textContent = String(l.devorados.length);
-        criar('span', '', caixa).textContent = l.devorados.length === 1 ? 'devorado' : 'devorados';
-        const comidos = criar('div', 'comidos', caixa);
-        for (const tipo of l.devorados) {
-          const aliado = criar('img', '', comidos) as HTMLImageElement;
-          aliado.src = fotos[tipo];
-          aliado.alt = CONFIG.cartas[tipo].nome.replaceAll('\u00AD', '');
-        }
+        const fileira = criar('div', 'dentes', caixa);
+        fileira.setAttribute('role', 'img');
+        fileira.setAttribute('aria-label', `${l.dentes} de ${DENTES} dentes de ouro`);
+        for (let i = 0; i < DENTES; i++) criar('i', i < l.dentes ? 'cheio' : '', fileira);
       }
       el('placar').hidden = false;
       el('escolha').hidden = true;

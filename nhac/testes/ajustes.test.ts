@@ -24,9 +24,9 @@ describe('ajustes', () => {
     const [dano, vida, custo, , andar] = ajustesDaCarta('tatu');
     for (const a of [dano, vida, custo]) mexer(a, 1);
     mexer(andar, -1);
-    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 325, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
+    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 425, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
     const tatu = colocarAliado(criarPartida(1).briga, 'jogador', 'tatu', { x: 0, z: 5 })!;
-    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 325, CONFIG.briga.velocidade.medio]);
+    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 425, CONFIG.briga.velocidade.medio]);
     aplicar({});
     expect(mudancas()).toEqual({});
     expect(CONFIG.cartas.tatu.andar).toBe('rapido');
@@ -74,7 +74,7 @@ describe('simulador', () => {
 
   it('usa os números do painel', { timeout: 30000 }, () => {
     const normal = rodar(10, 1);
-    aplicar({ 'croc.vida': 300 });
+    aplicar({ 'croc.vida': 300, 'guarita.vida': 200 });
     const meio = (d: number[]) => [...d].sort((a, b) => a - b)[5];
     expect(meio(rodar(10, 1).duracoes)).toBeLessThan(meio(normal.duracoes) * 0.7);
   });
