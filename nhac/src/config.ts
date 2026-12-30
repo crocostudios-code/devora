@@ -273,7 +273,7 @@ export const CONFIG = {
      */
     niveis: {
       facil: { ritmo: 0.6, pensa: [2.2, 4], reparaACada: 6, vidaParaDevorar: 0.3, crocMachucado: 0, juntaPara: [5, 8], descuido: 0.6, usaASkill: 0.25 },
-      normal: { ritmo: 0.8, pensa: [1.4, 2.8], reparaACada: 3, vidaParaDevorar: 0.3, crocMachucado: 0.25, juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
+      normal: { ritmo: 0.9, pensa: [1.4, 2.8], reparaACada: 3, vidaParaDevorar: 0.3, crocMachucado: 0.25, juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
       dificil: { ritmo: 1, pensa: [0.8, 1.8], reparaACada: 1.2, vidaParaDevorar: 0.3, crocMachucado: 0.5, juntaPara: [7, 9], descuido: 0, usaASkill: 1 },
     },
     /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */

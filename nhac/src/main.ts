@@ -4,7 +4,7 @@ import { crocDe, devoraveisDe, distancia, miraveisDe, pontoDeEntrada, type Lado 
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
-  avancarPartida, cartasDe, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, premioDe, testarMare, usarSkill,
+  avancarPartida, cartasDe, criarPartida, devorar, jogarCarta, marcarAlvo, motivoParaNaoUsar, nivelDaFuria, premioDe, segundosDe, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import type { Ponto } from './logica/terreno';
@@ -17,12 +17,13 @@ import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from '
 import { criarInterface, NIVEIS, el, type Mira } from './tela/interface';
 import { criarMapa } from './tela/mapa';
 import { fotografar } from './tela/retratos';
-import { ligarSom, som } from './tela/som';
+import { ligarSom, MODOS_DE_SOM, mudarSom, recomecarMusica, som, tocarMusica, type ModoDeSom } from './tela/som';
 import { criarModoDeTeste } from './tela/teste';
 
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 /** Onde ficam guardados o último Croc e a última dificuldade. */
 const ESCOLHA = 'nhac-escolha';
+const SOM = 'nhac-som';
 const CROCS = Object.keys(CONFIG.crocs) as CrocId[];
 const RECUSAS: Record<Recusa, string> = {
   acabou: 'A partida acabou',
@@ -68,6 +69,7 @@ function iniciar() {
   let partida: Partida;
   let rival: (p: Partida) => void;
   let jogando = false;
+  let skillPronta = false;
   /** Lugar da mão da carta escolhida, e por onde ela está passando no arraste. */
   let escolhida: number | null = null;
   let passando: Ponto | null = null;
@@ -102,6 +104,8 @@ function iniciar() {
       /* sem problema */
     }
     novaPartida();
+    recomecarMusica();
+    skillPronta = false;
     jogando = true;
     tela.anunciar('Valendo!');
     tela.avisar(`Você contra ${CONFIG.crocs[partida.jogadores.rival.croc].nome}`);
@@ -134,7 +138,9 @@ function iniciar() {
   const tocaveis = () => (mira === 'devorar' ? devoraveisDe(partida.briga, 'jogador') : miraveisDe(partida.briga, 'rival'));
   const naMinhaMetade = (p: Ponto) => p.z > -0.6;
   const responder = (recusa: Recusa | null) => {
-    if (recusa) tela.avisar(RECUSAS[recusa]);
+    if (!recusa) return;
+    som.recusou();
+    tela.avisar(RECUSAS[recusa]);
   };
   const soltarEm = (p: Ponto) => {
     if (escolhida === null) return;
@@ -218,6 +224,33 @@ function iniciar() {
       else if (eu().croc === 'harry') mira = 'engolir';
       else usarSkill(partida, 'jogador');
     }
+  });
+
+  // Um botão só, que passa pelos três modos.
+  let modoDeSom: ModoDeSom = 'tudo';
+  try {
+    const salvo = localStorage.getItem(SOM) as ModoDeSom;
+    if (MODOS_DE_SOM.includes(salvo)) modoDeSom = salvo;
+  } catch {
+    /* sem problema */
+  }
+  const usarModo = () => {
+    mudarSom(modoDeSom);
+    const nome = { tudo: 'Som: tudo ligado', efeitos: 'Som: sem música', mudo: 'Som: desligado' }[modoDeSom];
+    el('som').dataset.modo = modoDeSom;
+    el('som').setAttribute('aria-label', nome);
+    return nome;
+  };
+  usarModo();
+  el('som').addEventListener('click', () => {
+    ligarSom();
+    modoDeSom = MODOS_DE_SOM[(MODOS_DE_SOM.indexOf(modoDeSom) + 1) % MODOS_DE_SOM.length];
+    try {
+      localStorage.setItem(SOM, modoDeSom);
+    } catch {
+      /* sem problema */
+    }
+    tela.avisar(usarModo());
   });
 
   let nitidez: number = CONFIG.tela.nitidezMaxima;
@@ -310,13 +343,27 @@ function iniciar() {
         }
         if (e.tipo === 'skill') {
           tela.anunciar(`${CONFIG.crocs[e.croc].skill}!`);
-          if (e.croc === 'mike') som.grave();
-          else som.skill();
+          som.skill(e.croc);
         }
         if (e.tipo === 'crocmas' && e.lado === 'jogador') {
           tela.ganhar(`+${e.quanto} ${e.motivo === 'roubo' ? 'roubada' : 'por queda'}`);
         }
         if (e.tipo === 'afogou') som.splash();
+        if (e.tipo === 'entrou') som.carta();
+        if (e.tipo === 'crocmas' && e.lado === 'jogador') som.moeda();
+        if (e.tipo === 'curou' && e.quanto) som.curou();
+        if (e.tipo === 'puxou') som.gancho();
+        if (e.tipo === 'atingiu') som.golpe(true);
+        if (e.tipo === 'mare') som.mare();
+        if (e.tipo === 'caiu') som.caiu(e.oQue === 'croc');
+        if (e.tipo === 'golpe') {
+          const [quem, alvo] = [e.de, e.em].map((id) => partida.briga.lutadores.find((l) => l.id === id));
+          if (!e.dano) som.desviou();
+          else if (e.trombada) som.trombada();
+          else if (quem?.bote) som.mordida();
+          else som.golpe(alvo?.tipo === 'croc');
+        }
+        if (e.tipo === 'furia' && e.nivel === 1) som.furia();
         if (e.tipo === 'furia' && e.nivel === 1) tela.anunciar('Fúria!');
         if (e.tipo === 'fim') {
           jogando = false;
@@ -334,6 +381,12 @@ function iniciar() {
     avisouMare = vaiSubir;
     const tempo = menosMovimento.matches ? 0 : agora;
     // Com "reduzir movimento" ligado no celular, a água e o vento ficam lentos, mas não param.
+    if (jogando) {
+      tocarMusica(nivelDaFuria(segundosDe(partida)));
+      const cheia = !motivoParaNaoUsar(partida, 'jogador');
+      if (cheia && !skillPronta) som.pronta();
+      skillPronta = cheia;
+    }
     mapa.animar(menosMovimento.matches ? agora * 0.5 : agora, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
@@ -359,7 +412,16 @@ function iniciar() {
     campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id, premio: mira === 'devorar' ? premioDe(partida, l) : null })) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     // Com o painel aberto por cima, o celular fica livre para simular.
-    if (!ajuste.aberto()) renderer.render(cena, camera);
+    if (!ajuste.aberto()) {
+      const treme = menosMovimento.matches ? 0 : campo.tremor() ** 2 * 0.14;
+      const { x, y } = camera.position;
+      camera.position.x += Math.sin(agora * 71) * treme;
+      camera.position.y += Math.sin(agora * 93 + 1) * treme;
+      renderer.render(cena, camera);
+      // Volta para o lugar, para o dedo continuar acertando.
+      camera.position.set(x, y, camera.position.z);
+      camera.updateMatrixWorld();
+    }
   });
 }
 

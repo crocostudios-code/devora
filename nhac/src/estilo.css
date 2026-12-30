@@ -10,6 +10,11 @@ body{margin:0;overflow:hidden;background:var(--fundo);color:var(--tinta);font:70
 h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nunito,system-ui,sans-serif}
 #furia{margin:2px 0 0;white-space:nowrap;font-size:15px}
 #testar-mare{pointer-events:auto;min-height:0;margin-top:6px;padding:7px 10px;border-radius:10px;box-shadow:0 2px 0 #b79c70;font:900 13px/1 Nunito,system-ui,sans-serif;opacity:.88}
+#canto{display:grid;justify-items:end;gap:8px}
+#som{pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border-radius:14px;opacity:.92}
+#som .alto,#som .xis,#som .nota{display:none}
+#som[data-modo=tudo] .nota,#som[data-modo=efeitos] .alto,#som[data-modo=mudo] .alto,#som[data-modo=mudo] .xis{display:inline}
+#som[data-modo=mudo] .ondas{display:none}
 #testar-mare:disabled{opacity:.6;cursor:default}
 #vinheta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgb(4 22 26/0) 62%,rgb(4 22 26/.6))}
 #aviso{bottom:0;width:max-content;max-width:calc(100% - 32px);padding:4px 14px;border-radius:12px;background:var(--ferrugem);color:var(--escura);font-weight:900;font-size:14px;text-align:center;transition:opacity .25s,scale .25s;pointer-events:none}
