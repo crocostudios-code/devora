@@ -20,16 +20,16 @@ const seg = (n: number) => `${numero(n)} s`;
 
 /** São funções porque o painel de ajuste muda os números com o jogo aberto. */
 const CARTAS = (): Record<CartaId, string> => ({
-  tatu: `Corre direto na guarita ou no Croc. O primeiro golpe em cada um tem +${CONFIG.cartas.tatu.trombada} de dano.`,
+  tatu: `Vira bola, pega embalo e dispara na guarita ou no Croc, sem ver mais ninguém. A trombada dá +${CONFIG.cartas.tatu.trombada} de dano, uma vez em cada um.`,
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
   peligancho: `Pescador: a cada ${CONFIG.cartas.peligancho.puxaACada} s fisga um inimigo a até ${CONFIG.cartas.peligancho.alcanceDoPuxao} passos. Tira do fundo quem vive na água e bate nele ${CONFIG.cartas.peligancho.contraPeixe} vezes mais forte.`,
   famiranha: `Vive na água e dá botes em quem chega na beira. Só apanha fora dela. +${CONFIG.cartas.famiranha.danoPorQueda} de dano quando alguém cai, até +${CONFIG.cartas.famiranha.tetoPorQueda}.`,
-  patrulha: `Marcha com ${CONFIG.cartas.patrulha.patinhos} patinhos em volta. Eles atacam quem chega perto (${CONFIG.invocados.patinho.dano} de dano cada) e barram o Tatu.`,
+  patrulha: `Marcha com ${CONFIG.cartas.patrulha.patinhos} patinhos em volta. Eles atacam quem chega perto (${CONFIG.invocados.patinho.dano} de dano cada).`,
   coachmingo: `Bate de longe. Enquanto estiver na arena, seus outros aliados têm +${CONFIG.cartas.coachmingo.inspira} de dano.`,
   cigarrock: 'Voa reto por cima da água até a guarita ou o Croc. Quem luta no chão não a alcança.',
-  patinhos: `Um bando de ${CONFIG.cartas.patinhos.patinhos} patinhos. Baratinho: serve para barrar o Tatu e distrair os grandões.`,
+  patinhos: `Um bando de ${CONFIG.cartas.patinhos.patinhos} patinhos. Baratinho: serve para distrair os grandões.`,
   vagaflash: 'Voa e cega com o flash: quem leva o golpe dele erra o próximo ataque. Também alcança quem voa.',
   morceco: 'Voa e grita: o som acerta todos em volta do alvo, no chão e no ar. Bom contra bando.',
   choque: `Raio rápido em qualquer lugar da arena. Trava quem pegar por ${seg(CONFIG.cartas.choque.magia.atordoa)}, até quem está no fundo da água.`,
@@ -39,7 +39,7 @@ const CARTAS = (): Record<CartaId, string> => ({
 
 /** Quem segura cada carta. */
 const CUIDADO: Record<CartaId, string> = {
-  tatu: 'Caranguarda e patinho param ele',
+  tatu: 'travado ou puxado, perde o embalo',
   caranguarda: 'é lento: ataque pelo outro lado',
   lontrombadinha: 'perde de frente para tanque',
   sanguessuga: 'sozinha, não cura ninguém',

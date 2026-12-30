@@ -24,6 +24,17 @@ export interface Magia {
   eletrizaAgua: boolean;
 }
 
+/** Quem pega embalo: anda um pouco, roda parado no lugar e dispara até bater na guarita ou no Croc, sem ver mais ninguém. */
+export interface Embalo {
+  /** Segundos andando e segundos rodando no lugar. */
+  anda: number;
+  gira: number;
+  /** Quantas vezes mais rápido que o andar dele. */
+  vezes: number;
+  /** Mais perto do alvo que isto, nem compensa: vai a pé. */
+  minimo: number;
+}
+
 /** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
 const SEM_PODER = {
   diretoNoCroc: false,
@@ -51,8 +62,8 @@ const SEM_PODER = {
   /** Quantos patinhos entram junto. Com escolta, andam em volta dele e atacam quem chega perto. */
   patinhos: 0,
   escolta: false,
-  /** Quem corre reto para a construção é obrigado a parar e abrir caminho a esta distância. */
-  barra: 0,
+  /** Dispara em bola até a construção. */
+  embalo: null as Embalo | null,
   /** O golpe pega também os outros inimigos a esta distância do alvo. */
   area: 0,
   /** Quem leva o golpe erra o próximo. Não vale para o Croc. */
@@ -263,8 +274,8 @@ export const CONFIG = {
   /** tipo diz onde ele luta e qual é o fundo da carta: Terra, Ar, Mar ou Magia. */
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', tipo: 'Terra', custo: 2, dano: 30, vida: 400, golpeACada: 0.7,
-      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 400,
+      ...SEM_PODER, nome: 'Tatu Rolimã', tipo: 'Terra', custo: 2, dano: 15, vida: 400, golpeACada: 0.7,
+      andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 400, embalo: { anda: 0.5, gira: 0.6, vezes: 1.4, minimo: 1 },
     },
     caranguarda: {
       ...SEM_PODER, nome: 'Caran\u00ADguarda', tipo: 'Terra', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
@@ -328,7 +339,6 @@ export const CONFIG = {
   invocados: {
     patinho: {
       ...SEM_PODER, nome: 'Patinho', custo: 0, dano: 10, vida: 50, golpeACada: 1, andar: 'rapido', alcance: 'perto',
-      barra: 1.4,
     },
   },
 
@@ -372,8 +382,6 @@ export const CONFIG = {
     },
     /** Quanto dano uma magia precisa aproveitar, por crocma, para valer a pena. */
     danoPorCrocma: 35,
-    /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */
-    medoDoTatu: 0.5,
     /** Chance de guardar crocmas para uma carta que ainda não consegue pagar. */
     chanceDeEconomizar: 0.15,
     /** Com menos que isto o ataque terminou, e ele volta a juntar. */

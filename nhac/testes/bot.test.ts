@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
 import { criarBot, verArena } from '../src/logica/bot';
-import { aliadosDe, colocarAliado, crocDe } from '../src/logica/briga';
+import { colocarAliado } from '../src/logica/briga';
 import { avancarPartida, criarPartida, segundosDe, type EventoDePartida, type Partida } from '../src/logica/partida';
 
 const correr = (p: Partida, segundos: number, bot: (p: Partida) => void) => {
@@ -45,25 +45,6 @@ describe('bot', () => {
     expect(verArena(p, 'rival').inimigos).toEqual([]);
     tatu.entrando = 0;
     expect(verArena(p, 'rival').inimigos).toEqual([tatu]);
-  });
-
-  it('põe o Caranguarda entre o Tatu e o Croc dele', () => {
-    for (let semente = 0; semente < 12; semente++) {
-      const p = criarPartida(semente);
-      darMao(p, ['patrulha', 'caranguarda', 'tatu', 'coachmingo']);
-      const tatu = colocarAliado(p.briga, 'jogador', 'tatu', { x: 0, z: 0 })!;
-      const bot = criarBot('rival', semente);
-      let posto;
-      for (let i = 0; i < 200 && !posto; i++) {
-        bot(p);
-        posto = aliadosDe(p.briga, 'rival')[0];
-        if (!posto) avancarPartida(p);
-      }
-      expect(posto?.tipo).toBe('caranguarda');
-      const croc = crocDe(p.briga, 'rival')!;
-      expect(posto!.z).toBeGreaterThan(croc.z - CONFIG.croc.raio);
-      expect(posto!.z).toBeLessThan(tatu.z);
-    }
   });
 
   it('usa a skill quando a barra enche', () => {

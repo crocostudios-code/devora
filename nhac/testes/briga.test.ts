@@ -106,12 +106,14 @@ describe('alvo', () => {
     expect(guaritasDe(b, 'rival').map((g) => g.id)).toContain(tatu.alvo);
   });
 
-  it('Caranguarda segura o Tatu Rolimã', () => {
+  it.each(['caranguarda', 'patinhos'] as const)('em bola, o Tatu Rolimã não enxerga %s e passa', (carta) => {
     const b = criarBriga('baixa');
     const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 1 })!;
-    const guarda = colocarAliado(b, 'rival', 'caranguarda', { x: 0, z: -1 })!;
-    avancar(b);
-    expect(tatu.alvo).toBe(guarda.id);
+    colocarAliado(b, 'rival', carta, { x: 0, z: -2 });
+    tatu.vida = 99999;
+    const golpes: Evento[] = [];
+    rodar(b, 9, (ev) => golpes.push(...ev.filter((e) => e.tipo === 'golpe' && e.de === tatu.id)));
+    expect(golpes[0]).toMatchObject({ trombada: true });
   });
 
   it('Croc na briga fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {

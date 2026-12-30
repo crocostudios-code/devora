@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId } from '../config';
-import { avancar, colocarAliado, criarBriga, type Briga, type Evento, type Lutador } from '../logica/briga';
+import { avancar, colocarAliado, criarBriga, pegarEmbalo, velocidadeAgora, type Briga, type Evento, type Lutador } from '../logica/briga';
 import { CRIAR_ALIADO } from '../tela/aliados';
 import { alinhar, criarCamera, encaixar } from '../tela/camera';
 import { criarCampo } from '../tela/campo';
@@ -17,7 +17,8 @@ const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as
 const PASSO = 1 / CONFIG.briga.passosPorSegundo;
 const TIPO = 'tatu' as const;
 const novo = CRIAR_ALIADO[TIPO];
-const VELOCIDADE = CONFIG.briga.velocidade[CONFIG.cartas[TIPO].andar as keyof typeof CONFIG.briga.velocidade];
+/** Rodando os botões de andar, ele mostra o embalo inteiro e começa de novo depois deste tempo disparado. */
+const DISPARADO = 2.4;
 
 type Acao = 'parado' | 'andando' | 'virando' | 'atacando' | 'apanhando' | 'entrando' | 'caindo' | 'valendo';
 type Vista = 'perto' | 'arena' | 'carta';
@@ -115,7 +116,7 @@ function iniciar() {
     else if (acao === 'andando') porEle(MEIO[0][0], deLonge ? 6.6 : 0);
     else if (acao === 'virando') porEle(VOLTA[0][0], VOLTA[0][1]);
     else if (acao === 'atacando') {
-      porEle(0, deLonge ? 4 : 2.2);
+      porEle(0, deLonge ? 4.2 : 3.6);
       const torre = criarBriga('baixa').lutadores.find((l) => l.tipo === 'guarita' && l.lado === 'rival')!;
       Object.assign(torre, { id: briga.proximoId++, x: deLonge ? 0.2 : 0, z: deLonge ? 0.6 : 0, vida: 99999, vidaMaxima: 99999, alcance: 0 });
       briga.lutadores.push(torre);
@@ -131,12 +132,14 @@ function iniciar() {
   /** Anda em linha reta até o ponto, na velocidade da carta. Devolve true quando chega. */
   const irAte = (x: number, z: number) => {
     const d = Math.hypot(x - ele.x, z - ele.z);
-    const passo = Math.min(d, VELOCIDADE * PASSO);
+    const c = ele.corrida;
+    if (c?.fase === 'embalado' && c.tempo > DISPARADO) ele.corrida = null;
+    const passo = Math.min(d, pegarEmbalo(ele, Infinity, PASSO) * PASSO);
     if (d > 1e-6) {
       ele.x += ((x - ele.x) / d) * passo;
       ele.z += ((z - ele.z) / d) * passo;
     }
-    return d <= passo + 1e-6;
+    return passo > 0 && d <= passo + 1e-6;
   };
 
   /** Um passo da lógica, com o que cada botão pede. */
@@ -152,7 +155,7 @@ function iniciar() {
       if (irAte(x, z)) trecho++;
     } else if (acao === 'atacando') {
       eventos = avancar(briga);
-      if (ha > 7) return comecar('atacando');
+      if (ha > 6.5) return comecar('atacando');
     } else if (acao === 'apanhando') {
       const bravo = briga.lutadores[1];
       if (espera <= 0 && ha > 0.8) {
@@ -319,7 +322,7 @@ function iniciar() {
     if (!arena) for (const o of campo.grupo.children) if (o.children[0]?.renderOrder === 10) o.visible = false;
     mapa?.animar(tempo, CONFIG.mare.altura.baixa, false);
     // A câmera segue por igual, para qualquer tranco dele aparecer.
-    const naFrente = acao === 'andando' && !arena ? sobra * VELOCIDADE : 0;
+    const naFrente = acao === 'andando' && !arena ? sobra * velocidadeAgora(ele) : 0;
     const pega = acao === 'andando' ? 1 : 1 - Math.exp(-real * 4);
     foco.x += (ele.x - foco.x) * pega;
     foco.z += (ele.z - naFrente - foco.z) * pega;

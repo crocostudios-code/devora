@@ -26,10 +26,10 @@ describe('trombada', () => {
     tatu.vida = 99999;
     const golpes = passos(p, 400).flatMap((e) => (e.tipo === 'golpe' && e.de === tatu.id ? [e] : []));
     const noCroc = golpes.filter((g) => g.em === croc.id);
-    expect(golpes[0]).toMatchObject({ dano: 430, trombada: true });
+    expect(golpes[0]).toMatchObject({ dano: 415, trombada: true });
     expect(golpes[0].em).not.toBe(croc.id);
-    expect(noCroc[0]).toMatchObject({ dano: 430, trombada: true });
-    expect(noCroc[1].dano).toBe(30);
+    expect(noCroc[0]).toMatchObject({ dano: 415, trombada: true });
+    expect(noCroc[1].dano).toBe(CONFIG.cartas.tatu.dano);
     expect(noCroc[1].trombada).toBeUndefined();
   });
 

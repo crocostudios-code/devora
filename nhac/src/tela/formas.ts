@@ -16,8 +16,8 @@ function peca(geo: THREE.BufferGeometry, mat: THREE.Material, pos: Vetor): THREE
   return m;
 }
 
-export function esfera(mat: THREE.Material, raio: number, pos: Vetor, escala: Vetor = [1, 1, 1]) {
-  const m = peca(new THREE.SphereGeometry(raio, raio < 0.15 ? 9 : 16, raio < 0.15 ? 6 : 11), mat, pos);
+export function esfera(mat: THREE.Material, raio: number, pos: Vetor, escala: Vetor = [1, 1, 1], lados = raio < 0.15 ? 9 : 16) {
+  const m = peca(new THREE.SphereGeometry(raio, lados, Math.round(lados * 0.69)), mat, pos);
   m.scale.set(...escala);
   // Peça pequena quase não faz sombra, e cada sombra é um desenho a mais para o celular.
   m.castShadow = raio >= 0.18;
@@ -32,8 +32,15 @@ export function capsula(mat: THREE.Material, raio: number, comprimento: number, 
   return peca(new THREE.CapsuleGeometry(raio, comprimento, 6, 16), mat, pos);
 }
 
-export function disco(mat: THREE.Material, raio: number, altura: number, pos: Vetor) {
-  return peca(new THREE.CylinderGeometry(raio, raio, altura, raio < 0.5 ? 18 : 40), mat, pos);
+export function disco(mat: THREE.Material, raio: number, altura: number, pos: Vetor, lados = raio < 0.5 ? 18 : 40) {
+  return peca(new THREE.CylinderGeometry(raio, raio, altura, lados), mat, pos);
+}
+
+/** Disco de beirada redonda: o contorno dele não abre nas quinas. */
+export function moeda(mat: THREE.Material, raio: number, altura: number, pos: Vetor, lados = 28, quina = 0.35) {
+  const [h, q] = [altura / 2, altura * quina];
+  const perfil = [[0, -h], [raio - q, -h], [raio - q * 0.3, -h + q * 0.3], [raio, -h + q], [raio, h - q], [raio - q * 0.3, h - q * 0.3], [raio - q, h], [0, h]];
+  return peca(new THREE.LatheGeometry(perfil.map(([x, y]) => new THREE.Vector2(x, y)), lados), mat, pos);
 }
 
 export function argola(mat: THREE.Material, raio: number, grossura: number, pos: Vetor) {
@@ -63,6 +70,54 @@ export function casca(mat: THREE.Material, raio: number, pos: Vetor, abertura: n
   m.rotation.set(...giro);
   m.scale.set(...escala);
   return m;
+}
+
+/** Põe um conjunto montado em volta do 0 no lugar dele, sem criar grupo: cada grupo é um desenho a mais. */
+export function encaixe<T extends THREE.Object3D>(pecas: T[], pos: Vetor, giro: Vetor = [0, 0, 0]): T[] {
+  const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...giro, 'YXZ')).setPosition(...pos);
+  for (const p of pecas) p.applyMatrix4(m);
+  return pecas;
+}
+
+/** Tampa de esfera virada para a frente. angulo é a metade da abertura, e cima e lado giram a tampa por cima da mesma bola. */
+export function calota(mat: THREE.Material, raio: number, angulo: number, cima = 0, lado = 0, lados = 20) {
+  const m = peca(new THREE.SphereGeometry(raio, lados, angulo > 1 ? 6 : 3, 0, Math.PI * 2, 0, angulo).rotateX(-Math.PI / 2), mat, [0, 0, 0]);
+  m.rotation.set(cima, lado, 0, 'YXZ');
+  m.castShadow = false;
+  return m;
+}
+
+/** Pedaço de argola deitada, com o meio virado para a frente. altura deixa a tira mais larga que grossa. */
+export function arco(mat: THREE.Material, raio: number, grossura: number, abertura: number, altura = 1, lados = 24) {
+  const g = new THREE.TorusGeometry(raio, grossura, 8, lados, abertura).rotateZ(Math.PI / 2 - abertura / 2).scale(1, 1, altura).rotateX(-Math.PI / 2);
+  g.computeVertexNormals();
+  return peca(g, mat, [0, 0, 0]);
+}
+
+/**
+ * Um olho em cúpula, virado para a frente: branco, íris, pupila e brilhos deitados na mesma bola,
+ * sem nada saltado. raio é o da boca da cúpula, no plano do 0. fechado é a pálpebra do mesmo tamanho.
+ */
+export function olhoDeCupula(raio: number, { iris, pele, cima = 0, lado = 0 }: { iris: number; pele: THREE.Material; cima?: number; lado?: number }) {
+  const abre = 1.12;
+  const bola = raio / Math.sin(abre);
+  const fundo = bola * Math.cos(abre);
+  const [branco, cor, preto, luz] = [0xfffaf0, iris, 0x0f0b10, 0xffffff].map((c) => tinta(c));
+  const aberto = [
+    calota(branco, bola, abre),
+    calota(cor, bola * 1.015, 0.66, cima, lado),
+    calota(preto, bola * 1.03, 0.42, cima, lado),
+    calota(luz, bola * 1.045, 0.17, cima + 0.33, lado - 0.27, 12),
+    calota(luz, bola * 1.045, 0.08, cima - 0.28, lado + 0.24, 10),
+  ];
+  const cilio = arco(preto, bola * 1.05, raio * 0.09, 1.5, 1, 14);
+  cilio.rotation.x = -0.28;
+  const fechado = [calota(pele, bola * 1.05, abre), cilio];
+  for (const p of [...aberto, ...fechado]) {
+    p.position.z += fundo;
+    miudo(p);
+  }
+  return { aberto, fechado };
 }
 
 /** Peça pequena demais para ter contorno. */

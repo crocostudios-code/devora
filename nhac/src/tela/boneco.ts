@@ -75,12 +75,12 @@ function linhaDeFora(grossura: number): THREE.MeshBasicMaterial {
 }
 
 /** Junta as peças de cada parte que se mexe em uma só: menos desenhos para o celular. */
-function fundir(grupo: THREE.Object3D, contorno: THREE.Material) {
+function fundir(grupo: THREE.Object3D, contorno: THREE.Material, sombraLeve = false) {
   const filhos = [...grupo.children];
   const pilhas = new Map<string, { geos: THREE.BufferGeometry[]; fora: THREE.BufferGeometry[]; mat: THREE.MeshStandardMaterial }>();
   for (const f of filhos) {
     if (!(f instanceof THREE.Mesh)) {
-      fundir(f, contorno);
+      fundir(f, contorno, sombraLeve);
       continue;
     }
     const mat = f.material as THREE.MeshStandardMaterial;
@@ -103,13 +103,16 @@ function fundir(grupo: THREE.Object3D, contorno: THREE.Material) {
     const m = new THREE.Mesh(geo, pintura({
       roughness: mat.roughness, metalness: mat.metalness, emissive: mat.emissive, emissiveIntensity: mat.emissive.getHex() ? mat.emissiveIntensity : 0,
     }));
-    m.castShadow = m.receiveShadow = true;
+    m.receiveShadow = true;
+    // Sombra leve: quem faz sombra é o contorno, que não tem os detalhes pequenos.
+    m.castShadow = !sombraLeve;
     grupo.add(m);
     if (!fora.length) continue;
     const geoDeFora = fora.length === geos.length ? geo : mergeGeometries(fora);
     geoDeFora.userData.fixa = true;
     const linha = new THREE.Mesh(geoDeFora, contorno);
     linha.userData.contorno = true;
+    linha.castShadow = sombraLeve;
     grupo.add(linha);
   }
 }
@@ -129,7 +132,7 @@ export function fabricaViva(desenhar: () => THREE.Group, criarMover: () => Mover
     const mover = criarMover();
     if (!molde) {
       molde = desenhar();
-      fundir(molde, linhaDeFora(grossura));
+      fundir(molde, linhaDeFora(grossura), !!jeito);
     }
     const grupo = molde.clone(true);
     const partes: Partes = {};

@@ -65,16 +65,17 @@ function gosto(v: Visao, tipo: CartaId, sorteio: Sorteio): number {
   }
   let nota = 1 + sorteio() * 1.5;
   if (invasor(v)) nota += { caranguarda: 1, patrulha: 0.8, patinhos: 0.6, morceco: 0.6, peligancho: 0.4, lontrombadinha: 0.4 }[tipo as string] ?? 0;
-  if (tipo === 'tatu') nota -= tem('caranguarda') ? 2.5 : v.inimigos.length ? B.medoDoTatu : 0;
   if (tipo === 'sanguessuga') nota += v.meus.some((l) => parte(l) < 0.7) ? 0.9 : -0.6;
   if (tipo === 'coachmingo') nota += v.meus.length > 1 ? 0.9 : -0.6;
   if (tipo === 'cigarrock') nota += invasor(v) ? -0.8 : tem('coachmingo') ? -0.4 : 0.4;
   const noAr = v.inimigos.some((i) => i.voa);
   if (noAr && CONFIG.cartas[tipo].miraNoAr) nota += 0.8;
   if (noAr && invasor(v)?.voa && !CONFIG.cartas[tipo].miraNoAr) nota -= 0.8;
-  if (tipo === 'patinhos') nota += tem('tatu') ? 1.5 : -0.3;
+  if (tipo === 'patinhos') nota -= 0.3;
   if (tipo === 'vagaflash') nota += v.inimigos.length ? 0.2 : -0.4;
   if (tipo === 'peligancho' && tem('famiranha')) nota += 1.5;
+  // Fisgado, o Tatu perde o embalo.
+  if (tipo === 'peligancho' && tem('tatu')) nota += 1;
   if (tipo === 'famiranha') nota += v.inimigos.length ? 0.3 : -0.3;
   return nota;
 }
@@ -85,7 +86,7 @@ function lugarPara(v: Visao, tipo: CartaId, sorteio: Sorteio): Ponto {
   const s = para(v.lado);
   const croc = CONFIG.arena.posicaoCroc[v.lado];
   const torto = (quanto: number) => (sorteio() - 0.5) * quanto;
-  const perigo = tipo === 'caranguarda' || tipo === 'patinhos' ? (v.inimigos.find((i) => i.tipo === 'tatu') ?? invasor(v)) : invasor(v);
+  const perigo = invasor(v);
   if (perigo && tipo !== 'tatu' && tipo !== 'cigarrock') {
     // Entre quem vem vindo e o Croc.
     const d = Math.max(1e-6, distancia(perigo, croc));
@@ -129,12 +130,6 @@ export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}
     if (J.descuido && sorteio() < J.descuido) {
       const qualquer = mao.filter((c) => pode(c) && gosto(v, c.tipo, sorteio) > -5);
       return qualquer[Math.floor(sorteio() * qualquer.length)]?.lugar ?? null;
-    }
-    const escudo = mao.find((c) => c.tipo === 'caranguarda') ?? mao.find((c) => c.tipo === 'patinhos');
-    const jaTem = v.meus.some((l) => l.tipo === 'caranguarda' || l.tipo === 'patinho');
-    if (escudo && !jaTem && v.inimigos.some((i) => i.tipo === 'tatu')) {
-      guardando = escudo.id;
-      return pode(escudo) ? escudo.lugar : null;
     }
     const guardada = mao.find((c) => c.id === guardando);
     if (guardada) return pode(guardada) ? guardada.lugar : v.eu.crocmas < CONFIG.crocmas.maximo ? null : (mao.find(pode)?.lugar ?? null);

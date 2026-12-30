@@ -191,22 +191,23 @@ describe('Patrulha', () => {
   });
 });
 
+const TATU = CONFIG.cartas.tatu.dano;
 describe('Coachmingo', () => {
   it('dá +10 aos outros aliados enquanto está vivo, menos a ele e ao Croc', () => {
     const b = criarBriga('baixa');
     const coach = colocarAliado(b, 'jogador', 'coachmingo', { x: 0, z: 5 })!;
     const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 4 })!;
-    expect([coach, tatu, crocDe(b, 'jogador')!].map((l) => danoDe(b, l))).toEqual([10, 40, CONFIG.croc.dano]);
+    expect([coach, tatu, crocDe(b, 'jogador')!].map((l) => danoDe(b, l))).toEqual([10, TATU + 10, CONFIG.croc.dano]);
     coach.vida = 0;
     avancar(b);
-    expect(danoDe(b, tatu)).toBe(30);
+    expect(danoDe(b, tatu)).toBe(TATU);
   });
 
   it('dois não somam', () => {
     const b = criarBriga('baixa');
     const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 4 })!;
     for (const x of [-1, 1]) colocarAliado(b, 'jogador', 'coachmingo', { x, z: 5 });
-    expect(danoDe(b, tatu)).toBe(40);
+    expect(danoDe(b, tatu)).toBe(TATU + 10);
   });
 
   it('bate de longe', () => {
@@ -259,18 +260,6 @@ describe('Patinhos', () => {
     const b = criarBriga('baixa');
     colocarAliado(b, 'jogador', 'patinhos', { x: 0, z: 5 }, 7);
     expect(aliadosDe(b, 'jogador').map((l) => [l.tipo, l.carta])).toEqual([['patinho', 7], ['patinho', null], ['patinho', null], ['patinho', null]]);
-  });
-
-  it('barram o Tatu, que sem eles vai reto para a guarita', () => {
-    const primeiro = (comPatos: boolean) => {
-      const b = criarBriga('baixa');
-      const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 1 })!;
-      if (comPatos) colocarAliado(b, 'rival', 'patinhos', { x: 0, z: -1 });
-      for (const l of b.lutadores) if (l.tipo === 'patinho') l.velocidade = 0;
-      const golpe = rodar(b, 8).find((e) => e.tipo === 'golpe' && e.de === tatu.id);
-      return b.lutadores.find((l) => golpe?.tipo === 'golpe' && l.id === golpe.em)?.tipo ?? 'patinho';
-    };
-    expect([primeiro(false), primeiro(true)]).toEqual(['guarita', 'patinho']);
   });
 });
 
@@ -383,5 +372,47 @@ it('na Fúria, o dano cresce contra guarita e Croc, e nunca entre aliados', () =
   b.forca = 3;
   const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 0 })!;
   const guarda = colocarAliado(b, 'rival', 'caranguarda', { x: 0, z: -1 })!;
-  expect([danoDe(b, tatu, guarda), danoDe(b, tatu, guaritasDe(b, 'rival')[0])]).toEqual([30, 90]);
+  expect([danoDe(b, tatu, guarda), danoDe(b, tatu, guaritasDe(b, 'rival')[0])]).toEqual([TATU, TATU * 3]);
+});
+
+describe('embalo do Tatu', () => {
+  const E = CONFIG.cartas.tatu.embalo!;
+  const naPonta = () => {
+    const b = criarBriga('baixa');
+    const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 5 })!;
+    tatu.vida = 99999;
+    return { b, tatu };
+  };
+
+  it('anda um pouco, roda no lugar e dispara mais rápido', () => {
+    const { b, tatu } = naPonta();
+    const fases: Record<string, number> = {};
+    for (let i = 0; i < 90; i++) {
+      const [x, z] = [tatu.x, tatu.z];
+      avancar(b);
+      const fase = tatu.corrida!.fase;
+      fases[fase] = Math.hypot(tatu.x - x, tatu.z - z) * CONFIG.briga.passosPorSegundo;
+    }
+    expect(Object.keys(fases)).toEqual(['andando', 'girando', 'embalado']);
+    expect(fases.andando).toBeCloseTo(tatu.velocidade, 1);
+    expect(fases.girando).toBe(0);
+    expect(fases.embalado).toBeCloseTo(tatu.velocidade * E.vezes, 1);
+  });
+
+  it('travado, perde o embalo e começa de novo', () => {
+    const { b, tatu } = naPonta();
+    rodar(b, E.anda + E.gira + 0.5);
+    expect(tatu.corrida?.fase).toBe('embalado');
+    tatu.atordoado = 0.2;
+    avancar(b);
+    expect(tatu.corrida).toBeNull();
+    rodar(b, 0.4);
+    expect(tatu.corrida?.fase).toBe('andando');
+  });
+
+  it('dá a pancada grande na chegada e depois bate fraco', () => {
+    const { b, tatu } = naPonta();
+    const golpes = rodar(b, 14).flatMap((e) => (e.tipo === 'golpe' && e.de === tatu.id ? [e.dano] : []));
+    expect(golpes.slice(0, 2)).toEqual([TATU + CONFIG.cartas.tatu.trombada, TATU]);
+  });
 });

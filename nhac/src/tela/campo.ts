@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, type CartaId, type CrocId, type GuardaId } from '../config';
-import { crocDeFolga, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
+import { crocDeFolga, escondido, velocidadeAgora, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { Mare } from '../logica/mare';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
@@ -62,6 +62,8 @@ interface Ator {
   vida: { mostrar(valor: number): void } | null;
   /** A base de movimento nova. null em quem ainda se mexe do jeito antigo. */
   mov: Movimento | null;
+  /** Segundos até a próxima poeira de quem está rolando. */
+  poeiraEm: number;
 }
 
 interface Efeito {
@@ -75,9 +77,10 @@ interface Efeito {
 const VOO = 0.75;
 /** O golpe só dá para prever em quem age: atordoado, perdido ou arrastado não arma nada. */
 function segundosAteBater(l: Lutador, alvo: Lutador | undefined, ritmo: number): number | null {
-  if (!alvo || l.atordoado > 0 || l.perdido > 0 || l.entrando > 0 || l.arrasto || l.salto || l.bote) return null;
+  // Rodando no lugar, ainda falta disparar.
+  if (!alvo || l.corrida?.fase === 'girando' || l.atordoado > 0 || l.perdido > 0 || l.entrando > 0 || l.arrasto || l.salto || l.bote) return null;
   const longe = Math.max(0, Math.hypot(l.x - alvo.x, l.z - alvo.z) - alvo.raio - l.alcance);
-  return Math.max(l.recarga, longe / Math.max(0.01, l.velocidade)) / ritmo;
+  return Math.max(l.recarga, longe / Math.max(0.01, velocidadeAgora(l))) / ritmo;
 }
 
 /** O chão das ilhas. */
@@ -336,7 +339,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     const rastro = l.nada ? criarRastro(l.lado) : null;
     if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator: Ator = { base, lado: l.lado, boneco, corpo, raiz, anel, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, guarda: boneco.grupo.getObjectByName('guarda') ?? null, bicho, voo: l.voa ? VOO / base : 0, topo: boneco.jeito ? Math.max(0.78, new THREE.Box3().setFromObject(boneco.grupo).max.y * base + 0.08) : 0.78, folga: croc && crocDeFolga(briga, l.lado) ? 1 : 0, fantasma: 0, duvida, bote: croc ? 0.3 : guarita ? 0 : 0.1, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null, mov: boneco.jeito ? new Movimento(boneco.jeito, l.x, l.z, corpo.rotation.y, base) : null };
+    const ator: Ator = { base, lado: l.lado, boneco, corpo, raiz, anel, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, guarda: boneco.grupo.getObjectByName('guarda') ?? null, bicho, voo: l.voa ? VOO / base : 0, topo: boneco.jeito ? Math.max(0.78, new THREE.Box3().setFromObject(boneco.grupo).max.y * base + 0.08) : 0.78, folga: croc && crocDeFolga(briga, l.lado) ? 1 : 0, fantasma: 0, duvida, bote: croc ? 0.3 : guarita ? 0 : 0.1, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null, mov: boneco.jeito ? new Movimento(boneco.jeito, l.x, l.z, corpo.rotation.y, base) : null, poeiraEm: 0 };
     atores.set(l.id, ator);
     return ator;
   }
@@ -996,13 +999,26 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         if (a.mov) {
           const passoDaLogica = 1 / CONFIG.briga.passosPorSegundo;
           const falta = segundosAteBater(l, alvo, briga.ritmo);
+          const antes = a.mov.corpo.fase;
           const pousou = a.mov.quadro(dt, fracao, {
             olhar: alvo ? Math.atan2(l.x - alvo.x, l.z - alvo.z) : l.lado === 'jogador' ? 0 : Math.PI,
             // A tela mostra até um passo atrás da lógica.
             batidaEm: falta === null ? null : falta + (1 - fracao) * passoDaLogica,
             velocidade: l.velocidade * briga.ritmo,
             tonto: l.atordoado > 0,
+            fase: l.corrida?.fase ?? null,
           });
+          // Rodando no lugar, joga poeira para trás. Na largada, uma nuvem. Depois, só um rastro.
+          const { fase } = a.mov.corpo;
+          const largou = antes === 'girando' && fase === 'embalado';
+          a.poeiraEm -= dt;
+          if (largou) poeira(p, 7, 0.13, a.mov.rumo, 1);
+          else if ((fase === 'girando' || fase === 'embalado') && a.poeiraEm <= 0) {
+            a.poeiraEm = fase === 'girando' ? 0.07 : 0.13;
+            const atras = new THREE.Vector3(Math.sin(a.mov.rumo), 0, Math.cos(a.mov.rumo)).multiplyScalar(0.2).add(p);
+            if (fase === 'girando') poeira(atras, 3, 0.085, a.mov.rumo, 0.45);
+            else poeira(atras, 1, 0.075, a.mov.rumo);
+          }
           if (pousou) poeira(p, 9, 0.11);
         }
         const dx = a.mov ? a.mov.x - p.x : (l.x - p.x) * suave;

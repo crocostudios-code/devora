@@ -42,6 +42,8 @@ export const mistura = (a: number, b: number, t: number) => a + (b - a) * t;
 /** O caminho mais curto de um ângulo a outro. */
 export const voltaMaisCurta = (de: number, ate: number) => Math.atan2(Math.sin(ate - de), Math.cos(ate - de));
 
+export type Fase = 'andando' | 'girando' | 'embalado' | null;
+
 /** O que o corpo está fazendo neste quadro, já pronto para o boneco se mexer. */
 export interface Corpo {
   dt: number;
@@ -69,6 +71,8 @@ export interface Corpo {
   /** De 0, de pé, a 1, sumindo. */
   queda: number;
   tonto: number;
+  /** Embalo de quem rola: girando sem sair do lugar, ou já disparado. */
+  fase: Fase;
 }
 
 const ENTRADA = { altura: 3.4, tempo: 0.36 };
@@ -82,7 +86,7 @@ export class Movimento {
   rumo: number;
   readonly corpo: Corpo = {
     dt: 0, correndo: 0, andado: 0, curva: 0, tombo: 0, embalo: 0, golpe: 0, dor: 0, tranco: { lado: 0, frente: 0 }, amasso: 0,
-    caindoDoCeu: 0, pousouHa: 9, queda: 0, tonto: 0,
+    caindoDoCeu: 0, pousouHa: 9, queda: 0, tonto: 0, fase: null,
   };
   private antes: { x: number; z: number };
   private agora: { x: number; z: number };
@@ -146,11 +150,12 @@ export class Movimento {
    * olhar é o rumo de quem ele encara quando está parado, e batidaEm, os segundos até o próximo golpe.
    * Devolve true no quadro em que pousa.
    */
-  quadro(dt: number, fracao: number, { olhar = this.rumo, batidaEm = null, velocidade = 1, tonto = false }: {
-    olhar?: number; batidaEm?: number | null; velocidade?: number; tonto?: boolean;
+  quadro(dt: number, fracao: number, { olhar = this.rumo, batidaEm = null, velocidade = 1, tonto = false, fase = null }: {
+    olhar?: number; batidaEm?: number | null; velocidade?: number; tonto?: boolean; fase?: Fase;
   }): boolean {
     const c = this.corpo;
     c.dt = dt;
+    c.fase = fase;
     if (dt <= 0) return false;
 
     // Lugar: anda por igual entre os passos da lógica e arredonda as quinas do caminho.
@@ -171,7 +176,8 @@ export class Movimento {
     c.correndo = preso(this.correndo.seguir(this.andando ? Math.min(1, rapidez / Math.max(0.1, velocidade)) : 0, dt), 0, 1);
 
     // Curva: ganha e perde velocidade de giro, em vez de apontar de uma vez.
-    const rumo = this.andando ? Math.atan2(-this.vx, -this.vz) : olhar;
+    // Rodando no lugar, ele não perde a mira do caminho.
+    const rumo = fase === 'girando' ? this.rumo : this.andando ? Math.atan2(-this.vx, -this.vz) : olhar;
     const forca = this.jeito.curva;
     for (let falta = Math.min(dt, 0.1); falta > 1e-6; falta -= 1 / 120) {
       const h = Math.min(falta, 1 / 120);

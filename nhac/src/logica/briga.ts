@@ -51,6 +51,8 @@ export interface Lutador extends Ponto {
   esquiva: number;
   /** Em quem deu a última trombada: é uma por construção. */
   trombou: number | null;
+  /** Em que ponto do embalo está. null é sem embalo nenhum. */
+  corrida: { fase: 'andando' | 'girando' | 'embalado'; tempo: number } | null;
   /** Dano que ainda absorve antes de perder vida. */
   escudo: number;
   /** Só durante o Bote: ninguém consegue mirar nela. */
@@ -138,6 +140,7 @@ function criarLutador(
     lider: null,
     esquiva: 0,
     trombou: null,
+    corrida: null,
     escudo: 0,
     bote: null,
   };
@@ -347,7 +350,7 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
   }
   const semCroc = crocDeFolga(briga, outroLado(l.lado));
   const construcoes = inimigos.filter((i) => i.fixo && !(semCroc && i.tipo === 'croc'));
-  // Lá de cima ninguém provoca ele: vai na construção mais perto.
+  // Lá de cima ninguém provoca ele, e em bola não se enxerga nada: vai na construção mais perto.
   if (l.voa && l.diretoNoCroc) return maisProximo(l, construcoes);
   const outros = inimigos.filter((i) => !i.fixo);
   if (l.nada) {
@@ -365,12 +368,10 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
   const provocador = maisProximo(
     l,
     outros.filter((i) => {
-      // O bando de patinhos só para quem vem correndo reto, como o Tatu.
-      const ate = Math.max(i.provoca, l.diretoNoCroc && i.tipo !== 'croc' && i.tipo !== 'guarita' ? fichaDe(i.tipo).barra : 0);
-      return ate > 0 && distancia(l, i) <= ate && aPe(l, i) <= ate;
+      return i.provoca > 0 && distancia(l, i) <= i.provoca && aPe(l, i) <= i.provoca;
     }),
   );
-  if (provocador) return provocador;
+  if (provocador && !embaloDe(l)) return provocador;
   let melhor: Lutador | null = null;
   let menor = Infinity;
   for (const i of construcoes) {
@@ -394,6 +395,28 @@ function escolherAlvo(briga: Briga, l: Lutador): Lutador | null {
   return melhor;
 }
 
+const embaloDe = (l: Lutador) => (eAliado(l) ? fichaDe(l.tipo).embalo : null);
+const embalado = (l: Lutador) => l.corrida?.fase === 'embalado';
+
+/** A que velocidade vai agora, contando o embalo. */
+export const velocidadeAgora = (l: Lutador) =>
+  l.corrida?.fase === 'girando' ? 0 : l.velocidade * (embalado(l) ? embaloDe(l)!.vezes : 1);
+
+/** Dá um passo no embalo de quem tem, e devolve a velocidade. Quem pega embalo muda de fase conforme o tempo passa. falta é a distância até o alvo. */
+export function pegarEmbalo(l: Lutador, falta: number, dt: number): number {
+  const e = embaloDe(l);
+  if (!e || (falta < e.minimo && !l.corrida)) return l.velocidade;
+  l.corrida ??= { fase: 'andando', tempo: 0 };
+  const c = l.corrida;
+  c.tempo += dt;
+  if (c.fase === 'andando' && c.tempo >= e.anda) {
+    // Já está quase lá: bate sem rodar.
+    if (falta < e.minimo) return l.velocidade;
+    Object.assign(c, { fase: 'girando', tempo: 0 });
+  } else if (c.fase === 'girando' && c.tempo >= e.gira) Object.assign(c, { fase: 'embalado', tempo: 0 });
+  return velocidadeAgora(l);
+}
+
 /** Afasta aos poucos quem está em cima do outro. Crocs e guaritas não são empurrados, e quem voa só esbarra em quem voa. */
 function desgrudar(briga: Briga) {
   const fotos = briga.lutadores.map((l) => ({ x: l.x, z: l.z }));
@@ -414,7 +437,9 @@ function desgrudar(briga: Briga) {
         fz += ((fotos[i].z - fotos[j].z) / d) * (minimo - d);
         return;
       }
-      const parte = (minimo - d) * 0.5;
+      // Em bola, ninguém o desvia: os outros é que saem da frente.
+      if (embalado(l) && !embalado(o)) return;
+      const parte = (minimo - d) * (embalado(o) && !embalado(l) ? 1 : 0.5);
       if (d > 1e-6) {
         dx += ((fotos[i].x - fotos[j].x) / d) * parte;
         dz += ((fotos[i].z - fotos[j].z) / d) * parte;
@@ -424,7 +449,7 @@ function desgrudar(briga: Briga) {
       }
     });
     const freio = Math.min(1, B.velocidadeDoEmpurrao / B.passosPorSegundo / Math.max(1e-6, Math.hypot(dx, dz)));
-    const teto = (l.velocidade * briga.ritmo + B.velocidadeDoEmpurrao) / B.passosPorSegundo;
+    const teto = (velocidadeAgora(l) * briga.ritmo + B.velocidadeDoEmpurrao) / B.passosPorSegundo;
     const parede = Math.min(1, teto / Math.max(1e-6, Math.hypot(fx, fz)));
     [dx, dz] = [dx * freio + fx * parede, dz * freio + fz * parede];
     if (!dx && !dz) return;
@@ -587,6 +612,8 @@ export function avancar(briga: Briga): Evento[] {
   const destinos: Ponto[] = briga.lutadores.map((l, i) => {
     const alvo = alvos[i];
     l.alvo = alvo?.id ?? null;
+    // Quem é travado, puxado ou perde o alvo perde o embalo e começa de novo.
+    if (l.atordoado > 0 || l.perdido > 0 || l.arrasto) l.corrida = null;
     if (l.arrasto) {
       const falta = distancia(l, l.arrasto);
       const t = Math.min(1, l.arrasto.velocidade / B.passosPorSegundo / Math.max(1e-6, falta));
@@ -627,6 +654,7 @@ export function avancar(briga: Briga): Evento[] {
       }
     }
     if (alvo && distancia(l, alvo) - alvo.raio <= l.alcance) {
+      l.corrida = null;
       if (l.recarga <= 1e-9) {
         l.recarga = l.golpeACada / pressaDe(briga, l);
         const aqui = { x: l.x, z: l.z };
@@ -659,7 +687,7 @@ export function avancar(briga: Briga): Evento[] {
       return d < 0.03 ? { x: l.x, z: l.z } : andar(l, vaga, Math.min(d, l.velocidade * briga.ritmo * dt), briga.mare, l.lado === 'rival');
     }
     const destino = alvo ?? CONFIG.arena.posicaoCroc[outroLado(l.lado)];
-    const quanto = l.velocidade * briga.ritmo * dt;
+    const quanto = pegarEmbalo(l, alvo ? distancia(l, alvo) - alvo.raio - l.alcance : Infinity, dt * briga.ritmo) * briga.ritmo * dt;
     if (l.voa) {
       const d = Math.max(1e-6, distancia(l, destino));
       return { x: l.x + ((destino.x - l.x) / d) * Math.min(d, quanto), z: l.z + ((destino.z - l.z) / d) * Math.min(d, quanto) };
