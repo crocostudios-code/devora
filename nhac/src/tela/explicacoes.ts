@@ -8,6 +8,8 @@ export interface Explicacao {
   etiqueta?: string;
   linhas: string[];
   numeros?: [string, string][];
+  /** Carta para abrir em tamanho grande. */
+  carta?: CartaId;
 }
 
 const S = CONFIG.skills;
@@ -52,14 +54,14 @@ export function explicarCarta(id: CartaId): Explicacao {
   const c = CONFIG.cartas[id];
   return {
     titulo: c.nome,
+    carta: id,
     linhas: [
       CARTAS()[id],
-      `Devorado inteiro: +${Math.round(c.dano * (1 + P.danoPorEstarInteiro))} de dano para sempre e até +${Math.round(c.vida * P.curaDoDevorado)} de vida no seu Croc. Quase morto: +${c.dano} de dano e quase nada de vida.`,
+      `Se o Croc devorar: de +${c.dano} a +${Math.round(c.dano * (1 + P.danoPorEstarInteiro))} de dano e até +${Math.round(c.vida * P.curaDoDevorado)} de vida. Inteiro vale mais.`,
       `Digestão do Croc: ${DIGESTAO()[id]}.`,
     ],
     etiqueta: c.turma,
     numeros: [
-      ['Custo', `${c.custo}`],
       ['Dano', `${c.dano}`],
       ['Vida', `${c.vida}`],
       ['Golpe', seg(c.golpeACada)],

@@ -55,8 +55,9 @@ function iniciar() {
   const canvas = el<HTMLCanvasElement>('arena');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
   lembrarAjustes();
-  const fotos = fotografar(renderer);
-  const tela = criarInterface(fotos);
+  const retratos = fotografar(renderer);
+  const { fotos } = retratos;
+  const tela = criarInterface(retratos);
   renderer.shadowMap.enabled = true;
 
   const cena = criarCena();

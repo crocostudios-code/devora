@@ -317,6 +317,7 @@ export const CONFIG = {
 export type CartaId = keyof typeof CONFIG.cartas;
 /** Tudo que pode estar na arena além dos Crocs. */
 export type AliadoId = CartaId | keyof typeof CONFIG.invocados;
+export type Turma = 'Feira' | 'Baile' | 'Oficina' | 'Fundo do Rio';
 export type Nivel = 'facil' | 'normal' | 'dificil';
 export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;

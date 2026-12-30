@@ -2,6 +2,8 @@ import { CONFIG, type CartaId, type CrocId, type Nivel } from '../config';
 import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
+import { pintarCartas } from './cartas';
+import type { Fotos } from './retratos';
 import type { Explicacao } from './explicacoes';
 import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, renda, segundosDe, type Partida } from '../logica/partida';
 
@@ -19,6 +21,8 @@ export interface PlacarDoLado {
 }
 
 export const NIVEIS: Record<Nivel, string> = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
+
+const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Só mexe na página quando o texto muda de verdade. */
 function escrever(alvo: HTMLElement, texto: string) {
@@ -41,15 +45,21 @@ function encher(marcas: HTMLElement[], quanto: number) {
   });
 }
 
-export function criarInterface(fotos: Record<string, string>) {
+export function criarInterface({ fotos, poses }: Fotos) {
+  const { cartas, moeda } = pintarCartas(poses);
+  document.documentElement.style.setProperty('--moeda', `url(${moeda})`);
   // Os botões da mão são sempre os mesmos: trocar o elemento cortaria um arraste no meio.
   const lugares = Array.from({ length: CONFIG.partida.cartasNaMao }, () => {
     const botao = criar('button', 'carta', el('mao')) as HTMLButtonElement;
     botao.type = 'button';
-    const foto = criar('img', '', botao) as HTMLImageElement;
-    foto.alt = '';
-    foto.draggable = false;
-    return { botao, foto, custo: criar('i', '', botao), nome: criar('b', '', botao), dano: criar('span', 'dano', botao), vida: criar('span', 'vida', botao) };
+    // A arte viva embaixo e a sem cor por cima, que encolhe conforme as crocmas chegam.
+    const [viva, cinza] = ['viva', 'cinza'].map((classe) => {
+      const foto = criar('img', classe, botao) as HTMLImageElement;
+      foto.alt = '';
+      foto.draggable = false;
+      return foto;
+    });
+    return { botao, viva, cinza, custo: criar('i', '', botao), nome: criar('b', '', botao), dano: criar('span', 'dano', botao), vida: criar('span', 'vida', botao) };
   });
   const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
@@ -61,9 +71,20 @@ export function criarInterface(fotos: Record<string, string>) {
     botoesDaMao: lugares.map((l) => l.botao),
 
     /** Quadro que fica aberto enquanto a pessoa segura uma carta ou um botão. */
-    explicar({ titulo, etiqueta, linhas, numeros = [] }: Explicacao) {
+    explicar({ titulo, etiqueta, linhas, numeros = [], carta }: Explicacao) {
       const quadro = el('explicacao');
       quadro.replaceChildren();
+      quadro.classList.toggle('grande', !!carta);
+      delete quadro.dataset.turma;
+      if (carta) {
+        quadro.dataset.turma = etiqueta;
+        const palco = criar('div', 'palco', quadro);
+        const janela = criar('div', 'janela', palco);
+        for (const camada of ['fundo', 'meio'] as const) (criar('img', camada, janela) as HTMLImageElement).src = cartas[carta][camada];
+        (criar('img', 'boneco', palco) as HTMLImageElement).src = cartas[carta].boneco;
+        criar('div', 'brilho', criar('div', 'vidro', palco));
+        criar('i', '', palco).textContent = String(CONFIG.cartas[carta].custo);
+      }
       criar('h3', '', quadro).textContent = titulo;
       if (etiqueta) {
         const turma = criar('small', 'turma', quadro);
@@ -77,6 +98,10 @@ export function criarInterface(fotos: Record<string, string>) {
           criar('dt', '', par).textContent = nome;
           criar('dd', '', par).textContent = valor;
         }
+      }
+      if (carta) {
+        quadro.querySelector('h3')!.textContent = titulo.replaceAll('\u00AD', '');
+        quadro.querySelector('.turma')!.textContent = etiqueta!;
       }
       for (const linha of linhas) criar('p', '', quadro).textContent = linha;
       quadro.hidden = false;
@@ -107,9 +132,8 @@ export function criarInterface(fotos: Record<string, string>) {
       letreiro.classList.toggle('mordida', mordida);
       letreiro.textContent = texto;
       for (const a of letreiro.getAnimations()) a.cancel();
-      const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
       letreiro.animate(
-        parado
+        parado()
           ? [{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }]
           : [
               { opacity: 0, scale: 0.4 },
@@ -176,7 +200,7 @@ export function criarInterface(fotos: Record<string, string>) {
       skill.classList.toggle('pode', !motivoParaNaoUsar(p, 'jogador'));
       skill.setAttribute('aria-pressed', String(mira === 'engolir'));
 
-      lugares.forEach(({ botao, foto, custo, nome, dano, vida }, i) => {
+      lugares.forEach(({ botao, viva, cinza, custo, nome, dano, vida }, i) => {
         const carta = eu.mao[i];
         botao.classList.toggle('vazia', !carta);
         botao.disabled = !carta || p.acabou;
@@ -184,7 +208,11 @@ export function criarInterface(fotos: Record<string, string>) {
         const ficha = CONFIG.cartas[carta.tipo];
         if (botao.dataset.tipo !== carta.tipo) {
           botao.dataset.tipo = carta.tipo;
-          foto.src = fotos[carta.tipo];
+          viva.src = cartas[carta.tipo].viva;
+          cinza.src = cartas[carta.tipo].cinza;
+          if (!parado()) {
+            botao.animate([{ translate: '0 46px', scale: 0.7, opacity: 0 }, { translate: '0 -7px', scale: 1.05, opacity: 1, offset: 0.7 }, { translate: '0 0', scale: 1 }], { duration: 340, easing: 'ease-out' });
+          }
           botao.dataset.turma = ficha.turma;
         }
         escrever(custo, String(ficha.custo));
@@ -192,7 +220,17 @@ export function criarInterface(fotos: Record<string, string>) {
         escrever(dano, String(ficha.dano));
         escrever(vida, String(ficha.vida));
         botao.setAttribute('aria-label', `${ficha.nome.replaceAll('\u00AD', '')}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
-        botao.classList.toggle('cara', ficha.custo > eu.crocmas);
+        const cara = ficha.custo > eu.crocmas;
+        // Acabou de dar para jogar: um pulinho.
+        if (!cara && botao.classList.contains('cara') && !parado()) {
+          botao.animate([{ scale: 1 }, { scale: 1.09, offset: 0.4 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+        }
+        botao.classList.toggle('cara', cara);
+        const falta = cara ? Math.round((1 - eu.crocmas / ficha.custo) * 40) * 2.5 : 0;
+        if (botao.dataset.falta !== String(falta)) {
+          botao.dataset.falta = String(falta);
+          botao.style.setProperty('--falta', `${falta}%`);
+        }
         botao.setAttribute('aria-pressed', String(i === escolhida));
       });
     },

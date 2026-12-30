@@ -35,9 +35,9 @@ button:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #b79c70}
 #cargas i{width:22px;height:8px;border-radius:4px;background:linear-gradient(90deg,#9cff4a var(--parte,0%),rgb(0 0 0/.35) 0)}
 #skill.pode .cheia,#skill[aria-pressed=true] .cheia{background:var(--escura)}
 #cofre{display:flex;align-items:center;gap:8px;margin-top:12px;-webkit-touch-callout:none;touch-action:none}
-#crocmas{z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-18px;border-radius:50%;background:#ffd23f;border:4px solid var(--escura);color:var(--escura);font:400 21px/1 "Titan One",Nunito,system-ui,sans-serif}
+#crocmas{z-index:1;flex:none;display:grid;place-items:center;width:54px;height:54px;margin:-5px -22px -5px -5px;padding:0 4px 2px 0;background:var(--moeda) center/contain no-repeat;color:var(--escura);font:400 21px/1 "Titan One",Nunito,system-ui,sans-serif}
 #cofre>div{flex:1;position:relative}
-#moedas{display:flex;gap:2px;height:30px;padding:4px 4px 4px 16px;border-radius:10px;background:var(--escura)}
+#moedas{display:flex;gap:2px;height:30px;padding:4px 4px 4px 20px;border-radius:10px;background:var(--escura)}
 #moedas i{flex:1;border-radius:4px;background:linear-gradient(90deg,#f0a81c var(--parte,0%),rgb(255 255 255/.13) 0)}
 #moedas .cheia{background:#ffd23f}
 #ritmo{position:absolute;inset:0 0 0 14px;display:grid;place-items:center;font:900 14px/1 Nunito,system-ui,sans-serif;color:#fff;-webkit-text-stroke:4px var(--escura);paint-order:stroke fill}
@@ -50,26 +50,53 @@ h3{margin:0 0 8px;font:400 23px/1.1 "Titan One",Nunito,system-ui,sans-serif}
 dl{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:4px;margin:0;padding:8px 10px;border-radius:12px;background:#e6d3ae;text-align:center}
 dt{font-size:13px;line-height:1.1}
 dd{margin:2px 0 0;font-weight:900}
-#mao{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-[data-turma=Feira]{--turma:#ffb52e;--turma2:#e8791c}
-[data-turma=Baile]{--turma:#ff86c0;--turma2:#b83a8f}
-[data-turma=Oficina]{--turma:#9fc4d4;--turma2:#4d7f98}
-[data-turma="Fundo do Rio"]{--turma:#4fd0c0;--turma2:#14697c}
-.carta{position:relative;height:122px;padding:4px;border-radius:16px;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1.15fr);justify-items:center;touch-action:none;transition:translate .15s,opacity .2s}
-.carta::before{content:"";grid-area:1/1/2/3;justify-self:stretch;border-radius:12px;background:radial-gradient(circle at 50% 38%,var(--turma),var(--turma2));box-shadow:inset 0 0 0 2px rgb(29 21 16/.28)}
-.carta img{grid-area:1/1/2/3;align-self:end;height:calc(100% + 8px);max-width:100%;margin-top:-8px;object-fit:contain;pointer-events:none}
-.carta b{grid-area:2/1/3/3;display:grid;place-items:center;min-height:2.15em;font:900 clamp(12px,3.3vw,14px)/1 Nunito,system-ui,sans-serif;letter-spacing:-.03em}
-.carta span{display:flex;align-items:center;gap:2px;letter-spacing:-.03em;font:900 clamp(12px,3.4vw,13.5px)/1.15 Nunito,system-ui,sans-serif}
-.carta span::before{content:"";flex:none;width:11px;height:11px;background:#c4431b;clip-path:polygon(50% 0,64% 34%,100% 38%,72% 61%,82% 100%,50% 78%,18% 100%,28% 61%,0 38%,36% 34%)}
-.carta .vida::before{background:#2c8a3a;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
-.turma{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:8px;background:var(--turma);color:var(--escura);font-weight:900;font-size:13px}
-.carta i{position:absolute;top:-6px;left:-4px;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ffd23f;border:3px solid var(--escura);font:400 14px/1 "Titan One",Nunito,system-ui,sans-serif}
-.carta[aria-pressed=true]{translate:0 -8px;outline:3px solid #ffd23f}
-.carta.cara img,.carta.cara b,.carta.cara span{opacity:.62}
-.carta.cara::before{filter:grayscale(.6);opacity:.6}
+#mao{display:grid;grid-template-columns:repeat(4,minmax(0,var(--carta,84px)));justify-content:space-between}
+[data-turma=Feira]{--turma:#f49a25;--turma2:#a8480f;--turma0:#ffd978}
+[data-turma=Baile]{--turma:#d9469f;--turma2:#7a1f78;--turma0:#ffa9dc}
+[data-turma=Oficina]{--turma:#7ba3b5;--turma2:#3d5d70;--turma0:#d3e6ec}
+[data-turma="Fundo do Rio"]{--turma:#23a596;--turma2:#0f5b68;--turma0:#8ff0d8}
+.turma{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--turma0);color:var(--escura);font-weight:900;font-size:13px;line-height:1.1}
+/* A arte tem 252 por 366, mais 36 de folga em cima, por onde o personagem sai. */
+.carta{position:relative;aspect-ratio:252/366;min-height:0;padding:0;border-radius:11px;background:none;box-shadow:0 5px 0 rgb(5 24 25/.75);container-type:inline-size;touch-action:none;transition:translate .15s}
+.carta:active:not(:disabled){translate:0 -3px;box-shadow:0 7px 0 rgb(5 24 25/.6)}
+.carta img{position:absolute;left:0;bottom:0;width:100%;height:auto;pointer-events:none}
+.carta .cinza{clip-path:inset(0 0 calc(100% - var(--falta,0%)) 0)}
+.carta b{position:absolute;inset:61.7% 3% 17%;display:grid;place-items:center;font:900 15.2cqw/.96 Nunito,system-ui,sans-serif;letter-spacing:-.03em}
+.carta span{position:absolute;bottom:4.4%;left:22%;color:#fff;font:900 16.5cqw/1 Nunito,system-ui,sans-serif;-webkit-text-stroke:.2em var(--escura);paint-order:stroke fill;letter-spacing:-.02em}
+.carta .vida{left:61%}
+.carta i,.palco>i{position:absolute;z-index:1;display:grid;place-items:center;background:var(--moeda) center/contain;font:400 17px/1 "Titan One",Nunito,system-ui,sans-serif;color:var(--escura)}
+.carta i{top:-9px;left:-9px;width:34px;height:34px;padding:0 2px 1px 0}
+.carta[aria-pressed=true]{translate:0 -10px;outline:4px solid #ffd23f;outline-offset:1px}
+.carta.cara b{opacity:.75}
 .carta:disabled{opacity:.6;cursor:default}
-.carta.vazia{background:rgb(0 0 0/.18);box-shadow:none;opacity:1}
-.carta.vazia>*,.carta.vazia::before{visibility:hidden}
+.carta.vazia{border:3px dashed rgb(255 243 220/.25);background:rgb(0 0 0/.18);box-shadow:none;opacity:1}
+.carta.vazia>*{visibility:hidden}
+/* Carta grande, ao segurar. */
+#explicacao.grande{bottom:calc(196px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 40px),350px);padding:10px 12px 14px;border-radius:26px;color:#fff;background:linear-gradient(var(--turma0),var(--turma) 45%,var(--turma2));box-shadow:inset 0 0 0 3px rgb(255 255 255/.45),0 9px 0 rgb(5 24 25/.7),0 0 0 100vmax rgb(6 26 28/.62);transform-origin:50% 100%;animation:abre .26s cubic-bezier(.2,1.3,.5,1),balanca 3.6s .26s ease-in-out infinite}
+.palco{position:relative;margin-top:30px}
+.janela,.vidro{overflow:hidden;border-radius:15px}
+.janela{position:relative;height:188px;border:4px solid var(--escura)}
+.janela img{position:absolute;left:-7%;top:-4%;width:114%;height:108%;object-fit:cover}
+.fundo{animation:longe 3.6s ease-in-out infinite}
+.meio{animation:medio 3.6s ease-in-out infinite}
+.boneco{position:absolute;left:4%;bottom:-6px;width:92%;height:calc(100% + 40px);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 3px rgb(20 10 5/.5));animation:perto 3.6s ease-in-out infinite}
+.vidro{position:absolute;inset:0}
+.brilho{position:absolute;inset:-30% auto -30% 0;width:34%;rotate:18deg;background:linear-gradient(90deg,transparent,rgb(255 255 255/.55),transparent);animation:passa 2.6s .3s ease-in-out infinite both}
+.palco>i{top:-22px;left:-20px;width:62px;height:62px;padding:0 4px 2px 0;font-size:30px}
+.grande h3{position:relative;z-index:1;margin:-16px -20px 8px;padding:9px 8px 10px;border:4px solid var(--escura);border-radius:12px;background:linear-gradient(#fff3d4,#ecd09a);color:var(--escura);text-align:center;font-size:24px;line-height:1}
+.grande .turma{position:absolute;z-index:1;top:10px;right:12px}
+.grande dl{background:rgb(20 12 8/.55);grid-template-columns:repeat(4,auto);justify-content:space-around}
+.grande dd{font:400 20px/1 "Titan One",Nunito,system-ui,sans-serif}
+.grande div:nth-child(1)>dd{color:#ff9a72}
+.grande div:nth-child(2)>dd{color:#a8f27a}
+#explicacao.grande p{margin:7px 0 0;padding:0 4px;line-height:1.28;font-size:15px;text-shadow:0 1px 2px rgb(20 10 5/.75)}
+.grande p:first-of-type{font-weight:900}
+@keyframes abre{from{opacity:0;transform:perspective(900px) translateY(90px) scale(.45) rotateX(28deg)}}
+@keyframes balanca{0%,to{transform:perspective(900px)}25%{transform:perspective(900px) rotateY(7deg) rotateX(2deg)}75%{transform:perspective(900px) rotateY(-7deg) rotateX(-1deg)}}
+@keyframes longe{0%,to{translate:0}25%{translate:-9px}75%{translate:9px}}
+@keyframes medio{0%,to{translate:0}25%{translate:-3px}75%{translate:3px}}
+@keyframes perto{0%,to{translate:0}25%{translate:8px -2px}75%{translate:-8px -2px}}
+@keyframes passa{0%{left:-50%}60%,to{left:130%}}
 #letreiro.mordida{color:#9cff4a;font-size:clamp(72px,24vw,150px);rotate:-7deg}
 #painel{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgb(10 32 33/.62)}
 #painel[hidden]{display:none}
@@ -147,6 +174,6 @@ h2{margin:0 0 10px;font:400 30px/1.05 "Titan One",Nunito,system-ui,sans-serif;te
 #painel #nivel-texto{margin:0;font-size:13px}
 #niveis [aria-pressed=true]{background:var(--escura);color:var(--tinta)}
 .furia #relogio{background:var(--ferrugem)}
-@media(max-height:640px){#explicacao{bottom:238px;padding:10px 14px 12px}#explicacao p{font-size:14px;line-height:1.25;margin-top:6px}h3{font-size:20px;margin-bottom:6px}#acoes button{height:46px}.carta{height:98px}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
+@media(max-height:640px){#explicacao{bottom:238px;padding:10px 14px 12px}#explicacao p{font-size:14px;line-height:1.25;margin-top:6px}h3{font-size:20px;margin-bottom:6px}#acoes button{height:46px}#mao{--carta:67px}#explicacao.grande{bottom:166px;padding:8px 10px 10px}#explicacao.grande p{font-size:13.5px;line-height:1.2;margin-top:5px}.janela{height:112px}.palco{margin-top:24px}.grande h3{font-size:20px;padding:6px}.grande dl{padding:5px 8px}.grande dd{font-size:17px}#painel{padding:12px}#painel>div{padding:14px 14px 10px}h2{font-size:25px;margin-bottom:7px}#painel p{font-size:14px;margin-bottom:5px;line-height:1.25}#painel-botao{min-height:50px}}
 :focus-visible{outline:3px solid var(--ferrugem);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.brilho{display:none}}
