@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG, type CartaId, type CrocId } from '../config';
-import { escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
+import { crocProtegido, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
 import { CRIAR_ALIADO } from './aliados';
 import type { Boneco } from './boneco';
+import { CRIAR_GUARITA, criarEscombros } from './guarita';
 
 export const COR_DO_LADO: Record<Lado, number> = { jogador: 0x3fd0ff, rival: 0xff5a3c };
 
@@ -20,6 +21,11 @@ interface Ator {
   recheio: THREE.Mesh;
   materiais: THREE.MeshStandardMaterial[];
   croc: boolean;
+  /** Só as guaritas têm: gira sozinho, com a torre parada. */
+  canhao: THREE.Object3D | null;
+  /** Até onde o corpo se joga no golpe. O Croc estica o pescoço até o alvo. */
+  bote: number;
+  cadeado: THREE.Object3D | null;
   andado: number;
   golpe: number;
   dor: number;
@@ -53,6 +59,7 @@ const LARGURA_DO_CROC = CONFIG.tela.larguraDoCroc;
 function escalaDe(tipo: Lutador['tipo'], boneco: Boneco): number {
   const m = new THREE.Box3().setFromObject(boneco.grupo).getSize(new THREE.Vector3());
   // Os Crocs altos e magros e os baixos e largos ficam com o mesmo porte.
+  if (tipo === 'guarita') return 1;
   if (tipo === 'croc') return LARGURA_DO_CROC / Math.sqrt(m.x * m.y);
   return (LARGURA_DO_CROC / 2 / Math.max(m.x, m.y)) * (tipo === 'patinho' ? 0.6 : 1);
 }
@@ -121,6 +128,40 @@ function criarNumeroDeVida(barra: THREE.Group) {
   };
 }
 
+/** Cadeado na ponta da barra do Croc, enquanto as guaritas o protegem. */
+function criarCadeado(barra: THREE.Group) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const g = c.getContext('2d')!;
+  g.lineJoin = 'round';
+  for (const [cor, sobra] of [['#1d1510', 9], ['#ffcb3d', 0]] as const) {
+    g.strokeStyle = g.fillStyle = cor;
+    g.lineWidth = 11 + sobra * 2;
+    g.beginPath();
+    g.arc(48, 38, 17, Math.PI, 0);
+    g.lineTo(65, 50);
+    g.moveTo(31, 38);
+    g.lineTo(31, 50);
+    g.stroke();
+    g.beginPath();
+    g.roundRect(20 - sobra, 44 - sobra, 56 + sobra * 2, 38 + sobra * 2, 9);
+    g.fill();
+  }
+  g.fillStyle = '#1d1510';
+  g.beginPath();
+  g.arc(48, 59, 6, 0, 7);
+  g.fill();
+  g.fillRect(45, 59, 6, 14);
+  const mapa = new THREE.CanvasTexture(c);
+  mapa.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(plano, new THREE.MeshBasicMaterial({ map: mapa, depthTest: false, transparent: true }));
+  m.scale.setScalar(0.52);
+  m.position.x = -0.92;
+  m.renderOrder = 13;
+  barra.add(m);
+  return m;
+}
+
 function descartar(objeto: THREE.Object3D) {
   objeto.removeFromParent();
   objeto.traverse((o) => {
@@ -140,6 +181,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
   const grupo = new THREE.Group();
   const atores = new Map<number, Ator>();
   let efeitos: Efeito[] = [];
+  let escombros: THREE.Group[] = [];
   /** O quanto a tela treme. Cai sozinho. */
   let tremor = 0;
   const tremer = (quanto: number) => (tremor = Math.max(tremor, quanto));
@@ -240,7 +282,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
 
   function criarAtor(l: Lutador): Ator {
     const croc = l.tipo === 'croc';
-    const boneco = l.tipo === 'croc' ? criarCroc(l.lado) : CRIAR_ALIADO[l.tipo]();
+    const boneco = l.tipo === 'croc' ? criarCroc(l.lado) : l.tipo === 'guarita' ? CRIAR_GUARITA[l.lado]() : CRIAR_ALIADO[l.tipo]();
+    const guarita = l.tipo === 'guarita';
     const corpo = new THREE.Group();
     corpo.add(boneco.grupo);
     const raiz = new THREE.Group();
@@ -253,8 +296,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     anel.position.y = 0.05 / base;
     raiz.add(corpo, anel);
     raiz.position.set(l.x, CHAO, l.z);
-    corpo.rotation.y = l.lado === 'jogador' ? 0 : Math.PI;
-    const { barra, recheio } = criarBarra(l.lado, croc ? 1.7 : l.tipo === 'patinho' ? 0.36 : 0.56, croc ? 0.21 : 0.09);
+    corpo.rotation.y = l.lado === 'jogador' || guarita ? 0 : Math.PI;
+    const { barra, recheio } = criarBarra(l.lado, croc ? 1.7 : guarita ? 0.9 : l.tipo === 'patinho' ? 0.36 : 0.56, croc ? 0.21 : guarita ? 0.13 : 0.09);
     const materiais = new Set<THREE.MeshStandardMaterial>();
     boneco.grupo.traverse((o) => {
       if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) materiais.add(o.material);
@@ -278,7 +321,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
     const rastro = l.nada ? criarRastro(l.lado) : null;
     if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator = { base, lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
+    const ator = { base, lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, canhao: boneco.grupo.getObjectByName('canhao') ?? null, bote: croc ? 0.45 : guarita ? 0 : 0.3, cadeado: croc ? criarCadeado(barra) : null, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
   }
@@ -512,6 +555,8 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         if (a.rastro) descartar(a.rastro);
       }
       for (const e of efeitos) descartar(e.objeto);
+      for (const e of escombros) descartar(e);
+      escombros = [];
       for (const p of planos.values()) descartar(p.objeto);
       planos.clear();
       for (const p of pocas.values()) descartar(p);
@@ -670,6 +715,15 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           const alvo = atores.get(e.em);
           if (quem) quem.golpe = 1;
           if (!alvo) continue;
+          // O pescoço do Croc vai até quem ele morde.
+          if (quem?.croc) quem.bote = THREE.MathUtils.clamp(quem.raiz.position.distanceTo(alvo.raiz.position) - 0.75, 0.3, 1.3) / quem.raiz.scale.x;
+          if (quem?.canhao) {
+            const boca = quem.raiz.position.clone();
+            const rumo = alvo.raiz.position.clone().sub(boca).setY(0).normalize();
+            boca.addScaledVector(rumo, 0.5).setY(CHAO + 0.5);
+            voar(boca, alvo.raiz.position.clone(), 0x2a211c, 0.11, 0.16);
+            estouro(boca.clone().setY(CHAO + 0.95), 0xffc46a, 5, 0.07);
+          }
           if (briga.lutadores.find((l) => l.id === e.de)?.tipo === 'coachmingo' && quem) {
             voar(quem.raiz.position.clone(), alvo.raiz.position.clone(), 0xff7fb0, 0.14, 0.18);
           }
@@ -698,6 +752,15 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
           const ator = atores.get(e.quem);
           if (!ator) continue;
           ator.queda = 0.001;
+          if (ator.canhao) {
+            tremer(0.8);
+            const resto = criarEscombros(ator.lado);
+            resto.position.copy(ator.raiz.position);
+            escombros.push(resto);
+            grupo.add(resto);
+            onda(ator.raiz.position, 0xf1dcb4, 2, 0.5);
+            estouro(ator.raiz.position.clone().setY(CHAO + 0.6), 0xb98a5a, 16, 0.24);
+          }
           if (ator.croc) {
             tremer(1.4);
             for (let i = 0; i < 3; i++) onda(ator.raiz.position, 0xffd23f, 5, 0.7, i * 0.15);
@@ -728,6 +791,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         vivos.add(l.id);
         const a = atores.get(l.id) ?? criarAtor(l);
         const p = a.raiz.position;
+        if (a.cadeado) a.cadeado.visible = crocProtegido(briga, l.lado);
         a.estrelas.visible = l.atordoado > 0;
         a.estrelas.rotation.y = tempo * 5;
         a.bolha.visible = l.escudo > 0;
@@ -768,9 +832,11 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         let giro = l.lado === 'jogador' ? 0 : Math.PI;
         if (passo > dt * 0.4) giro = Math.atan2(-dx, -dz);
         else if (alvo) giro = Math.atan2(l.x - alvo.x, l.z - alvo.z);
-        const falta = Math.atan2(Math.sin(giro - a.corpo.rotation.y), Math.cos(giro - a.corpo.rotation.y));
+        // Na guarita, só o canhão gira.
+        const gira = a.canhao ?? a.corpo;
+        const falta = Math.atan2(Math.sin(giro - gira.rotation.y), Math.cos(giro - gira.rotation.y));
         // Na Manobra, ele gira em cima da prancha.
-        a.corpo.rotation.y += l.esquiva > 0 ? dt * 11 : falta * (1 - Math.exp(-dt * 12));
+        gira.rotation.y += l.esquiva > 0 ? dt * 11 : falta * (1 - Math.exp(-dt * 12));
         if (l.nada && !!l.salto !== a.saltando) {
           a.saltando = !!l.salto;
           agito(p);
@@ -793,7 +859,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.golpe = Math.max(0, a.golpe - dt * 5);
         a.dor = Math.max(0, a.dor - dt * 6);
         a.boneco.animar(tempo + id, a.andado, { golpe: a.golpe, mastigada: a.mastigada });
-        const bote = Math.sin(a.golpe * Math.PI) * (a.croc ? 0.45 : 0.3);
+        const bote = Math.sin(a.golpe * Math.PI) * a.bote;
         a.corpo.position.set(-Math.sin(a.corpo.rotation.y) * bote, bote * 0.3, -Math.cos(a.corpo.rotation.y) * bote);
         const salto = briga.lutadores.find((l) => l.id === id)?.salto;
         if (salto?.fase === 'encalhado') a.corpo.rotation.z = Math.sin(tempo * 22) * 0.5;
@@ -819,7 +885,7 @@ export function criarCampo(camera: THREE.Camera, criarCroc: (lado: Lado) => Bone
         a.barra.quaternion.copy(camera.quaternion);
         // A do Croc rival fica aos pés dele: em cima, o topo da tela cobriria.
         const aosPes = a.croc && a.lado === 'rival';
-        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, aosPes ? 0 : a.croc ? 1.62 : 0.78, aosPes ? 0.85 : 0));
+        a.barra.position.copy(a.raiz.position).add(new THREE.Vector3(0, aosPes ? 0 : a.croc ? 1.62 : a.canhao ? 1.72 : 0.78, aosPes ? 0.85 : 0));
         if (a.mastigada > 0) {
           const m = Math.abs(Math.sin(a.mastigada * Math.PI * 3)) * a.mastigada;
           a.corpo.scale.x *= 1 + m * 0.22;

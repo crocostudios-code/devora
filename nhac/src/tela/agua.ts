@@ -147,7 +147,7 @@ export function criarAgua(sorte: () => number) {
         // Com a areia já coberta, a espuma fica só nas beiradas do banco.
         float espuma = clamp(max(max(fio, solto * 0.85), naAreia * smoothstep(0.0, 0.3, parede)), 0.0, 1.0);
         diffuseColor.rgb = mix(agua, vec3(0.62, 0.86, 0.86), espuma);
-        diffuseColor.a = max(espuma * 0.95, mix(0.5, 0.96, smoothstep(0.02, 0.5, funda)));`,
+        diffuseColor.a = max(espuma * 0.95, mix(0.3, 0.96, smoothstep(0.0, 0.4, funda)));`,
       );
   };
   const malha = new THREE.Mesh(new THREE.PlaneGeometry(LARGURA, LARGURA).rotateX(-Math.PI / 2), material);

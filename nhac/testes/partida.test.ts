@@ -124,7 +124,7 @@ describe('tempo', () => {
 describe('fim', () => {
   it('no limite de tempo, vence o Croc com mais vida', () => {
     const p = criarPartida(1);
-    crocDe(p.briga, 'rival')!.vida = 1499;
+    crocDe(p.briga, 'rival')!.vida -= 1;
     correr(p, CONFIG.partida.limiteDeSegundos + 1);
     expect([p.acabou, p.resultado]).toEqual([true, 'jogador']);
     const q = criarPartida(1);

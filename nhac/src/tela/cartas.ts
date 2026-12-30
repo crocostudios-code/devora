@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG, type CartaId, type Turma } from '../config';
 import { CRIAR_ALIADO } from './aliados';
 import { criarDiorama } from './diorama';
-import { cameraDaPlaca, cenaDaMoeda, criarPlaca, type Planta } from './moldura';
+import { CALHA, cameraDaPlaca, cenaDaMoeda, criarCalha, criarPlaca, criarTabua, type Planta } from './moldura';
 
 /**
  * Fotografa as cartas em 3D toda vez que o jogo abre: a placa, o cenário e o aliado em pose.
@@ -38,8 +38,8 @@ const POSES: Record<CartaId, Pose> = {
 export const SALTO = { mao: 26, grande: 46 };
 export const PLANTAS: Record<'mao' | 'grande', Planta> = {
   mao: {
-    w: 252, h: 366, quina: 25, janela: [13, 13, 226, 246, 14], escuros: [[13, 269, 226, 41, 8], [13, 317, 226, 36, 8]], claros: [],
-    moeda: [41, 41, 31], dente: [36, 335, 14], coracao: [134, 335, 14],
+    w: 252, h: 318, quina: 25, janela: [13, 13, 226, 292, 14], escuros: [], claros: [],
+    moeda: [47, 47, 37],
   },
   grande: {
     w: 340, h: 540, quina: 24, janela: [15, 15, 310, 222, 14], escuros: [[15, 249, 310, 58, 9], [15, 317, 310, 44, 9]], claros: [[15, 371, 310, 154, 10]],
@@ -78,7 +78,16 @@ function desmontar(cena: THREE.Scene) {
   });
 }
 
-export function pintarCartas(renderer: THREE.WebGLRenderer): { cartas: Record<CartaId, ArteDaCarta>; moeda: string } {
+/** Cores das tábuas dos botões. */
+const TABUAS = { agua: '#2f7a78', verde: '#5da62c', ouro: '#d9952a', creme: '#cfa36a', ferrugem: '#cf5a26' };
+
+/** Tudo que a página usa como pintura. pecas são imagens que o estilo chama pelo nome. */
+export interface Arte {
+  cartas: Record<CartaId, ArteDaCarta>;
+  pecas: Record<string, string>;
+}
+
+export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
   const tinhaSombra = renderer.shadowMap.enabled;
   renderer.shadowMap.enabled = true;
   renderer.setPixelRatio(1);
@@ -192,9 +201,17 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): { cartas: Record<Ca
   const reta = cameraDaPlaca(104, 104);
   const cenaMoeda = cenaDaMoeda();
   const moeda = foto(cenaMoeda, reta, 160, 160).toDataURL();
-  for (const cena of [...dioramas.values(), cenaMoeda]) desmontar(cena);
+  const pecas: Record<string, string> = { moeda };
+  const soltas = [cenaMoeda];
+  const peca = (nome: string, cena: THREE.Scene, w: number, h: number, escala: number) => {
+    pecas[nome] = foto(cena, cameraDaPlaca(w, h), w * escala, h * escala).toDataURL();
+    soltas.push(cena);
+  };
+  Object.entries(TABUAS).forEach(([nome, cor], i) => peca(`tabua-${nome}`, criarTabua(220, 110, cor, 31 + i * 17), 220, 110, 1.5));
+  peca('calha', criarCalha(CONFIG.crocmas.maximo, 77), CALHA.w, CALHA.h, maxW / CALHA.w);
+  for (const cena of [...dioramas.values(), ...soltas]) desmontar(cena);
   renderer.shadowMap.enabled = tinhaSombra;
-  return { cartas, moeda };
+  return { cartas, pecas };
 }
 
 /** Junta as camadas da carta da mão em uma imagem só. */

@@ -1,6 +1,6 @@
 import { CONFIG, type CartaId, type CrocId } from '../config';
 import {
-  AJUSTES_DA_PARTIDA, AJUSTES_DAS_SKILLS, AJUSTES_DOS_CROCS, ajustesDaCarta, aplicar, escrito, mexer, mudancas, mudou,
+  AJUSTES_DA_PARTIDA, AJUSTES_DAS_GUARITAS, AJUSTES_DAS_SKILLS, AJUSTES_DOS_CROCS, ajustesDaCarta, aplicar, escrito, mexer, mudancas, mudou,
   noLimite, original, TODOS, type Ajuste,
 } from '../logica/ajustes';
 import { criarSimulador, taxa, type Conta, type Resultado } from '../logica/simulador';
@@ -213,6 +213,7 @@ export function criarPainelDeAjuste(fotos: Record<string, string>, aoFechar: () 
     if (aba === 'cartas') for (const id of Object.keys(CONFIG.cartas) as CartaId[]) grupo(semHifen(CONFIG.cartas[id].nome), fotos[id], ajustesDaCarta(id));
     if (aba === 'crocs') {
       grupo('Todos os Crocs', null, AJUSTES_DOS_CROCS);
+      grupo('Guaritas', null, AJUSTES_DAS_GUARITAS);
       for (const id of Object.keys(CONFIG.crocs) as CrocId[]) grupo(CONFIG.crocs[id].nome, fotos[id], AJUSTES_DAS_SKILLS[id], `Skill: ${CONFIG.crocs[id].skill}`);
     }
     if (aba === 'partida') grupo('Partida', null, AJUSTES_DA_PARTIDA);

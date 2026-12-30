@@ -24,9 +24,9 @@ describe('ajustes', () => {
     const [dano, vida, custo, , andar] = ajustesDaCarta('tatu');
     for (const a of [dano, vida, custo]) mexer(a, 1);
     mexer(andar, -1);
-    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 225, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
+    expect(mudancas()).toEqual({ 'cartas.tatu.dano': 35, 'cartas.tatu.vida': 325, 'cartas.tatu.custo': 3, 'cartas.tatu.andar': 'medio' });
     const tatu = colocarAliado(criarPartida(1).briga, 'jogador', 'tatu', { x: 0, z: 5 })!;
-    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 225, CONFIG.briga.velocidade.medio]);
+    expect([tatu.dano, tatu.vida, tatu.velocidade]).toEqual([35, 325, CONFIG.briga.velocidade.medio]);
     aplicar({});
     expect(mudancas()).toEqual({});
     expect(CONFIG.cartas.tatu.andar).toBe('rapido');

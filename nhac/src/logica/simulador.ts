@@ -1,4 +1,4 @@
-import { CONFIG, type CartaId, type CrocId } from '../config';
+import { CONFIG, eCarta, type CartaId, type CrocId } from '../config';
 import { criarBot } from './bot';
 import type { Lado } from './briga';
 import { avancarPartida, criarPartida, LADOS, segundosDe, type Partida } from './partida';
@@ -73,7 +73,7 @@ export function criarSimulador(quantas: number, semente: number) {
         for (const e of avancarPartida(partida)) {
           if (e.tipo !== 'entrou') continue;
           const quem = partida.briga.lutadores.find((l) => l.id === e.quem);
-          if (quem?.carta != null && quem.tipo !== 'croc' && quem.tipo !== 'patinho') jogadas[quem.lado].push(quem.tipo);
+          if (quem && quem.carta !== null && eCarta(quem.tipo)) jogadas[quem.lado].push(quem.tipo);
         }
       }
       if (partida.acabou) {

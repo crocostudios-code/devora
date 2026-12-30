@@ -5,6 +5,7 @@ import {
   avancarPartida, cartasDe, criarPartida, devorar, premioDe, usarSkill, type EventoDePartida, type Partida,
 } from '../src/logica/partida';
 
+const VIDA = CONFIG.croc.vida;
 function nova(jogador: CrocId, cargas = 3): Partida {
   const p = criarPartida(1, { jogador, rival: 'croc' });
   p.jogadores.jogador.cargas = cargas;
@@ -33,11 +34,11 @@ describe('devorar', () => {
   it('inteiro dá o triplo do dano e devolve a vida dele ao Croc, sem passar do máximo', () => {
     const p = nova('mike');
     const croc = crocDe(p.briga, 'jogador')!;
-    croc.vida = 1000;
+    croc.vida = 600;
     const guarda = meu(p, 'caranguarda');
     expect(premioDe(p, guarda)).toEqual({ ganhou: 60, curou: 300 });
     devorar(p, 'jogador', guarda.id);
-    expect([croc.dano, croc.vida]).toEqual([110, 1300]);
+    expect([croc.dano, croc.vida]).toEqual([110, 900]);
     croc.vida = croc.vidaMaxima - 40;
     expect(premioDe(p, meu(p, 'caranguarda')).curou).toBe(40);
   });
@@ -55,17 +56,19 @@ describe('devorar', () => {
     expect(devorar(p, 'jogador', meu(p, 'tatu').id)).toBe('sem cartas');
   });
 
-  it('o Tatu tromba só no primeiro golpe, e só no Croc', () => {
+  it('o Tatu tromba uma vez em cada construção', () => {
     const p = nova('mike');
-    const alvo = crocDe(p.briga, 'rival')!;
-    alvo.vida = alvo.vidaMaxima = 99999;
+    const croc = crocDe(p.briga, 'rival')!;
+    croc.vida = croc.vidaMaxima = 99999;
     const tatu = meu(p, 'tatu');
     tatu.vida = 99999;
     const golpes = passos(p, 400).flatMap((e) => (e.tipo === 'golpe' && e.de === tatu.id ? [e] : []));
-    expect(golpes.length).toBeGreaterThan(2);
-    expect(golpes[0]).toMatchObject({ em: alvo.id, dano: 380, trombada: true });
-    expect(golpes[1].dano).toBe(30);
-    expect(golpes[1].trombada).toBeUndefined();
+    const noCroc = golpes.filter((g) => g.em === croc.id);
+    expect(golpes[0]).toMatchObject({ dano: 380, trombada: true });
+    expect(golpes[0].em).not.toBe(croc.id);
+    expect(noCroc[0]).toMatchObject({ dano: 380, trombada: true });
+    expect(noCroc[1].dano).toBe(30);
+    expect(noCroc[1].trombada).toBeUndefined();
   });
 
   it('se a carta já voltou para a mão, a próxima do deck entra no lugar', () => {
@@ -106,7 +109,7 @@ describe('skills', () => {
     expect(usarSkill(p, 'jogador')).toBe('sem devorado');
     p.jogadores.jogador.devorados = ['caranguarda', 'tatu'];
     expect(usarSkill(p, 'jogador')).toBeNull();
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1350);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(VIDA - 150);
   });
 
   it('Digestão do Caranguarda dá escudo, e a da Lontrombadinha rouba 2 crocmas', () => {
@@ -128,8 +131,8 @@ describe('skills', () => {
   };
 
   it('Digestão da Dra. Sanguessuga passa vida do Croc rival para o seu', () => {
-    const { p } = digerir('sanguessuga', (q) => (crocDe(q.briga, 'jogador')!.vida = 1000));
-    expect([crocDe(p.briga, 'jogador')!.vida, crocDe(p.briga, 'rival')!.vida]).toEqual([1150, 1350]);
+    const { p } = digerir('sanguessuga', (q) => (crocDe(q.briga, 'jogador')!.vida = 600));
+    expect([crocDe(p.briga, 'jogador')!.vida, crocDe(p.briga, 'rival')!.vida]).toEqual([750, VIDA - 150]);
   });
 
   it('Digestão do Peligancho traz o inimigo mais forte para perto', () => {
@@ -194,6 +197,8 @@ describe('skills', () => {
     const p = nova('tony');
     usarSkill(p, 'jogador');
     const tony = crocDe(p.briga, 'jogador')!;
+    // Sem as guaritas, o rival bate direto nele.
+    p.briga.lutadores = p.briga.lutadores.filter((l) => l.tipo !== 'guarita');
     const alvo = dele(p, 'caranguarda');
     alvo.vida = 99999;
     Object.assign(alvo, { x: tony.x, z: tony.z - 1.1 });
@@ -201,10 +206,10 @@ describe('skills', () => {
     for (let i = 0; i < 145; i++) {
       if (avancarPartida(p).some((e) => e.tipo === 'golpe' && e.de === tony.id)) golpes.push(i);
     }
-    expect(tony.vida).toBe(1500);
-    expect(golpes[1] - golpes[0]).toBe(18);
+    expect(tony.vida).toBe(VIDA);
+    expect(golpes[1] - golpes[0]).toBe((CONFIG.croc.golpeACada * 30) / 2);
     passos(p, 60);
-    expect(tony.vida).toBeLessThan(1500);
+    expect(tony.vida).toBeLessThan(VIDA);
   });
 
   it('Manobra apressa também os aliados do Tony, só enquanto dura, e nunca os do rival', () => {
@@ -231,11 +236,11 @@ describe('skills', () => {
     const tatu = dele(p, 'tatu');
     tatu.vida = 99999;
     avancarPartida(p);
-    expect(tatu.alvo).toBeNull();
+    expect(tatu.alvo).not.toBe(nina.id);
     passos(p, 120);
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1500 - 3 * 65);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(VIDA - 3 * 65);
     expect(nina.bote).toBeNull();
-    expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBeLessThan(1.5);
+    expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBe(0);
   });
 
   it('a skill pode derrubar o Croc rival e acabar a partida', () => {
@@ -251,6 +256,6 @@ describe('skills', () => {
     p.briga.forca = 2;
     p.jogadores.jogador.devorados = ['tatu'];
     usarSkill(p, 'jogador');
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(1200);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(VIDA - 300);
   });
 });

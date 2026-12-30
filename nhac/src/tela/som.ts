@@ -157,6 +157,18 @@ export const som = {
       ruido(0, 0.06, varia(2800), 0.55);
     }
   },
+  /** Tiro da guarita. */
+  tiro() {
+    if (!podeTocar('tiro', 0.12)) return;
+    nota(0, varia(210), 70, 0.09, 0.4, 'square');
+    ruido(0, 0.09, 1500, 0.5, { ate: 400 });
+  },
+  /** Tábua quebrando e a torre no chão. */
+  desabou() {
+    for (const t of [0, 0.09, 0.2]) ruido(t, 0.1, varia(1700), 1, { ate: 500 });
+    nota(0.1, 150, 36, 0.5, 0.9, 'sine');
+    ruido(0.3, 0.6, 1200, 0.6, { ate: 120 });
+  },
   desviou() {
     if (podeTocar('desviou', 0.1)) ruido(0, 0.14, 900, 0.9, { ate: 3000, tipo: 'bandpass', ataque: 0.03 });
   },

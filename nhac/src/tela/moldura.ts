@@ -15,8 +15,8 @@ export interface Planta {
   claros: Area[];
   /** Centro e raio da moeda do custo. */
   moeda: [number, number, number];
-  dente: [number, number, number];
-  coracao: [number, number, number];
+  dente?: [number, number, number];
+  coracao?: [number, number, number];
 }
 
 export const TINTAS: Record<Turma, { placa: string; funda: string; filete: number }> = {
@@ -34,7 +34,7 @@ function sorteio(semente: number) {
 }
 
 /** Tinta de barco: veio da madeira aparecendo, desbotado e lascas perto das beiradas. */
-function texturaGasta(planta: Planta, cor: string, semente: number): THREE.CanvasTexture {
+function texturaGasta(planta: Pick<Planta, 'w' | 'h'>, cor: string, semente: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   const e = 2;
   c.width = planta.w * e;
@@ -97,7 +97,7 @@ function texturaGasta(planta: Planta, cor: string, semente: number): THREE.Canva
   return t;
 }
 
-function arredondado(alvo: THREE.Shape | THREE.Path, [x, y, w, h, r]: Area, planta: Planta) {
+function arredondado(alvo: THREE.Shape | THREE.Path, [x, y, w, h, r]: Area, planta: Pick<Planta, 'w' | 'h'>) {
   const [x0, y1] = [(x - planta.w / 2) * U, (planta.h / 2 - y) * U];
   const [x1, y0] = [x0 + w * U, y1 - h * U];
   const q = r * U;
@@ -129,7 +129,7 @@ function malha(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z =
 }
 
 /** Fio de latão em volta de uma área. */
-function filete(area: Area, planta: Planta, mat: THREE.Material, grossura: number, z: number) {
+function filete(area: Area, planta: Pick<Planta, 'w' | 'h'>, mat: THREE.Material, grossura: number, z: number) {
   const pontos = arredondado(new THREE.Path(), area, planta).getSpacedPoints(140).slice(0, -1).map((p) => new THREE.Vector3(p.x, p.y, z));
   return malha(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos, true), 220, grossura * U, 8, true), mat);
 }
@@ -228,7 +228,8 @@ export function criarPlaca(planta: Planta, turma: Turma, semente: number): Placa
     m.scale.setScalar(r * U);
     return m;
   };
-  pecas.push(icone(dente(), planta.dente, 0xfff0d0), icone(coracao(), planta.coracao, 0xd9372c));
+  if (planta.dente) pecas.push(icone(dente(), planta.dente, 0xfff0d0));
+  if (planta.coracao) pecas.push(icone(coracao(), planta.coracao, 0xd9372c));
 
   const [mx, my, mr] = planta.moeda;
   const canto = new THREE.Group();
@@ -241,6 +242,43 @@ export function criarPlaca(planta: Planta, turma: Turma, semente: number): Placa
   canto.add(encaixe, aro, moeda);
   canto.position.set((mx - planta.w / 2) * U, (planta.h / 2 - my) * U, 0);
   return { base: estudio(...pecas), canto: estudio(canto) };
+}
+
+/** Tábua dos botões: madeira pintada, fio de latão e um rebite em cada canto. A página estica o meio e guarda os cantos. */
+export function criarTabua(w: number, h: number, cor: string, semente: number) {
+  const medidas = { w, h };
+  const madeira = new THREE.MeshStandardMaterial({ map: texturaGasta(medidas, cor, semente), roughness: 0.7 });
+  const latao = new THREE.MeshStandardMaterial({ color: 0xe8bf7c, roughness: 0.4 });
+  const pecas: THREE.Object3D[] = [malha(relevo(arredondado(new THREE.Shape(), [0, 0, w, h, 26], medidas) as THREE.Shape, 0.14, 0.06), madeira)];
+  pecas.push(filete([9, 9, w - 18, h - 18, 18], medidas, latao, 1.7, 0.2));
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      const r = malha(new THREE.SphereGeometry(5.2 * U, 14, 10), latao, x * (w / 2 - 22) * U, y * (h / 2 - 22) * U, 0.2);
+      r.scale.z = 0.6;
+      pecas.push(r);
+    }
+  }
+  return estudio(...pecas);
+}
+
+/** Onde fica cada encaixe da calha de crocmas, em pontos. A página põe as moedas nos mesmos lugares. */
+export const CALHA = { w: 640, h: 88, primeiro: 100, passo: 55.5, raio: 23 };
+
+/** Calha de crocmas: uma tábua com um buraco de aro de latão para cada moeda. */
+export function criarCalha(quantas: number, semente: number) {
+  const { w, h, primeiro, passo, raio } = CALHA;
+  const madeira = new THREE.MeshStandardMaterial({ map: texturaGasta(CALHA, '#7a4526', semente), roughness: 0.75 });
+  const latao = new THREE.MeshStandardMaterial({ color: 0xe8bf7c, roughness: 0.4 });
+  const escuro = new THREE.MeshStandardMaterial({ color: 0x2c1710, roughness: 1 });
+  const forma = arredondado(new THREE.Shape(), [0, 0, w, h, 34], CALHA) as THREE.Shape;
+  const pecas: THREE.Object3D[] = [];
+  for (let i = 0; i < quantas; i++) {
+    const x = (primeiro + i * passo - w / 2) * U;
+    pecas.push(malha(new THREE.CircleGeometry((raio + 1) * U, 40), escuro, x, 0, 0.172));
+    pecas.push(malha(new THREE.TorusGeometry((raio + 1.5) * U, 2.2 * U, 8, 40), latao, x, 0, 0.17));
+  }
+  pecas.push(malha(relevo(forma, 0.13, 0.04), madeira), filete([6, 6, w - 12, h - 12, 29], CALHA, latao, 2, 0.18));
+  return estudio(...pecas);
 }
 
 /** Câmera reta, que enquadra a carta inteira. */

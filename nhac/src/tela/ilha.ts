@@ -570,7 +570,7 @@ export function criarIlha(receita: Receita, { pedras, metais, madeiras: madeira 
   const luzes: { luz: THREE.PointLight; brilho: THREE.Sprite; vidro: THREE.MeshBasicMaterial; fase: number }[] = [];
   const texturaDoHalo = halo();
   for (const lado of corDaBandeira ? [-1, 1] : []) {
-    const [mx, mz] = [CASA.x + lado * 2.2, CASA.z - 0.52];
+    const [mx, mz] = [CASA.x + lado * 2.5, CASA.z - 0.12];
     cilindro(madeira, 0.055, 0.068, 1.2, '#7a4a2a', mx, 0.55, mz, 9);
     cilindro(metais, 0.078, 0.078, 0.1, '#5e3a2a', mx, 1.14, mz);
     for (const y of [0.42, 0.98]) cilindro(metais, 0.072, 0.072, 0.035, '#4a5560', mx, y, mz);
@@ -582,7 +582,7 @@ export function criarIlha(receita: Receita, { pedras, metais, madeiras: madeira 
     grupo.add(bandeira);
     bandeiras.push({ geo, base: Float32Array.from(geo.attributes.position.array), lado, fase: lado * 1.3 });
 
-    const [lx, lz] = [CASA.x + lado * 1.86, CASA.z - 0.68];
+    const [lx, lz] = [CASA.x + lado * 2.2, CASA.z + 0.42];
     cilindro(metais, 0.13, 0.155, 0.1, '#a8522a', lx, 0.05, lz, 14);
     cilindro(metais, 0.115, 0.13, 0.04, '#a8522a', lx, 0.115, lz, 14);
     cilindro(metais, 0.125, 0.145, 0.07, '#a8522a', lx, 0.45, lz, 14);

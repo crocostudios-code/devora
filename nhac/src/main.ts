@@ -197,7 +197,7 @@ function iniciar() {
       else if (mira === 'engolir') responder(usarSkill(partida, 'jogador', perto.id));
       else {
         marcarAlvo(partida, 'jogador', perto.id);
-        if (partida.briga.marcados.jogador) tela.avisar('Alvo do seu Croc marcado');
+        if (partida.briga.marcados.jogador) tela.avisar('Alvo marcado para o Croc e as guaritas');
       }
       mira = null;
     },
@@ -290,7 +290,7 @@ function iniciar() {
   const abrirComeco = () => escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
-      'Arraste cartas para a arena e derrube o Croc rival.',
+      'Arraste cartas para a arena, quebre uma guarita e derrube o Croc rival.',
       'Aperte NHAC! para devorar um aliado: quanto mais inteiro, mais força e vida para o seu Croc.',
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
@@ -357,12 +357,17 @@ function iniciar() {
         if (e.tipo === 'puxou') som.gancho();
         if (e.tipo === 'atingiu') som.golpe(true);
         if (e.tipo === 'mare') som.mare();
-        if (e.tipo === 'caiu') som.caiu(e.oQue === 'croc');
+        if (e.tipo === 'caiu' && e.oQue === 'guarita') {
+          som.desabou();
+          tela.anunciar(e.lado === 'rival' ? 'Guarita no chão!' : 'Perdeu a guarita!');
+          tela.avisar(e.lado === 'rival' ? 'O Croc rival ficou sem proteção: ataque!' : 'Seu Croc ficou sem proteção!');
+        } else if (e.tipo === 'caiu') som.caiu(e.oQue === 'croc');
         if (e.tipo === 'golpe') {
           const [quem, alvo] = [e.de, e.em].map((id) => partida.briga.lutadores.find((l) => l.id === id));
           if (!e.dano) som.desviou();
           else if (e.trombada) som.trombada();
           else if (quem?.bote) som.mordida();
+          else if (quem?.tipo === 'guarita') som.tiro();
           else som.golpe(alvo?.tipo === 'croc');
         }
         if (e.tipo === 'furia' && e.nivel === 1) som.furia();

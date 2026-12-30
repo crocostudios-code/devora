@@ -27,8 +27,15 @@ export const ajustesDaCarta = (id: CartaId): Ajuste[] => [
   n(`cartas.${id}.dano`, 'Dano', 0, 200, 5),
   n(`cartas.${id}.vida`, 'Vida', 25, 1500, 25),
   n(`cartas.${id}.custo`, 'Custo', 1, 10, 1),
-  ...(id === 'tatu' ? [n('cartas.tatu.trombada', 'Trombada no Croc', 0, 800, 25)] : []),
+  ...(id === 'tatu' ? [n('cartas.tatu.trombada', 'Trombada', 0, 800, 25)] : []),
   { ...n(`cartas.${id}.andar`, 'Andar', 0, ANDAR.length - 1, 1), opcoes: ANDAR },
+];
+
+/** As duas torres de cada lado. */
+export const AJUSTES_DAS_GUARITAS: Ajuste[] = [
+  n('guarita.vida', 'Vida', 50, 2000, 50),
+  n('guarita.dano', 'Dano', 0, 100, 5),
+  n('guarita.golpeACada', 'Um tiro a cada', 0.3, 4, 0.1, ' s'),
 ];
 
 /** Valem para os 5 Crocs. */
@@ -78,6 +85,7 @@ export const AJUSTES_DA_PARTIDA: Ajuste[] = [
 export const TODOS: Ajuste[] = [
   ...(Object.keys(CONFIG.cartas) as CartaId[]).flatMap(ajustesDaCarta),
   ...AJUSTES_DOS_CROCS,
+  ...AJUSTES_DAS_GUARITAS,
   ...Object.values(AJUSTES_DAS_SKILLS).flat(),
   ...AJUSTES_DA_PARTIDA,
 ];

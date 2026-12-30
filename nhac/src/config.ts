@@ -91,9 +91,9 @@ export const CONFIG = {
   mare: {
     segundosPorMare: 25,
     /** Quem estiver na areia quando a maré subir morre. O aviso vem antes. */
-    avisoAntes: 8,
-    /** Tempo que a água leva para subir ou descer de todo. */
-    segundosDeSubida: 3,
+    avisoAntes: 10,
+    /** Tempo que a água leva para subir ou descer de todo. Ela cobre a areia bem na metade: durante o aviso, vai comendo as beiradas. */
+    segundosDeSubida: 20,
     /** O chão das ilhas é 0. A areia dá passagem quando a água está abaixo dela. */
     altura: { baixa: -0.37, areia: -0.22, alta: -0.08 },
   },
@@ -151,21 +151,35 @@ export const CONFIG = {
      * caminho, do outro lado da água, fica longe a pé e não é perseguido.
      */
     perseguicao: 5,
-    velocidade: { lento: 1, medio: 1.6, rapido: 2.5 },
+    velocidade: { parado: 0, lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
-    alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, longe: 4 },
+    alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, longe: 3.5, trono: 1.7, guarita: 3.6 },
     raioAliado: LARGURA_DO_CROC * 0.225,
   },
 
+  /**
+   * As torres de cada lado, na entrada dos caminhos de areia. Atiram em quem chega perto.
+   * Enquanto todas estão de pé, nenhum aliado consegue atacar o Croc.
+   */
+  guarita: {
+    vida: 350,
+    dano: 15,
+    golpeACada: 1,
+    andar: 'parado',
+    alcance: 'guarita',
+    raio: 0.36,
+    /** Onde ficam as do jogador. As do rival são estas giradas. Lista vazia joga sem guaritas. */
+    lugares: [{ x: 1.75, z: 5.95 }, { x: -1.75, z: 5.95 }],
+  },
+
   croc: {
-    vida: 1500,
+    vida: 1200,
     dano: 50,
-    golpeACada: 1.2,
-    andar: 'medio',
-    alcance: 'perto',
+    golpeACada: 1.8,
+    /** Ele não sai do trono: só o pescoço alcança quem chega perto. */
+    andar: 'parado',
+    alcance: 'trono',
     raio: LARGURA_DO_CROC * 0.425,
-    /** Tamanho da ponta da arena que o Croc defende. */
-    areaDeDefesa: 4,
     cargasDaSkill: 3,
     /** Uma carga chega sozinha a cada tantos segundos. */
     segundosPorCarga: 11,
@@ -203,7 +217,7 @@ export const CONFIG = {
 
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 200, golpeACada: 0.7,
+      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 300, golpeACada: 0.7,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 350,
     },
     caranguarda: {
@@ -323,5 +337,5 @@ export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;
 export type Alcance = keyof typeof CONFIG.briga.alcance;
 
-export const eCarta = (id: AliadoId): id is CartaId => id in CONFIG.cartas;
+export const eCarta = (id: string): id is CartaId => id in CONFIG.cartas;
 export const fichaDe = (id: AliadoId) => (eCarta(id) ? CONFIG.cartas[id] : CONFIG.invocados[id]);

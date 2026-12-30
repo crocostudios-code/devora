@@ -98,9 +98,11 @@ export const CONTORNOS: Record<string, Contorno> = Object.fromEntries(
   }),
 );
 
-/** Altura da areia a uma distância do meio do caminho: plana em cima e caindo dos lados. */
+/** Altura da areia a uma distância do meio do caminho: um lombo baixo, para a água fechar das beiradas até o meio. */
 export function perfilDaAreia(d: number): number {
-  return CONFIG.mare.altura.areia - Math.max(0, d - 0.42);
+  const { areia, baixa } = CONFIG.mare.altura;
+  const beira = 0.57;
+  return areia - (areia - baixa) * Math.min(1, d / beira) ** 1.4 - Math.max(0, d - beira);
 }
 
 /** Até onde vai a água de cada lado: o mangue acompanha o que a câmera vê e fecha lá no fundo. */

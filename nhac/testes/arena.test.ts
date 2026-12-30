@@ -60,7 +60,7 @@ describe('maré', () => {
   });
 
   it('o botão de teste adianta a próxima troca, sem pular a água', () => {
-    for (const s of [5, m + 5, 2 * m + 5]) {
+    for (const s of [5, m + 11, 2 * m + 11]) {
       const depois = adiantarMare(s);
       expect(depois).toBeGreaterThan(s);
       expect(alturaDaAgua(depois)).toBeCloseTo(alturaDaAgua(s), 9);

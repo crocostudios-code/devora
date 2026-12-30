@@ -1,6 +1,6 @@
-import { CONFIG, eCarta, fichaDe, type CartaId, type CrocId } from '../config';
+import { CONFIG, eCarta, type CartaId, type CrocId } from '../config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, devoraveisDe, guaritasDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
   type Briga, type Evento, type Lado, type Lutador,
 } from './briga';
 import { adiantarMare, mareAos, type Mare } from './mare';
@@ -127,7 +127,7 @@ export const cartasDe = (j: Jogador) => j.mao.filter(Boolean).length + j.deck.le
 /** O que o Croc ganha se comer este aliado agora. Quanto mais inteiro ele estiver, melhor. */
 export function premioDe(p: Partida, comido: Lutador): { ganhou: number; curou: number } {
   const croc = crocDe(p.briga, comido.lado);
-  if (!croc || comido.tipo === 'croc' || !eCarta(comido.tipo)) return { ganhou: 0, curou: 0 };
+  if (!croc || !eCarta(comido.tipo)) return { ganhou: 0, curou: 0 };
   return {
     ganhou: Math.round(CONFIG.cartas[comido.tipo].dano * (1 + (comido.vida / comido.vidaMaxima) * P.danoPorEstarInteiro)),
     curou: Math.min(Math.round(comido.vida * P.curaDoDevorado), croc.vidaMaxima - croc.vida),
@@ -142,7 +142,7 @@ export function devorar(p: Partida, lado: Lado, id: number): Recusa | null {
   if (j.descanso > 0) return 'descansando';
   if (cartasDe(j) <= P.cartasMinimas) return 'sem cartas';
   const comido = devoraveisDe(p.briga, lado).find((l) => l.id === id);
-  if (!comido || comido.tipo === 'croc' || !eCarta(comido.tipo)) return 'sem alvo';
+  if (!comido || !eCarta(comido.tipo)) return 'sem alvo';
   const { ganhou, curou } = premioDe(p, comido);
   p.briga.lutadores = p.briga.lutadores.filter((l) => l !== comido);
   // A carta já voltou para o ciclo. Se estiver na mão, a próxima do deck entra no lugar.
@@ -191,7 +191,7 @@ function pagarQuedas(p: Partida, daBriga: Evento[]) {
   const janela = Math.floor(segundosDe(p) / C.janelaDoBonus);
   const roubo = { jogador: 0, rival: 0 };
   for (const e of daBriga) {
-    if (e.tipo !== 'caiu' || e.oQue === 'croc' || !eCarta(e.oQue)) continue;
+    if (e.tipo !== 'caiu' || !eCarta(e.oQue)) continue;
     for (const lado of LADOS) {
       const j = p.jogadores[lado];
       if (j.bonus.janela !== janela) j.bonus = { janela, quanto: 0 };
@@ -200,8 +200,9 @@ function pagarQuedas(p: Partida, daBriga: Evento[]) {
       j.crocmas = Math.min(C.maximo, j.crocmas + C.porQueda);
       p.eventos.push({ tipo: 'crocmas', lado, quanto: C.porQueda, motivo: 'queda' });
     }
-    const ladra = e.por.find((l) => l.tipo !== 'croc' && fichaDe(l.tipo).roubaCrocmas > 0);
-    if (ladra && ladra.tipo !== 'croc') roubo[ladra.lado] += fichaDe(ladra.tipo).roubaCrocmas;
+    const quanto = (l: { tipo: string }) => (eCarta(l.tipo) ? CONFIG.cartas[l.tipo].roubaCrocmas : 0);
+    const ladra = e.por.find((l) => quanto(l) > 0);
+    if (ladra) roubo[ladra.lado] += quanto(ladra);
   }
   // Roubo não conta no limite de bônus.
   for (const lado of LADOS) roubarCrocmas(p, lado, roubo[lado]);
@@ -221,8 +222,9 @@ export function roubarCrocmas(p: Partida, lado: Lado, pedido: number) {
 function verFim(p: Partida) {
   const noLimite = segundosDe(p) >= P.limiteDeSegundos;
   if (p.acabou || (!p.briga.fim && !noLimite)) return;
-  const meu = crocDe(p.briga, 'jogador')?.vida ?? 0;
-  const rival = crocDe(p.briga, 'rival')?.vida ?? 0;
+  // No limite de tempo, as guaritas que sobraram também contam.
+  const forca = (lado: Lado) => (crocDe(p.briga, lado)?.vida ?? 0) + (p.briga.fim ? 0 : guaritasDe(p.briga, lado).reduce((s, g) => s + g.vida, 0));
+  const [meu, rival] = [forca('jogador'), forca('rival')];
   p.resultado = meu > rival ? 'jogador' : rival > meu ? 'rival' : 'empate';
   p.acabou = true;
   p.eventos.push({ tipo: 'fim' });

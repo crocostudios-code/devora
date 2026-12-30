@@ -2,9 +2,10 @@ import { CONFIG, type CartaId, type CrocId, type Nivel } from '../config';
 import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
-import { PLANTAS, SALTO, type ArteDaCarta } from './cartas';
+import { PLANTAS, SALTO, type Arte } from './cartas';
 import type { Explicacao } from './explicacoes';
-import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, renda, segundosDe, type Partida } from '../logica/partida';
+import { CALHA } from './moldura';
+import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -46,18 +47,16 @@ function encher(marcas: HTMLElement[], quanto: number) {
 
 const semHifen = (nome: string) => nome.replaceAll('\u00AD', '');
 
-export function criarInterface(fotos: Record<string, string>, { cartas, moeda }: { cartas: Record<CartaId, ArteDaCarta>; moeda: string }) {
+export function criarInterface(fotos: Record<string, string>, { cartas, pecas }: Arte) {
   // Cada nome cabe em uma linha só: a letra encolhe o quanto precisar.
   const medidor = document.createElement('canvas').getContext('2d')!;
   const letraDoNome = (nome: string, largura: number, maior: number) => {
     medidor.font = '400 100px "Lilita One", Nunito, sans-serif';
     return Math.min(maior, (largura / medidor.measureText(nome).width) * 100);
   };
-  // A letra pode chegar depois do começo do jogo.
-  void document.fonts.load('400 20px "Lilita One"').then(() => {
-    for (const l of lugares) delete l.botao.dataset.tipo;
-  }, () => {});
-  document.documentElement.style.setProperty('--moeda', `url(${moeda})`);
+  // A primeira carta grande já precisa da letra certa para medir.
+  void document.fonts.load('400 20px "Lilita One"').catch(() => {});
+  for (const [nome, url] of Object.entries(pecas)) document.documentElement.style.setProperty(`--${nome}`, `url(${url})`);
   // Os botões da mão são sempre os mesmos: trocar o elemento cortaria um arraste no meio.
   const lugares = Array.from({ length: CONFIG.partida.cartasNaMao }, () => {
     const botao = criar('button', 'carta', el('mao')) as HTMLButtonElement;
@@ -69,10 +68,38 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
       arte.height = PLANTAS.mao.h + SALTO.mao;
       return arte;
     });
-    return { botao, viva, cinza, custo: criar('i', '', botao), nome: criar('b', '', botao), dano: criar('span', 'dano', botao), vida: criar('span', 'vida', botao) };
+    return { botao, viva, cinza, custo: criar('i', '', botao) };
   });
   const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
-  const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
+  const moedas = Array.from({ length: CONFIG.crocmas.maximo }, (_, i) => {
+    const m = criar('i', '', el('moedas'));
+    m.style.left = `${((CALHA.primeiro + i * CALHA.passo - CALHA.raio) / CALHA.w) * 100}%`;
+    m.style.setProperty('--n', String(i));
+    return m;
+  });
+  const proxima = el<HTMLCanvasElement>('proxima-arte');
+  proxima.width = PLANTAS.mao.w;
+  proxima.height = PLANTAS.mao.h + SALTO.mao;
+  let crocmasAntes = 0;
+  /** A moeda que fecha gira e pula, e as gastas piscam e somem. */
+  const festejar = (agora: number) => {
+    const antes = crocmasAntes;
+    crocmasAntes = agora;
+    if (agora === antes || parado()) return;
+    if (agora > antes) {
+      for (const m of moedas.slice(antes, agora)) {
+        m.animate(
+          [{ transform: 'translateY(0) rotateY(0) scale(1)', filter: 'brightness(1)' }, { transform: 'translateY(-70%) rotateY(200deg) scale(1.45)', filter: 'brightness(1.5)', offset: 0.45 }, { transform: 'translateY(0) rotateY(360deg) scale(.86)', offset: 0.8 }, { transform: 'translateY(0) rotateY(360deg) scale(1)', filter: 'brightness(1)' }],
+          { duration: 460, easing: 'ease-out' },
+        );
+      }
+      el('crocmas').animate([{ scale: 1 }, { scale: 1.2, offset: 0.35 }, { scale: 1 }], { duration: 300, delay: 160, easing: 'ease-out' });
+    } else {
+      moedas.slice(agora, antes).reverse().forEach((m, i) => {
+        m.animate([{ scale: 1.35, filter: 'brightness(2.2)' }, { scale: 1, filter: 'brightness(1)' }], { duration: 260, delay: i * 45, easing: 'ease-out' });
+      });
+    }
+  };
 
   /** Camadas da carta grande: cenário, placa, personagem (o único que passa da borda) e moeda. */
   const abrirCartaGrande = (quadro: HTMLElement, id: CartaId, texto: string, turma: string, numeros: [string, string][], viradas: [string, string][]) => {
@@ -83,7 +110,7 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
       return alvo;
     };
     // Celular pequeno: a carta inteira encolhe junto, sem apertar nada.
-    const escala = Math.min(1, (innerWidth - 24) / w, Math.max(0.8, (innerHeight - 236) / h));
+    const escala = Math.min(1, (document.body.clientWidth - 24) / w, Math.max(0.8, (innerHeight - 236) / h));
     const topo = Math.max(SALTO.grande * escala + 6, innerHeight - 186 - h * escala);
     quadro.style.setProperty('--escala', String(escala));
     quadro.style.setProperty('--topo', `${topo}px`);
@@ -194,6 +221,8 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
       const inteiros = Math.floor(agora);
       escrever(el('relogio'), `${Math.floor(inteiros / 60)}:${String(inteiros % 60).padStart(2, '0')}`);
       escrever(el('mare'), mareAos(p.relogioDaMare) === 'alta' ? 'Maré alta' : 'Maré baixa');
+      const ateMudar = segundosAteMudar(p.relogioDaMare);
+      el('mare').style.setProperty('--ate', `${Math.round((ateMudar / CONFIG.mare.segundosPorMare) * 100)}%`);
       const testar = el<HTMLButtonElement>('testar-mare');
       testar.disabled = p.acabou || adiantarMare(p.relogioDaMare) === p.relogioDaMare;
       escrever(testar, testar.disabled ? 'Mudando...' : mareAos(p.relogioDaMare) === 'alta' ? 'Baixar maré' : 'Subir maré');
@@ -211,18 +240,23 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
       if (mira === 'engolir') dica = 'Toque no rival que ele vai engolir';
       else if (mira === 'devorar') dica = 'Quem ele devora? Inteiro vale mais';
       else if (mare) {
-        const falta = Math.ceil(segundosAteMudar(p.relogioDaMare));
-        dica = mare === 'vai subir' ? `Areia afunda em ${falta}: quem ficar morre` : `A maré vai baixar em ${falta}`;
+        const falta = Math.ceil(ateMudar);
+        dica = mare === 'vai subir' ? `A areia some em ${falta}` : `A areia volta em ${falta}`;
       }
       else if (agora < 20 && !meus.length) dica = 'Arraste uma carta para a arena';
       else if (meus.length && !eu.devorados.length && agora > 8) dica = 'Toque em NHAC! para devorar';
-      escrever(el('aviso'), recado || (p.acabou ? '' : dica));
+      if (!dica && eu.crocmas >= CONFIG.crocmas.maximo) dica = 'Barra cheia! Jogue uma carta';
+      const aviso = el('aviso');
+      escrever(aviso, recado || (p.acabou ? '' : dica));
+      // O aviso da maré enche de água junto com a contagem.
+      const daMare = !recado && !mira && !p.acabou && mare;
+      aviso.classList.toggle('subindo', daMare === 'vai subir');
+      aviso.style.setProperty('--agua', `${daMare ? Math.round((1 - ateMudar / CONFIG.mare.avisoAntes) * 100) : 0}%`);
 
       escrever(el('crocmas'), String(Math.floor(eu.crocmas)));
       encher(moedas, eu.crocmas);
       const cheio = eu.crocmas >= CONFIG.crocmas.maximo;
-      const ritmo = (CONFIG.crocmas.segundosPorCrocma / renda(nivel)).toFixed(1).replace('.', ',');
-      escrever(el('ritmo'), cheio ? 'Cheio! Jogue uma carta' : `+1 crocma a cada ${ritmo} s`);
+      festejar(Math.floor(eu.crocmas));
       el('cofre').classList.toggle('cheio', cheio);
 
       const nhac = el<HTMLButtonElement>('nhac');
@@ -240,7 +274,17 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
       skill.classList.toggle('pode', !motivoParaNaoUsar(p, 'jogador'));
       skill.setAttribute('aria-pressed', String(mira === 'engolir'));
 
-      lugares.forEach(({ botao, viva, cinza, custo, nome, dano, vida }, i) => {
+      const depois = eu.deck[0]?.tipo ?? '';
+      if (proxima.dataset.tipo !== depois) {
+        proxima.dataset.tipo = depois;
+        const g = proxima.getContext('2d')!;
+        g.clearRect(0, 0, proxima.width, proxima.height);
+        if (depois) g.drawImage(cartas[depois].viva, 0, 0);
+        el('proxima').setAttribute('aria-label', depois ? `Próxima carta: ${semHifen(CONFIG.cartas[depois].nome)}` : '');
+      }
+      el('proxima').classList.toggle('vazia', !depois);
+
+      lugares.forEach(({ botao, viva, cinza, custo }, i) => {
         const carta = eu.mao[i];
         botao.classList.toggle('vazia', !carta);
         botao.disabled = !carta || p.acabou;
@@ -253,16 +297,11 @@ export function criarInterface(fotos: Record<string, string>, { cartas, moeda }:
             p.clearRect(0, 0, alvo.width, alvo.height);
             p.drawImage(arte, 0, 0);
           }
-          // cqw é um centésimo da largura da carta.
-          nome.style.fontSize = `${letraDoNome(semHifen(ficha.nome), 83, 15.5).toFixed(2)}cqw`;
           if (!parado()) {
             botao.animate([{ translate: '0 46px', scale: 0.7, opacity: 0 }, { translate: '0 -7px', scale: 1.05, opacity: 1, offset: 0.7 }, { translate: '0 0', scale: 1 }], { duration: 340, easing: 'ease-out' });
           }
         }
         escrever(custo, String(ficha.custo));
-        escrever(nome, semHifen(ficha.nome));
-        escrever(dano, String(ficha.dano));
-        escrever(vida, String(ficha.vida));
         botao.setAttribute('aria-label', `${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
         const cara = ficha.custo > eu.crocmas;
         // Acabou de dar para jogar: um pulinho.

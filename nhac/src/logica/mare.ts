@@ -19,9 +19,9 @@ export function alturaDaAgua(relogio: number): number {
   else if (Math.abs(daSubida) < S / 2) cheia = daSubida / S + 0.5;
   else if (Math.abs(daDescida) < S / 2) cheia = 0.5 - daDescida / S;
   else cheia = noCiclo > M ? 1 : 0;
-  const suave = cheia * cheia * (3 - 2 * cheia);
   const entre = (a: number, b: number, t: number) => a * (1 - t) + b * t;
-  return suave < 0.5 ? entre(H.baixa, H.areia, suave * 2) : entre(H.areia, H.alta, suave * 2 - 1);
+  // Ritmo igual do começo ao fim, para dar para ver a areia estreitando.
+  return cheia < 0.5 ? entre(H.baixa, H.areia, cheia * 2) : entre(H.areia, H.alta, cheia * 2 - 1);
 }
 
 /** Maré alta é a água acima da areia. */
@@ -39,5 +39,5 @@ export function avisoDeMare(relogio: number): 'vai subir' | 'vai baixar' | null 
 export function adiantarMare(relogio: number): number {
   const falta = segundosAteMudar(relogio);
   const acabouDeMudar = M - falta < S / 2 && relogio >= M;
-  return acabouDeMudar || falta <= S ? relogio : relogio + falta - S;
+  return acabouDeMudar || falta <= S / 2 ? relogio : relogio + falta - S / 2;
 }

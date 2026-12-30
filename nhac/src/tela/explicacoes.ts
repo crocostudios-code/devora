@@ -21,7 +21,7 @@ const seg = (n: number) => `${numero(n)} s`;
 
 /** São funções porque o painel de ajuste muda os números com o jogo aberto. */
 const CARTAS = (): Record<CartaId, string> => ({
-  tatu: `Corre direto no Croc rival e ignora o resto. O primeiro golpe tem +${CONFIG.cartas.tatu.trombada} de dano. Só o Caranguarda para ele.`,
+  tatu: `Corre direto na guarita ou no Croc. O primeiro golpe em cada um tem +${CONFIG.cartas.tatu.trombada} de dano. Só o Caranguarda para ele.`,
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,

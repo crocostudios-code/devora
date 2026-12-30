@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId } from '../src/config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, distancia, mudarMare, type Briga, type Evento,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, crocProtegido, distancia, guaritasDe, mudarMare, type Briga, type Evento,
 } from '../src/logica/briga';
 import { emTerra } from '../src/logica/terreno';
 
@@ -77,19 +77,19 @@ describe('perseguir', () => {
       colocarAliado(b, 'rival', carta, { x: 1.3, z: -0.2 })!.velocidade = 0;
     }
     rodar(b, 2, () => {
-      expect(lontra.alvo).toBe(crocDe(b, 'rival')!.id);
+      expect(guaritasDe(b, 'rival').map((g) => g.id)).toContain(lontra.alvo);
       expect(lontra.x).toBeGreaterThan(2.7);
     });
   });
 });
 
 describe('alvo', () => {
-  it('Tatu Rolimã ignora a Lontrombadinha e vai direto no Croc', () => {
+  it('Tatu Rolimã ignora a Lontrombadinha e vai direto na guarita', () => {
     const b = criarBriga('baixa');
     const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 1 })!;
     colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: -1 });
     avancar(b);
-    expect(tatu.alvo).toBe(crocDe(b, 'rival')!.id);
+    expect(guaritasDe(b, 'rival').map((g) => g.id)).toContain(tatu.alvo);
   });
 
   it('Caranguarda segura o Tatu Rolimã', () => {
@@ -100,23 +100,62 @@ describe('alvo', () => {
     expect(tatu.alvo).toBe(guarda.id);
   });
 
-  it('Croc só ataca quem entra na sua ponta, volta para o lugar e respeita o alvo marcado', () => {
+  it('Croc fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {
     const b = criarBriga('baixa');
     const croc = crocDe(b, 'jogador')!;
+    const casa = CONFIG.arena.posicaoCroc.jogador;
     const tatu = colocarAliado(b, 'rival', 'tatu', { x: 0, z: 0 })!;
+    const lontra = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: 0 })!;
+    tatu.vida = lontra.vida = 99999;
+    tatu.velocidade = lontra.velocidade = 0;
+    Object.assign(tatu, { x: 0, z: 4 });
     avancar(b);
     expect(croc.alvo).toBeNull();
-    Object.assign(tatu, { x: 0, z: 5.5 });
-    const lontra = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: 0 })!;
-    Object.assign(lontra, { x: 3, z: 6 });
+    Object.assign(tatu, { x: 0, z: 6.2 });
+    Object.assign(lontra, { x: 1.4, z: 7.2 });
     avancar(b);
     expect(croc.alvo).toBe(tatu.id);
     b.marcados.jogador = lontra.id;
     avancar(b);
     expect(croc.alvo).toBe(lontra.id);
-    b.lutadores = b.lutadores.filter((l) => l.tipo === 'croc');
-    rodar(b, 5);
-    expect(distancia(croc, CONFIG.arena.posicaoCroc.jogador)).toBeLessThan(0.01);
+    rodar(b, 10);
+    expect({ x: croc.x, z: croc.z }).toEqual(casa);
+  });
+});
+
+describe('guaritas', () => {
+  it('protegem o Croc até a primeira cair, e a que sobra continua atirando', () => {
+    const b = criarBriga('baixa');
+    const croc = crocDe(b, 'rival')!;
+    const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 1 })!;
+    lontra.vida = 99999;
+    let caiu = 0;
+    rodar(b, 60, (ev, t) => {
+      if (crocProtegido(b, 'rival')) expect(croc.vida).toBe(CONFIG.croc.vida);
+      if (ev.some((e) => e.tipo === 'caiu' && e.oQue === 'guarita')) caiu ||= t;
+    });
+    expect(caiu).toBeGreaterThan(0);
+    expect(croc.vida).toBeLessThan(CONFIG.croc.vida);
+    expect(b.lutadores.filter((l) => l.lado === 'jogador' && l.tipo === 'guarita')).toHaveLength(2);
+  });
+
+  it('atiram só em quem chega perto e não atrapalham quem sai de casa', () => {
+    const b = criarBriga('baixa');
+    const guarita = guaritasDe(b, 'jogador')[0];
+    const inimigo = colocarAliado(b, 'rival', 'caranguarda', { x: 0, z: 0 })!;
+    inimigo.velocidade = 0;
+    Object.assign(inimigo, { x: guarita.x, z: guarita.z - 4.5 });
+    avancar(b);
+    expect(guarita.alvo).toBeNull();
+    Object.assign(inimigo, { x: guarita.x, z: guarita.z - 3 });
+    const antes = inimigo.vida;
+    rodar(b, 1);
+    expect(inimigo.vida).toBeLessThan(antes);
+    inimigo.vida = 0;
+    // Do lado do trono, sai pela areia sem ficar preso na torre.
+    const meu = colocarAliado(b, 'jogador', 'caranguarda', { x: 2.3, z: 7 })!;
+    rodar(b, 4);
+    expect(meu.z).toBeLessThan(5);
   });
 });
 
@@ -172,7 +211,8 @@ describe('colocar', () => {
     expect(mudarMare(b, 'alta').filter((e) => e.tipo === 'afogou')).toEqual(
       [naAreia, rival].map((l) => ({ tipo: 'afogou', quem: l.id })),
     );
-    expect(b.lutadores.filter((l) => l.tipo !== 'croc')).toEqual(aSalvo);
+    expect(b.lutadores.filter((l) => !l.fixo)).toEqual(aSalvo);
+    expect(guaritasDe(b, 'rival')).toHaveLength(2);
     expect(mudarMare(b, 'baixa')).toEqual([]);
   });
 });
