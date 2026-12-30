@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId, type CrocId } from '../src/config';
-import { aliadosDe, colocarAliado, crocDe } from '../src/logica/briga';
+import { aliadosDe, colocarAliado, crocDe, distancia, podeEntrar, pontoDeEntrada } from '../src/logica/briga';
 import {
-  avancarPartida, criarPartida, jogarCarta, LADOS, marcarAlvo, nivelDaFuria, segundosDe,
+  avancarPartida, criarPartida, jogarCarta, LADOS, lugarDoPedido, marcarAlvo, nivelDaFuria, pedirCarta, segundosDe,
   type EventoDePartida, type Partida,
 } from '../src/logica/partida';
 import { criarBot } from '../src/logica/bot';
@@ -142,6 +142,53 @@ describe('fim', () => {
     expect(p.resultado).toBe('rival');
     expect(segundosDe(p)).toBeLessThan(10);
   });
+});
+
+describe('carta esperando crocmas', () => {
+  const comMao = (tipo: 'tatu' | 'choque', crocmas: number) => {
+    const p = criarPartida(1);
+    p.jogadores.jogador.mao[0] = { id: 90, tipo };
+    p.jogadores.jogador.mao[1] = { id: 91, tipo: 'patinhos' };
+    p.jogadores.jogador.crocmas = crocmas;
+    return p;
+  };
+  const meus = (p: ReturnType<typeof criarPartida>) => p.briga.lutadores.filter((l) => l.lado === 'jogador' && !l.fixo).length;
+
+  it('fica no lugar e entra sozinha quando dá para pagar', () => {
+    const { custo } = CONFIG.cartas.tatu;
+    const p = comMao('tatu', custo - 1);
+    expect(pedirCarta(p, 'jogador', 0, { x: 0, z: 5 })).toBe(null);
+    expect([meus(p), lugarDoPedido(p.jogadores.jogador)]).toEqual([0, 0]);
+    expect(p.jogadores.jogador.crocmas).toBe(custo - 1);
+    correr(p, CONFIG.crocmas.segundosPorCrocma - 0.2);
+    expect(meus(p)).toBe(0);
+    correr(p, 0.3);
+    expect([meus(p), p.jogadores.jogador.pedido]).toEqual([1, null]);
+    expect(p.jogadores.jogador.crocmas).toBeLessThan(0.2);
+    expect(p.jogadores.jogador.mao[0]?.id).not.toBe(90);
+  });
+
+  it('a magia também espera, e uma carta barata pode passar na frente', () => {
+    const p = comMao('choque', 1);
+    pedirCarta(p, 'jogador', 0, { x: 0, z: -4 });
+    pedirCarta(p, 'jogador', 1, { x: 0, z: 5 });
+    expect(meus(p)).toBe(CONFIG.cartas.patinhos.patinhos);
+    expect(lugarDoPedido(p.jogadores.jogador)).toBe(0);
+    expect(p.jogadores.jogador.crocmas).toBe(0);
+  });
+});
+
+it('a área pintada é onde a carta entra de verdade', () => {
+  for (const mare of ['baixa', 'alta'] as const) for (const tipo of ['tatu', 'famiranha', 'morceco'] as const) {
+    const b = criarPartida(1).briga;
+    b.mare = mare;
+    b.lutadores = [];
+    for (let x = -5; x <= 5; x += 0.2) for (let z = -2; z <= 9; z += 0.2) {
+      const d = distancia(pontoDeEntrada(b, 'jogador', { x, z }, tipo), { x, z });
+      if (podeEntrar('jogador', { x, z }, tipo, mare)) expect(d).toBeLessThan(0.3);
+      else if (tipo === 'tatu') expect(d).toBeGreaterThan(0);
+    }
+  }
 });
 
 it('75 partidas de bot contra bot respeitam as regras e se repetem com a mesma semente', { timeout: 30000 }, () => {

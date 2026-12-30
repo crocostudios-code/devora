@@ -193,11 +193,14 @@ export function desnortear(briga: Briga, croc: Lutador, segundos: number) {
 /** Os aliados deste lado que o outro consegue mirar. */
 export const miraveisDe = (briga: Briga, lado: Lado) => aliadosDe(briga, lado).filter((l) => !escondido(l));
 
+/** Até onde um voador pode entrar, contando do meio do mapa. */
+const LIMITE_DO_VOO = { x: 4.5, z: 8.6 };
+
 /** Onde um aliado entra de verdade: na metade do dono e em chão firme, ou na água se ele nada. */
 export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto, tipo: AliadoId): Ponto {
   const s = sinal(lado);
   const naMetade = { x: p.x, z: s * Math.max(0, p.z * s) };
-  if (fichaDe(tipo).voa) return { x: Math.max(-4.5, Math.min(4.5, naMetade.x)), z: s * Math.min(8.6, naMetade.z * s) };
+  if (fichaDe(tipo).voa) return { x: Math.max(-LIMITE_DO_VOO.x, Math.min(LIMITE_DO_VOO.x, naMetade.x)), z: s * Math.min(LIMITE_DO_VOO.z, naMetade.z * s) };
   if (fichaDe(tipo).nada) return aguaMaisPerto(naMetade, briga.mare, lado === 'rival');
   // Quem cai em cima de uma construção começa já do lado dela.
   for (const o of briga.lutadores) {
@@ -209,6 +212,15 @@ export function pontoDeEntrada(briga: Briga, lado: Lado, p: Ponto, tipo: AliadoI
     naMetade.z += uz * falta;
   }
   return levarParaTerra(naMetade, briga.mare);
+}
+
+/** Diz se a carta entra exatamente neste ponto do mapa. Fora daqui, ela vai para o lugar certo mais perto. */
+export function podeEntrar(lado: Lado, p: Ponto, tipo: AliadoId, mare: Mare): boolean {
+  const z = p.z * sinal(lado);
+  if (z < 0) return false;
+  if (fichaDe(tipo).voa) return Math.abs(p.x) <= LIMITE_DO_VOO.x && z <= LIMITE_DO_VOO.z;
+  if (!fichaDe(tipo).nada) return emTerra(p, mare);
+  return emAgua(p, mare) && distancia(aguaMaisPerto(p, mare, lado === 'rival'), p) < 0.3;
 }
 
 function porAliado(briga: Briga, lado: Lado, tipo: AliadoId, p: Ponto): Lutador {

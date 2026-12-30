@@ -90,6 +90,10 @@ h3{margin:0 0 8px;font:400 23px/1.1 "Titan One",Nunito,system-ui,sans-serif}
 .carta i{position:absolute;left:4%;top:3.1%;width:29.4%;aspect-ratio:1;display:grid;place-items:center;color:#54270a;font:400 23cqw/1 "Lilita One",Nunito,system-ui,sans-serif;text-shadow:0 .05em 0 rgb(255 240 170/.8)}
 .carta[aria-pressed=true]{translate:0 -10px;outline:3px solid #ffcb3d;outline-offset:2px}
 .carta.cara i{color:#f0e2c4;text-shadow:0 .06em 0 rgb(15 8 8/.9)}
+/* Já está na arena, esperando as crocmas: na mão fica só a sombra dela, com o mesmo relógio. */
+.carta.esperando canvas{opacity:.38}
+.carta.esperando{background:rgb(6 26 29/.7);outline:3px dashed #ffcb3d;outline-offset:-3px}
+.carta.esperando::after{content:"";position:absolute;left:50%;top:54%;width:44%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px solid #fff3dc;box-shadow:0 0 0 3px #1d1510;background:conic-gradient(#ffc62e var(--pronto,0%),#5b4632 0)}
 .carta:disabled{opacity:.6;cursor:default}
 .carta.vazia{background:rgb(0 0 0/.22);box-shadow:inset 0 2px 5px rgb(0 0 0/.4);opacity:1}
 .carta.vazia>*{visibility:hidden}

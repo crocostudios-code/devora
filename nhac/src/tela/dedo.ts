@@ -24,20 +24,24 @@ export function ligarDedo(canvas: HTMLCanvasElement, camera: THREE.Camera, botoe
   const chao = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const { largura, comprimento } = CONFIG.arena;
 
-  const naArena = (x: number, y: number): Ponto | null => {
+  /** solto: passar das beiradas ainda vale, menos embaixo, onde ficam as cartas. */
+  const naArena = (x: number, y: number, solto = false): Ponto | null => {
     const area = canvas.getBoundingClientRect();
     mira.setFromCamera(
       new THREE.Vector2(((x - area.left) / area.width) * 2 - 1, 1 - ((y - area.top) / area.height) * 2),
       camera,
     );
     const p = mira.ray.intersectPlane(chao, new THREE.Vector3());
+    if (solto && p && p.z <= comprimento / 2 + 1) {
+      return { x: Math.max(-largura / 2, Math.min(largura / 2, p.x)), z: Math.max(-comprimento / 2, p.z) };
+    }
     const dentro = p && Math.abs(p.x) <= largura / 2 + 1 && Math.abs(p.z) <= comprimento / 2 + 1;
     return dentro ? { x: p.x, z: p.z } : null;
   };
 
   let arraste: { lugar: number; dedo: number; x: number; y: number; andou: boolean } | null = null;
   const pontoDoArraste = (e: PointerEvent) =>
-    naArena(e.clientX, e.clientY - (e.pointerType === 'touch' ? FOLGA_DO_DEDO : 0));
+    naArena(e.clientX, e.clientY - (e.pointerType === 'touch' ? FOLGA_DO_DEDO : 0), true);
 
   botoes.forEach((botao, lugar) => {
     botao.addEventListener('pointerdown', (e) => {

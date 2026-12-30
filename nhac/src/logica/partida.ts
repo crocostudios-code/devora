@@ -22,6 +22,8 @@ export interface Jogador {
   ritmo: number;
   /** Cada carta fica sempre no mesmo lugar da mão. null é lugar vazio. */
   mao: (Carta | null)[];
+  /** Carta já solta na arena que espera as crocmas que faltam. */
+  pedido: { carta: number; onde: Ponto } | null;
   /** A próxima carta é a primeira. */
   deck: Carta[];
   /** Cargas da skill, também com a parte que está chegando. */
@@ -86,6 +88,7 @@ export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', 
       crocmas: C.inicio,
       ritmo: 1,
       mao: deck.splice(0, P.cartasNaMao),
+      pedido: null,
       deck,
       cargas: 0,
       ultima: null,
@@ -125,6 +128,19 @@ export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): 
   }
   return null;
 }
+
+/** Joga a carta, ou deixa ela esperando no lugar se faltam crocmas. Só uma espera por vez: vale a última. */
+export function pedirCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): Recusa | null {
+  const j = p.jogadores[lado];
+  const carta = j.mao[lugar];
+  const recusa = jogarCarta(p, lado, lugar, onde);
+  if (recusa === 'sem crocmas' && carta) j.pedido = { carta: carta.id, onde: { x: onde.x, z: onde.z } };
+  else if (!recusa && j.pedido?.carta === carta?.id) j.pedido = null;
+  return recusa === 'sem crocmas' ? null : recusa;
+}
+
+/** Lugar na mão da carta que está esperando, ou -1. */
+export const lugarDoPedido = (j: Jogador) => (j.pedido ? j.mao.findIndex((c) => c?.id === j.pedido!.carta) : -1);
 
 /** Marca um inimigo como alvo do seu Croc. Marcar o mesmo de novo desmarca. */
 export function marcarAlvo(p: Partida, lado: Lado, id: number) {
@@ -196,6 +212,7 @@ function verFim(p: Partida) {
   const [meu, rival] = [forca('jogador'), forca('rival')];
   p.resultado = meu > rival ? 'jogador' : rival > meu ? 'rival' : 'empate';
   p.acabou = true;
+  for (const lado of LADOS) p.jogadores[lado].pedido = null;
   p.eventos.push({ tipo: 'fim' });
 }
 
@@ -230,6 +247,12 @@ export function avancarPartida(p: Partida): EventoDePartida[] {
       const j = p.jogadores[lado];
       j.crocmas = Math.min(C.maximo, j.crocmas + (dt * renda(nivel) * j.ritmo) / C.segundosPorCrocma);
       j.cargas = Math.min(CONFIG.croc.cargasDaSkill, j.cargas + (dt * renda(nivel) * j.ritmo) / CONFIG.croc.segundosPorCarga);
+    }
+
+    // Quem esperava entra assim que dá para pagar.
+    for (const lado of LADOS) {
+      const { pedido } = p.jogadores[lado];
+      if (pedido) pedirCarta(p, lado, lugarDoPedido(p.jogadores[lado]), pedido.onde);
     }
 
     const daBriga = avancar(p.briga);

@@ -5,7 +5,7 @@ import { mudancas } from '../logica/ajustes';
 import { PLANTAS, SALTO, type Arte } from './cartas';
 import type { Explicacao } from './explicacoes';
 import { CALHA } from './moldura';
-import { motivoParaNaoUsar, nivelDaFuria, segundosDe, type Partida } from '../logica/partida';
+import { lugarDoPedido, motivoParaNaoUsar, nivelDaFuria, segundosDe, type Partida } from '../logica/partida';
 
 export const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -356,7 +356,10 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
           }
         }
         escrever(custo, String(ficha.custo));
-        botao.setAttribute('aria-label', `${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.magia ? `magia de ${ficha.magia.dano} de dano` : `${ficha.dano} de dano, ${ficha.vida} de vida`}`);
+        botao.setAttribute('aria-label', `${i === lugarDoPedido(eu) ? 'Esperando crocmas, toque para cancelar: ' : ''}${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.magia ? `magia de ${ficha.magia.dano} de dano` : `${ficha.dano} de dano, ${ficha.vida} de vida`}`);
+        const espera = i === lugarDoPedido(eu);
+        botao.classList.toggle('esperando', espera);
+        if (espera) botao.style.setProperty('--pronto', `${Math.round((eu.crocmas / ficha.custo) * 100)}%`);
         const cara = ficha.custo > eu.crocmas;
         // Acabou de dar para jogar: um pulinho.
         if (!cara && botao.classList.contains('cara') && !parado()) {

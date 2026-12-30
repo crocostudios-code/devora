@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { CONFIG, type CartaId, type CrocId, type GuardaId } from '../config';
 import { crocDeFolga, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
+import type { Mare } from '../logica/mare';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
 import { CRIAR_ALIADO } from './aliados';
+import { criarArea } from './area';
 import { criarAlcance, criarMagias } from './magias';
 import { CRIAR_CROC } from './crocs';
 import type { Boneco } from './boneco';
@@ -144,6 +146,26 @@ function criarNumeroDeVida(barra: THREE.Group) {
   };
 }
 
+type Plano = { tipo: CartaId } & Ponto;
+
+/** Relógio em cima de quem espera crocmas: a fatia dourada fecha a volta quando dá para pagar. */
+function criarRelogio() {
+  const grupo = new THREE.Group();
+  const FATIAS = 60;
+  const disco = (raio: number, cor: number, ordem: number, geo: THREE.BufferGeometry = new THREE.CircleGeometry(raio, 40)) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: cor, depthTest: false, transparent: true, side: THREE.DoubleSide }));
+    m.renderOrder = ordem;
+    grupo.add(m);
+  };
+  const fatia = new THREE.RingGeometry(0, 0.27, FATIAS, 1, Math.PI / 2, -Math.PI * 2);
+  disco(0.37, 0x1d1510, 26);
+  disco(0.32, 0xfff3dc, 27);
+  disco(0.27, 0x5b4632, 28);
+  disco(0.27, 0xffc62e, 29, fatia);
+  grupo.visible = false;
+  return { grupo, encher: (parte: number) => fatia.setDrawRange(0, Math.round(parte * FATIAS) * 6) };
+}
+
 function descartar(objeto: THREE.Object3D) {
   objeto.removeFromParent();
   objeto.traverse((o) => {
@@ -180,13 +202,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   let proximoSinal = 0;
 
   // A jogada planejada: bonecos transparentes que só o jogador vê.
-  const planos = new Map<CartaId, { objeto: THREE.Group; boneco: Boneco }>();
-  const metade = new THREE.Mesh(
-    new THREE.PlaneGeometry(CONFIG.arena.largura, CONFIG.arena.comprimento / 2).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: COR_DO_LADO.jogador, transparent: true, opacity: 0.2, depthWrite: false }),
-  );
-  metade.position.set(0, CHAO + 0.03, CONFIG.arena.comprimento / 4);
-  metade.visible = false;
+  const planos = new Map<CartaId, ReturnType<typeof criarPlano>>();
   /** Losango que gira no pé de um aliado. */
   const marcador = (cor: number) => {
     const m = new THREE.Mesh(
@@ -198,7 +214,10 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   };
   const marcaDoAlvo = marcador(0xffd23f);
   const destaques: THREE.Mesh[] = [];
-  grupo.add(metade, marcaDoAlvo);
+  const area = criarArea();
+  let esperando: ({ tipo: CartaId } & ReturnType<typeof criarPlano>) | null = null;
+  const relogio = criarRelogio();
+  grupo.add(area.folha, relogio.grupo, marcaDoAlvo);
 
   const magias = criarMagias({ camera, soltar: soltarEfeito, tremer });
   let alturaDaAgua = 0;
@@ -206,11 +225,12 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   function criarPlano(tipo: CartaId) {
     const objeto = new THREE.Group();
     const boneco = CRIAR_ALIADO[tipo]();
+    const materiais = new Set<THREE.Material>();
     boneco.grupo.scale.setScalar(escalaDe(tipo, boneco));
     if (CONFIG.cartas[tipo].magia) {
       objeto.add(criarAlcance(tipo), boneco.grupo);
       grupo.add(objeto);
-      return { objeto, boneco };
+      return { objeto, boneco, materiais };
     }
     if (CONFIG.cartas[tipo].voa) boneco.grupo.position.y = VOO;
     objeto.add(boneco.grupo);
@@ -222,6 +242,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
       }
       o.castShadow = false;
       Object.assign(o.material, { transparent: true, opacity: 0.6 });
+      materiais.add(o.material);
     });
     const anel = new THREE.Mesh(
       new THREE.RingGeometry(0.3, 0.38, 32).rotateX(-Math.PI / 2),
@@ -230,7 +251,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     anel.position.y = 0.05;
     objeto.add(anel);
     grupo.add(objeto);
-    return { objeto, boneco };
+    return { objeto, boneco, materiais };
   }
 
   function criarBarra(lado: Lado, largura: number, altura: number) {
@@ -622,7 +643,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
       const p = a.raiz.position.clone().setY(CHAO + 0.9).project(camera);
       return [(p.x + 1) / 2, (1 - p.y) / 2];
     },
-    /** A sua metade pisca em vermelho: ali não pode. */
+    /** O que não pode pisca em vermelho. */
     negar() {
       negado = 1;
     },
@@ -640,21 +661,36 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
       escombros = [];
       for (const p of planos.values()) descartar(p.objeto);
       planos.clear();
+      if (esperando) descartar(esperando.objeto);
+      esperando = null;
       atores.clear();
       efeitos = [];
     },
 
-    /** Mostra onde a carta vai cair. ativo acende a sua metade. */
-    mostrarPlano(plano: ({ tipo: CartaId } & Ponto) | null, ativo: boolean) {
-      metade.visible = ativo || negado > 0;
-      const pintura = metade.material as THREE.MeshBasicMaterial;
-      pintura.color.setHex(negado > 0 ? 0xff4a30 : COR_DO_LADO.jogador);
-      pintura.opacity = negado > 0 ? 0.42 * negado : 0.2;
+    /** Mostra onde a carta escolhida vai cair, a área onde ela pode entrar e a que espera crocmas. */
+    mostrarPlano(plano: Plano | null, escolhida: CartaId | null, espera: (Plano & { parte: number }) | null, mare: Mare, tempo: number, dt: number) {
+      area.mostrar(escolhida && !CONFIG.cartas[escolhida].magia ? escolhida : null, mare, tempo, dt, negado);
       if (plano && !planos.has(plano.tipo)) planos.set(plano.tipo, criarPlano(plano.tipo));
       for (const [tipo, p] of planos) {
         p.objeto.visible = tipo === plano?.tipo;
         if (plano) p.objeto.position.set(plano.x, alturaDoChao(plano), plano.z);
       }
+
+      if (esperando && esperando.tipo !== espera?.tipo) {
+        descartar(esperando.objeto);
+        esperando = null;
+      }
+      relogio.grupo.visible = !!espera;
+      if (!espera) return;
+      esperando ??= { tipo: espera.tipo, ...criarPlano(espera.tipo) };
+      const { objeto, boneco } = esperando;
+      objeto.position.set(espera.x, alturaDoChao(espera), espera.z);
+      // Começa quase invisível e vai ganhando corpo.
+      for (const m of esperando.materiais) m.opacity = 0.25 + espera.parte * 0.4 + Math.sin(tempo * 5) * 0.06;
+      boneco.animar(tempo, 0);
+      relogio.grupo.position.copy(objeto.position).add(new THREE.Vector3(0, CONFIG.cartas[espera.tipo].voa ? 1.95 : 1.2, 0));
+      relogio.grupo.quaternion.copy(camera.quaternion);
+      relogio.encher(espera.parte);
     },
 
     /** alvo é quem o Croc persegue. toque são os aliados em que dá para tocar agora. */

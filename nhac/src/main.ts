@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { CONFIG, type CrocId, type Nivel } from './config';
+import { CONFIG, type CartaId, type CrocId, type Nivel } from './config';
 import { crocDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
-  avancarPartida, criarPartida, jogarCarta, marcarAlvo, motivoParaNaoUsar, nivelDaFuria, segundosDe, testarMare, usarSkill,
+  avancarPartida, criarPartida, lugarDoPedido, marcarAlvo, motivoParaNaoUsar, nivelDaFuria, pedirCarta, segundosDe, testarMare, usarSkill,
   type Partida, type Recusa,
 } from './logica/partida';
 import type { Ponto } from './logica/terreno';
@@ -123,12 +123,11 @@ function iniciar() {
   /** Em quem dá para tocar agora: nos do rival que estão à vista. */
   const tocaveis = () => miraveisDe(partida.briga, 'rival');
   const naMinhaMetade = (p: Ponto) => p.z > -0.6;
-  /** Aliado só entra na sua metade. Magia cai em qualquer lugar. */
+  /** Magia cai em qualquer lugar. Aliado arrastado para fora da área vai para o lugar certo mais perto. */
   const eMagia = () => {
     const carta = escolhida === null ? null : eu().mao[escolhida];
     return !!carta && !!CONFIG.cartas[carta.tipo].magia;
   };
-  const podeCair = (p: Ponto) => eMagia() || naMinhaMetade(p);
   const responder = (recusa: Recusa | null) => {
     if (!recusa || recusa === 'acabou') return;
     // Nada de texto: treme o que está faltando.
@@ -136,11 +135,7 @@ function iniciar() {
   };
   const soltarEm = (p: Ponto) => {
     if (escolhida === null) return;
-    if (!podeCair(p)) {
-      campo.negar();
-      return;
-    }
-    responder(jogarCarta(partida, 'jogador', escolhida, p));
+    responder(pedirCarta(partida, 'jogador', escolhida, p));
     escolhida = null;
   };
 
@@ -165,17 +160,27 @@ function iniciar() {
     soltar(p) {
       passando = null;
       if (p && jogando) soltarEm(p);
+      // Voltou para a mão: se estava esperando, desiste.
+      else if (escolhida !== null && escolhida === lugarDoPedido(eu())) eu().pedido = null;
       escolhida = null;
     },
     tocarCarta(lugar) {
       if (cartasSeguradas[lugar]()) return;
+      // Tocar na que está esperando tira ela da arena.
+      if (lugar === lugarDoPedido(eu())) {
+        eu().pedido = null;
+        escolhida = null;
+        return;
+      }
       escolhida = escolhida === lugar ? null : lugar;
       mira = null;
     },
     tocarArena(p) {
       if (!jogando) return;
       if (escolhida !== null) {
-        soltarEm(p);
+        // Sem arrastar, ninguém viu onde ia cair: do lado do rival, avisa que não pode.
+        if (eMagia() || naMinhaMetade(p)) soltarEm(p);
+        else campo.negar();
         return;
       }
       const perto = tocaveis()
@@ -322,12 +327,12 @@ function iniciar() {
     mapa.animar(menosMovimento.matches ? agora * 0.5 : agora, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
-    let plano = null;
-    if (carta && passando && podeCair(passando)) {
-      const onde = eMagia() ? passando : pontoDeEntrada(partida.briga, 'jogador', passando, carta.tipo);
-      plano = { tipo: carta.tipo, ...onde };
-    }
-    campo.mostrarPlano(plano, escolhida !== null && !eMagia());
+    const ondeCai = (tipo: CartaId, p: Ponto) => ({ tipo, ...(CONFIG.cartas[tipo].magia ? p : pontoDeEntrada(partida.briga, 'jogador', p, tipo)) });
+    const plano = carta && passando ? ondeCai(carta.tipo, passando) : null;
+    const { pedido, mao, crocmas } = eu();
+    const esperando = pedido && mao[lugarDoPedido(eu())];
+    const espera = esperando ? { ...ondeCai(esperando.tipo, pedido.onde), parte: Math.min(1, crocmas / CONFIG.cartas[esperando.tipo].custo) } : null;
+    campo.mostrarPlano(plano, carta?.tipo ?? null, espera, partida.briga.mare, tempo, passo);
     // O Harry cresce a cada um que engole. Na Fúria, todos crescem um pouco.
     const tamanho = (lado: Lado) => {
       const { croc, engolidos } = partida.jogadores[lado];
