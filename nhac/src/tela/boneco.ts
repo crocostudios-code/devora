@@ -23,6 +23,8 @@ export interface Boneco {
   jeito?: Jeito;
   /** andado é a distância percorrida, para as pernas e a bola girarem no ritmo certo. */
   animar(tempo: number, andado: number, agora?: Momento): void;
+  /** A pose da carta, com a cara do personagem. Quem não tem sai na foto como na arena. */
+  posar?(): void;
 }
 
 /** As partes que se mexem, pelo nome que receberam no desenho. */
@@ -126,7 +128,7 @@ export function fabrica(desenhar: () => THREE.Group, mover: Mover, grossura = 0.
 }
 
 /** Igual, mas cada boneco ganha o seu próprio mover, que pode guardar o que estava fazendo. */
-export function fabricaViva(desenhar: () => THREE.Group, criarMover: () => Mover, grossura = 0.03, jeito?: Jeito): () => Boneco {
+export function fabricaViva(desenhar: () => THREE.Group, criarMover: () => Mover, grossura = 0.03, jeito?: Jeito, posar?: (p: Partes) => void): () => Boneco {
   let molde: THREE.Group | null = null;
   return () => {
     const mover = criarMover();
@@ -154,6 +156,7 @@ export function fabricaViva(desenhar: () => THREE.Group, criarMover: () => Mover
     return {
       grupo,
       jeito,
+      posar: posar && (() => posar(partes)),
       animar(tempo, andado, agora = {}) {
         mover(partes, tempo, andado, agora);
         rabo?.(tempo);

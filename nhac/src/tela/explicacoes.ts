@@ -20,7 +20,7 @@ const seg = (n: number) => `${numero(n)} s`;
 
 /** São funções porque o painel de ajuste muda os números com o jogo aberto. */
 const CARTAS = (): Record<CartaId, string> => ({
-  tatu: `Vira bola, pega embalo e dispara na guarita ou no Croc, sem ver mais ninguém. A trombada dá +${CONFIG.cartas.tatu.trombada} de dano, uma vez em cada um.`,
+  tatu: `Vira bola e dispara na guarita ou no Croc, sem ver ninguém. Trombada: +${CONFIG.cartas.tatu.trombada} de dano, uma vez em cada um.`,
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
@@ -39,7 +39,7 @@ const CARTAS = (): Record<CartaId, string> => ({
 
 /** Quem segura cada carta. */
 const CUIDADO: Record<CartaId, string> = {
-  tatu: 'travado ou puxado, perde o embalo',
+  tatu: 'travado, perde o embalo',
   caranguarda: 'é lento: ataque pelo outro lado',
   lontrombadinha: 'perde de frente para tanque',
   sanguessuga: 'sozinha, não cura ninguém',

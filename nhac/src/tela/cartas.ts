@@ -22,9 +22,13 @@ interface Pose {
   sobe?: number;
   /** Parte do corpo que a beira de baixo da janela esconde. */
   corta: number;
+  /** Quanto pode passar dos lados da janela. 1 é caber inteiro. */
+  passa?: number;
+  /** Na carta grande, empurra o personagem para a direita, longe da moeda. Em partes da largura da janela. */
+  lado?: number;
 }
 const POSES: Record<CartaId, Pose> = {
-  tatu: { de: [0.9, 0.5], andado: 0.4, golpe: 0, tomba: -0.08, gira: 0.5, corta: 0.02 },
+  tatu: { de: [0, 0.02], andado: 0, golpe: 0, tomba: 0, gira: 0, corta: 0.24, passa: 1.17, lado: 0.07 },
   caranguarda: { de: [0.4, 0.4], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.28, corta: -0.22 },
   lontrombadinha: { de: [0.7, 0.3], andado: 0.25, golpe: 0.5, tomba: 0.1, gira: 0.3, corta: 0.2 },
   sanguessuga: { de: [0.6, 0.25], andado: 0, golpe: 0.5, tomba: -0.08, gira: 0.3, corta: 0.22 },
@@ -137,6 +141,7 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     const pose = POSES[id];
     const boneco = CRIAR_ALIADO[id]();
     boneco.animar(0.4, pose.andado, { golpe: pose.golpe });
+    boneco.posar?.();
     const ator = new THREE.Group();
     ator.add(boneco.grupo);
     boneco.grupo.rotation.z += pose.tomba;
@@ -192,8 +197,8 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     const vista = (qual: 'mao' | 'grande', escala: number, folga: number) => {
       const { janela, w } = PLANTAS[qual];
       const [cw, ch] = [janela[2] + folga * 2, janela[3] + janela[1] + SALTO[qual]];
-      const lado = Math.min((janela[2] * 0.98) / bw, (ch - 5) / (bh * (1 - pose.corta)));
-      camera.setViewOffset(lado, lado, bx * lado - cw / 2, by1 * lado - bh * lado * pose.corta - ch, cw, ch);
+      const lado = Math.min((janela[2] * 0.98 * (pose.passa ?? 1)) / bw, (ch - 5) / (bh * (1 - pose.corta)));
+      camera.setViewOffset(lado, lado, bx * lado - cw * (0.5 + (qual === 'grande' ? pose.lado ?? 0 : 0)), by1 * lado - bh * lado * pose.corta - ch, cw, ch);
       diorama.add(sombra);
       // Metade dos pontos: o fundo fica levemente fora de foco.
       const cenario = foto(diorama, camera, cw * escala * 0.6, ch * escala * 0.6);

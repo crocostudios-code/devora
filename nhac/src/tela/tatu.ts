@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { fabricaViva, parte, type Mover } from './boneco';
-import { arco, argola, casca, disco, encaixe, esfera, miudo, moeda, olhoDeCupula, rolo, tinta } from './formas';
+import { fabricaViva, parte, type Mover, type Partes } from './boneco';
+import { arco, argola, bloco, casca, disco, encaixe, esfera, miudo, moeda, olhoDeCupula, rolo, tinta, type Estacao } from './formas';
 import { mistura, Mola, pisar, suave, voltaMaisCurta, type Corpo, type Jeito } from './movimento';
 
 /** Raio da casca, com a beirada das placas. É a roda. */
@@ -59,6 +59,8 @@ function desenhar() {
   const creme = tinta(0xfff0d2);
   const vermelho = tinta(0xff4560);
   const preto = tinta(0x241d2b);
+  const goela = tinta(0x6b1626);
+  const lingua = tinta(0xff6f86);
   const metal = tinta(0xf1f5fa, { metalness: 0.4, roughness: 0.35 });
 
   const g = new THREE.Group();
@@ -103,9 +105,15 @@ function desenhar() {
   cabeca.add(miudo(encaixe([arco(amarelo, 0.306, 0.012, 2.6, 3.2, 18)], CAPACETE, [Math.PI / 2 + 0.68, 0, Math.PI / 2])[0]));
 
   // Óculos de piloto: a tira dá a volta por trás e entra nos copinhos, que ficam assentados no rosto.
-  const tira = arco(vermelho, 0.319, 0.03, Math.PI * 1.42, 1.15, 28);
-  cabeca.add(miudo(encaixe([tira], CAPACETE, [-0.12, Math.PI, 0])[0]));
-  const palpebras = parte('palpebras');
+  const volta: Estacao[] = [[-0.17, 0.195, -0.285, 0.017, 0.034]];
+  for (let i = 0; i <= 10; i++) {
+    const a = -2.2 + (i / 10) * 4.4;
+    const y = 0.16 - Math.cos(a) * 0.03;
+    const r = Math.sqrt(0.305 ** 2 - (y - CAPACETE[1]) ** 2) + 0.012;
+    volta.push([Math.sin(a) * r, y, CAPACETE[2] + Math.cos(a) * r, 0.017, 0.034]);
+  }
+  volta.push([0.17, 0.195, -0.285, 0.017, 0.034]);
+  cabeca.add(rolo(vermelho, volta, { lados: 8, passos: 2 }));
   for (const l of [-1, 1]) {
     const lugar = [l * 0.14, 0.2, -0.35] as [number, number, number];
     const giro = [0.3, l * -0.34, 0] as [number, number, number];
@@ -115,11 +123,30 @@ function desenhar() {
     copo.rotation.x = Math.PI / 2;
     const olho = olhoDeCupula(0.092, { iris: 0x7a4a22, pele, cima: 0.08, lado: l * 0.2 });
     cabeca.add(...encaixe([aro, copo, ...olho.aberto], lugar, giro));
-    palpebras.add(...encaixe(olho.fechado, lugar, giro));
+    const palpebra = parte(l < 0 ? 'palpebraE' : 'palpebraD', [0, 0, 0], ...encaixe(olho.fechado, lugar, giro));
+    palpebra.visible = false;
+    cabeca.add(palpebra);
+    // A fivela que aperta a tira.
+    cabeca.add(miudo(bloco(amarelo, [0.046, 0.1, 0.055], [l * 0.32, 0.166, -0.13], 0.014, [0, l * -0.18, 0])));
   }
   cabeca.add(miudo(rolo(amarelo, [[-0.045, 0.2, -0.385, 0.02], [0, 0.207, -0.392, 0.02], [0.045, 0.2, -0.385, 0.02]], { lados: 10 })));
-  palpebras.visible = false;
-  cabeca.add(palpebras);
+
+  // Na carta, um olho encara quem está jogando.
+  const olhar = parte('olhar', [0, 0, 0], ...encaixe(olhoDeCupula(0.1, { iris: 0x7a4a22, pele, cima: -0.2, lado: 0.2 }).aberto, [-0.14, 0.2, -0.35], [0.3, 0.34, 0]));
+  olhar.visible = false;
+  cabeca.add(olhar);
+
+  // O sorriso acompanha o focinho. Na carta, ele abre a boca e põe a língua para fora.
+  const sorriso = parte('sorriso');
+  for (const l of [-1, 1]) sorriso.add(miudo(rolo(preto, [[l * 0.03, -0.112, -0.515, 0.007], [l * 0.075, -0.093, -0.46, 0.008], [l * 0.112, -0.062, -0.36, 0.009], [l * 0.15, -0.038, -0.27, 0.009], [l * 0.19, -0.005, -0.235, 0.008]], { lados: 6 })));
+  cabeca.add(sorriso);
+  const boca = parte('boca', [0, 0, 0],
+    rolo(pele, [[0, -0.07, -0.16, 0.13, 0.06], [0, -0.17, -0.3, 0.105, 0.04], [0, -0.24, -0.4, 0.066, 0.03]], { lados: 14 }),
+    miudo(rolo(goela, [[0, -0.035, -0.18, 0.115, 0.06], [0, -0.115, -0.3, 0.088, 0.065], [0, -0.2, -0.395, 0.05, 0.03]], { lados: 14 })),
+rolo(lingua, [[0, -0.09, -0.28, 0.052, 0.024], [0, -0.13, -0.4, 0.056, 0.024], [0, -0.19, -0.49, 0.06, 0.024], [0, -0.265, -0.545, 0.06, 0.024], [0, -0.33, -0.585, 0.046, 0.022]], { lados: 14, passos: 4 }),
+  );
+  boca.visible = false;
+  cabeca.add(boca);
 
   for (const [nome, l] of [['orelhaE', -1], ['orelhaD', 1]] as const) {
     const dentro = esfera(rosa, 0.1, [l * 0.052, 0.17, -0.017], [0.56, 1.05, 0.22], 18);
@@ -337,8 +364,23 @@ function criarMover(): Mover {
 
     // Pisca de vez em quando, e fecha os olhos na pancada.
     const ciclo = tempo % 3.7;
-    p.palpebras.visible = c.dor > 0.35 || batendo > 0.6 || c.queda > 0 || (tempo > 0 && dt > 0 && (ciclo < 0.12 || (ciclo > 0.26 && ciclo < 0.36)));
+    p.palpebraE.visible = p.palpebraD.visible = c.dor > 0.35 || batendo > 0.6 || c.queda > 0 || (tempo > 0 && dt > 0 && (ciclo < 0.12 || (ciclo > 0.26 && ciclo < 0.36)));
   };
 }
 
-export const criarTatu = fabricaViva(desenhar, criarMover, 0.02, JEITO_DO_TATU);
+/** A cara dele na carta: moleque de corrida, piscando e mostrando a língua, com a pata no alto. */
+function posar(p: Partes) {
+  p.corpo.rotation.set(0.06, -0.42, -0.06);
+  p.cabeca.rotation.set(0.1, -0.12, 0.2);
+  p.cabeca.scale.setScalar(1.12);
+  p.palpebraD.visible = true;
+  p.olhar.visible = true;
+  p.sorriso.visible = false;
+  p.boca.visible = true;
+  p.orelhaE.rotation.set(0.1, 0, 0.3);
+  p.orelhaD.rotation.set(0, 0, -0.1);
+  p.bracoE.rotation.set(0.2, -0.7, -0.35);
+  p.bracoD.rotation.set(0.3, 0, 0.5);
+}
+
+export const criarTatu = fabricaViva(desenhar, criarMover, 0.02, JEITO_DO_TATU, posar);
