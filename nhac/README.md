@@ -7,11 +7,13 @@ npm install
 npm run dev     # abre na rede local, para testar no celular
 npm test        # regras, sem tela
 npm run build   # gera dist/index.html, um arquivo só
+npm run sala    # sala de teste dos personagens, em dist-sala/sala.html (não entra no jogo)
 ```
 
 - `src/config.ts`: todos os números do jogo.
 - `src/logica/`: regras da partida. Não importa nada de `src/tela/` nem do Three.js.
-- `src/tela/`: desenho, câmera e interface.
+- `src/tela/`: desenho, câmera e interface. `movimento.ts` é a base de movimento dos personagens; por enquanto, só o Tatu usa.
+- `src/sala/`: a sala de teste. `antes.ts` guarda o boneco antigo só para comparar.
 
 ## Etapas
 

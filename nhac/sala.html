@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Sala de teste do Nhac!</title>
+<meta name="claude:search" content="Sala de teste de personagens de um jogo 3D de arena. Mostra um personagem grande, com botões para ver parado, andando, virando, atacando, apanhando, entrando e caindo, de perto, no ângulo da arena e na carta. Dá para girar com o dedo, deixar em câmera lenta e comparar com a versão antiga. Visualizador de personagem e de animação.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<link rel="stylesheet" href="/src/sala/sala.css">
+</head>
+<body>
+<main>
+  <canvas id="palco" role="img" aria-label="O personagem se mexendo em 3D"></canvas>
+  <div id="cartas" hidden></div>
+  <header>
+    <h1>Tatu Rolimã</h1>
+    <div class="fila" id="vistas" role="group" aria-label="De onde ver"></div>
+  </header>
+  <p id="aviso" role="status">Abrindo a sala...</p>
+</main>
+<footer>
+  <div id="acoes" role="group" aria-label="O que ele faz"></div>
+  <div class="fila" id="extras">
+    <button id="versao" type="button" aria-pressed="false">Ver como era antes</button>
+    <button id="lento" type="button" aria-pressed="false">Câmera lenta</button>
+  </div>
+</footer>
+<script type="module" src="/src/sala/sala.ts"></script>
+</body>
+</html>

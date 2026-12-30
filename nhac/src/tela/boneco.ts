@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Corpo, Jeito } from './movimento';
 
 /** O que está acontecendo com o boneco agora. */
 export interface Momento {
@@ -9,11 +10,17 @@ export interface Momento {
   mastigada?: number;
   /** De 0, na briga, a 1, de folga. */
   folga?: number;
+  /** Só para quem tem um Jeito: tudo que a base de movimento sabe do corpo dele. */
+  corpo?: Corpo;
+  /** Já em bola, para quem rola. */
+  enrolado?: boolean;
 }
 
 /** Um boneco desenhado, Croc ou aliado. Olha para -z. */
 export interface Boneco {
   grupo: THREE.Group;
+  /** Quem tem usa a base de movimento nova. Os outros ainda se mexem do jeito antigo. */
+  jeito?: Jeito;
   /** andado é a distância percorrida, para as pernas e a bola girarem no ritmo certo. */
   animar(tempo: number, andado: number, agora?: Momento): void;
 }
@@ -112,8 +119,14 @@ function fundir(grupo: THREE.Object3D, contorno: THREE.Material) {
  * leve dele. Os grupos com nome chegam em mover. O que se chama rabo ganha geometria própria, para ondular.
  */
 export function fabrica(desenhar: () => THREE.Group, mover: Mover, grossura = 0.03): () => Boneco {
+  return fabricaViva(desenhar, () => mover, grossura);
+}
+
+/** Igual, mas cada boneco ganha o seu próprio mover, que pode guardar o que estava fazendo. */
+export function fabricaViva(desenhar: () => THREE.Group, criarMover: () => Mover, grossura = 0.03, jeito?: Jeito): () => Boneco {
   let molde: THREE.Group | null = null;
   return () => {
+    const mover = criarMover();
     if (!molde) {
       molde = desenhar();
       fundir(molde, linhaDeFora(grossura));
@@ -137,6 +150,7 @@ export function fabrica(desenhar: () => THREE.Group, mover: Mover, grossura = 0.
     const rabo = partes.rabo && prepararRabo(partes.rabo);
     return {
       grupo,
+      jeito,
       animar(tempo, andado, agora = {}) {
         mover(partes, tempo, andado, agora);
         rabo?.(tempo);

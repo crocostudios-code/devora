@@ -345,7 +345,7 @@ function iniciar() {
       const cheio = cargas / CONFIG.croc.cargasDaSkill;
       return croc === 'nina' ? 0.3 + cheio * 1.2 + (cheio >= 1 ? 1 + Math.sin(agora * 6) * 0.6 : 0) : 1;
     };
-    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare), { jogador: brilho('jogador'), rival: brilho('rival') });
+    campo.animar(partida.briga, tempo, passo, { jogador: tamanho('jogador'), rival: tamanho('rival') }, alturaDaAgua(partida.relogioDaMare), { jogador: brilho('jogador'), rival: brilho('rival') }, jogando ? sobra / passoFixo : 1);
     campo.marcar(partida.briga.marcados.jogador, mira ? tocaveis().map((l) => ({ id: l.id })) : [], agora);
     tela.mostrar(partida, escolhida, mira);
     // Com o painel aberto por cima, o celular fica livre para simular.

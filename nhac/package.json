@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
+    "sala": "tsc --noEmit && vite build -c vite.sala.config.ts",
     "test": "vitest run"
   },
   "dependencies": {
