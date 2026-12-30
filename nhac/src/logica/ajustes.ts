@@ -23,7 +23,11 @@ const ANDAR = [
 ];
 const n = (id: string, nome: string, min: number, max: number, passo: number, unidade = ''): Ajuste => ({ id, nome, min, max, passo, unidade });
 
-export const ajustesDaCarta = (id: CartaId): Ajuste[] => [
+export const ajustesDaCarta = (id: CartaId): Ajuste[] => CONFIG.cartas[id].magia ? [
+  n(`cartas.${id}.magia.dano`, 'Dano', 0, 800, 10),
+  n(`cartas.${id}.magia.raio`, 'Raio', 0.5, 4, 0.1),
+  n(`cartas.${id}.custo`, 'Custo', 1, 10, 1),
+] : [
   n(`cartas.${id}.dano`, 'Dano', 0, 200, 5),
   n(`cartas.${id}.vida`, 'Vida', 25, 1500, 25),
   n(`cartas.${id}.custo`, 'Custo', 1, 10, 1),
@@ -36,7 +40,7 @@ export const AJUSTES_DAS_GUARITAS: Ajuste[] = [
   n('guarita.vida', 'Vida', 50, 2000, 50),
   n('guarita.dano', 'Dano', 0, 100, 5),
   n('guarita.golpeACada', 'Um tiro a cada', 0.3, 4, 0.1, ' s'),
-  n('guarita.quedasParaAcordar', 'Caem quantas para o Croc acordar', 1, 2, 1),
+  n('guarita.quedasParaEntrar', 'Caem quantas para o Croc entrar na briga', 1, 2, 1),
 ];
 
 /** Valem para os 5 Crocs. */
@@ -56,6 +60,8 @@ export const AJUSTES_DAS_SKILLS: Record<CrocId, Ajuste[]> = {
     n('skills.repeteco.famiranhaDano', 'Famiranha: dano a mais', 0, 100, 5),
     n('skills.repeteco.patrulhaPatinhos', 'Patrulha: patinhos', 0, 8, 1),
     n('skills.repeteco.cigarrockDano', 'Cigarrock: dano em todos', 0, 300, 10),
+    n('skills.repeteco.vagaflashSegundos', 'Vagaflash: atordoa', 0, 6, 0.5, ' s'),
+    n('skills.repeteco.morcecoDano', 'Morceco: dano na sua metade', 0, 300, 10),
     n('skills.repeteco.coachmingoDano', 'Coachmingo: dano a mais', 0, 60, 5),
   ],
   harry: [
@@ -71,6 +77,7 @@ export const AJUSTES_DAS_SKILLS: Record<CrocId, Ajuste[]> = {
   nina: [
     n('skills.bote.mordidas', 'Mordidas', 1, 8, 1),
     n('skills.bote.vezesODano', 'Força da mordida', 0.2, 4, 0.1, '×'),
+    n('skills.bote.desnorteia', 'Desnorteia por', 0, 8, 0.5, ' s'),
   ],
 };
 

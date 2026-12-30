@@ -7,8 +7,8 @@ export interface Momento {
   golpe?: number;
   /** De 1 a 0 enquanto mastiga. */
   mastigada?: number;
-  /** De 0, acordado, a 1, dormindo. */
-  sono?: number;
+  /** De 0, na briga, a 1, de folga. */
+  folga?: number;
 }
 
 /** Um boneco desenhado, Croc ou aliado. Olha para -z. */

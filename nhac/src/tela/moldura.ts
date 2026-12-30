@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { CrocId, Turma } from '../config';
+import type { CrocId, Tipo } from '../config';
 
 /** A placa da carta, de madeira pintada e gasta, com rebaixos de verdade para a janela, o nome e os números. */
 
@@ -19,11 +19,11 @@ export interface Planta {
   coracao?: [number, number, number];
 }
 
-export const TINTAS: Record<Turma, { placa: string; funda: string; filete: number }> = {
-  Feira: { placa: '#e08a2c', funda: '#4a2412', filete: 0xf0cf8a },
-  Baile: { placa: '#c23f80', funda: '#33132e', filete: 0xf0b9a0 },
-  Oficina: { placa: '#5b8699', funda: '#1c2d37', filete: 0xe0b27a },
-  'Fundo do Rio': { placa: '#26897a', funda: '#0c3336', filete: 0xe6d79a },
+export const TINTAS: Record<Tipo, { placa: string; funda: string; filete: number }> = {
+  Terra: { placa: '#c9772e', funda: '#42230f', filete: 0xf0cf8a },
+  Ar: { placa: '#4b9fdc', funda: '#173a5c', filete: 0xffe9b0 },
+  Mar: { placa: '#1f8577', funda: '#0c3336', filete: 0xe6d79a },
+  Magia: { placa: '#8a45c4', funda: '#2a1346', filete: 0xf3b7f0 },
 };
 
 const U = 0.01;
@@ -248,8 +248,8 @@ export interface Placa {
   canto: THREE.Scene;
 }
 
-export function criarPlaca(planta: Planta, turma: Turma, semente: number): Placa {
-  const cores = TINTAS[turma];
+export function criarPlaca(planta: Planta, tipo: Tipo, semente: number): Placa {
+  const cores = TINTAS[tipo];
   const madeira = new THREE.MeshStandardMaterial({ map: texturaGasta(planta, cores.placa, semente), roughness: 0.78 });
   const latao = new THREE.MeshStandardMaterial({ color: cores.filete, roughness: 0.45 });
   const forma = arredondado(new THREE.Shape(), [0, 0, planta.w, planta.h, planta.quina], planta) as THREE.Shape;
@@ -273,7 +273,8 @@ export function criarPlaca(planta: Planta, turma: Turma, semente: number): Placa
     return m;
   };
   if (planta.dente) pecas.push(icone(dente(), planta.dente, 0xfff0d0));
-  if (planta.coracao) pecas.push(icone(coracao(), planta.coracao, 0xd9372c));
+  // Magia não tem vida.
+  if (planta.coracao && tipo !== 'Magia') pecas.push(icone(coracao(), planta.coracao, 0xd9372c));
 
   const [mx, my, mr] = planta.moeda;
   const canto = new THREE.Group();

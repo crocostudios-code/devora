@@ -333,6 +333,163 @@ function desenharCigarrock() {
   return g;
 }
 
+/** Peça chapada com beiras macias, a partir de um contorno em x e y. */
+function chapa(mat: THREE.Material, pontos: [number, number][], fundo: number, pos: [number, number, number] = [0, 0, 0]) {
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pontos.map(([x, y]) => new THREE.Vector2(x, y))), { depth: fundo, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 });
+  const m = new THREE.Mesh(geo.translate(0, 0, -fundo / 2), mat);
+  m.position.set(...pos);
+  m.castShadow = true;
+  return m;
+}
+
+/** Morceco: morcego redondo e peludo, orelhas enormes e um grito que derruba bando. */
+function desenharMorceco() {
+  const pelo = tinta(0x7a4fb8);
+  const escuro = tinta(0x4a2c7c);
+  const claro = tinta(0xc9a4ee);
+  const pele = tinta(0xff8fb0);
+  const couro = tinta(0xb04f9a);
+  const g = new THREE.Group();
+  const corpo = parte('corpo', [0, 0.55, 0]);
+  corpo.add(esfera(pelo, 0.36, [0, 0, 0], [1.02, 1, 0.95]), esfera(claro, 0.25, [0, -0.1, -0.16], [1, 1, 0.75]));
+  // Gola de pelo.
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    corpo.add(espinho(claro, 0.08, 0.17, [Math.sin(a) * 0.3, 0.12, Math.cos(a) * 0.26 - 0.03], [Math.cos(a) * 1.9, 0, -Math.sin(a) * 1.9], 1, 5));
+  }
+  const cab = parte('cabeca', [0, 0.3, -0.1]);
+  cab.add(esfera(pelo, 0.27, [0, 0, 0], [1.1, 0.92, 0.95]));
+  for (const l of [-1, 1]) {
+    cab.add(espinho(pelo, 0.17, 0.5, [l * 0.23, 0.33, 0.03], [0, 0, l * -0.38], 1, 10), espinho(pele, 0.1, 0.36, [l * 0.23, 0.3, -0.07], [0.1, 0, l * -0.38], 1, 8));
+  }
+  cab.add(...olhos({ x: 0.13, y: 0.07, z: -0.19, raio: 0.1, iris: 0xffc22e, palpebra: escuro, bravo: 0.25 }));
+  cab.add(esfera(pele, 0.055, [0, 0, -0.27], [1.3, 0.8, 0.8]));
+  const boca = parte('boca', [0, -0.11, -0.2]);
+  boca.add(esfera(tinta(0x7a2048), 0.1, [0, 0, 0], [1.15, 0.85, 0.6]), miudo(esfera(tinta(0xff6f8f), 0.06, [0, -0.045, -0.035], [1.1, 0.5, 0.7])));
+  for (const l of [-1, 1]) boca.add(miudo(espinho(tinta(CREME), 0.022, 0.075, [l * 0.055, 0.04, -0.062], [Math.PI, 0, 0])));
+  cab.add(boca);
+  corpo.add(cab);
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) {
+    const asa = parte(nome, [l * 0.28, 0.1, 0.06]);
+    const x = (n: number) => n * l * 0.72;
+    asa.add(chapa(couro, [[0, 0.08], [x(0.28), 0.36], [x(0.66), 0.34], [x(0.92), 0.06], [x(0.76), 0.02], [x(0.68), -0.2], [x(0.5), -0.09], [x(0.36), -0.3], [x(0.2), -0.12], [0, -0.16]], 0.03));
+    for (const [px, py] of [[0.92, 0.06], [0.68, -0.2], [0.36, -0.3]]) asa.add(rolo(escuro, [[x(0.28), 0.34, 0, 0.035], [x(px), py, 0, 0.018]], { lados: 6, passos: 1 }));
+    asa.add(rolo(escuro, [[0, 0.02, 0, 0.055], [x(0.28), 0.36, 0, 0.045]], { lados: 7, passos: 1 }), espinho(tinta(CREME), 0.035, 0.12, [x(0.28), 0.45, 0], [0, 0, 0], 1, 6));
+    corpo.add(asa);
+  }
+  for (const l of [-1, 1]) corpo.add(rolo(escuro, [[l * 0.12, -0.3, 0, 0.05], [l * 0.13, -0.43, -0.05, 0.055]], { lados: 7 }));
+  g.add(corpo);
+  return g;
+}
+
+/** Vagaflash: vaga-lume fotógrafo. A luz do rabo dispara como flash. */
+function desenharVagaflash() {
+  const casco = tinta(0xc8452e);
+  const preto = tinta(PRETO);
+  const pele = tinta(0x5a4a68);
+  const luz = tinta(0xfff07a, { emissive: 0xffdf3a, emissiveIntensity: 0.9 });
+  const vidro = tinta(0xcdf6ff, { emissive: 0x6fd8ee, emissiveIntensity: 0.25 });
+  const metal = tinta(0xe8edf2, { metalness: 0.4, roughness: 0.35 });
+  const g = new THREE.Group();
+  const corpo = parte('corpo', [0, 0.5, 0]);
+  corpo.add(rolo(pele, [[0, 0.06, -0.08, 0.17], [0, 0, 0.1, 0.2, 0.19], [0, -0.06, 0.26, 0.17]]));
+  const farol = parte('farol', [0, -0.12, 0.42]);
+  farol.add(esfera(luz, 0.25, [0, 0, 0], [1, 0.95, 1.1]), miudo(argola(preto, 0.2, 0.025, [0, 0.08, -0.1])));
+  corpo.add(farol);
+  for (const l of [-1, 1]) corpo.add(rolo(casco, [[l * 0.08, 0.18, -0.1, 0.08, 0.05], [l * 0.18, 0.2, 0.1, 0.11, 0.05], [l * 0.24, 0.12, 0.32, 0.07, 0.03]], { lados: 9 }));
+  const cab = parte('cabeca', [0, 0.24, -0.2]);
+  cab.add(esfera(pele, 0.24, [0, 0, 0], [1.1, 0.95, 0.95]));
+  // Boina e antenas acesas.
+  cab.add(rolo(casco, [[0, 0.17, 0.02, 0.23, 0.22], [0.02, 0.23, 0.03, 0.27, 0.25], [0.02, 0.27, 0.03, 0.18, 0.17]], { lados: 14, ponta: 0.3 }));
+  for (const l of [-1, 1]) cab.add(rolo(preto, [[l * 0.1, 0.22, -0.1, 0.022], [l * 0.2, 0.42, -0.2, 0.016]], { lados: 6 }), miudo(esfera(luz, 0.05, [l * 0.2, 0.44, -0.21])));
+  cab.add(...olhos({ x: 0.115, y: 0.03, z: -0.17, raio: 0.095, iris: 0x2a7a5a }));
+  corpo.add(cab);
+  // Câmera nas mãos.
+  const camera = parte('camera', [0, 0, -0.36]);
+  camera.add(bloco(preto, [0.32, 0.2, 0.13], [0, 0, 0], 0.03), bloco(metal, [0.12, 0.07, 0.1], [-0.06, 0.13, 0], 0.02));
+  const lente = disco(metal, 0.085, 0.1, [0, 0, -0.09]);
+  lente.rotation.x = Math.PI / 2;
+  camera.add(lente, miudo(esfera(vidro, 0.065, [0, 0, -0.14], [1, 1, 0.5])));
+  corpo.add(camera);
+  for (const l of [-1, 1]) corpo.add(rolo(preto, [[l * 0.16, 0, -0.08, 0.04], [l * 0.22, -0.05, -0.22, 0.035], [l * 0.15, -0.02, -0.34, 0.04]], { lados: 7 }), rolo(preto, [[l * 0.12, -0.16, 0.08, 0.035], [l * 0.18, -0.32, 0.04, 0.03]], { lados: 6 }));
+  for (const [nome, l] of [['asaE', -1], ['asaD', 1]] as const) corpo.add(parte(nome, [l * 0.1, 0.2, 0.06], rolo(vidro, [[0, 0, 0, 0.05, 0.015], [l * 0.3, 0.12, 0.1, 0.16, 0.014], [l * 0.6, 0.16, 0.2, 0.09, 0.012]], { lados: 9 })));
+  g.add(corpo);
+  return g;
+}
+
+/** Bando: quatro patinhos em fila torta. */
+function desenharBando() {
+  const g = new THREE.Group();
+  for (const [x, z, giro, e] of [[0, -0.35, 0.1, 1], [-0.6, 0.12, 0.35, 0.92], [0.6, 0.08, -0.3, 0.95], [0.02, 0.5, 0, 0.88]]) {
+    const pato = desenharPato(false)();
+    pato.position.set(x, 0, z);
+    pato.rotation.y = giro;
+    pato.scale.setScalar(e);
+    // Os nomes se repetiriam: aqui eles se mexem inteiros.
+    pato.traverse((o) => (o.name = ''));
+    pato.name = `pato${g.children.length}`;
+    g.add(pato);
+  }
+  return g;
+}
+
+/** Contorno de um raio de desenho animado, da ponta de cima até a de baixo. */
+const RAIO: [number, number][] = [[0.12, 0.8], [-0.34, 0.06], [-0.05, 0.1], [-0.26, -0.72], [0.36, 0.2], [0.05, 0.18], [0.42, 0.8]];
+const raioDe = (mat: THREE.Material, tamanho: number, pos: [number, number, number], giro = 0) => {
+  const m = chapa(mat, RAIO.map(([x, y]) => [x * tamanho, y * tamanho]), 0.2 * tamanho, pos);
+  m.rotation.z = giro;
+  return m;
+};
+
+/** Choque: um raio gordo no meio de um anel de faíscas. */
+function desenharChoque() {
+  const luz = tinta(0xffd92e, { emissive: 0xffa800, emissiveIntensity: 0.35 });
+  const azul = tinta(0x7fefff, { emissive: 0x2fc4f0, emissiveIntensity: 0.7 });
+  const g = new THREE.Group();
+  g.add(raioDe(luz, 0.95, [0, 0.85, -0.12]));
+  const anel = argola(azul, 0.72, 0.035, [0, 0.72, 0.05]);
+  anel.rotation.x = 1.2;
+  const outro = argola(azul, 0.6, 0.028, [0, 0.9, 0.05]);
+  outro.rotation.set(1.9, 0.5, 0);
+  g.add(miudo(anel), miudo(outro), raioDe(azul, 0.3, [-0.72, 1.12, 0], 0.5), raioDe(azul, 0.26, [0.74, 0.5, 0], -0.4));
+  for (const [x, y, z] of [[-0.62, 0.36, -0.2], [0.66, 1.25, -0.1], [0.4, 0.12, -0.3], [-0.3, 1.6, 0]]) g.add(esfera(azul, 0.07, [x, y, z]));
+  return g;
+}
+
+/** Um espinho de baiacu, com a ponta para baixo. */
+function desenharEspinho() {
+  const g = new THREE.Group();
+  g.add(espinho(tinta(0xfff0cf), 0.1, 0.72, [0, 0.36, 0], [Math.PI, 0, 0], 1, 8), espinho(tinta(0xff8a2a), 0.062, 0.3, [0, 0.14, 0], [Math.PI, 0, 0], 1, 8), esfera(tinta(0xe0a83a), 0.12, [0, 0.74, 0], [1, 0.6, 1]));
+  return g;
+}
+
+/** Chuva de Espinhos: cinco caindo juntos, na diagonal. */
+function desenharEspinhos() {
+  const g = new THREE.Group();
+  for (const [x, y, z, e] of [[0, 0.1, -0.3, 1.5], [-0.52, 0.5, 0, 1.2], [0.5, 0.36, 0, 1.25], [-0.2, 0.95, 0.3, 1], [0.35, 1.1, 0.3, 0.95]]) {
+    const um = desenharEspinho();
+    um.position.set(x, y, z);
+    um.rotation.z = -0.42;
+    um.scale.setScalar(e);
+    g.add(um);
+  }
+  return g;
+}
+
+/** Trovoada: nuvem de cara feia soltando raio. */
+function desenharTrovoada() {
+  const nuvem = tinta(0x6a6f9a);
+  const escura = tinta(0x454a78);
+  const luz = tinta(0xffe14a, { emissive: 0xffb000, emissiveIntensity: 0.5 });
+  const g = new THREE.Group();
+  for (const [x, y, z, r] of [[0, 1.2, 0, 0.46], [-0.46, 1.06, 0.03, 0.34], [0.48, 1.08, 0.03, 0.35], [-0.22, 1.5, 0.08, 0.32], [0.26, 1.46, 0.1, 0.29]]) g.add(esfera(nuvem, r, [x, y, z]));
+  g.add(rolo(escura, [[-0.6, 0.9, 0, 0.17], [0, 0.86, -0.04, 0.24], [0.62, 0.9, 0, 0.17]]));
+  g.add(...olhos({ x: 0.19, y: 1.22, z: -0.42, raio: 0.12, iris: 0xffc22e, palpebra: escura, bravo: 1 }));
+  g.add(miudo(rolo(tinta(PRETO), [[-0.13, 0.98, -0.42, 0.022], [0, 1.03, -0.45, 0.026], [0.13, 0.98, -0.42, 0.022]], { lados: 6 })));
+  g.add(raioDe(luz, 0.52, [-0.02, 0.4, -0.12]), raioDe(luz, 0.36, [-0.52, 0.52, 0.02], 0.15), raioDe(luz, 0.36, [0.5, 0.5, 0.02], -0.1));
+  return g;
+}
+
 const G = 0.02;
 const bate = (golpe = 0) => Math.sin(golpe * Math.PI);
 export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
@@ -391,6 +548,31 @@ export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
     p.bracoE.rotation.x = Math.sin(tempo * 18) * 0.18 - bate(golpe) * 0.7;
     p.guitarra.rotation.z = Math.sin(tempo * 9) * 0.05 + bate(golpe) * 0.35;
   }, G),
+  patinhos: fabrica(desenharBando, (p, tempo, andado) => {
+    for (let i = 0; i < 4; i++) {
+      p[`pato${i}`].position.y = Math.abs(Math.sin(andado * 7 + tempo * 3 + i * 1.7)) * 0.07;
+      p[`pato${i}`].rotation.z = Math.sin(andado * 7 + i * 2) * 0.12;
+    }
+  }, 0.026),
+  vagaflash: fabrica(desenharVagaflash, (p, tempo, _andado, { golpe }) => {
+    const asa = 0.3 + Math.sin(tempo * 38) * 0.6;
+    p.asaE.rotation.z = -asa;
+    p.asaD.rotation.z = asa;
+    p.farol.scale.setScalar(1 + Math.sin(tempo * 5) * 0.06 + bate(golpe) * 0.35);
+    p.camera.position.z = -0.36 - bate(golpe) * 0.12;
+    p.cabeca.rotation.z = Math.sin(tempo * 2.4) * 0.09;
+  }, G),
+  morceco: fabrica(desenharMorceco, (p, tempo, _andado, { golpe }) => {
+    const asa = Math.sin(tempo * 9) * 0.5;
+    p.asaE.rotation.z = -asa;
+    p.asaD.rotation.z = asa;
+    p.corpo.position.y = 0.55 - Math.sin(tempo * 9) * 0.04;
+    p.cabeca.rotation.x = -bate(golpe) * 0.3;
+    p.boca.scale.setScalar(1 + bate(golpe) * 0.9);
+  }, G),
+  choque: fabrica(desenharChoque, () => {}, G),
+  espinhos: fabrica(desenharEspinhos, () => {}, G),
+  trovoada: fabrica(desenharTrovoada, () => {}, G),
   coachmingo: fabrica(desenharCoachmingo, (p, tempo, andado, { golpe }) => {
     const passo = Math.sin(andado * 5);
     p.corpo.position.y = Math.abs(passo) * 0.05;
@@ -411,3 +593,6 @@ function moverPato(p: Record<string, THREE.Group>, tempo: number, andado: number
   p.asaD.rotation.z = Math.abs(passo) * 0.35;
   p.asaD.rotation.x = bate(golpe) * -0.9;
 }
+
+/** Um espinho solto, para a chuva deles na arena. */
+export const criarEspinho = fabrica(desenharEspinho, () => {}, 0.025);

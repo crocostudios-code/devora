@@ -2,6 +2,7 @@ import { CONFIG, type CartaId } from '../config';
 import { aliadosDe, crocDe, distancia, miraveisDe, outroLado, type Lado, type Lutador } from './briga';
 import { mareAos, segundosAteMudar } from './mare';
 import { jogarCarta, motivoParaNaoUsar, segundosDe, usarSkill, type Jogador, type Partida } from './partida';
+import { melhorPonto } from './magias';
 import { criarSorteio, type Sorteio } from './sorteio';
 import type { Ponto } from './terreno';
 
@@ -9,6 +10,7 @@ const B = CONFIG.bot;
 
 /** Tudo que o bot sabe: o que é dele e o que qualquer um vê na arena. A mão, as crocmas e as cargas do outro ficam de fora. */
 export interface Visao {
+  briga: Partida['briga'];
   lado: Lado;
   relogioDaMare: number;
   eu: Jogador;
@@ -22,6 +24,7 @@ export interface Visao {
 
 export function verArena(p: Partida, lado: Lado): Visao {
   return {
+    briga: p.briga,
     lado,
     relogioDaMare: p.relogioDaMare,
     eu: p.jogadores[lado],
@@ -54,12 +57,23 @@ function valeAPena(v: Visao): boolean {
 /** Quanto cada carta parece boa agora. O sorteio evita que ele jogue sempre igual. */
 function gosto(v: Visao, tipo: CartaId, sorteio: Sorteio): number {
   const tem = (t: CartaId) => v.inimigos.some((i) => i.tipo === t);
+  if (CONFIG.cartas[tipo].magia) {
+    // Magia só com alvo que compense, e nunca o contrário.
+    const { valor } = melhorPonto(v.briga, v.lado, tipo, v.inimigos);
+    const aproveita = valor / (CONFIG.cartas[tipo].custo * B.danoPorCrocma);
+    return aproveita < 1 ? -9 : 1.5 + aproveita + sorteio();
+  }
   let nota = 1 + sorteio() * 1.5;
-  if (invasor(v)) nota += { caranguarda: 1, patrulha: 0.8, peligancho: 0.4, lontrombadinha: 0.4 }[tipo as string] ?? 0;
+  if (invasor(v)) nota += { caranguarda: 1, patrulha: 0.8, patinhos: 0.6, morceco: 0.6, peligancho: 0.4, lontrombadinha: 0.4 }[tipo as string] ?? 0;
   if (tipo === 'tatu') nota -= tem('caranguarda') ? 2.5 : v.inimigos.length ? B.medoDoTatu : 0;
   if (tipo === 'sanguessuga') nota += v.meus.some((l) => parte(l) < 0.7) ? 0.9 : -0.6;
   if (tipo === 'coachmingo') nota += v.meus.length > 1 ? 0.9 : -0.6;
   if (tipo === 'cigarrock') nota += invasor(v) ? -0.8 : tem('coachmingo') ? -0.4 : 0.4;
+  const noAr = v.inimigos.some((i) => i.voa);
+  if (noAr && CONFIG.cartas[tipo].miraNoAr) nota += 0.8;
+  if (noAr && invasor(v)?.voa && !CONFIG.cartas[tipo].miraNoAr) nota -= 0.8;
+  if (tipo === 'patinhos') nota += tem('tatu') ? 1.5 : -0.3;
+  if (tipo === 'vagaflash') nota += v.inimigos.length ? 0.2 : -0.4;
   if (tipo === 'peligancho' && tem('famiranha')) nota += 1.5;
   if (tipo === 'famiranha') nota += v.inimigos.length ? 0.3 : -0.3;
   return nota;
@@ -67,10 +81,11 @@ function gosto(v: Visao, tipo: CartaId, sorteio: Sorteio): number {
 
 /** Onde pôr a carta. O jogo ajusta para o chão firme mais perto. */
 function lugarPara(v: Visao, tipo: CartaId, sorteio: Sorteio): Ponto {
+  if (CONFIG.cartas[tipo].magia) return melhorPonto(v.briga, v.lado, tipo, v.inimigos).onde;
   const s = para(v.lado);
   const croc = CONFIG.arena.posicaoCroc[v.lado];
   const torto = (quanto: number) => (sorteio() - 0.5) * quanto;
-  const perigo = tipo === 'caranguarda' ? (v.inimigos.find((i) => i.tipo === 'tatu') ?? invasor(v)) : invasor(v);
+  const perigo = tipo === 'caranguarda' || tipo === 'patinhos' ? (v.inimigos.find((i) => i.tipo === 'tatu') ?? invasor(v)) : invasor(v);
   if (perigo && tipo !== 'tatu' && tipo !== 'cigarrock') {
     // Entre quem vem vindo e o Croc.
     const d = Math.max(1e-6, distancia(perigo, croc));
@@ -112,11 +127,11 @@ export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}
     const pode = (c: { custo: number }) => c.custo <= v.eu.crocmas;
     // No descuido, joga a primeira que der, sem pensar.
     if (J.descuido && sorteio() < J.descuido) {
-      const qualquer = mao.filter(pode);
+      const qualquer = mao.filter((c) => pode(c) && gosto(v, c.tipo, sorteio) > -5);
       return qualquer[Math.floor(sorteio() * qualquer.length)]?.lugar ?? null;
     }
-    const escudo = mao.find((c) => c.tipo === 'caranguarda');
-    const jaTem = v.meus.some((l) => l.tipo === 'caranguarda');
+    const escudo = mao.find((c) => c.tipo === 'caranguarda') ?? mao.find((c) => c.tipo === 'patinhos');
+    const jaTem = v.meus.some((l) => l.tipo === 'caranguarda' || l.tipo === 'patinho');
     if (escudo && !jaTem && v.inimigos.some((i) => i.tipo === 'tatu')) {
       guardando = escudo.id;
       return pode(escudo) ? escudo.lugar : null;
@@ -127,7 +142,8 @@ export function criarBot(lado: Lado, semente: number, jeito: Partial<Jeito> = {}
     if (meta === null && v.eu.crocmas < B.fimDoAtaque) meta = entre(J.juntaPara);
     if (meta !== null && v.eu.crocmas < meta && !invasor(v)) return null;
     meta = null;
-    const ordem = mao.map((c) => ({ ...c, nota: gosto(v, c.tipo, sorteio) })).sort((a, b) => b.nota - a.nota);
+    const ordem = mao.map((c) => ({ ...c, nota: gosto(v, c.tipo, sorteio) })).filter((c) => c.nota > -5).sort((a, b) => b.nota - a.nota);
+    if (!ordem.length) return null;
     if (!pode(ordem[0]) && sorteio() < B.chanceDeEconomizar) {
       guardando = ordem[0].id;
       return null;

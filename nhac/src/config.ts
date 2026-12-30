@@ -7,6 +7,21 @@ const TAMANHO = 0.6;
 const PLATAFORMA = 1.84;
 const LARGURA_DO_CROC = PLATAFORMA * TAMANHO;
 
+export interface Magia {
+  raio: number;
+  dano: number;
+  /** Segundos sem poder agir. */
+  atordoa: number;
+  /** Tempo entre jogar e cair: dá para fugir. */
+  espera: number;
+  /** Pega quem está escondido na água. */
+  noFundo: boolean;
+  /** Quantos acerta, começando por quem tem mais vida. Zero é todos. */
+  quantos: number;
+  /** Parte do dano que vale contra o Croc e as guaritas. */
+  naConstrucao: number;
+}
+
 /** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
 const SEM_PODER = {
   diretoNoCroc: false,
@@ -31,8 +46,19 @@ const SEM_PODER = {
   contraPeixe: 1,
   /** Vive na água, escondido, e sai dela em botes. Não atravessa ilhota nem areia. */
   nada: false,
-  /** Quantos patinhos entram junto. */
+  /** Quantos patinhos entram junto. Com escolta, andam em volta dele e atacam quem chega perto. */
   patinhos: 0,
+  escolta: false,
+  /** Quem corre reto para a construção é obrigado a parar e abrir caminho a esta distância. */
+  barra: 0,
+  /** O golpe pega também os outros inimigos a esta distância do alvo. */
+  area: 0,
+  /** Quem leva o golpe erra o próximo. Não vale para o Croc. */
+  ofusca: false,
+  /** Teto do que danoPorQueda soma. */
+  tetoPorQueda: 0,
+  /** Só nas cartas de Magia: não vira ninguém na arena, só faz o efeito onde cai. */
+  magia: null as Magia | null,
   /** Dano a mais para os outros aliados enquanto ele estiver na arena. */
   inspira: 0,
 };
@@ -56,6 +82,7 @@ export const CONFIG = {
     segundosDeEntrada: 0.8,
     /** Quantas cartas de CONFIG.deck cada um leva para a partida, sorteadas. */
     cartasNoDeck: 8,
+    magiasNoDeck: 2,
     /** Trava de segurança: se ninguém cair até aqui, vence quem tem mais vida. */
     limiteDeSegundos: 300,
   },
@@ -73,16 +100,16 @@ export const CONFIG = {
 
   /** A partir de um tempo, tudo acelera e bate mais forte, até um Croc cair. */
   furia: {
-    comecaAos: 90,
+    comecaAos: 60,
     segundosPorNivel: 15,
-    /** Dano e poderes. 0.25 é +25% por nível. */
-    danoPorNivel: 0.25,
+    /** Dano nas guaritas e nos Crocs, para a partida acabar. 0.6 é +60% por nível. Aliado contra aliado não muda. */
+    danoPorNivel: 0.6,
     /** Velocidade de andar e de bater. */
-    ritmoPorNivel: 0.1,
-    ritmoMaximo: 1.6,
+    ritmoPorNivel: 0.05,
+    ritmoMaximo: 1.15,
     /** Velocidade com que chegam crocmas e cargas. */
     rendaPorNivel: 0.25,
-    rendaMaxima: 3,
+    rendaMaxima: 2,
     /** Os poderes que duram segundos crescem mais devagar, para não travar o rival. */
     parteNaDuracao: 0.3,
     duracaoMaxima: 8,
@@ -153,7 +180,7 @@ export const CONFIG = {
     perseguicao: 5,
     velocidade: { parado: 0, lento: 1, medio: 1.6, rapido: 2.5 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
-    alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, longe: 3.5, trono: 1.7, guarita: 3.6 },
+    alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, sopro: 1.9, longe: 3.5, trono: 1.7, guarita: 3.6 },
     raioAliado: LARGURA_DO_CROC * 0.225,
     /** Quem está em cima do outro se afasta no máximo a esta velocidade, para ninguém dar pulo. */
     velocidadeDoEmpurrao: 1.5,
@@ -163,13 +190,13 @@ export const CONFIG = {
 
   /**
    * As torres de cada lado, uma de cada lado do Croc. O animal de cima atira em quem chega perto.
-   * O Croc dorme até caírem quedasParaAcordar delas: dormindo, não ataca nem pode ser atacado pelos aliados.
+   * O Croc fica de folga até caírem quedasParaEntrar delas: de folga, não ataca nem pode ser atacado pelos aliados.
    */
   guarita: {
-    vida: 1000,
-    dano: 25,
+    vida: 900,
+    dano: 20,
     golpeACada: 1,
-    quedasParaAcordar: 2,
+    quedasParaEntrar: 2,
     andar: 'parado',
     alcance: 'guarita',
     raio: 0.36,
@@ -177,16 +204,16 @@ export const CONFIG = {
     lugares: [{ x: 1.6, z: 6.5 }, { x: -1.6, z: 6.5 }],
   },
 
-  /** O animal que cuida da guarita, um por turma. Os números são os mesmos: só o jeito muda. */
+  /** Os animais que cuidam das guaritas. Os números são os mesmos: só o jeito muda. */
   guardas: {
-    Feira: { nome: 'Mico' },
-    Baile: { nome: 'Corujão' },
-    Oficina: { nome: 'Guaxinim' },
-    'Fundo do Rio': { nome: 'Baiacu' },
+    mico: { nome: 'Mico' },
+    corujao: { nome: 'Corujão' },
+    guaxinim: { nome: 'Guaxinim' },
+    baiacu: { nome: 'Baiacu' },
   },
 
   croc: {
-    vida: 2400,
+    vida: 2000,
     dano: 80,
     golpeACada: 1.8,
     /** Ele não sai do trono: só o pescoço alcança quem chega perto. */
@@ -198,80 +225,116 @@ export const CONFIG = {
     segundosPorCarga: 11,
   },
 
-  /** Os 5 Crocs têm os mesmos números. Mudam a skill e a turma de quem cuida das duas guaritas. */
+  /** Os 5 Crocs têm os mesmos números. Mudam a skill e quem cuida das duas guaritas. */
   crocs: {
-    croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Repeteco', descricao: 'Usa o poder do último aliado que você jogou.', guardas: ['Feira', 'Fundo do Rio'] },
-    harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.', guardas: ['Feira', 'Feira'] },
-    mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até as guaritas.', guardas: ['Baile', 'Baile'] },
-    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate mais rápido.', guardas: ['Oficina', 'Oficina'] },
-    nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some e dá 3 mordidas no Croc rival.', guardas: ['Fundo do Rio', 'Fundo do Rio'] },
+    croc: { nome: 'Croc', apelido: 'o inicial', skill: 'Repeteco', descricao: 'Usa o poder da última carta que você jogou.', guardas: ['mico', 'baiacu'] },
+    harry: { nome: 'Harry', apelido: 'o guloso', skill: 'Bocarra', descricao: 'Engole um aliado rival à sua escolha.', guardas: ['mico', 'guaxinim'] },
+    mike: { nome: 'Mike', apelido: 'o DJ', skill: 'Grave', descricao: 'Atordoa todos os rivais, até as guaritas.', guardas: ['corujao', 'mico'] },
+    tony: { nome: 'Tony', apelido: 'o skatista', skill: 'Manobra', descricao: 'Desvia de tudo, e o time todo bate mais rápido.', guardas: ['guaxinim', 'corujao'] },
+    nina: { nome: 'Nina', apelido: 'a das sombras', skill: 'Bote', descricao: 'Some, aparece atrás do Croc rival e dá 3 mordidas. Quem a atacava fica perdido.', guardas: ['baiacu', 'corujao'] },
   },
 
   skills: {
     repeteco: {
-      tatuDano: 250,
+      tatuDano: 320,
       caranguardaEscudo: 500,
       lontrombadinhaCrocmas: 2,
-      sanguessugaVida: 250,
+      sanguessugaVida: 300,
       famiranhaDano: 20,
       famiranhaSegundos: 12,
-      patrulhaPatinhos: 3,
+      patrulhaPatinhos: 5,
       coachmingoDano: 5,
       coachmingoSegundos: 12,
-      cigarrockDano: 50,
+      cigarrockDano: 70,
+      vagaflashSegundos: 2,
+      morcecoDano: 100,
     },
     /** Se na Fúria engolir mais, os outros são os aliados rivais com mais vida entre os que sobraram. */
     bocarra: { engole: 1, engoleNaFuria: 1 },
     grave: { segundos: 3.5 },
     /** Só o Croc desvia. velocidadeDosAliados 1 deixa a skill só para ele. */
-    manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 1.75 },
-    bote: { mordidas: 3, vezesODano: 1.3, ida: 0.9, entreMordidas: 0.4, volta: 0.7 },
+    manobra: { segundos: 5, velocidadeDoGolpe: 2, velocidadeDosAliados: 2 },
+    /** ida e volta são o tempo invisível. desnorteia: segundos em que quem a atacava anda perdido, sem alvo. */
+    bote: { mordidas: 3, vezesODano: 0.6, ida: 0.6, entreMordidas: 0.4, volta: 0.6, desnorteia: 3.5 },
   },
 
+  /** tipo diz onde ele luta e qual é o fundo da carta: Terra, Ar, Mar ou Magia. */
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', turma: 'Oficina', custo: 2, dano: 30, vida: 400, golpeACada: 0.7,
+      ...SEM_PODER, nome: 'Tatu Rolimã', tipo: 'Terra', custo: 2, dano: 30, vida: 400, golpeACada: 0.7,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 400,
     },
     caranguarda: {
-      ...SEM_PODER, nome: 'Caran\u00ADguarda', turma: 'Baile', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
+      ...SEM_PODER, nome: 'Caran\u00ADguarda', tipo: 'Terra', custo: 3, dano: 20, vida: 300, golpeACada: 1.4,
       andar: 'lento', alcance: 'perto', provoca: 3,
     },
     lontrombadinha: {
-      ...SEM_PODER, nome: 'Lontrom\u00ADbadinha', turma: 'Feira', custo: 3, dano: 30, vida: 150, golpeACada: 1,
+      ...SEM_PODER, nome: 'Lontrom\u00ADbadinha', tipo: 'Terra', custo: 3, dano: 40, vida: 200, golpeACada: 1,
       andar: 'medio', alcance: 'perto', roubaCrocmas: 1,
     },
     sanguessuga: {
-      ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', turma: 'Oficina', custo: 3, dano: 20, vida: 150, golpeACada: 1,
+      ...SEM_PODER, nome: 'Dra. San\u00ADguessuga', tipo: 'Terra', custo: 3, dano: 20, vida: 150, golpeACada: 1,
       andar: 'medio', alcance: 'perto', cura: 15,
     },
     peligancho: {
-      ...SEM_PODER, nome: 'Peligan\u00ADcho', turma: 'Oficina', custo: 3, dano: 20, vida: 150, golpeACada: 1.2,
+      ...SEM_PODER, nome: 'Peligan\u00ADcho', tipo: 'Terra', custo: 3, dano: 20, vida: 200, golpeACada: 1.2,
       andar: 'medio', alcance: 'perto', puxaACada: 5, alcanceDoPuxao: 5, miraNoAr: true, contraPeixe: 4,
     },
     famiranha: {
-      ...SEM_PODER, nome: 'Famiranha', turma: 'Fundo do Rio', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
-      andar: 'medio', alcance: 'bote', danoPorQueda: 10, nada: true,
+      ...SEM_PODER, nome: 'Famiranha', tipo: 'Mar', custo: 3, dano: 20, vida: 150, golpeACada: 1.4,
+      andar: 'medio', alcance: 'bote', danoPorQueda: 10, tetoPorQueda: 30, nada: true,
     },
     patrulha: {
-      ...SEM_PODER, nome: 'Patrulha', turma: 'Feira', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
-      andar: 'medio', alcance: 'perto', patinhos: 3,
+      ...SEM_PODER, nome: 'Patrulha', tipo: 'Terra', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
+      andar: 'medio', alcance: 'perto', patinhos: 5, escolta: true,
     },
     coachmingo: {
-      ...SEM_PODER, nome: 'Coach\u00ADmingo', turma: 'Baile', custo: 4, dano: 10, vida: 150, golpeACada: 1.2,
+      ...SEM_PODER, nome: 'Coach\u00ADmingo', tipo: 'Terra', custo: 4, dano: 10, vida: 200, golpeACada: 1.2,
       andar: 'medio', alcance: 'longe', inspira: 10, miraNoAr: true,
     },
     cigarrock: {
-      ...SEM_PODER, nome: 'Cigarrock', turma: 'Baile', custo: 3, dano: 80, vida: 200, golpeACada: 0.8,
+      ...SEM_PODER, nome: 'Cigarrock', tipo: 'Ar', custo: 2, dano: 20, vida: 110, golpeACada: 0.8,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, voa: true,
+    },
+    patinhos: {
+      ...SEM_PODER, nome: 'Patinhos', tipo: 'Terra', custo: 1, dano: 10, vida: 50, golpeACada: 1,
+      andar: 'rapido', alcance: 'perto', patinhos: 4,
+    },
+    vagaflash: {
+      ...SEM_PODER, nome: 'Vagaflash', tipo: 'Ar', custo: 2, dano: 10, vida: 90, golpeACada: 1,
+      andar: 'rapido', alcance: 'sopro', voa: true, miraNoAr: true, ofusca: true,
+    },
+    morceco: {
+      ...SEM_PODER, nome: 'Morceco', tipo: 'Ar', custo: 4, dano: 20, vida: 240, golpeACada: 1.4,
+      andar: 'medio', alcance: 'sopro', voa: true, miraNoAr: true, area: 0.9,
+    },
+    choque: {
+      ...SEM_PODER, nome: 'Choque', tipo: 'Magia', custo: 2, dano: 50, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
+      magia: { raio: 1.5, dano: 50, atordoa: 1, espera: 0.2, noFundo: true, quantos: 0, naConstrucao: 0.4 },
+    },
+    espinhos: {
+      ...SEM_PODER, nome: 'Chuva de Espinhos', tipo: 'Magia', custo: 3, dano: 110, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
+      magia: { raio: 1.9, dano: 110, atordoa: 0, espera: 0.7, noFundo: false, quantos: 0, naConstrucao: 0.4 },
+    },
+    trovoada: {
+      ...SEM_PODER, nome: 'Trovoada', tipo: 'Magia', custo: 5, dano: 300, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
+      magia: { raio: 2, dano: 300, atordoa: 0.5, espera: 0.4, noFundo: true, quantos: 3, naConstrucao: 0.4 },
     },
   },
 
   /** Quem entra sem carta. A queda dele não dá bônus a ninguém. */
   invocados: {
     patinho: {
-      ...SEM_PODER, nome: 'Patinho', custo: 0, dano: 10, vida: 50, golpeACada: 1, andar: 'medio', alcance: 'perto',
+      ...SEM_PODER, nome: 'Patinho', custo: 0, dano: 10, vida: 50, golpeACada: 1, andar: 'rapido', alcance: 'perto',
+      barra: 1.4,
     },
+  },
+
+  /** A formação de quem anda em volta da Patrulha, como se ela subisse o mapa: dois na frente, dois do lado e um atrás. */
+  escolta: {
+    lugares: [[-0.3, -0.62], [0.3, -0.62], [-0.62, 0.05], [0.62, 0.05], [0, 0.6]],
+    /** Inimigos a até esta distância da Patrulha são atacados por eles. */
+    alcance: 2,
   },
 
   /** O bote de quem vive na água. Fora dela, dá para acertar. */
@@ -284,9 +347,10 @@ export const CONFIG = {
     folgaDaBeira: 0.2,
   },
 
-  /** As cartas liberadas. Cada partida sorteia cartasNoDeck delas para cada um, até existir a montagem de deck. */
+  /** As cartas liberadas. Cada partida sorteia cartasNoDeck delas para cada um, com magiasNoDeck magias, até existir a montagem de deck. */
   deck: [
     'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo', 'cigarrock',
+    'patinhos', 'vagaflash', 'morceco', 'choque', 'espinhos', 'trovoada',
   ],
 
   /** O rival. Para ele ficar mais fácil, aumente o tempo de pensar. */
@@ -304,6 +368,8 @@ export const CONFIG = {
       normal: { ritmo: 0.93, pensa: [1.4, 2.8], juntaPara: [6, 9], descuido: 0.3, usaASkill: 0.5 },
       dificil: { ritmo: 1, pensa: [0.8, 1.8], juntaPara: [7, 9], descuido: 0, usaASkill: 1 },
     },
+    /** Quanto dano uma magia precisa aproveitar, por crocma, para valer a pena. */
+    danoPorCrocma: 35,
     /** Quanto o bot evita jogar o Tatu quando há inimigos na arena. */
     medoDoTatu: 0.5,
     /** Chance de guardar crocmas para uma carta que ainda não consegue pagar. */
@@ -345,7 +411,8 @@ export const CONFIG = {
 export type CartaId = keyof typeof CONFIG.cartas;
 /** Tudo que pode estar na arena além dos Crocs. */
 export type AliadoId = CartaId | keyof typeof CONFIG.invocados;
-export type Turma = 'Feira' | 'Baile' | 'Oficina' | 'Fundo do Rio';
+export type Tipo = 'Terra' | 'Ar' | 'Mar' | 'Magia';
+export type GuardaId = keyof typeof CONFIG.guardas;
 export type Nivel = 'facil' | 'normal' | 'dificil';
 export type CrocId = keyof typeof CONFIG.crocs;
 export type Andar = keyof typeof CONFIG.briga.velocidade;

@@ -1,6 +1,6 @@
 import { CONFIG, eCarta, type CartaId, type CrocId } from '../config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, guaritasDe, miraveisDe, mudarMare, outroLado, recolherCaidos,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, guaritasDe, lancarMagia, miraveisDe, mudarMare, outroLado, recolherCaidos,
   type Briga, type Evento, type Lado,
 } from './briga';
 import { adiantarMare, mareAos, type Mare } from './mare';
@@ -76,7 +76,11 @@ export const renda = (nivel: number) => Math.min(F.rendaMaxima, 1 + nivel * F.re
 export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', rival: 'croc' }): Partida {
   const sorteio = criarSorteio(semente);
   const criarJogador = (croc: CrocId): Jogador => {
-    const deck = embaralhar(CONFIG.deck as CartaId[], sorteio).slice(0, P.cartasNoDeck).map((tipo, id) => ({ id, tipo }));
+    // Sempre com magiasNoDeck magias, para todo mundo ter como responder a um bando.
+    const cartas = embaralhar(CONFIG.deck as CartaId[], sorteio);
+    const magias = cartas.filter((c) => CONFIG.cartas[c].magia).slice(0, P.magiasNoDeck);
+    const animais = cartas.filter((c) => !CONFIG.cartas[c].magia).slice(0, P.cartasNoDeck - magias.length);
+    const deck = embaralhar([...magias, ...animais], sorteio).map((tipo, id) => ({ id, tipo }));
     return {
       croc,
       crocmas: C.inicio,
@@ -100,21 +104,22 @@ export function criarPartida(semente: number, crocs: Crocs = { jogador: 'croc', 
   };
 }
 
-/** Joga uma carta. O aliado cai na arena na hora, e a próxima carta ocupa o lugar dela na mão. */
+/** Joga uma carta. O aliado cai na arena na hora, ou a magia é lançada, e a próxima carta ocupa o lugar dela na mão. */
 export function jogarCarta(p: Partida, lado: Lado, lugar: number, onde: Ponto): Recusa | null {
   const j = p.jogadores[lado];
   const carta = j.mao[lugar];
   if (p.acabou || !carta) return 'acabou';
-  const { custo } = CONFIG.cartas[carta.tipo];
+  const { custo, magia } = CONFIG.cartas[carta.tipo];
   if (custo > j.crocmas) return 'sem crocmas';
-  const aliado = colocarAliado(p.briga, lado, carta.tipo, onde, carta.id);
-  if (!aliado) return 'acabou';
+  const aliado = magia ? null : colocarAliado(p.briga, lado, carta.tipo, onde, carta.id);
+  if (magia) p.eventos.push(lancarMagia(p.briga, lado, carta.tipo, onde));
+  else if (!aliado) return 'acabou';
   j.crocmas -= custo;
   j.ultima = carta.tipo;
   j.deck.push(carta);
   j.mao[lugar] = j.deck.shift() ?? null;
   // Quem veio junto tem número maior que o dele.
-  for (const l of p.briga.lutadores.filter((x) => x.id >= aliado.id)) {
+  for (const l of aliado ? p.briga.lutadores.filter((x) => x.id >= aliado.id) : []) {
     l.entrando = P.segundosDeEntrada;
     p.eventos.push({ tipo: 'entrou', quem: l.id });
   }

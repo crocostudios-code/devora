@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CONFIG, type CartaId, type CrocId, type Turma } from '../config';
+import { CONFIG, type CartaId, type CrocId, type Tipo } from '../config';
 import { CRIAR_ALIADO } from './aliados';
 import { criarDiorama } from './diorama';
 import { CALHA, cameraDaPlaca, cenaDaMoeda, cenaDaSkill, cenaDoDente, criarCalha, criarPlaca, criarTabua, type Planta } from './moldura';
@@ -32,6 +32,12 @@ const POSES: Record<CartaId, Pose> = {
   famiranha: { de: [0.8, 0.15], andado: 0, golpe: 0.5, tomba: -0.16, gira: 0.35, sobe: 0.5, corta: -0.1 },
   patrulha: { de: [0.7, 0.2], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.3, corta: 0.16 },
   coachmingo: { de: [0.8, 0.25], andado: 0.2, golpe: 0.5, tomba: -0.06, gira: 0.4, corta: 0.3 },
+  patinhos: { de: [0.5, 0.5], andado: 0.3, golpe: 0, tomba: 0, gira: 0.25, corta: 0.04 },
+  vagaflash: { de: [0.6, 0.2], andado: 0, golpe: 0.3, tomba: 0.08, gira: 0.45, sobe: 0.2, corta: 0.06 },
+  morceco: { de: [0.4, 0.15], andado: 0, golpe: 0.5, tomba: -0.08, gira: 0.2, sobe: 0.2, corta: 0.04 },
+  choque: { de: [0.4, 0.15], andado: 0, golpe: 0, tomba: -0.1, gira: 0.2, sobe: 0.1, corta: 0 },
+  espinhos: { de: [0.4, 0.1], andado: 0, golpe: 0, tomba: 0, gira: 0.15, sobe: 0.1, corta: 0 },
+  trovoada: { de: [0.3, 0.05], andado: 0, golpe: 0, tomba: 0.05, gira: 0.2, sobe: 0.1, corta: 0 },
   cigarrock: { de: [0.5, 0.3], andado: 0, golpe: 0.2, tomba: 0.08, gira: 0.42, corta: 0.2 },
 };
 
@@ -104,13 +110,13 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     return c;
   };
 
-  const placas = new Map<Turma, Record<'mao' | 'grande', { base: HTMLCanvasElement; canto: HTMLCanvasElement }>>();
-  const placaDe = (turma: Turma) => {
-    let pronta = placas.get(turma);
+  const placas = new Map<Tipo, Record<'mao' | 'grande', { base: HTMLCanvasElement; canto: HTMLCanvasElement }>>();
+  const placaDe = (tipo: Tipo) => {
+    let pronta = placas.get(tipo);
     if (!pronta) {
       const tirar = (qual: 'mao' | 'grande', escala: number) => {
         const planta = PLANTAS[qual];
-        const { base, canto } = criarPlaca(planta, turma, 11 + placas.size * 97);
+        const { base, canto } = criarPlaca(planta, tipo, 11 + placas.size * 97);
         const camera = cameraDaPlaca(planta.w, planta.h);
         const fotos = { base: foto(base, camera, planta.w * escala, planta.h * escala), canto: foto(canto, camera, planta.w * escala, planta.h * escala) };
         desmontar(base);
@@ -118,16 +124,16 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
         return fotos;
       };
       pronta = { mao: tirar('mao', 1), grande: tirar('grande', 2) };
-      placas.set(turma, pronta);
+      placas.set(tipo, pronta);
     }
     return pronta;
   };
 
-  const dioramas = new Map<Turma, THREE.Scene>();
+  const dioramas = new Map<Tipo, THREE.Scene>();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const cartas = {} as Record<CartaId, ArteDaCarta>;
   for (const id of Object.keys(POSES) as CartaId[]) {
-    const turma = CONFIG.cartas[id].turma as Turma;
+    const tipo = CONFIG.cartas[id].tipo as Tipo;
     const pose = POSES[id];
     const boneco = CRIAR_ALIADO[id]();
     boneco.animar(0.4, pose.andado, { golpe: pose.golpe });
@@ -148,7 +154,7 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     const palco = new THREE.Scene();
     const principal = new THREE.DirectionalLight(0xfff0d6, 2.5);
     principal.position.set(3, 5, -4);
-    const recorte = new THREE.DirectionalLight(turma === 'Baile' ? 0x7fe6ff : 0xffe3b0, 2.6);
+    const recorte = new THREE.DirectionalLight(tipo === 'Magia' || tipo === 'Ar' ? 0x7fe6ff : 0xffe3b0, 2.6);
     recorte.position.set(-4, 3.5, 3);
     palco.add(new THREE.HemisphereLight(0xffffff, 0x6d5a58, 1.7), principal, recorte, ator);
 
@@ -170,8 +176,8 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
     }
     const [bx, bw, by1, bh] = [(x0 + x1 + 1) / 2 / L, (x1 - x0 + 1) / L, (y1 + 1) / L, (y1 - y0 + 1) / L];
 
-    let diorama = dioramas.get(turma);
-    if (!diorama) dioramas.set(turma, (diorama = criarDiorama(turma)));
+    let diorama = dioramas.get(tipo);
+    if (!diorama) dioramas.set(tipo, (diorama = criarDiorama(tipo)));
     // No cenário ele só faz sombra: o corpo vem na outra camada.
     const sombra = ator.clone();
     const invisivel = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
@@ -195,7 +201,7 @@ export function pintarCartas(renderer: THREE.WebGLRenderer): Arte {
       return { cenario, boneco: foto(palco, camera, cw * escala, ch * escala), cw, ch, w };
     };
 
-    const placa = placaDe(turma);
+    const placa = placaDe(tipo);
     const grande = vista('grande', 2, 14);
     cartas[id] = { ...montarMao(vista('mao', 1, 0), placa.mao), cenario: grande.cenario, boneco: grande.boneco, placa: placa.grande.base, canto: placa.grande.canto };
   }

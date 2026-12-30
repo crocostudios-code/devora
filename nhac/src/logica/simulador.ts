@@ -67,9 +67,10 @@ export function criarSimulador(quantas: number, semente: number) {
       for (let i = 0; i < CONFIG.briga.passosPorSegundo && !partida.acabou; i++) {
         for (const bot of bots) bot(partida);
         for (const e of avancarPartida(partida)) {
+          if (e.tipo === 'lancou') jogadas[e.lado].push(e.magia);
           if (e.tipo !== 'entrou') continue;
           const quem = partida.briga.lutadores.find((l) => l.id === e.quem);
-          if (quem && quem.carta !== null && eCarta(quem.tipo)) jogadas[quem.lado].push(quem.tipo);
+          if (quem && quem.carta !== null) jogadas[quem.lado].push(eCarta(quem.tipo) ? quem.tipo : 'patinhos');
         }
       }
       if (partida.acabou) {

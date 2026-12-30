@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { CONFIG, type CartaId, type CrocId, type Turma } from '../config';
-import { crocDorme, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
+import { CONFIG, type CartaId, type CrocId, type GuardaId } from '../config';
+import { crocDeFolga, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
-import { CRIAR_ALIADO } from './aliados';
+import { CRIAR_ALIADO, criarEspinho } from './aliados';
 import { CRIAR_CROC } from './crocs';
 import type { Boneco } from './boneco';
 import { criarEscombros, criarGuarita, criarProjetil } from './guarita';
@@ -24,12 +24,14 @@ interface Ator {
   croc: boolean;
   /** O animal de cima da guarita: gira sozinho, com a torre parada. */
   guarda: THREE.Object3D | null;
-  /** A turma do guarda, que diz o que ele joga. */
-  turma: Turma | null;
+  /** Qual animal guarda a torre: diz o que ele joga. */
+  bicho: GuardaId | null;
   /** Altura de quem voa. */
   voo: number;
-  /** De 0, acordado, a 1, dormindo. */
-  sono: number;
+  /** De 0, na briga, a 1, de folga. */
+  folga: number;
+  /** De 0, sólido, a 1, invisível. */
+  fantasma: number;
   /** Até onde o corpo se joga no golpe. O Croc estica o pescoço até o alvo. */
   bote: number;
   andado: number;
@@ -45,6 +47,8 @@ interface Ator {
   saltando: boolean;
   estrelas: THREE.Group;
   bolha: THREE.Mesh;
+  /** Interrogação de quem perdeu o alvo de vista. */
+  duvida: THREE.Sprite;
   /** Rastro na água de quem anda escondido. */
   rastro: THREE.Group | null;
   vida: { mostrar(valor: number): void } | null;
@@ -63,14 +67,18 @@ const VOO = 0.75;
 const CHAO = 0;
 const LARGURA_DO_CROC = CONFIG.tela.larguraDoCroc;
 
+/** Quem sai do tamanho comum. O Morceco é largo só por causa das asas. */
+const PORTE: Partial<Record<Lutador['tipo'], number>> = { patinho: 0.6, patinhos: 1.35, morceco: 1.75, vagaflash: 1.2, cigarrock: 0.9 };
+
 /** Quanto encolher cada boneco para o Croc ter a largura pedida e o aliado caber em metade dela. */
 function escalaDe(tipo: Lutador['tipo'], boneco: Boneco): number {
   const m = new THREE.Box3().setFromObject(boneco.grupo).getSize(new THREE.Vector3());
   // Os Crocs altos e magros e os baixos e largos ficam com o mesmo porte.
   if (tipo === 'guarita') return 1;
   if (tipo === 'croc') return LARGURA_DO_CROC / Math.sqrt(m.x * m.y);
-  return (LARGURA_DO_CROC / 2 / Math.max(m.x, m.y)) * (tipo === 'patinho' ? 0.6 : 1);
+  return (LARGURA_DO_CROC / 2 / Math.max(m.x, m.y)) * (PORTE[tipo] ?? 1);
 }
+const COR_DA_MAGIA: Partial<Record<CartaId, number>> = { choque: 0x6fe8ff, espinhos: 0xffa43a, trovoada: 0xffe14a };
 const COR_DA_SKILL: Record<CrocId, number> = { croc: 0x9cff4a, harry: 0xffc22e, mike: 0xff5fc4, tony: 0xffa64a, nina: 0xcfe2f5 };
 /** Quanto a barbatana e as ondinhas ficam acima da água. */
 const ALTURA_DO_RASTRO = 0.02;
@@ -160,9 +168,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     texturasDosSelos.set(id, textura);
   }
   const seloDe = (croc: CrocId) => texturasDosSelos.get(croc)!;
-  let roncos = 0;
   let negado = 0;
-  let proximoRonco = 0;
   const grupo = new THREE.Group();
   const atores = new Map<number, Ator>();
   let efeitos: Efeito[] = [];
@@ -192,42 +198,32 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   };
   const marcaDoAlvo = marcador(0xffd23f);
   const destaques: THREE.Mesh[] = [];
-  // No Bote, a arena escurece e só os olhos prateados deslizam.
-  const sombra = new THREE.Mesh(
-    new THREE.PlaneGeometry(200, 200),
-    new THREE.MeshBasicMaterial({ color: 0x020507, transparent: true, opacity: 0, depthTest: false }),
-  );
-  sombra.renderOrder = 5;
-  sombra.visible = false;
-  grupo.add(metade, sombra, marcaDoAlvo);
-  const pocas = new Map<number, THREE.Group>();
+  grupo.add(metade, marcaDoAlvo);
 
-  function criarPoca() {
-    const poca = new THREE.Group();
-    const mancha = new THREE.Mesh(
-      new THREE.CircleGeometry(0.5, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x050507, depthTest: false, transparent: true }),
-    );
-    mancha.renderOrder = 6;
-    poca.add(mancha);
-    for (const lado of [-1, 1]) {
-      const olho = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 12, 8),
-        new THREE.MeshBasicMaterial({ color: 0xe9f3ff, depthTest: false, transparent: true }),
-      );
-      olho.position.set(lado * 0.16, 0.06, 0);
-      olho.scale.set(1.3, 0.8, 0.8);
-      olho.renderOrder = 7;
-      poca.add(olho);
-    }
-    grupo.add(poca);
-    return poca;
+  /** Círculo que mostra até onde uma magia pega. */
+  function alcanceDaMagia(tipo: CartaId, cor: number) {
+    const raio = CONFIG.cartas[tipo].magia!.raio;
+    const g = new THREE.Group();
+    const camada = (geo: THREE.BufferGeometry, opacity: number) => {
+      const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity, depthTest: false }));
+      m.renderOrder = 4;
+      g.add(m);
+    };
+    camada(new THREE.CircleGeometry(raio, 48), 0.26);
+    camada(new THREE.RingGeometry(raio - 0.08, raio, 48), 0.95);
+    g.position.y = 0.06;
+    return g;
   }
 
   function criarPlano(tipo: CartaId) {
     const objeto = new THREE.Group();
     const boneco = CRIAR_ALIADO[tipo]();
     boneco.grupo.scale.setScalar(escalaDe(tipo, boneco));
+    if (CONFIG.cartas[tipo].magia) {
+      objeto.add(alcanceDaMagia(tipo, COR_DA_MAGIA[tipo]!), boneco.grupo);
+      grupo.add(objeto);
+      return { objeto, boneco };
+    }
     if (CONFIG.cartas[tipo].voa) boneco.grupo.position.y = VOO;
     objeto.add(boneco.grupo);
     boneco.grupo.traverse((o) => {
@@ -267,8 +263,8 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   function criarAtor(l: Lutador, briga: Briga): Ator {
     const croc = l.tipo === 'croc';
     const lugar = briga.lutadores.filter((o) => o.tipo === 'guarita' && o.lado === l.lado).findIndex((o) => o.id === l.id);
-    const turma: Turma | null = l.tipo === 'guarita' ? CONFIG.crocs[crocDe(l.lado)].guardas[lugar % 2] as Turma : null;
-    const boneco = l.tipo === 'croc' ? CRIAR_CROC[crocDe(l.lado)]() : l.tipo === 'guarita' ? criarGuarita(l.lado, turma!) : CRIAR_ALIADO[l.tipo]();
+    const bicho: GuardaId | null = l.tipo === 'guarita' ? CONFIG.crocs[crocDe(l.lado)].guardas[lugar % 2] as GuardaId : null;
+    const boneco = l.tipo === 'croc' ? CRIAR_CROC[crocDe(l.lado)]() : l.tipo === 'guarita' ? criarGuarita(l.lado, bicho!) : CRIAR_ALIADO[l.tipo]();
     const guarita = l.tipo === 'guarita';
     const corpo = new THREE.Group();
     corpo.add(boneco.grupo);
@@ -306,11 +302,15 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
       new THREE.MeshBasicMaterial({ color: 0xff8d7a, transparent: true, opacity: 0.32, depthWrite: false }),
     );
     bolha.position.y = 0.9;
+    const duvida = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaDeTexto('?', '#d8ecff'), depthTest: false }));
+    duvida.renderOrder = 18;
+    duvida.visible = false;
+    grupo.add(duvida);
     raiz.add(estrelas, bolha);
     const rastro = l.nada ? criarRastro(l.lado) : null;
     if (rastro) grupo.add(rastro);
     grupo.add(raiz, barra);
-    const ator = { base, lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, guarda: boneco.grupo.getObjectByName('guarda') ?? null, turma, voo: l.voa ? VOO / base : 0, sono: croc && crocDorme(briga, l.lado) ? 1 : 0, bote: croc ? 0.3 : guarita ? 0 : 0.1, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
+    const ator = { base, lado: l.lado, boneco, corpo, raiz, barra, recheio, materiais: [...materiais], croc, andado: 0, golpe: 0, dor: 0, queda: 0, entrada: 0, engolidoPor: null, mastigada: 0, afogou: false, saltando: false, guarda: boneco.grupo.getObjectByName('guarda') ?? null, bicho, voo: l.voa ? VOO / base : 0, folga: croc && crocDeFolga(briga, l.lado) ? 1 : 0, fantasma: 0, duvida, bote: croc ? 0.3 : guarita ? 0 : 0.1, estrelas, bolha, rastro, vida: croc ? criarNumeroDeVida(barra) : null };
     atores.set(l.id, ator);
     return ator;
   }
@@ -361,27 +361,15 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   }
 
   /** O que o guarda da torre joga, girando do mirante até o alvo. */
-  function arremessar(turma: Turma, de: THREE.Vector3, ate: THREE.Vector3) {
-    const m = criarProjetil(turma);
+  function arremessar(bicho: GuardaId, de: THREE.Vector3, ate: THREE.Vector3) {
+    const m = criarProjetil(bicho);
     soltarEfeito(m, 0.24, (t) => {
       m.position.lerpVectors(de, ate, t);
       m.position.y += Math.sin(t * Math.PI) * 0.3;
-      if (turma === 'Baile') {
+      if (bicho === 'corujao') {
         m.quaternion.copy(camera.quaternion);
         m.scale.setScalar(0.7 + t * 1.1);
       } else m.rotation.set(t * 9, t * 6, t * 11);
-    });
-  }
-
-  /** Um Z que sobe do Croc que dorme. */
-  function ressonar(p: THREE.Vector3, qual: number) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaDeTexto(qual % 3 ? 'z' : 'Z', '#dff4ff'), depthTest: false }));
-    s.renderOrder = 19;
-    soltarEfeito(s, 2, (t) => {
-      s.position.set(p.x + 0.45 + t * 0.55 + Math.sin(t * 7) * 0.09, p.y + 1.15 + t * 0.95, p.z);
-      const e = 0.34 + t * 0.34;
-      s.scale.set(e * 2, e, 1);
-      s.material.opacity = Math.min(1, t * 5, (1 - t) * 2.2);
     });
   }
 
@@ -563,6 +551,158 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     });
   }
 
+  /** Bola de luz que abre e some: flash do Vagaflash e raio batendo. */
+  function clarao(p: THREE.Vector3, tamanho: number, cor = 0xfffbe0) {
+    const material = new THREE.MeshBasicMaterial({ color: cor, transparent: true, depthTest: false });
+    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 24), material);
+    const pontas = new THREE.Mesh(new THREE.CircleGeometry(1.5, 4), material);
+    const outras = new THREE.Mesh(new THREE.CircleGeometry(1.5, 4).rotateZ(Math.PI / 4), material);
+    pontas.scale.x = outras.scale.x = 0.22;
+    const g = new THREE.Group();
+    g.add(m, pontas, outras);
+    for (const x of [m, pontas, outras]) x.renderOrder = 21;
+    g.position.copy(p);
+    g.quaternion.copy(camera.quaternion);
+    soltarEfeito(g, 0.24, (t) => {
+      g.scale.setScalar(tamanho * (0.35 + t * 0.65));
+      material.opacity = 0.9 * (1 - t);
+    });
+  }
+
+  /** Fumaça de fantasma, de onde a Nina some e onde ela aparece. */
+  function fumaca(p: THREE.Vector3) {
+    for (let i = 0; i < 9; i++) {
+      const material = new THREE.MeshBasicMaterial({ color: i % 3 ? 0xdcebff : 0x9fb6dd, transparent: true, depthWrite: false });
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.2 + (i % 3) * 0.07, 10, 8), material);
+      const a = (i / 9) * Math.PI * 2;
+      soltarEfeito(m, 0.75, (t) => {
+        m.position.set(p.x + Math.cos(a) * (0.25 + t * 0.6), CHAO + 0.3 + (i % 4) * 0.22 + t * 0.7, p.z + Math.sin(a) * (0.25 + t * 0.6));
+        m.scale.setScalar(1 + t * 0.6);
+        material.opacity = 0.75 * (1 - t);
+      });
+    }
+  }
+
+  /** Raio de desenho animado do alto até o ponto, com a beirada escura. */
+  function raio(p: THREE.Vector3, cor: number, alto: number, grosso: number, espera = 0) {
+    const g = new THREE.Group();
+    const pontos = [[0, 0], [0.34, 0.36], [0.06, 0.4], [0.5, 1], [-0.12, 0.52], [0.14, 0.47]].map(([x, y]) => new THREE.Vector2(x * grosso, y * alto));
+    const materiais = [0x2a2150, cor, 0xffffff].map((c, i) => {
+      const material = new THREE.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, side: THREE.DoubleSide });
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pontos)), material);
+      m.scale.set([1.35, 1, 0.45][i], [1.04, 1, 0.94][i], 1);
+      m.position.x = [-0.03, 0, 0.05][i] * grosso;
+      m.renderOrder = 22 + i;
+      g.add(m);
+      return material;
+    });
+    g.position.copy(p);
+    g.quaternion.copy(camera.quaternion);
+    g.visible = false;
+    const inteira = 0.4 + espera;
+    soltarEfeito(g, inteira, (t) => {
+      const x = (t * inteira - espera) / 0.4;
+      g.visible = x > 0;
+      // Pisca uma vez antes de sumir.
+      for (const m of materiais) m.opacity = x < 0.3 ? 1 : x < 0.4 ? 0.35 : Math.max(0, 1 - (x - 0.4) / 0.6);
+    });
+  }
+
+  /** Três arcos de som do Morceco até o alvo. */
+  function grito(quem: Ator, alvo: Ator) {
+    const de = quem.raiz.position.clone().setY(CHAO + quem.voo * quem.base + 0.35);
+    const ate = alvo.raiz.position.clone().setY(CHAO + 0.4 + alvo.voo * alvo.base);
+    for (let i = 0; i < 3; i++) {
+      const material = new THREE.MeshBasicMaterial({ color: 0xd59bff, transparent: true, depthWrite: false });
+      const m = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 22), material);
+      m.visible = false;
+      soltarEfeito(m, 0.34, (t) => {
+        const x = t * 1.5 - i * 0.22;
+        m.visible = x > 0 && x < 1;
+        m.position.lerpVectors(de, ate, x);
+        m.quaternion.copy(camera.quaternion);
+        m.scale.setScalar(0.5 + x * 2);
+        material.opacity = 1 - x * 0.6;
+      });
+    }
+    onda(ate, 0xc77dff, CONFIG.cartas.morceco.area + 0.2, 0.35, 0.2);
+  }
+
+  /** Deixa o boneco meio invisível. O contorno é de todas as cópias, então some inteiro. */
+  function transparecer(a: Ator) {
+    const some = a.fantasma > 0.01;
+    if (!some && !a.materiais[0]?.transparent) return;
+    for (const m of a.materiais) {
+      if (m.transparent !== some) m.needsUpdate = true;
+      m.transparent = some;
+      m.opacity = 1 - a.fantasma;
+    }
+    a.boneco.grupo.traverse((o) => {
+      if (o.userData.contorno) o.visible = !some;
+      else if (o instanceof THREE.Mesh) o.castShadow = !some;
+    });
+  }
+
+  /** Onde a magia vai cair, enquanto ela não cai. */
+  function avisarMagia(tipo: CartaId, onde: Ponto) {
+    const { espera, raio: ate } = CONFIG.cartas[tipo].magia!;
+    const alvo = alcanceDaMagia(tipo, COR_DA_MAGIA[tipo]!);
+    alvo.position.set(onde.x, CHAO + 0.08, onde.z);
+    soltarEfeito(alvo, espera + 0.12, (t) => alvo.scale.setScalar(0.7 + 0.3 * Math.min(1, t * 3)));
+    if (tipo === 'espinhos') {
+      for (let i = 0; i < 26; i++) {
+        const um = criarEspinho().grupo;
+        const longe = Math.sqrt((i + 0.5) / 26) * ate * 0.92;
+        const [x, z] = [onde.x + Math.cos(i * 2.4) * longe, onde.z + Math.sin(i * 2.4) * longe];
+        const chega = espera * (0.72 + (i % 7) * 0.05);
+        um.scale.setScalar(0.72);
+        soltarEfeito(um, espera + 0.45, (t) => {
+          const s = t * (espera + 0.45);
+          // Cai de lado e fica fincado um instante.
+          const falta = Math.max(0, 1 - s / chega);
+          um.position.set(x + falta * 2.4, CHAO + falta * 7, z);
+          um.rotation.z = -0.32;
+          um.scale.setScalar(0.72 * Math.min(1, (espera + 0.45 - s) * 7));
+        });
+      }
+    }
+    if (tipo === 'trovoada') {
+      const nuvem = CRIAR_ALIADO.trovoada().grupo;
+      soltarEfeito(nuvem, espera + 0.7, (t) => {
+        nuvem.position.set(onde.x, CHAO + 1.9, onde.z);
+        nuvem.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+        nuvem.scale.setScalar(1.25 * Math.min(1, t * 7, (1 - t) * 6));
+      });
+    }
+  }
+
+  function cairMagia(tipo: CartaId, onde: Ponto, em: number[]) {
+    const p = new THREE.Vector3(onde.x, CHAO, onde.z);
+    const { raio: ate } = CONFIG.cartas[tipo].magia!;
+    const acertados = em.map((id) => atores.get(id)).filter((a) => !!a);
+    for (const a of acertados) a.dor = 1;
+    if (tipo === 'choque') {
+      raio(p, 0x6fe8ff, 5, 2.2);
+      clarao(p.clone().setY(CHAO + 0.2), 1.1, 0xd8fbff);
+      for (let i = 0; i < 3; i++) onda(p, i % 2 ? 0xffffff : 0x6fe8ff, ate, 0.32, i * 0.07);
+      tremer(0.45);
+    }
+    if (tipo === 'espinhos') {
+      onda(p, 0xffd9a0, ate, 0.4);
+      estouro(p.clone().setY(CHAO + 0.2), 0xe8cf9a, 14, 0.16);
+      tremer(0.5);
+    }
+    if (tipo === 'trovoada') {
+      const lugares = acertados.length ? acertados.map((a) => a.raiz.position.clone()) : [p];
+      lugares.forEach((onde, i) => {
+        raio(onde, 0xffe14a, 6, 2.6, i * 0.07);
+        clarao(onde.clone().setY(CHAO + 0.4), 1.2);
+        onda(onde, 0xffe14a, 1.5, 0.4, i * 0.07);
+      });
+      tremer(0.9);
+    }
+  }
+
   /** Água espirrando: bote da Famiranha ou alguém se afogando. */
   function agito(p: THREE.Vector3) {
     estouro(p.clone().setY(CHAO), 0xc9f5ec, 9, 0.13);
@@ -585,19 +725,18 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     },
 
     limpar() {
-      tremor = proximoRonco = 0;
+      tremor = 0;
       for (const a of atores.values()) {
         descartar(a.raiz);
         descartar(a.barra);
         if (a.rastro) descartar(a.rastro);
+        descartar(a.duvida);
       }
       for (const e of efeitos) descartar(e.objeto);
       for (const e of escombros) descartar(e);
       escombros = [];
       for (const p of planos.values()) descartar(p.objeto);
       planos.clear();
-      for (const p of pocas.values()) descartar(p);
-      pocas.clear();
       atores.clear();
       efeitos = [];
     },
@@ -650,6 +789,19 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
           if (ator) numero(`+${e.quanto}`, '#ffd23f', ator.raiz.position.clone().add(new THREE.Vector3(0.9, 0.7, 0)), 0.65);
           continue;
         }
+        if (e.tipo === 'lancou') {
+          avisarMagia(e.magia, e.onde);
+          continue;
+        }
+        if (e.tipo === 'estourou') {
+          cairMagia(e.magia, e.onde, e.em);
+          continue;
+        }
+        if (e.tipo === 'ofuscou') {
+          const ator = atores.get(e.em);
+          if (ator) clarao(ator.raiz.position.clone().setY(CHAO + 0.5 + ator.voo * ator.base), 0.55);
+          continue;
+        }
         if (e.tipo === 'mare' || e.tipo === 'furia' || e.tipo === 'fim') continue;
         if (e.tipo === 'engoliu') {
           const comido = atores.get(e.quem);
@@ -661,8 +813,9 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         if (e.tipo === 'atingiu') {
           const ator = atores.get(e.em);
           if (!ator) continue;
+          if (!e.dano) continue;
           ator.dor = 1;
-          numero(e.dano ? String(e.dano) : 'errou', '#fff3dc', ator.raiz.position.clone().setY(CHAO + 1.1), 0.8);
+          estouro(ator.raiz.position.clone().setY(CHAO + 0.6), 0xfff3dc, 8, 0.1);
           continue;
         }
         if (e.tipo === 'skill') {
@@ -676,10 +829,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
             for (let i = 0; i < 5; i++) onda(p, i % 2 ? 0x4be8ff : 0xff5fc4, 20, 0.8, i * 0.16);
             tremer(1);
           } else onda(p, COR_DA_SKILL[e.croc], 3, 0.5);
-          if (e.croc === 'nina') {
-            estouro(p.clone().setY(CHAO + 0.4), 0x15151c, 16, 0.26);
-            onda(p, 0xdfeaf5, 2.2, 0.6, 0.08);
-          }
+          if (e.croc === 'nina') fumaca(p);
           if (e.croc === 'tony') for (let i = 0; i < 4; i++) vento(p, 0xffe08a, 0.8 + i * 0.15);
           if (!outro) continue;
           const [de, ate] = [outro.raiz.position.clone(), p.clone()];
@@ -687,6 +837,8 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
             rolar(ate, de);
             tremer(0.5);
           }
+          if (e.repetido === 'vagaflash') clarao(p.clone().setY(CHAO + 1), 4);
+          if (e.repetido === 'morceco') for (let i = 0; i < 4; i++) onda(p, 0xc77dff, 9, 0.6, i * 0.12);
           if (e.repetido === 'lontrombadinha') chover(de, ate, 0xffd23f, 6);
           if (e.repetido === 'sanguessuga') chover(de, ate, 0xff4d6d, 9);
           continue;
@@ -694,7 +846,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         if (e.tipo === 'curou') {
           const ator = atores.get(e.em);
           if (!ator || !e.quanto) continue;
-          numero(`+${e.quanto}`, '#9cff4a', ator.raiz.position.clone().setY(CHAO + (ator.croc ? 1.2 : 0.65)), ator.croc ? 0.7 : 0.45);
+          estouro(ator.raiz.position.clone().setY(CHAO + 0.5), 0x9cff4a, 5, 0.07);
           onda(ator.raiz.position, 0x9cff4a, 1, 0.4);
           continue;
         }
@@ -713,7 +865,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         }
         if (e.tipo === 'cresceu') {
           const ator = atores.get(e.quem);
-          if (ator?.raiz.visible) numero(`dano +${e.quanto}`, '#ff8d7a', ator.raiz.position.clone().setY(CHAO + 0.75), 0.42);
+          if (ator?.raiz.visible) onda(ator.raiz.position, 0xff5a3c, 1, 0.45);
           continue;
         }
         if (e.tipo === 'golpe') {
@@ -726,22 +878,25 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
           if (quem?.guarda) {
             const mao = quem.raiz.position.clone();
             mao.addScaledVector(alvo.raiz.position.clone().sub(mao).setY(0).normalize(), 0.25).setY(CHAO + 1.35);
-            arremessar(quem.turma!, mao, alvo.raiz.position.clone().add(new THREE.Vector3(0, 0.35 + alvo.voo * alvo.base, 0)));
+            arremessar(quem.bicho!, mao, alvo.raiz.position.clone().add(new THREE.Vector3(0, 0.35 + alvo.voo * alvo.base, 0)));
           }
-          if (briga.lutadores.find((l) => l.id === e.de)?.tipo === 'coachmingo' && quem) {
+          const tipo = briga.lutadores.find((l) => l.id === e.de)?.tipo;
+          if (tipo === 'morceco' && quem && !e.respingo) grito(quem, alvo);
+          if (tipo === 'vagaflash' && quem) clarao(quem.raiz.position.clone().setY(CHAO + quem.voo * quem.base + 0.3), 0.7);
+          if (tipo === 'coachmingo' && quem) {
             voar(quem.raiz.position.clone(), alvo.raiz.position.clone(), 0xff7fb0, 0.14, 0.18);
           }
           if (e.dano === 0) {
-            numero('errou', '#cfe9ff', alvo.raiz.position.clone().setY(CHAO + 1), 0.45);
+            // Errou: o vento passa e ninguém pisca.
+            vento(alvo.raiz.position, 0xcfe9ff, 0.45);
             continue;
           }
           alvo.dor = 1;
-          const doJogador = briga.lutadores.find((l) => l.id === e.de)?.lado === 'jogador';
           const p = alvo.raiz.position.clone();
           p.x += ((e.de % 5) - 2) * 0.12;
           p.y += alvo.croc ? 0.9 : alvo.guarda ? 0.8 : 0.45 + alvo.voo * alvo.base;
-          numero(String(e.dano), doJogador ? '#fff3dc' : '#ffb39e', p, Math.min(1.25, 0.36 + e.dano / 380));
-          estouro(p, 0xfff3dc, 5, 0.07);
+          // Quanto mais forte o golpe, maior o estouro.
+          estouro(p, 0xfff3dc, 5, Math.min(0.15, 0.06 + e.dano / 1500));
           // Durante o Bote, cada golpe da Nina é uma mordida.
           if (briga.lutadores.find((l) => l.id === e.de)?.bote) {
             for (const giro of [0.7, -0.6]) risco(p, 0xeaf4ff, giro + (Math.random() - 0.5) * 0.4, 1.7);
@@ -796,35 +951,38 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         vivos.add(l.id);
         const a = atores.get(l.id) ?? criarAtor(l, briga);
         const p = a.raiz.position;
-        a.estrelas.visible = l.atordoado > 0;
+        // Atordoado roda estrelas em volta; ofuscado, as mesmas, menores.
+        a.estrelas.visible = l.atordoado > 0 || l.ofuscado;
+        a.estrelas.scale.setScalar(l.atordoado > 0 ? 1 : 0.6);
         a.estrelas.rotation.y = tempo * 5;
         a.bolha.visible = l.escudo > 0;
         if (a.croc) {
           const alvoDeEscala = tamanhos[l.lado] * a.base;
           a.raiz.scale.setScalar(THREE.MathUtils.lerp(a.raiz.scale.x, alvoDeEscala, suave * 0.4));
-          const dorme = crocDorme(briga, l.lado) && !l.bote;
-          if (!dorme && a.sono === 1) {
-            // Acordou: um susto, um rugido e o chão treme.
+          const deFolga = crocDeFolga(briga, l.lado) && !l.bote;
+          if (!deFolga && a.folga === 1 && !crocDeFolga(briga, l.lado)) {
+            // Acabou a folga: um susto, um rugido e o chão treme.
             a.mastigada = 1;
             tremer(1);
             for (let i = 0; i < 3; i++) onda(p, COR_DO_LADO[l.lado], 3.4, 0.6, i * 0.14);
             estouro(p.clone().setY(CHAO + 0.3), 0xf1dcb4, 14, 0.2);
           }
-          a.sono = dorme ? 1 : Math.max(0, a.sono - dt * 5);
-          if (dorme && tempo >= proximoRonco) {
-            proximoRonco = tempo + 0.55;
-            // Um Croc de cada vez.
-            const vez = [...atores.values()].filter((o) => o.croc && o.sono === 1);
-            if (vez.length) ressonar(vez[roncos % vez.length].raiz.position, Math.floor(roncos / 2));
-            roncos++;
+          a.folga = deFolga ? 1 : Math.max(0, a.folga - dt * 5);
+          // Bote: ela some aos poucos e já aparece do outro lado, meio transparente.
+          const some = l.bote ? (l.bote.fase === 'mordendo' ? 0.3 : 1) : 0;
+          a.fantasma += THREE.MathUtils.clamp(some - a.fantasma, -dt * 5, dt * 5);
+          if (Math.hypot(l.x - p.x, l.z - p.z) > 1) {
+            p.set(l.x, CHAO, l.z);
+            a.fantasma = 1;
+            fumaca(p);
           }
+          transparecer(a);
         }
-        // Bote: ela derrete numa poça, desliza e só sai para morder.
-        const submersa = !!l.bote && l.bote.fase !== 'mordendo';
+        const submersa = a.fantasma > 0.97;
         const nadando = escondido(l) && l.entrando <= 0;
         a.raiz.visible = a.barra.visible = !submersa && !nadando;
-        // Dormindo e inteiro, a barra não serve para nada.
-        if (a.croc && a.sono === 1 && l.vida === l.vidaMaxima) a.barra.visible = false;
+        // De folga e inteiro, a barra não serve para nada. A do patinho inteiro só atrapalha a vista.
+        if (((a.croc && a.folga === 1) || l.tipo === 'patinho') && l.vida === l.vidaMaxima) a.barra.visible = false;
         if (a.rastro) {
           a.rastro.visible = nadando;
           a.rastro.position.set(p.x, altura + ALTURA_DO_RASTRO, p.z);
@@ -832,14 +990,11 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
           const pulso = 1 + Math.sin(tempo * 6 + l.id) * 0.14;
           a.rastro.scale.set(pulso, 1, pulso);
         }
-        let poca = pocas.get(l.id);
-        if (l.bote && !poca) pocas.set(l.id, (poca = criarPoca()));
-        if (poca) {
-          poca.visible = submersa;
-          poca.position.set(l.x, CHAO + 0.1, l.z);
-          poca.scale.setScalar(1 + Math.sin(tempo * 9) * 0.06);
+        a.duvida.visible = l.perdido > 0 && l.vida > 0 && a.raiz.visible;
+        if (a.duvida.visible) {
+          a.duvida.position.set(p.x + Math.sin(tempo * 5 + l.id) * 0.08, p.y + 1.05 + a.voo * a.base + Math.abs(Math.sin(tempo * 4 + l.id)) * 0.12, p.z);
+          a.duvida.scale.set(1.3, 0.65, 1);
         }
-        if (l.bote) p.set(l.x, CHAO, l.z);
         const dx = (l.x - p.x) * suave;
         const dz = (l.z - p.z) * suave;
         p.x += dx;
@@ -854,6 +1009,9 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         let giro = l.lado === 'jogador' ? 0 : Math.PI;
         if (passo > dt * 0.4) giro = Math.atan2(-dx, -dz);
         else if (alvo) giro = Math.atan2(l.x - alvo.x, l.z - alvo.z);
+        // Atrás do rival, ela olha para as costas dele.
+        const presa = l.bote && briga.lutadores.find((o) => o.tipo === 'croc' && o.lado !== l.lado);
+        if (presa && l.bote?.fase === 'mordendo') giro = Math.atan2(l.x - presa.x, l.z - presa.z);
         // Na guarita, só o guarda gira.
         const gira = a.guarda ?? a.corpo;
         const falta = Math.atan2(Math.sin(giro - gira.rotation.y), Math.cos(giro - gira.rotation.y));
@@ -870,17 +1028,11 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         a.recheio.position.x = (-largura * (1 - parte)) / 2;
       }
 
-      const escuro = briga.lutadores.some((l) => l.bote) ? 0.62 : 0;
-      const veu = sombra.material as THREE.MeshBasicMaterial;
-      veu.opacity += (escuro - veu.opacity) * (1 - Math.exp(-dt * 8));
-      sombra.visible = veu.opacity > 0.01;
-      sombra.quaternion.copy(camera.quaternion);
-
       for (const [id, a] of atores) {
         a.mastigada = Math.max(0, a.mastigada - dt * 2.5);
         a.golpe = Math.max(0, a.golpe - dt * 5);
         a.dor = Math.max(0, a.dor - dt * 6);
-        a.boneco.animar(tempo + id, a.andado, { golpe: a.golpe, mastigada: a.mastigada, sono: a.sono });
+        a.boneco.animar(tempo + id, a.andado, { golpe: a.golpe, mastigada: a.mastigada, folga: a.folga });
         const bote = Math.sin(a.golpe * Math.PI) * a.bote;
         a.corpo.position.set(-Math.sin(a.corpo.rotation.y) * bote, bote * 0.3 + (a.voo ? a.voo * (1 - a.queda) + Math.sin(tempo * 3 + id) * 0.08 : 0), -Math.cos(a.corpo.rotation.y) * bote);
         const salto = briga.lutadores.find((l) => l.id === id)?.salto;
@@ -917,6 +1069,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         if (vivos.has(id)) continue;
         if (a.rastro) descartar(a.rastro);
         a.rastro = null;
+        a.duvida.visible = false;
         a.raiz.visible = true;
         if (a.engolidoPor) {
           // Voa em arco para dentro da boca.
@@ -931,6 +1084,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
             estouro(a.engolidoPor.raiz.position.clone().setY(CHAO + 0.8), 0x9cff4a, 9, 0.14);
             descartar(a.raiz);
             descartar(a.barra);
+            descartar(a.duvida);
             atores.delete(id);
           }
           continue;
@@ -944,6 +1098,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
         if (a.queda >= 1 && !a.croc) {
           descartar(a.raiz);
           descartar(a.barra);
+          descartar(a.duvida);
           atores.delete(id);
         }
       }

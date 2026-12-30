@@ -1,10 +1,10 @@
-import { CONFIG, type CartaId, type CrocId } from '../config';
+import { CONFIG, type CartaId, type CrocId, type Tipo } from '../config';
 import type { Jogador } from '../logica/partida';
 
 /** O que aparece quando a pessoa segura uma carta ou um botão. Os números vêm sempre da configuração. */
 export interface Explicacao {
   titulo: string;
-  /** A turma da carta. */
+  /** Onde ela luta: terra, ar, mar ou magia. */
   etiqueta?: string;
   linhas: string[];
   numeros?: [string, string][];
@@ -20,28 +20,40 @@ const seg = (n: number) => `${numero(n)} s`;
 
 /** São funções porque o painel de ajuste muda os números com o jogo aberto. */
 const CARTAS = (): Record<CartaId, string> => ({
-  tatu: `Corre direto na guarita ou no Croc. O primeiro golpe em cada um tem +${CONFIG.cartas.tatu.trombada} de dano. Só o Caranguarda para ele.`,
+  tatu: `Corre direto na guarita ou no Croc. O primeiro golpe em cada um tem +${CONFIG.cartas.tatu.trombada} de dano.`,
   caranguarda: `Tanque: aguenta muito golpe. Inimigos a até ${CONFIG.cartas.caranguarda.provoca} passos são obrigados a atacá-lo.`,
   lontrombadinha: `Vai no aliado rival mais perto. Rouba ${CONFIG.cartas.lontrombadinha.roubaCrocmas} crocma do rival a cada inimigo que derruba.`,
   sanguessuga: `Curandeira: cada golpe dela devolve ${CONFIG.cartas.sanguessuga.cura} de vida ao seu aliado mais machucado.`,
   peligancho: `Pescador: a cada ${CONFIG.cartas.peligancho.puxaACada} s fisga um inimigo a até ${CONFIG.cartas.peligancho.alcanceDoPuxao} passos. Tira do fundo quem vive na água e bate nele ${CONFIG.cartas.peligancho.contraPeixe} vezes mais forte.`,
-  famiranha: `Vive na água e dá botes em quem chega na beira. Só apanha fora dela. +${CONFIG.cartas.famiranha.danoPorQueda} de dano quando alguém cai.`,
-  patrulha: `Entra com ${CONFIG.cartas.patrulha.patinhos} patinhos de ${CONFIG.invocados.patinho.dano} de dano e ${CONFIG.invocados.patinho.vida} de vida cada.`,
+  famiranha: `Vive na água e dá botes em quem chega na beira. Só apanha fora dela. +${CONFIG.cartas.famiranha.danoPorQueda} de dano quando alguém cai, até +${CONFIG.cartas.famiranha.tetoPorQueda}.`,
+  patrulha: `Marcha com ${CONFIG.cartas.patrulha.patinhos} patinhos em volta. Eles atacam quem chega perto (${CONFIG.invocados.patinho.dano} de dano cada) e barram o Tatu.`,
   coachmingo: `Bate de longe. Enquanto estiver na arena, seus outros aliados têm +${CONFIG.cartas.coachmingo.inspira} de dano.`,
   cigarrock: 'Voa reto por cima da água até a guarita ou o Croc. Quem luta no chão não a alcança.',
+  patinhos: `Um bando de ${CONFIG.cartas.patinhos.patinhos} patinhos. Baratinho: serve para barrar o Tatu e distrair os grandões.`,
+  vagaflash: 'Voa e cega com o flash: quem leva o golpe dele erra o próximo ataque. Também alcança quem voa.',
+  morceco: 'Voa e grita: o som acerta todos em volta do alvo, no chão e no ar. Bom contra bando.',
+  choque: `Raio rápido em qualquer lugar da arena. Trava quem pegar por ${seg(CONFIG.cartas.choque.magia.atordoa)}, até quem está no fundo da água.`,
+  espinhos: `Chuva numa área grande, em qualquer lugar da arena. Limpa bando. Demora ${seg(CONFIG.cartas.espinhos.magia.espera)} para cair.`,
+  trovoada: `Cai nos ${CONFIG.cartas.trovoada.magia.quantos} rivais com mais vida dentro da área, em qualquer lugar da arena.`,
 });
 
 /** Quem segura cada carta. */
 const CUIDADO: Record<CartaId, string> = {
-  tatu: 'o Caranguarda para ele',
+  tatu: 'Caranguarda e patinho param ele',
   caranguarda: 'é lento: ataque pelo outro lado',
   lontrombadinha: 'perde de frente para tanque',
   sanguessuga: 'sozinha, não cura ninguém',
   peligancho: 'apanha fácil depois de puxar',
   famiranha: 'o Peligancho pesca ela',
-  patrulha: 'Tatu e guarita limpam os patinhos',
+  patrulha: 'a Chuva limpa os patinhos',
   coachmingo: 'cai rápido se chegarem perto',
-  cigarrock: 'Coachmingo e Peligancho',
+  cigarrock: 'cai com quem alcança o alto',
+  patinhos: 'golpe em área limpa todos',
+  vagaflash: 'tem bem pouca vida',
+  morceco: 'Peligancho puxa ele do céu',
+  choque: 'sozinho, derruba pouca coisa',
+  espinhos: 'quem é rápido escapa dela',
+  trovoada: 'cara: desperdício em patinho',
 };
 
 const REPETECO = (): Record<CartaId, string> => ({
@@ -54,16 +66,23 @@ const REPETECO = (): Record<CartaId, string> => ({
   patrulha: `chama ${S.repeteco.patrulhaPatinhos} patinhos`,
   coachmingo: `+${S.repeteco.coachmingoDano} de dano nos aliados por ${seg(S.repeteco.coachmingoSegundos)}`,
   cigarrock: `${S.repeteco.cigarrockDano} de dano em todos os rivais`,
+  patinhos: `chama ${S.repeteco.patrulhaPatinhos} patinhos`,
+  vagaflash: `trava todos os rivais por ${seg(S.repeteco.vagaflashSegundos)}`,
+  morceco: `${S.repeteco.morcecoDano} de dano em quem invadiu`,
+  choque: 'solta outro onde tem mais rival',
+  espinhos: 'solta outra onde tem mais rival',
+  trovoada: 'solta outra onde tem mais rival',
 });
 
 const SKILLS = (): Record<CrocId, string> => ({
-  croc: 'Usa o poder do último aliado que você jogou. Escolha bem a carta antes de soltar.',
+  croc: 'Usa o poder da última carta que você jogou. Escolha bem a carta antes de soltar.',
   harry: `Engole um aliado rival à sua escolha, na hora.${S.bocarra.engoleNaFuria > S.bocarra.engole ? ` Na Fúria, engole ${S.bocarra.engoleNaFuria}.` : ''}`,
   mike: `Atordoa todos os rivais por ${seg(S.grave.segundos)}, até o Croc e as guaritas.`,
   tony: `Por ${seg(S.manobra.segundos)}, o Tony desvia de tudo e bate ${numero(S.manobra.velocidadeDoGolpe)} vezes mais rápido. Os aliados dele também aceleram: ${numero(S.manobra.velocidadeDosAliados)} vezes.`,
-  nina: `A Nina some, surge no Croc rival, dá ${S.bote.mordidas} mordidas de ${Math.round(CONFIG.croc.dano * S.bote.vezesODano)} e volta. Ninguém a acerta no caminho.`,
+  nina: `A Nina vira fantasma, aparece atrás do Croc rival, dá ${S.bote.mordidas} mordidas de ${Math.round(CONFIG.croc.dano * S.bote.vezesODano)} e volta. Quem a atacava fica perdido por ${seg(S.bote.desnorteia)}.`,
 });
 
+const TIPOS: Record<Tipo, string> = { Terra: 'Bicho da terra', Ar: 'Bicho do ar', Mar: 'Bicho do mar', Magia: 'Magia' };
 const ANDAR: Record<string, string> = { lento: 'lento', medio: 'médio', rapido: 'rápido' };
 
 export function explicarCarta(id: CartaId): Explicacao {
@@ -76,8 +95,12 @@ export function explicarCarta(id: CartaId): Explicacao {
       ['Cuidado', CUIDADO[id]],
       ['Repeteco', REPETECO()[id]],
     ],
-    etiqueta: c.turma,
-    numeros: [
+    etiqueta: TIPOS[c.tipo as Tipo],
+    numeros: c.magia ? [
+      ['Dano', `${c.magia.dano}`],
+      ['Raio', `${numero(c.magia.raio)}`],
+      ['Na torre', `${Math.round(c.magia.dano * c.magia.naConstrucao)}`],
+    ] : [
       ['Dano', `${c.dano}`],
       ['Vida', `${c.vida}`],
       ['Golpe', seg(c.golpeACada)],

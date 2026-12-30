@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId } from '../src/config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, crocDorme, distancia, guaritasDe, mudarMare, type Briga, type Evento,
+  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, crocDeFolga, distancia, guaritasDe, mudarMare, type Briga, type Evento,
 } from '../src/logica/briga';
 import { emTerra } from '../src/logica/terreno';
 
@@ -18,7 +18,7 @@ function rodar(briga: Briga, segundos: number, aCadaPasso?: (e: Evento[], tempo:
 describe('andar', () => {
   it('todos chegam ao Croc rival sem pisar na água, nas duas marés', () => {
     for (const mare of ['baixa', 'alta'] as const) {
-      for (const carta of CARTAS.filter((c) => !CONFIG.cartas[c].nada && !CONFIG.cartas[c].voa)) {
+      for (const carta of CARTAS.filter((c) => !CONFIG.cartas[c].nada && !CONFIG.cartas[c].voa && !CONFIG.cartas[c].magia)) {
         for (const x of [-4, 0, 4]) {
           const b = criarBriga(mare);
           const a = colocarAliado(b, 'jogador', carta, { x, z: 5 })!;
@@ -114,7 +114,7 @@ describe('alvo', () => {
     expect(tatu.alvo).toBe(guarda.id);
   });
 
-  it('Croc acordado fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {
+  it('Croc na briga fica no trono, só morde quem chega perto e respeita o alvo marcado', () => {
     const b = criarBriga('baixa');
     b.lutadores = b.lutadores.filter((l) => l.tipo !== 'guarita');
     const croc = crocDe(b, 'jogador')!;
@@ -139,7 +139,7 @@ describe('alvo', () => {
 });
 
 describe('guaritas', () => {
-  it('o Croc dorme até as duas caírem: não morde nem é atacado, e depois acorda', () => {
+  it('o Croc fica de folga até as duas caírem: não morde nem é atacado, e depois entra na briga', () => {
     const b = criarBriga('baixa');
     const croc = crocDe(b, 'rival')!;
     const lontra = colocarAliado(b, 'jogador', 'lontrombadinha', { x: 0, z: 1 })!;
@@ -149,10 +149,10 @@ describe('guaritas', () => {
     rodar(b, 90, (ev) => {
       const morde = ev.some((e) => e.tipo === 'golpe' && e.de === croc.id);
       quedas += ev.filter((e) => e.tipo === 'caiu' && e.oQue === 'guarita').length;
-      if (quedas < 2) expect([crocDorme(b, 'rival') || quedas === 2, croc.vida, morde]).toEqual([true, CONFIG.croc.vida, false]);
+      if (quedas < 2) expect([crocDeFolga(b, 'rival') || quedas === 2, croc.vida, morde]).toEqual([true, CONFIG.croc.vida, false]);
       mordeu ||= morde;
     });
-    expect([quedas, mordeu, crocDorme(b, 'rival'), crocDorme(b, 'jogador')]).toEqual([2, true, false, true]);
+    expect([quedas, mordeu, crocDeFolga(b, 'rival'), crocDeFolga(b, 'jogador')]).toEqual([2, true, false, true]);
     expect(croc.vida).toBeLessThan(CONFIG.croc.vida);
   });
 

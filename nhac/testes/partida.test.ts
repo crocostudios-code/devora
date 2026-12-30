@@ -83,9 +83,10 @@ describe('jogar carta', () => {
     const p = criarPartida(1);
     for (let i = 0; i < 12; i++) {
       p.jogadores.jogador.crocmas = 10;
+      p.jogadores.jogador.mao[i % 4] = { id: i, tipo: 'caranguarda' };
       expect(jogarCarta(p, 'jogador', i % 4, { x: 0, z: 4 })).toBeNull();
     }
-    expect(aliadosDe(p.briga, 'jogador').filter((l) => l.tipo !== 'patinho')).toHaveLength(12);
+    expect(aliadosDe(p.briga, 'jogador').filter((l) => l.tipo === 'caranguarda')).toHaveLength(12);
   });
 
   it('marcar o alvo vale na hora, e de novo desmarca', () => {

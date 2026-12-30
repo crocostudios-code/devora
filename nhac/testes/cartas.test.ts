@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type CartaId } from '../src/config';
 import {
-  aliadosDe, avancar, colocarAliado, criarBriga, crocDe, danoDe, distancia, escondido, guaritasDe, mudarMare, puxar,
+  aliadosDe, atingidosPor, avancar, colocarAliado, criarBriga, crocDe, danoDe, distancia, escondido, guaritasDe, lancarMagia, mudarMare, puxar,
   type Briga, type Evento,
 } from '../src/logica/briga';
 import { emAgua } from '../src/logica/terreno';
@@ -124,6 +124,16 @@ describe('Famiranha', () => {
     expect(emAgua(fami, 'baixa') || !!fami.salto).toBe(true);
   });
 
+  it('o dano que ela ganha com as quedas tem teto', () => {
+    const b = criarBriga('baixa');
+    const fami = colocarAliado(b, 'jogador', 'famiranha', { x: -2.6, z: 4 })!;
+    for (let i = 0; i < 8; i++) {
+      colocarAliado(b, 'rival', 'tatu', { x: 0, z: -5 })!.vida = 0;
+      avancar(b);
+    }
+    expect(fami.dano).toBe(CONFIG.cartas.famiranha.dano + CONFIG.cartas.famiranha.tetoPorQueda);
+  });
+
   it('ganha 10 de dano por queda de qualquer lado, menos de patinho', () => {
     const b = criarBriga('baixa');
     const fami = colocarAliado(b, 'jogador', 'famiranha', { x: -2.6, z: 4 })!;
@@ -140,12 +150,39 @@ describe('Famiranha', () => {
 });
 
 describe('Patrulha', () => {
-  it('entra com 3 patinhos, que não dão crocma', () => {
+  it('os patinhos andam em volta dela, e não na frente nem para trás', () => {
+    const b = criarBriga('baixa');
+    const [chefe] = [colocarAliado(b, 'jogador', 'patrulha', { x: 0, z: 6 })!];
+    const patos = aliadosDe(b, 'jogador').filter((l) => l.tipo === 'patinho');
+    let andou = 0;
+    // A guarita atira de longe: aqui só importa a marcha.
+    for (const g of guaritasDe(b, 'rival')) g.dano = 0;
+    for (let i = 0; i < 5 * 30; i++) {
+      const antes = { x: chefe.x, z: chefe.z };
+      avancar(b);
+      andou += distancia(antes, chefe);
+      if (i > 45) for (const pato of patos) expect(distancia(chefe, pato), `passo ${i}`).toBeLessThan(1.6);
+    }
+    expect(andou).toBeGreaterThan(4);
+    expect(patos.some((p) => p.x < chefe.x - 0.3) && patos.some((p) => p.x > chefe.x + 0.3)).toBe(true);
+  });
+
+  it('os patinhos atacam quem chega perto dela', () => {
+    const b = criarBriga('baixa');
+    colocarAliado(b, 'jogador', 'patrulha', { x: 0, z: 0 });
+    const guarda = colocarAliado(b, 'rival', 'caranguarda', { x: 0, z: -1.4 })!;
+    guarda.vida = 99999;
+    const batem = new Set(rodar(b, 4).flatMap((e) => (e.tipo === 'golpe' && e.em === guarda.id ? [e.de] : [])));
+    const patos = aliadosDe(b, 'jogador').filter((l) => l.tipo === 'patinho');
+    expect(patos.filter((p) => batem.has(p.id)).length).toBeGreaterThan(2);
+  });
+
+  it('entra com 5 patinhos, que não dão crocma', () => {
     const p = criarPartida(1);
     p.jogadores.jogador.mao[0] = { id: 99, tipo: 'patrulha' };
     expect(jogarCarta(p, 'jogador', 0, { x: 0, z: 5 })).toBeNull();
     const [, ...patinhos] = aliadosDe(p.briga, 'jogador');
-    expect(patinhos.map((l) => [l.tipo, l.dano, l.vida])).toEqual(Array(3).fill(['patinho', 10, 50]));
+    expect(patinhos.map((l) => [l.tipo, l.dano, l.vida])).toEqual(Array(5).fill(['patinho', 10, 50]));
     expect(patinhos.every((l) => l.entrando > 0)).toBe(true);
     patinhos[0].vida = 0;
     const eventos = avancarPartida(p);
@@ -163,6 +200,13 @@ describe('Coachmingo', () => {
     coach.vida = 0;
     avancar(b);
     expect(danoDe(b, tatu)).toBe(30);
+  });
+
+  it('dois não somam', () => {
+    const b = criarBriga('baixa');
+    const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 4 })!;
+    for (const x of [-1, 1]) colocarAliado(b, 'jogador', 'coachmingo', { x, z: 5 });
+    expect(danoDe(b, tatu)).toBe(40);
   });
 
   it('bate de longe', () => {
@@ -206,6 +250,120 @@ describe('Cigarrock', () => {
       Object.assign(voador, { velocidade: 0, vida: 99999 });
       return rodar(b, 3).some((e) => e.tipo === 'golpe' && e.de === outro.id && e.em === voador.id);
     };
-    expect((Object.keys(CONFIG.cartas) as CartaId[]).filter(apanha).sort()).toEqual(['coachmingo', 'peligancho']);
+    expect((Object.keys(CONFIG.cartas) as CartaId[]).filter((c) => !CONFIG.cartas[c].magia).filter(apanha).sort()).toEqual(['coachmingo', 'morceco', 'peligancho', 'vagaflash']);
   });
+});
+
+describe('Patinhos', () => {
+  it('são quatro, e pagam crocma uma vez só', () => {
+    const b = criarBriga('baixa');
+    colocarAliado(b, 'jogador', 'patinhos', { x: 0, z: 5 }, 7);
+    expect(aliadosDe(b, 'jogador').map((l) => [l.tipo, l.carta])).toEqual([['patinho', 7], ['patinho', null], ['patinho', null], ['patinho', null]]);
+  });
+
+  it('barram o Tatu, que sem eles vai reto para a guarita', () => {
+    const primeiro = (comPatos: boolean) => {
+      const b = criarBriga('baixa');
+      const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 1 })!;
+      if (comPatos) colocarAliado(b, 'rival', 'patinhos', { x: 0, z: -1 });
+      for (const l of b.lutadores) if (l.tipo === 'patinho') l.velocidade = 0;
+      const golpe = rodar(b, 8).find((e) => e.tipo === 'golpe' && e.de === tatu.id);
+      return b.lutadores.find((l) => golpe?.tipo === 'golpe' && l.id === golpe.em)?.tipo ?? 'patinho';
+    };
+    expect([primeiro(false), primeiro(true)]).toEqual(['guarita', 'patinho']);
+  });
+});
+
+describe('voadores', () => {
+  it('o grito do Morceco pega todos em volta do alvo', () => {
+    const b = criarBriga('baixa');
+    const morceco = colocarAliado(b, 'jogador', 'morceco', { x: 0, z: 0 })!;
+    morceco.velocidade = 0;
+    colocarAliado(b, 'rival', 'patinhos', { x: 0, z: -1 });
+    const patos = aliadosDe(b, 'rival');
+    for (const p of patos) p.velocidade = 0;
+    const golpes = avancar(b).filter((e) => e.tipo === 'golpe' && e.de === morceco.id);
+    expect(golpes.length).toBeGreaterThan(2);
+  });
+
+  it('quem leva o flash do Vagaflash erra o próximo golpe, e só ele', () => {
+    const b = criarBriga('baixa');
+    const vaga = colocarAliado(b, 'jogador', 'vagaflash', { x: 0, z: 0 })!;
+    const guarda = colocarAliado(b, 'jogador', 'caranguarda', { x: 0.3, z: 0 })!;
+    const lontra = colocarAliado(b, 'rival', 'lontrombadinha', { x: 0, z: -0.8 })!;
+    lontra.vida = 99999;
+    lontra.recarga = 0.5;
+    vaga.recarga = 0;
+    const dela = rodar(b, 1.2).filter((e) => e.tipo === 'golpe' && e.de === lontra.id);
+    expect(dela[0]).toMatchObject({ em: guarda.id, dano: 0 });
+    vaga.vida = 0;
+    rodar(b, 1.2);
+    expect(rodar(b, 1.2).find((e) => e.tipo === 'golpe' && e.de === lontra.id)).toMatchObject({ dano: lontra.dano });
+  });
+});
+
+describe('Magia', () => {
+  const alvoEm = (b: Briga, carta: CartaId, x: number, z: number) => {
+    const l = colocarAliado(b, 'rival', carta, { x: 0, z: 0 })!;
+    return Object.assign(l, { x, z, velocidade: 0 });
+  };
+
+  it('não vira ninguém na arena, custa crocmas e cai em qualquer lugar', () => {
+    const p = criarPartida(1);
+    p.jogadores.jogador.mao[0] = { id: 99, tipo: 'choque' };
+    p.jogadores.jogador.crocmas = 5;
+    expect(jogarCarta(p, 'jogador', 0, { x: 0, z: -4 })).toBeNull();
+    expect(p.jogadores.jogador.crocmas).toBe(3);
+    expect(aliadosDe(p.briga, 'jogador')).toEqual([]);
+    expect(p.briga.magias).toMatchObject([{ onde: { x: 0, z: -4 } }]);
+    expect(p.jogadores.jogador.ultima).toBe('choque');
+  });
+
+  it('o Choque fere e trava só quem está na área, até no fundo da água', () => {
+    const b = criarBriga('baixa');
+    for (const g of guaritasDe(b, 'jogador')) g.dano = 0;
+    const [perto, longe] = [alvoEm(b, 'caranguarda', 0, 0), alvoEm(b, 'caranguarda', 0, 3)];
+    const fami = colocarAliado(b, 'rival', 'famiranha', { x: 2.6, z: -1.5 })!;
+    lancarMagia(b, 'jogador', 'choque', perto);
+    lancarMagia(b, 'jogador', 'choque', { x: fami.x, z: fami.z });
+    rodar(b, 0.3);
+    expect([perto, longe].map((l) => l.vidaMaxima - l.vida)).toEqual([50, 0]);
+    expect(perto.atordoado).toBeGreaterThan(0.5);
+    expect(fami.vida).toBe(fami.vidaMaxima - 50);
+  });
+
+  it('a Chuva de Espinhos demora: quem sai a tempo escapa', () => {
+    const b = criarBriga('baixa');
+    for (const g of guaritasDe(b, 'jogador')) g.dano = 0;
+    const [fica, sai] = [alvoEm(b, 'caranguarda', 0, 0), alvoEm(b, 'caranguarda', 0.5, 0)];
+    lancarMagia(b, 'jogador', 'espinhos', { x: 0, z: 0 });
+    rodar(b, 0.5);
+    expect(fica.vida).toBe(fica.vidaMaxima);
+    Object.assign(sai, { x: 0, z: 4 });
+    rodar(b, 0.3);
+    expect([fica, sai].map((l) => l.vidaMaxima - l.vida)).toEqual([110, 0]);
+  });
+
+  it('a Trovoada acerta os 3 com mais vida', () => {
+    const b = criarBriga('baixa');
+    const quatro = (['caranguarda', 'tatu', 'lontrombadinha', 'vagaflash'] as const).map((c, i) => alvoEm(b, c, i * 0.4 - 0.6, 0));
+    const mais = [...quatro].sort((x, y) => y.vida - x.vida).slice(0, 3).map((l) => l.id);
+    expect(atingidosPor(b, 'jogador', 'trovoada', { x: 0, z: 0 }).map((l) => l.id).sort()).toEqual(mais.sort());
+  });
+
+  it('em guarita vale só uma parte', () => {
+    const b = criarBriga('baixa');
+    const torre = guaritasDe(b, 'rival')[0];
+    lancarMagia(b, 'jogador', 'trovoada', torre);
+    rodar(b, 0.6);
+    expect(torre.vidaMaxima - torre.vida).toBe(120);
+  });
+});
+
+it('na Fúria, o dano cresce contra guarita e Croc, e nunca entre aliados', () => {
+  const b = criarBriga('baixa');
+  b.forca = 3;
+  const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 0 })!;
+  const guarda = colocarAliado(b, 'rival', 'caranguarda', { x: 0, z: -1 })!;
+  expect([danoDe(b, tatu, guarda), danoDe(b, tatu, guaritasDe(b, 'rival')[0])]).toEqual([30, 90]);
 });

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, type CrocId, type Nivel } from './config';
-import { crocDe, crocDorme, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
+import { crocDe, distancia, miraveisDe, pontoDeEntrada, type Lado } from './logica/briga';
 import { criarBot } from './logica/bot';
 import { alturaDaAgua, avisoDeMare } from './logica/mare';
 import {
@@ -17,7 +17,7 @@ import { explicarCarta, explicarCrocmas, explicarSkill } from './tela/explicacoe
 import { criarInterface, NIVEIS, el, type Mira } from './tela/interface';
 import { criarMapa } from './tela/mapa';
 import { fotografar } from './tela/retratos';
-import { ligarSom, MODOS_DE_SOM, mudarSom, recomecarMusica, som, tocarMusica, type ModoDeSom } from './tela/som';
+import { ligarSom, mudarSom, recomecarMusica, tocarMusica } from './tela/som';
 import { criarModoDeTeste } from './tela/teste';
 
 const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,7 +60,6 @@ function iniciar() {
   let partida: Partida;
   let rival: (p: Partida) => void;
   let jogando = false;
-  let skillPronta = false;
   /** Lugar da mão da carta escolhida, e por onde ela está passando no arraste. */
   let escolhida: number | null = null;
   let passando: Ponto | null = null;
@@ -96,7 +95,6 @@ function iniciar() {
     }
     novaPartida();
     recomecarMusica();
-    skillPronta = false;
     jogando = true;
     tela.zerarPlacar();
   };
@@ -111,8 +109,6 @@ function iniciar() {
       dentes: tela.dentesDe(l),
       venceu: fim === l,
     });
-    if (fim === 'jogador') som.vitoria();
-    else som.derrota();
     tela.abrirResultado(
       fim,
       titulo,
@@ -127,16 +123,20 @@ function iniciar() {
   /** Em quem dá para tocar agora: nos do rival que estão à vista. */
   const tocaveis = () => miraveisDe(partida.briga, 'rival');
   const naMinhaMetade = (p: Ponto) => p.z > -0.6;
+  /** Aliado só entra na sua metade. Magia cai em qualquer lugar. */
+  const eMagia = () => {
+    const carta = escolhida === null ? null : eu().mao[escolhida];
+    return !!carta && !!CONFIG.cartas[carta.tipo].magia;
+  };
+  const podeCair = (p: Ponto) => eMagia() || naMinhaMetade(p);
   const responder = (recusa: Recusa | null) => {
     if (!recusa || recusa === 'acabou') return;
-    som.recusou();
     // Nada de texto: treme o que está faltando.
     tela.negar(recusa === 'sem crocmas' ? 'cofre' : 'skill');
   };
   const soltarEm = (p: Ponto) => {
     if (escolhida === null) return;
-    if (!naMinhaMetade(p)) {
-      som.recusou();
+    if (!podeCair(p)) {
       campo.negar();
       return;
     }
@@ -199,26 +199,24 @@ function iniciar() {
     }
   });
 
-  // Um botão só, que passa pelos três modos.
-  let modoDeSom: ModoDeSom = 'tudo';
+  let comMusica = true;
   try {
-    const salvo = localStorage.getItem(SOM) as ModoDeSom;
-    if (MODOS_DE_SOM.includes(salvo)) modoDeSom = salvo;
+    // 'efeitos' é de quando havia efeitos sonoros: quem escolheu já não queria música.
+    comMusica = !['mudo', 'efeitos'].includes(localStorage.getItem(SOM) ?? '');
   } catch {
     /* sem problema */
   }
   const usarModo = () => {
-    mudarSom(modoDeSom);
-    const nome = { tudo: 'Som: tudo ligado', efeitos: 'Som: sem música', mudo: 'Som: desligado' }[modoDeSom];
-    el('som').dataset.modo = modoDeSom;
-    el('som').setAttribute('aria-label', nome);
+    mudarSom(comMusica);
+    el('som').dataset.modo = comMusica ? 'tudo' : 'mudo';
+    el('som').setAttribute('aria-label', comMusica ? 'Música ligada' : 'Música desligada');
   };
   usarModo();
   el('som').addEventListener('click', () => {
     ligarSom();
-    modoDeSom = MODOS_DE_SOM[(MODOS_DE_SOM.indexOf(modoDeSom) + 1) % MODOS_DE_SOM.length];
+    comMusica = !comMusica;
     try {
-      localStorage.setItem(SOM, modoDeSom);
+      localStorage.setItem(SOM, comMusica ? 'tudo' : 'mudo');
     } catch {
       /* sem problema */
     }
@@ -260,7 +258,7 @@ function iniciar() {
   const abrirComeco = () => escolherCroc(
     'Nhac! Maré de Ferrugem',
     [
-      'Derrube as duas guaritas para acordar o Croc rival, e depois acabe com ele.',
+      'Derrube as duas guaritas: aí o Croc rival entra na briga, e você pode acabar com ele.',
       'Segure uma carta ou a skill para ver o que ela faz.',
     ],
   );
@@ -279,7 +277,6 @@ function iniciar() {
   let antes = 0;
   let quadros = 0;
   let somaDosQuadros = 0;
-  let avisouMare = false;
   let sobra = 0;
   renderer.setAnimationLoop((ms) => {
     const agora = ms / 1000;
@@ -305,44 +302,10 @@ function iniciar() {
       const eventos = avancarPartida(partida);
       campo.receber(eventos, partida.briga);
       for (const e of eventos) {
-        if (e.tipo === 'engoliu') {
-          // Espera o aliado chegar na boca.
-          setTimeout(() => {
-            som.nhac();
-            if (e.lado === 'jogador') tela.anunciar('NHAC!', true);
-          }, 330);
-        }
-        if (e.tipo === 'skill') {
-          som.skill(e.croc);
-        }
-        if (e.tipo === 'crocmas' && e.lado === 'jogador') {
-          tela.ganhar(`+${e.quanto}`);
-        }
-        if (e.tipo === 'afogou') som.splash();
-        if (e.tipo === 'entrou') som.carta();
-        if (e.tipo === 'crocmas' && e.lado === 'jogador') som.moeda();
-        if (e.tipo === 'curou' && e.quanto) som.curou();
-        if (e.tipo === 'puxou') som.gancho();
-        if (e.tipo === 'atingiu') som.golpe(true);
-        if (e.tipo === 'mare') som.mare();
-        if (e.tipo === 'caiu' && e.oQue === 'guarita') {
-          som.desabou();
-          tela.ganharDente(e.lado === 'rival' ? 'jogador' : 'rival', campo.naTela(e.quem), () => som.dente(e.lado === 'rival'));
-          // Era a última: o Croc acorda.
-          if (!crocDorme(partida.briga, e.lado)) som.acordou();
-        } else if (e.tipo === 'caiu') {
-          som.caiu(e.oQue === 'croc');
-          if (e.oQue === 'croc') tela.ganharDente(e.lado === 'rival' ? 'jogador' : 'rival', campo.naTela(e.quem), () => som.dente(e.lado === 'rival'));
-        }
-        if (e.tipo === 'golpe') {
-          const [quem, alvo] = [e.de, e.em].map((id) => partida.briga.lutadores.find((l) => l.id === id));
-          if (!e.dano) som.desviou();
-          else if (e.trombada) som.trombada();
-          else if (quem?.bote) som.mordida();
-          else if (quem?.tipo === 'guarita') som.tiro();
-          else som.golpe(alvo?.tipo === 'croc');
-        }
-        if (e.tipo === 'furia' && e.nivel === 1) som.furia();
+        // Espera o aliado chegar na boca.
+        if (e.tipo === 'engoliu' && e.lado === 'jogador') setTimeout(() => tela.anunciar('NHAC!', true), 330);
+        if (e.tipo === 'crocmas' && e.lado === 'jogador') tela.ganhar(`+${e.quanto}`);
+        if (e.tipo === 'caiu' && (e.oQue === 'guarita' || e.oQue === 'croc')) tela.ganharDente(e.lado === 'rival' ? 'jogador' : 'rival', campo.naTela(e.quem));
         if (e.tipo === 'furia' && e.nivel === 1) tela.piscarFuria();
         if (e.tipo === 'fim') {
           jogando = false;
@@ -353,25 +316,18 @@ function iniciar() {
     }
 
     const vaiSubir = jogando && avisoDeMare(partida.relogioDaMare) === 'vai subir';
-    if (vaiSubir && !avisouMare) som.alerta();
-    avisouMare = vaiSubir;
     const tempo = menosMovimento.matches ? 0 : agora;
     // Com "reduzir movimento" ligado no celular, a água e o vento ficam lentos, mas não param.
-    if (jogando) {
-      tocarMusica(nivelDaFuria(segundosDe(partida)));
-      const cheia = !motivoParaNaoUsar(partida, 'jogador');
-      if (cheia && !skillPronta) som.pronta();
-      skillPronta = cheia;
-    }
+    if (jogando) tocarMusica(nivelDaFuria(segundosDe(partida)));
     mapa.animar(menosMovimento.matches ? agora * 0.5 : agora, alturaDaAgua(partida.relogioDaMare + sobra), vaiSubir);
 
     const carta = escolhida === null ? null : eu().mao[escolhida];
     let plano = null;
-    if (carta && passando && naMinhaMetade(passando)) {
-      const onde = pontoDeEntrada(partida.briga, 'jogador', passando, carta.tipo);
+    if (carta && passando && podeCair(passando)) {
+      const onde = eMagia() ? passando : pontoDeEntrada(partida.briga, 'jogador', passando, carta.tipo);
       plano = { tipo: carta.tipo, ...onde };
     }
-    campo.mostrarPlano(plano, escolhida !== null);
+    campo.mostrarPlano(plano, escolhida !== null && !eMagia());
     // O Harry cresce a cada um que engole. Na Fúria, todos crescem um pouco.
     const tamanho = (lado: Lado) => {
       const { croc, engolidos } = partida.jogadores[lado];

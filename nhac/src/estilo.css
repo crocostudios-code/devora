@@ -15,9 +15,9 @@ h1{margin:0;white-space:nowrap;font:400 clamp(20px,6vw,24px)/1.1 "Titan One",Nun
 #testar-mare{pointer-events:auto;min-height:0;margin-top:8px;padding:9px 12px;--borda:11px;font-size:14px;line-height:1}
 #canto{display:grid;justify-items:end;gap:8px}
 #som{pointer-events:auto;display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;--borda:14px}
-#som .alto,#som .xis,#som .nota{display:none}
-#som[data-modo=tudo] .nota,#som[data-modo=efeitos] .alto,#som[data-modo=mudo] .alto,#som[data-modo=mudo] .xis{display:inline}
-#som[data-modo=mudo] .ondas{display:none}
+#som .xis{display:none}
+#som[data-modo=mudo] .xis{display:inline}
+#som[data-modo=mudo] .nota{opacity:.45}
 #testar-mare:disabled{opacity:.6;cursor:default}
 #vinheta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 62% at 50% 46%,rgb(4 22 26/0) 62%,rgb(4 22 26/.6))}
 #aviso{bottom:0;width:max-content;max-width:calc(100% - 32px);padding:6px 16px;border-radius:12px;background:var(--ferrugem);color:var(--escura);font-weight:900;font-size:15px;text-align:center;transition:opacity .25s,scale .25s;pointer-events:none}

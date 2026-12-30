@@ -111,7 +111,7 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
   };
 
   /** Camadas da carta grande: cenário, placa, personagem (o único que passa da borda) e moeda. */
-  const abrirCartaGrande = (quadro: HTMLElement, id: CartaId, texto: string, turma: string, numeros: [string, string][], viradas: [string, string][]) => {
+  const abrirCartaGrande = (quadro: HTMLElement, id: CartaId, texto: string, tipo: string, numeros: [string, string][], viradas: [string, string][]) => {
     const { w, h, janela: [jx, jy, jw, jh], escuros: [noNome, nosNumeros], claros: [noTexto], moeda: [mx, my, mr] } = PLANTAS.grande;
     const arte = cartas[id];
     const lugar = (alvo: HTMLElement, x: number, y: number, lw: number, lh?: number) => {
@@ -140,10 +140,11 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
     const titulo = criar('h3', '', placaDoNome);
     titulo.textContent = nome;
     titulo.style.fontSize = `${letraDoNome(nome, noNome[2] - 28, 31)}px`;
-    criar('small', '', placaDoNome).textContent = `Turma: ${turma}`;
-    const [dano, vida, ...resto] = numeros;
+    criar('small', '', placaDoNome).textContent = tipo;
+    const grandes = numeros.filter(([rotulo]) => rotulo === 'Dano' || rotulo === 'Vida');
+    const resto = numeros.slice(grandes.length);
     const linha = lugar(criar('div', 'numeros', carta), nosNumeros[0], nosNumeros[1], nosNumeros[2], nosNumeros[3]);
-    for (const [rotulo, valor] of [dano, vida]) {
+    for (const [rotulo, valor] of grandes) {
       const n = criar('b', '', linha);
       n.textContent = valor;
       n.setAttribute('aria-label', `${valor} de ${rotulo.toLowerCase()}`);
@@ -204,14 +205,13 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
     },
 
     /** O dente salta de onde a torre caiu, brilha grande no meio e voa para o placar de quem derrubou. */
-    ganharDente(lado: Lado, de: [number, number] | null, aoChegar: () => void) {
+    ganharDente(lado: Lado, de: [number, number] | null) {
       const vaga = encaixes[lado][ganhos[lado]];
       if (!vaga) return;
       ganhos[lado]++;
       contarDentes();
       const chegar = () => {
         vaga.classList.add('cheio');
-        aoChegar();
         if (!parado()) vaga.animate([{ scale: 2.1, filter: 'brightness(2)' }, { scale: 0.85, offset: 0.55 }, { scale: 1, filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
       };
       if (parado() || !de) {
@@ -356,7 +356,7 @@ export function criarInterface(fotos: Record<string, string>, { cartas, pecas }:
           }
         }
         escrever(custo, String(ficha.custo));
-        botao.setAttribute('aria-label', `${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
+        botao.setAttribute('aria-label', `${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.magia ? `magia de ${ficha.magia.dano} de dano` : `${ficha.dano} de dano, ${ficha.vida} de vida`}`);
         const cara = ficha.custo > eu.crocmas;
         // Acabou de dar para jogar: um pulinho.
         if (!cara && botao.classList.contains('cara') && !parado()) {

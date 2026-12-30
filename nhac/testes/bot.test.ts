@@ -120,3 +120,28 @@ describe('dificuldade', () => {
     expect(vitorias).toBeLessThan(4);
   });
 });
+
+describe('bot com magia', () => {
+  it('só gasta quando pega bastante gente, e mira no bando', () => {
+    const jogar = (comBando: boolean) => {
+      const p = criarPartida(2);
+      darMao(p, ['espinhos', 'choque', 'espinhos', 'choque']);
+      p.jogadores.rival.deck = [];
+      p.jogadores.rival.crocmas = 9;
+      if (comBando) for (const x of [-0.3, 0, 0.3]) Object.assign(colocarAliado(p.briga, 'jogador', 'lontrombadinha', { x: 0, z: 1 })!, { x, z: -1, velocidade: 0, vida: 200, dano: 0 });
+      return correr(p, 5, criarBot('rival', 3)).find((e) => e.tipo === 'lancou' && e.lado === 'rival');
+    };
+    expect(jogar(false)).toBeUndefined();
+    const magia = jogar(true);
+    expect(magia?.tipo === 'lancou' && Math.hypot(magia.onde.x, magia.onde.z + 1)).toBeLessThan(1);
+  });
+
+  it('todo deck tem 2 magias', () => {
+    for (let semente = 0; semente < 20; semente++) {
+      const { mao, deck } = criarPartida(semente).jogadores.jogador;
+      const tipos = [...mao, ...deck].map((c) => c!.tipo);
+      expect(new Set(tipos).size).toBe(CONFIG.partida.cartasNoDeck);
+      expect(tipos.filter((t) => CONFIG.cartas[t].magia).length).toBe(2);
+    }
+  });
+});

@@ -22,3 +22,4 @@ npm run build   # gera dist/index.html, um arquivo só
 - [x] 5. As 9 cartas
 - [x] 6. Bot e telas
 - [x] 7. Painel de ajuste e simulador
+- [x] Categorias (Terra, Ar, Mar e Magia), 15 cartas, magias, escolta de patinhos e Nina fantasma

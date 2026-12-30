@@ -1,9 +1,10 @@
 import { CONFIG, type CartaId, type CrocId } from '../config';
-import { aliadosDe, chamarPatinhos, crocDe, ferir, miraveisDe, outroLado, puxar, type Evento, type Lado } from './briga';
+import { aliadosDe, chamarPatinhos, crocDe, desnortear, ferir, lancarMagia, miraveisDe, outroLado, puxar, type Evento, type Lado } from './briga';
+import { melhorPonto } from './magias';
 import { roubarCrocmas, type Partida } from './partida';
 
 export type EventoDeSkill =
-  | Extract<Evento, { tipo: 'curou' | 'puxou' }>
+  | Extract<Evento, { tipo: 'curou' | 'puxou' | 'lancou' | 'ofuscou' }>
   | { tipo: 'entrou'; quem: number }
   | { tipo: 'skill'; lado: Lado; croc: CrocId; repetido: CartaId | null }
   | { tipo: 'engoliu'; lado: Lado; quem: number }
@@ -32,6 +33,7 @@ export function soltarSkill(p: Partida, lado: Lado, marcado: number | null): Eve
       croc.esquiva = duracao(S.manobra.segundos);
       break;
     case 'nina':
+      desnortear(briga, croc, S.bote.desnorteia);
       croc.bote = { fase: 'indo', tempo: 0, mordidas: 0 };
       break;
     case 'mike':
@@ -70,14 +72,23 @@ export function soltarSkill(p: Partida, lado: Lado, marcado: number | null): Eve
         }
       }
       if (repetido === 'famiranha') briga.reforco[lado].croc = D.famiranhaSegundos;
-      if (repetido === 'patrulha') {
+      if (repetido === 'patrulha' || repetido === 'patinhos') {
         for (const l of chamarPatinhos(briga, lado, D.patrulhaPatinhos, { x: 0, z: croc.z * 0.72 })) {
           eventos.push({ tipo: 'entrou', quem: l.id });
         }
       }
       if (repetido === 'cigarrock') {
-        for (const l of miraveisDe(briga, outro)) eventos.push({ tipo: 'atingiu', em: l.id, dano: ferir(l, Math.round(D.cigarrockDano * forca)) });
+        for (const l of miraveisDe(briga, outro)) eventos.push({ tipo: 'atingiu', em: l.id, dano: ferir(l, D.cigarrockDano) });
       }
+      if (repetido === 'vagaflash') {
+        for (const l of miraveisDe(briga, outro)) l.atordoado = Math.max(l.atordoado, D.vagaflashSegundos);
+      }
+      if (repetido === 'morceco') {
+        for (const l of miraveisDe(briga, outro)) {
+          if (l.z * Math.sign(croc.z) > 0) eventos.push({ tipo: 'atingiu', em: l.id, dano: ferir(l, D.morcecoDano) });
+        }
+      }
+      if (repetido && CONFIG.cartas[repetido].magia) eventos.push(lancarMagia(briga, lado, repetido, melhorPonto(briga, lado, repetido).onde) as Extract<Evento, { tipo: 'lancou' }>);
       if (repetido === 'coachmingo') briga.reforco[lado].aliados = D.coachmingoSegundos;
     }
   }

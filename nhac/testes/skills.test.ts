@@ -107,9 +107,9 @@ describe('skills', () => {
     expect(aliadosDe(p.briga, 'rival').map((l) => l.vidaMaxima - l.vida)).toEqual([R.cigarrockDano, R.cigarrockDano]);
   });
 
-  it('Repeteco da Patrulha chama 3 patinhos', () => {
+  it('Repeteco da Patrulha chama 5 patinhos', () => {
     const { p } = digerir('patrulha');
-    expect(aliadosDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual(['patinho', 'patinho', 'patinho']);
+    expect(aliadosDe(p.briga, 'jogador').map((l) => l.tipo)).toEqual(Array(5).fill('patinho'));
   });
 
   it('Bocarra não alcança quem está escondido', () => {
@@ -175,8 +175,38 @@ describe('skills', () => {
       return golpes[1] - golpes[0];
     };
     expect(intervalo(false, 'jogador')).toBe(42);
-    expect(intervalo(true, 'jogador')).toBe(24);
+    expect(intervalo(true, 'jogador')).toBe(42 / CONFIG.skills.manobra.velocidadeDosAliados);
     expect(intervalo(true, 'rival')).toBe(42);
+  });
+
+  it('no Bote, quem a atacava anda perdido e não bate em ninguém', () => {
+    const p = nova('nina');
+    p.briga.lutadores = p.briga.lutadores.filter((l) => l.tipo !== 'guarita');
+    const nina = crocDe(p.briga, 'jogador')!;
+    const guarda = dele(p, 'caranguarda');
+    Object.assign(guarda, { x: nina.x, z: nina.z - 1.2 });
+    passos(p, 3);
+    expect(guarda.alvo).toBe(nina.id);
+    usarSkill(p, 'jogador');
+    const golpes = passos(p, Math.floor(CONFIG.skills.bote.desnorteia * 30) - 2).filter((e) => e.tipo === 'golpe' && e.de === guarda.id);
+    expect(golpes).toEqual([]);
+    expect(nina.vida).toBe(VIDA);
+    expect(nina.bote).toBeNull();
+    // Passou: ele enxerga de novo.
+    expect(passos(p, 60).some((e) => e.tipo === 'golpe' && e.de === guarda.id && e.em === nina.id)).toBe(true);
+  });
+
+  it('no Bote, ela aparece atrás do Croc rival sem passar pelo meio', () => {
+    const p = nova('nina');
+    usarSkill(p, 'jogador');
+    const [nina, rival] = [crocDe(p.briga, 'jogador')!, crocDe(p.briga, 'rival')!];
+    const lugares = new Set<number>();
+    for (let i = 0; i < 90; i++) {
+      avancarPartida(p);
+      lugares.add(Math.round(nina.z * 10));
+      if (nina.bote?.fase === 'mordendo') expect(nina.z).toBeLessThan(rival.z);
+    }
+    expect(lugares.size).toBe(2);
   });
 
   it('Bote dá 3 mordidas, ninguém mira nela e ela volta para o lugar', () => {
@@ -188,7 +218,7 @@ describe('skills', () => {
     avancarPartida(p);
     expect(tatu.alvo).not.toBe(nina.id);
     passos(p, 120);
-    expect(crocDe(p.briga, 'rival')!.vida).toBe(VIDA - 3 * 104);
+    expect(crocDe(p.briga, 'rival')!.vida).toBe(VIDA - 3 * Math.round(CONFIG.croc.dano * CONFIG.skills.bote.vezesODano));
     expect(nina.bote).toBeNull();
     expect(distancia(nina, CONFIG.arena.posicaoCroc.jogador)).toBe(0);
   });

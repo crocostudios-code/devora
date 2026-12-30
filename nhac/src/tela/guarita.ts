@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Turma } from '../config';
+import type { GuardaId } from '../config';
 import type { Lado } from '../logica/briga';
 import { fabrica, parte, type Boneco } from './boneco';
 import { argola, bloco, casca, disco, espinho, esfera, miudo, olhos, rolo, tinta } from './formas';
@@ -10,9 +10,9 @@ const PISO = 0.84;
 const CORES: Record<Lado, [number, number]> = { jogador: [0x2f8ff0, 0x1553b0], rival: [0xee4a38, 0xa81f16] };
 
 /** Os guardas olham para -z e jogam com a mão direita, a parte que se chama braco. */
-const GUARDAS: Record<Turma, () => THREE.Object3D[]> = {
+const GUARDAS: Record<GuardaId, () => THREE.Object3D[]> = {
   /** Mico: joga banana. */
-  Feira() {
+  mico() {
     const pelo = tinta(0x9a5a2c);
     const cara = tinta(0xf6d2a2);
     const corpo = [
@@ -33,7 +33,7 @@ const GUARDAS: Record<Turma, () => THREE.Object3D[]> = {
     return [...corpo, braco];
   },
   /** Corujão de fone: solta o som. */
-  Baile() {
+  corujao() {
     const pena = tinta(0x7b52b9);
     const claro = tinta(0xe2cdf5);
     const fone = tinta(0xff4fa3);
@@ -57,7 +57,7 @@ const GUARDAS: Record<Turma, () => THREE.Object3D[]> = {
     return [...corpo, parte('braco', [0.24, 0.38, 0], rolo(pena, [[0, 0, 0, 0.07, 0.1], [0.14, 0.1, 0, 0.05, 0.12], [0.24, 0.24, 0, 0.03, 0.07]], { lados: 8 }))];
   },
   /** Guaxinim de capacete: joga porca de parafuso. */
-  Oficina() {
+  guaxinim() {
     const cinza = tinta(0x8b95a5);
     const claro = tinta(0xeef0ee);
     const escuro = tinta(0x39404d);
@@ -80,7 +80,7 @@ const GUARDAS: Record<Turma, () => THREE.Object3D[]> = {
     return [...corpo, parte('braco', [0.16, 0.34, 0], rolo(cinza, [[0, 0, 0, 0.055], [0.14, 0.1, 0, 0.05], [0.19, 0.25, -0.02, 0.05]], { lados: 7 }), porca)];
   },
   /** Baiacu na tina: cospe água. */
-  'Fundo do Rio'() {
+  baiacu() {
     const amarelo = tinta(0xffc531);
     const branco = tinta(0xfff2cf);
     const laranja = tinta(0xf07f1e);
@@ -121,7 +121,7 @@ function banana(x: number, y: number) {
 }
 
 /** Tronco cortado, com um mirante de toras em cima e o pano do time na frente. Já no tamanho da arena. */
-function desenhar(cor: number, escura: number, turma: Turma) {
+function desenhar(cor: number, escura: number, quem: GuardaId) {
   const g = new THREE.Group();
   const casco = tinta(0x7d4b2a);
   const risco = tinta(0x5d351d);
@@ -162,7 +162,7 @@ function desenhar(cor: number, escura: number, turma: Turma) {
 
   const guarda = parte('guarda', [0, PISO, 0]);
   const dono = parte('dono');
-  dono.add(...GUARDAS[turma]());
+  dono.add(...GUARDAS[quem]());
   dono.scale.setScalar(1.12);
   guarda.add(dono);
   g.add(guarda);
@@ -170,16 +170,16 @@ function desenhar(cor: number, escura: number, turma: Turma) {
 }
 
 const moldes = new Map<string, () => Boneco>();
-/** A torre de um lado, com o guarda da turma pedida. */
-export function criarGuarita(lado: Lado, turma: Turma): Boneco {
-  const chave = lado + turma;
+/** A torre de um lado, com o guarda pedido. */
+export function criarGuarita(lado: Lado, quem: GuardaId): Boneco {
+  const chave = lado + quem;
   let molde = moldes.get(chave);
   if (!molde) {
-    molde = fabrica(() => desenhar(...CORES[lado], turma), ({ braco, dono }, tempo, _a, { golpe = 0 }) => {
+    molde = fabrica(() => desenhar(...CORES[lado], quem), ({ braco, dono }, tempo, _a, { golpe = 0 }) => {
       const pulo = Math.sin(golpe * Math.PI);
       dono.position.y = Math.abs(Math.sin(tempo * 2.2)) * 0.02 + pulo * 0.08;
       dono.scale.set(1.12 + pulo * 0.08, 1.12 - pulo * 0.07 + Math.sin(tempo * 4.4) * 0.012, 1.12 + pulo * 0.08);
-      if (turma === 'Fundo do Rio') braco.scale.setScalar(1 + golpe * 0.28 + Math.sin(tempo * 2.5) * 0.02);
+      if (quem === 'baiacu') braco.scale.setScalar(1 + golpe * 0.28 + Math.sin(tempo * 2.5) * 0.02);
       // Leva a mão para trás e joga.
       else braco.rotation.x = golpe > 0 ? 0.5 - (1 - golpe) * 2.2 : Math.sin(tempo * 2.2) * 0.12;
     }, 0.022);
@@ -189,15 +189,15 @@ export function criarGuarita(lado: Lado, turma: Turma): Boneco {
 }
 
 /** O que cada guarda joga. */
-export function criarProjetil(turma: Turma): THREE.Object3D {
+export function criarProjetil(quem: GuardaId): THREE.Object3D {
   const cor = (c: number) => new THREE.MeshBasicMaterial({ color: c });
-  if (turma === 'Feira') {
+  if (quem === 'mico') {
     const b = banana(0, 0);
     b.material = cor(0xffdb33);
     return b;
   }
-  if (turma === 'Baile') return new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 20), cor(0xff6fc0));
-  if (turma === 'Oficina') return new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.05, 6, 6), cor(0xe4edf3));
+  if (quem === 'corujao') return new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 20), cor(0xff6fc0));
+  if (quem === 'guaxinim') return new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.05, 6, 6), cor(0xe4edf3));
   return new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), cor(0x7fe6ff));
 }
 
