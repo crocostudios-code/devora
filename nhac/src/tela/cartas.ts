@@ -1,416 +1,247 @@
+import * as THREE from 'three';
 import { CONFIG, type CartaId, type Turma } from '../config';
+import { CRIAR_ALIADO } from './aliados';
+import { criarDiorama } from './diorama';
+import { cameraDaPlaca, cenaDaMoeda, criarPlaca, type Planta } from './moldura';
 
-/** Desenha as cartas uma vez só, no começo. Textos e números ficam por cima, na página. */
+/**
+ * Fotografa as cartas em 3D toda vez que o jogo abre: a placa, o cenário e o aliado em pose.
+ * Mudou o boneco, mudou a carta. Textos e números ficam por cima, na página.
+ */
 
-const TINTA = '#1d1510';
-export const CORES: Record<Turma, { clara: string; media: string; escura: string; funda: string }> = {
-  Feira: { clara: '#ffd978', media: '#f49a25', escura: '#a8480f', funda: '#5c2408' },
-  Baile: { clara: '#ffa9dc', media: '#d9469f', escura: '#7a1f78', funda: '#33104a' },
-  Oficina: { clara: '#d3e6ec', media: '#7ba3b5', escura: '#3d5d70', funda: '#1b2f3d' },
-  'Fundo do Rio': { clara: '#8ff0d8', media: '#23a596', escura: '#0f5b68', funda: '#062f3f' },
+interface Pose {
+  /** De onde a câmera olha: x é o lado, y a altura. */
+  de: [number, number];
+  /** Quanto já andou, para as pernas e a roda ficarem no meio do passo. */
+  andado: number;
+  golpe: number;
+  /** Quanto o corpo tomba e gira, em radianos. */
+  tomba: number;
+  gira: number;
+  /** Altura do chão, para quem nada. */
+  sobe?: number;
+  /** Parte do corpo que a beira de baixo da janela esconde. */
+  corta: number;
+}
+const POSES: Record<CartaId, Pose> = {
+  tatu: { de: [0.9, 0.5], andado: 0.4, golpe: 0, tomba: -0.08, gira: 0.5, corta: 0.02 },
+  caranguarda: { de: [0.4, 0.4], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.28, corta: -0.22 },
+  lontrombadinha: { de: [0.7, 0.3], andado: 0.25, golpe: 0.5, tomba: 0.1, gira: 0.3, corta: 0.2 },
+  sanguessuga: { de: [0.6, 0.25], andado: 0, golpe: 0.5, tomba: -0.08, gira: 0.3, corta: 0.22 },
+  peligancho: { de: [0.8, 0.3], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.5, corta: 0.12 },
+  famiranha: { de: [0.8, 0.15], andado: 0, golpe: 0.5, tomba: -0.16, gira: 0.35, sobe: 0.5, corta: -0.1 },
+  patrulha: { de: [0.7, 0.2], andado: 0.2, golpe: 0.5, tomba: 0.06, gira: 0.3, corta: 0.16 },
+  coachmingo: { de: [0.8, 0.25], andado: 0.2, golpe: 0.5, tomba: -0.06, gira: 0.4, corta: 0.3 },
 };
 
-type Pincel = CanvasRenderingContext2D;
-type Camada = 'fundo' | 'meio';
-
-function tela(w: number, h: number): [HTMLCanvasElement, Pincel] {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  return [c, c.getContext('2d', { willReadFrequently: true })!];
-}
-
-function bloco(p: Pincel, x: number, y: number, w: number, h: number, raio: number) {
-  p.beginPath();
-  p.roundRect(x, y, w, h, raio);
-}
-
-function bola(p: Pincel, x: number, y: number, raio: number, cor: string | CanvasGradient) {
-  p.fillStyle = cor;
-  p.beginPath();
-  p.arc(x, y, raio, 0, Math.PI * 2);
-  p.fill();
-}
-
-/** Pinta e contorna o caminho atual. */
-function tintar(p: Pincel, cor: string | CanvasGradient, traco = 4) {
-  p.fillStyle = cor;
-  p.fill();
-  if (!traco) return;
-  p.strokeStyle = TINTA;
-  p.lineWidth = traco;
-  p.stroke();
-}
-
-function rampa(p: Pincel, y: number, ate: number, ...cores: string[]) {
-  const r = p.createLinearGradient(0, y, 0, ate);
-  cores.forEach((c, i) => r.addColorStop(i / (cores.length - 1), c));
-  return r;
-}
-
-function engrenagem(p: Pincel, x: number, y: number, raio: number, dentes: number, cor: string) {
-  p.beginPath();
-  for (let i = 0; i < dentes * 4; i++) {
-    const a = ((i + 0.5) / (dentes * 4)) * Math.PI * 2;
-    const r = i % 4 < 2 ? raio : raio * 0.8;
-    p.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-  }
-  p.closePath();
-  p.moveTo(x + raio * 0.36, y);
-  p.arc(x, y, raio * 0.36, 0, Math.PI * 2, true);
-  tintar(p, cor, 0);
-}
-
-/** Os cenários de cada turma. As medidas são partes da altura (u), para servir em qualquer tamanho. */
-const CENARIO: Record<Turma, (p: Pincel, w: number, h: number, u: number, camada: Camada) => void> = {
-  Feira(p, w, h, u, camada) {
-    if (camada === 'fundo') return;
-    // Toldo listrado e caixotes de fruta.
-    const listra = u * 17;
-    for (let i = 0; i * listra < w; i++) {
-      p.beginPath();
-      p.moveTo(i * listra, -9);
-      p.lineTo((i + 1) * listra, -9);
-      p.lineTo((i + 1) * listra, u * 15);
-      p.arc((i + 0.5) * listra, u * 15, listra / 2, 0, Math.PI);
-      p.closePath();
-      tintar(p, i % 2 ? '#fff0cf' : '#d8432b', u * 1.6);
-    }
-    for (const [x, fruta] of [[0, '#e23f2e'], [w - u * 40, '#7cc33a']] as const) {
-      for (let i = 0; i < 4; i++) {
-        p.beginPath();
-        p.arc(x + u * (6 + i * 9.500), h - u * 27, u * 6.5, 0, Math.PI * 2);
-        tintar(p, fruta, u * 1.5);
-        bola(p, x + u * (4 + i * 9.500), h - u * 29.500, u * 1.6, 'rgb(255 255 255/.6)');
-      }
-      for (let i = 0; i < 2; i++) {
-        bloco(p, x - 2, h - u * (24 - i * 12), u * 40, u * 12, u * 2);
-        tintar(p, i ? '#9a5b28' : '#b87435', u * 1.6);
-      }
-    }
+/** Quanto o personagem pode passar da beira de cima da carta. Só ele pode. */
+export const SALTO = { mao: 26, grande: 46 };
+export const PLANTAS: Record<'mao' | 'grande', Planta> = {
+  mao: {
+    w: 252, h: 366, quina: 25, janela: [13, 13, 226, 246, 14], escuros: [[13, 269, 226, 41, 8], [13, 317, 226, 36, 8]], claros: [],
+    moeda: [41, 41, 31], dente: [36, 335, 14], coracao: [134, 335, 14],
   },
-  Baile(p, w, h, u, camada) {
-    if (camada === 'fundo') {
-      // Canhões de luz.
-      [['#5ff0ff', 0.12, 0.75], ['#fff27a', 0.5, 0.35], ['#ff6fd0', 0.88, 0.2]].forEach(([cor, de, ate]) => {
-        const luz = p.createLinearGradient(0, 0, 0, h);
-        luz.addColorStop(0, cor as string);
-        luz.addColorStop(1, 'rgb(255 255 255/0)');
-        p.globalAlpha = 0.5;
-        p.fillStyle = luz;
-        p.beginPath();
-        p.moveTo(w * (de as number) - u * 3, 0);
-        p.lineTo(w * (de as number) + u * 3, 0);
-        p.lineTo(w * (ate as number) + u * 24, h);
-        p.lineTo(w * (ate as number) - u * 24, h);
-        p.fill();
-        p.globalAlpha = 1;
-      });
-      return;
-    }
-    // Paredão de som dos dois lados e um varal de luzes.
-    for (const x of [-u * 8, w - u * 28]) {
-      for (let i = 0; i < 2; i++) {
-        const y = h - u * (42 * (i + 1));
-        bloco(p, x, y, u * 36, u * 41, u * 4);
-        tintar(p, '#2a1638', u * 1.8);
-        for (const [dy, r] of [[12, 6.5], [28, 10]]) {
-          bola(p, x + u * 18, y + u * dy, u * r, i ? '#4be8ff' : '#ff5fc4');
-          bola(p, x + u * 18, y + u * dy, u * r * 0.74, '#140a1f');
-          bola(p, x + u * 18, y + u * dy, u * r * 0.3, '#6a4a86');
-        }
-      }
-    }
-    p.strokeStyle = TINTA;
-    p.lineWidth = u * 1.4;
-    p.beginPath();
-    p.moveTo(0, u * 4);
-    p.quadraticCurveTo(w / 2, u * 20, w, u * 4);
-    p.stroke();
-    for (let i = 1; i < 9; i++) {
-      const t = i / 9;
-      bola(p, w * t, u * (4 + 32 * t * (1 - t) + 3), u * 2.8, ['#fff27a', '#5ff0ff', '#ff8ad8'][i % 3]);
-    }
-  },
-  Oficina(p, w, h, u, camada) {
-    if (camada === 'fundo') {
-      engrenagem(p, w * 0.12, h * 0.3, u * 34, 11, 'rgb(27 47 61/.5)');
-      engrenagem(p, w * 0.88, h * 0.62, u * 40, 13, 'rgb(27 47 61/.42)');
-      engrenagem(p, w * 0.8, h * 0.08, u * 21, 9, 'rgb(27 47 61/.5)');
-      return;
-    }
-    // Pneus empilhados, um cano enferrujado e uma corrente com gancho.
-    for (let i = 0; i < 3; i++) {
-      bloco(p, -u * 10, h - u * 15 * (i + 1), u * 38, u * 14.500, u * 7);
-      tintar(p, '#2c3338', u * 1.6);
-      p.fillStyle = '#4b565d';
-      for (let k = 0; k < 4; k++) p.fillRect(u * (-4 + k * 7.500), h - u * (15 * (i + 1) - 4), u * 3.4, u * 6.500);
-    }
-    bloco(p, w - u * 17, -9, u * 13, h + 20, u * 3);
-    tintar(p, '#b5602c', u * 1.6);
-    p.fillStyle = 'rgb(255 210 150/.5)';
-    p.fillRect(w - u * 14.500, 0, u * 2.6, h);
-    for (const y of [0.22, 0.74]) {
-      bloco(p, w - u * 20, h * y, u * 19, u * 10, u * 3);
-      tintar(p, '#d07a3a', u * 1.6);
-    }
-    p.lineWidth = u * 2.4;
-    p.strokeStyle = TINTA;
-    for (let i = 0; i < 4; i++) {
-      p.beginPath();
-      p.ellipse(u * 24, u * (2 + i * 7), u * 2.6, u * 4.400, 0, 0, Math.PI * 2);
-      p.stroke();
-    }
-    p.lineWidth = u * 4;
-    p.beginPath();
-    p.arc(u * 24, u * 34, u * 6, -Math.PI / 2, Math.PI * 0.9);
-    p.stroke();
-  },
-  'Fundo do Rio'(p, w, h, u, camada) {
-    if (camada === 'fundo') {
-      p.fillStyle = 'rgb(220 255 240/.2)';
-      for (const [x, largo] of [[0.06, 12], [0.34, 20], [0.72, 14]]) {
-        p.beginPath();
-        p.moveTo(w * x, 0);
-        p.lineTo(w * x + u * largo, 0);
-        p.lineTo(w * x + u * (largo * 2 - 10), h);
-        p.lineTo(w * x - u * 34, h);
-        p.fill();
-      }
-      return;
-    }
-    // Algas, pedras e bolhas.
-    for (const [x, alto, cor] of [[4, 66, '#1b7a4c'], [15, 46, '#2fa45c'], [-14, 58, '#1b7a4c'], [-4, 78, '#2fa45c']] as const) {
-      const base = x < 0 ? w + u * x : u * x;
-      p.beginPath();
-      p.moveTo(base - u * 5, h + 4);
-      for (let i = 0; i <= 12; i++) p.lineTo(base - u * 5 * (1 - i / 13) + Math.sin(i * 0.8) * u * 4, h - (u * alto * i) / 12);
-      for (let i = 12; i >= 0; i--) p.lineTo(base + u * 5 * (1 - i / 13) + Math.sin(i * 0.8) * u * 4, h - (u * alto * i) / 12);
-      tintar(p, cor, u * 1.5);
-    }
-    for (const [x, r] of [[0.02, 15], [0.98, 18]]) {
-      p.beginPath();
-      p.ellipse(w * x, h + u * 3, u * r * 1.5, u * r, 0, 0, Math.PI * 2);
-      tintar(p, '#4d6b62', u * 1.6);
-    }
-    p.lineWidth = u * 1.5;
-    for (const [x, y, r] of [[0.14, 0.2, 5], [0.24, 0.1, 3], [0.84, 0.16, 6], [0.9, 0.34, 3.5], [0.08, 0.38, 3]]) {
-      p.strokeStyle = 'rgb(225 255 247/.9)';
-      p.beginPath();
-      p.arc(w * x, h * y, u * r, 0, Math.PI * 2);
-      p.stroke();
-      bola(p, w * x - u * r * 0.35, h * y - u * r * 0.35, u * r * 0.24, '#e8fff8');
-    }
+  grande: {
+    w: 340, h: 540, quina: 24, janela: [15, 15, 310, 222, 14], escuros: [[15, 249, 310, 58, 9], [15, 317, 310, 44, 9]], claros: [[15, 371, 310, 154, 10]],
+    moeda: [48, 48, 33], dente: [38, 339, 15], coracao: [120, 339, 16],
   },
 };
-
-/** Pinta uma camada do cenário no espaço (0,0,w,h). */
-function cenario(p: Pincel, w: number, h: number, turma: Turma, camada: Camada) {
-  const cor = CORES[turma];
-  const u = h / 100;
-  if (camada === 'fundo') {
-    p.fillStyle = rampa(p, 0, h, cor.escura, cor.media, cor.clara);
-    p.fillRect(0, 0, w, h);
-    // Raios saindo de trás do personagem.
-    p.fillStyle = 'rgb(255 255 255/.13)';
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + 0.12;
-      p.beginPath();
-      p.moveTo(w / 2, h * 0.56);
-      p.lineTo(w / 2 + Math.cos(a) * w * 1.4, h * 0.56 + Math.sin(a) * w * 1.4);
-      p.lineTo(w / 2 + Math.cos(a + 0.26) * w * 1.4, h * 0.56 + Math.sin(a + 0.26) * w * 1.4);
-      p.fill();
-    }
-  }
-  CENARIO[turma](p, w, h, u, camada);
-  if (camada === 'fundo') {
-    const brilho = p.createRadialGradient(w / 2, h * 0.56, 0, w / 2, h * 0.56, h * 0.62);
-    brilho.addColorStop(0, 'rgb(255 255 255/.55)');
-    brilho.addColorStop(1, 'rgb(255 255 255/0)');
-    p.fillStyle = brilho;
-    p.fillRect(0, 0, w, h);
-  }
-}
-
-/** Manchas de ferrugem, sempre no mesmo lugar. */
-function ferrugem(p: Pincel, w: number, h: number) {
-  let n = 7;
-  const sorte = () => (n = (n * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) {
-    const naLateral = i % 2;
-    const x = naLateral ? (sorte() < 0.5 ? sorte() * 20 : w - sorte() * 20) : sorte() * w;
-    const y = naLateral ? sorte() * h : sorte() < 0.5 ? sorte() * 20 : h - sorte() * 54;
-    bola(p, x, y, 1 + sorte() ** 3 * 9, `rgb(${120 + sorte() * 40} ${50 + sorte() * 20} 18/${0.12 + sorte() * 0.22})`);
-  }
-}
-
-function rebite(p: Pincel, x: number, y: number) {
-  bola(p, x, y, 6.5, TINTA);
-  bola(p, x, y, 4.6, '#c9b48c');
-  bola(p, x - 1.3, y - 1.5, 1.7, '#fff8e2');
-}
-
-const ESTRELA = [[0, -1], [0.28, -0.34], [1, -0.26], [0.45, 0.22], [0.64, 0.98], [0, 0.56], [-0.64, 0.98], [-0.45, 0.22], [-1, -0.26], [-0.28, -0.34]];
-function icone(p: Pincel, tipo: 'dano' | 'vida', x: number, y: number, r: number) {
-  p.lineJoin = 'round';
-  p.beginPath();
-  if (tipo === 'dano') ESTRELA.forEach(([a, b]) => p.lineTo(x + a * r, y + b * r));
-  else {
-    p.moveTo(x, y + r * 0.95);
-    p.bezierCurveTo(x - r * 1.7, y - r * 0.2, x - r * 0.7, y - r * 1.4, x, y - r * 0.42);
-    p.bezierCurveTo(x + r * 0.7, y - r * 1.4, x + r * 1.7, y - r * 0.2, x, y + r * 0.95);
-  }
-  p.closePath();
-  p.strokeStyle = TINTA;
-  p.lineWidth = r * 0.5;
-  p.stroke();
-  p.fillStyle = tipo === 'dano' ? '#ff6a3d' : '#7be04a';
-  p.fill();
-  bola(p, x - r * 0.35, y - r * 0.32, r * 0.17, 'rgb(255 255 255/.85)');
-}
-
-/** A moeda do jogo: uma crocma, já mordida. */
-function moeda(): string {
-  const [c, p] = tela(120, 120);
-  // Os dentes ficam no canto de baixo, longe do número.
-  const contorno = (raio: number) => {
-    p.beginPath();
-    p.arc(60, 60, raio, 0, Math.PI * 2);
-  };
-  contorno(57);
-  p.fillStyle = TINTA;
-  p.fill();
-  contorno(49);
-  p.fillStyle = rampa(p, 10, 110, '#ffe778', '#f0a21a');
-  p.fill();
-  contorno(40);
-  p.strokeStyle = '#b86a08';
-  p.lineWidth = 4;
-  p.stroke();
-  contorno(38);
-  p.fillStyle = rampa(p, 20, 100, '#ffc933', '#ffe26a');
-  p.fill();
-  p.strokeStyle = 'rgb(255 255 255/.85)';
-  p.lineWidth = 6;
-  p.lineCap = 'round';
-  p.beginPath();
-  p.arc(60, 60, 44.5, Math.PI * 1.08, Math.PI * 1.42);
-  p.stroke();
-  // A mordida: três dentadas, com a borda escura acompanhando.
-  const dentadas = [[103, 78, 13], [94, 95, 13.500], [77, 105, 13]];
-  p.globalCompositeOperation = 'source-atop';
-  for (const [x, y, r] of dentadas) bola(p, x, y, r + 7, TINTA);
-  p.globalCompositeOperation = 'destination-out';
-  for (const [x, y, r] of dentadas) bola(p, x, y, r, '#000');
-  bola(p, 104, 104, 22, '#000');
-  return c.toDataURL();
-}
-
-/** Tamanho da carta da mão, sem a folga de cima, por onde o personagem sai da moldura. */
-const W = 252;
-const H = 366;
-const FOLGA = 36;
-
-function cartaDaMao(turma: Turma, foto: HTMLCanvasElement): { viva: string; cinza: string } {
-  const [c, p] = tela(W, H + FOLGA);
-  const cor = CORES[turma];
-  p.translate(0, FOLGA);
-  // Moldura de metal pintado.
-  bloco(p, 0, 0, W, H, 32);
-  p.fillStyle = TINTA;
-  p.fill();
-  p.save();
-  bloco(p, 7, 7, W - 14, H - 14, 26);
-  p.clip();
-  p.fillStyle = rampa(p, 0, H, cor.clara, cor.media, cor.escura);
-  p.fillRect(0, 0, W, H);
-  ferrugem(p, W, H);
-  p.restore();
-  bloco(p, 10, 10, W - 20, H - 20, 23);
-  p.strokeStyle = 'rgb(255 255 255/.5)';
-  p.lineWidth = 3;
-  p.stroke();
-  // Janela.
-  const [jx, jy, jw, jh] = [21, 21, W - 42, 212];
-  p.save();
-  bloco(p, jx, jy, jw, jh, 15);
-  p.clip();
-  p.translate(jx, jy);
-  cenario(p, jw, jh, turma, 'fundo');
-  cenario(p, jw, jh, turma, 'meio');
-  p.restore();
-  bloco(p, jx, jy, jw, jh, 15);
-  p.strokeStyle = TINTA;
-  p.lineWidth = 6;
-  p.stroke();
-  for (const [x, y] of [[W - 17, 17], [17, H - 17], [W - 17, H - 17]]) rebite(p, x, y);
-  // Personagem, saindo por cima da moldura.
-  p.save();
-  p.beginPath();
-  p.rect(0, -FOLGA, W, FOLGA + jy + jh);
-  p.clip();
-  // Os altos encostam no topo da folga; os largos vão de ponta a ponta da carta.
-  const escala = Math.min((W + 4) / foto.width, 286 / foto.height);
-  const [fw, fh] = [foto.width * escala, foto.height * escala];
-  // Pouco mais de um décimo fica escondido atrás da tábua do nome.
-  const fy = Math.max(-FOLGA + 5, jy + jh - fh * 0.88);
-  p.shadowColor = 'rgb(255 250 225/.95)';
-  p.shadowBlur = 14;
-  p.drawImage(foto, (W - fw) / 2, fy, fw, fh);
-  p.shadowColor = 'rgb(20 10 5/.6)';
-  p.shadowOffsetY = 5;
-  p.shadowBlur = 5;
-  p.drawImage(foto, (W - fw) / 2, fy, fw, fh);
-  p.restore();
-  // Tábua do nome.
-  bloco(p, 5, 226, W - 10, 78, 12);
-  tintar(p, rampa(p, 226, 304, '#fff3d4', '#ecd09a'), 6);
-  p.strokeStyle = 'rgb(150 95 40/.28)';
-  p.lineWidth = 2.5;
-  for (const y of [243, 262, 285]) {
-    p.beginPath();
-    p.moveTo(14, y);
-    p.bezierCurveTo(80, y - 6, 160, y + 7, W - 14, y - 2);
-    p.stroke();
-  }
-  icone(p, 'dano', 34, 329, 14);
-  icone(p, 'vida', 134, 329, 14);
-
-  const viva = c.toDataURL();
-  const pontos = p.getImageData(0, 0, c.width, c.height);
-  for (let i = 0; i < pontos.data.length; i += 4) {
-    const [r, g, b] = [pontos.data[i], pontos.data[i + 1], pontos.data[i + 2]];
-    const luz = (r * 0.3 + g * 0.59 + b * 0.11) * 0.62 + 20;
-    pontos.data[i] = luz * 0.96;
-    pontos.data[i + 1] = luz;
-    pontos.data[i + 2] = luz * 1.03;
-  }
-  p.putImageData(pontos, 0, 0);
-  return { viva, cinza: c.toDataURL() };
-}
 
 export interface ArteDaCarta {
-  /** Carta inteira da mão, e a mesma sem cor, para quando faltam crocmas. */
-  viva: string;
-  cinza: string;
-  /** Camadas da carta grande. */
-  fundo: string;
-  meio: string;
-  boneco: string;
+  /** Carta da mão inteira, com o salto em cima, e a mesma sem cor, para quando faltam crocmas. */
+  viva: HTMLCanvasElement;
+  cinza: HTMLCanvasElement;
+  /** Camadas da carta grande, do fundo para a frente. */
+  cenario: HTMLCanvasElement;
+  placa: HTMLCanvasElement;
+  boneco: HTMLCanvasElement;
+  canto: HTMLCanvasElement;
 }
 
-export function pintarCartas(poses: Record<CartaId, HTMLCanvasElement>): { cartas: Record<CartaId, ArteDaCarta>; moeda: string } {
-  const camadas = {} as Record<Turma, { fundo: string; meio: string }>;
-  const camada = (turma: Turma, qual: Camada) => {
-    const [c, p] = tela(720, 440);
-    cenario(p, c.width, c.height, turma, qual);
-    return c.toDataURL(qual === 'fundo' ? 'image/jpeg' : 'image/png', 0.9);
+function novaTela(w: number, h: number, paraLer = false): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement('canvas');
+  c.width = Math.round(w);
+  c.height = Math.round(h);
+  return [c, c.getContext('2d', { willReadFrequently: paraLer })!];
+}
+
+/** Devolve a memória de vídeo: depois da foto, o cenário não serve mais. */
+function desmontar(cena: THREE.Scene) {
+  cena.traverse((o) => {
+    if (o instanceof THREE.DirectionalLight) o.dispose();
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) {
+      m.map?.dispose();
+      m.dispose();
+    }
+  });
+}
+
+export function pintarCartas(renderer: THREE.WebGLRenderer): { cartas: Record<CartaId, ArteDaCarta>; moeda: string } {
+  const tinhaSombra = renderer.shadowMap.enabled;
+  renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(1);
+  // Uma tela só, do tamanho da maior foto: trocar de tamanho a cada uma custa caro na abertura.
+  const [maxW, maxH] = [PLANTAS.grande.w * 2, PLANTAS.grande.h * 2];
+  renderer.setSize(maxW, maxH, false);
+  const foto = (cena: THREE.Scene, camera: THREE.Camera, largo: number, alto: number, paraLer = false) => {
+    const [w, h] = [Math.round(largo), Math.round(alto)];
+    renderer.setViewport(0, maxH - h, w, h);
+    renderer.render(cena, camera);
+    const [c, p] = novaTela(w, h, paraLer);
+    p.drawImage(renderer.domElement, 0, 0, w, h, 0, 0, w, h);
+    return c;
   };
+
+  const placas = new Map<Turma, Record<'mao' | 'grande', { base: HTMLCanvasElement; canto: HTMLCanvasElement }>>();
+  const placaDe = (turma: Turma) => {
+    let pronta = placas.get(turma);
+    if (!pronta) {
+      const tirar = (qual: 'mao' | 'grande', escala: number) => {
+        const planta = PLANTAS[qual];
+        const { base, canto } = criarPlaca(planta, turma, 11 + placas.size * 97);
+        const camera = cameraDaPlaca(planta.w, planta.h);
+        const fotos = { base: foto(base, camera, planta.w * escala, planta.h * escala), canto: foto(canto, camera, planta.w * escala, planta.h * escala) };
+        desmontar(base);
+        desmontar(canto);
+        return fotos;
+      };
+      pronta = { mao: tirar('mao', 1), grande: tirar('grande', 2) };
+      placas.set(turma, pronta);
+    }
+    return pronta;
+  };
+
+  const dioramas = new Map<Turma, THREE.Scene>();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
   const cartas = {} as Record<CartaId, ArteDaCarta>;
-  for (const id of Object.keys(CONFIG.cartas) as CartaId[]) {
+  for (const id of Object.keys(POSES) as CartaId[]) {
     const turma = CONFIG.cartas[id].turma as Turma;
-    camadas[turma] ??= { fundo: camada(turma, 'fundo'), meio: camada(turma, 'meio') };
-    cartas[id] = { ...cartaDaMao(turma, poses[id]), ...camadas[turma], boneco: poses[id].toDataURL() };
+    const pose = POSES[id];
+    const boneco = CRIAR_ALIADO[id]();
+    boneco.animar(0.4, pose.andado, { golpe: pose.golpe });
+    const ator = new THREE.Group();
+    ator.add(boneco.grupo);
+    boneco.grupo.rotation.z += pose.tomba;
+    boneco.grupo.rotation.y += pose.gira;
+    ator.updateWorldMatrix(true, true);
+    // Todos do mesmo porte, para o cenário servir para qualquer um.
+    const caixa = new THREE.Box3().setFromObject(ator);
+    const medida = caixa.getSize(new THREE.Vector3());
+    const porte = 1.75 / Math.max(medida.y, medida.x * 0.8);
+    ator.scale.setScalar(porte);
+    ator.position.y = -caixa.min.y * porte + (pose.sobe ?? 0);
+    const altura = medida.y * porte;
+
+    // Estúdio vazio: só o personagem, com luz de recorte.
+    const palco = new THREE.Scene();
+    const principal = new THREE.DirectionalLight(0xfff0d6, 2.5);
+    principal.position.set(3, 5, -4);
+    const recorte = new THREE.DirectionalLight(turma === 'Baile' ? 0x7fe6ff : 0xffe3b0, 2.6);
+    recorte.position.set(-4, 3.5, 3);
+    palco.add(new THREE.HemisphereLight(0xffffff, 0x6d5a58, 1.7), principal, recorte, ator);
+
+    const olhar = new THREE.Vector3(0, ator.position.y + caixa.min.y * porte + altura * 0.5, 0);
+    camera.position.set(pose.de[0], pose.de[1], -3).normalize().multiplyScalar(7).add(olhar);
+    camera.lookAt(olhar);
+    // Mede onde ele aparece, de 0 a 1, para enquadrar certinho.
+    camera.clearViewOffset();
+    const L = 256;
+    const { data } = foto(palco, camera, L, L, true).getContext('2d')!.getImageData(0, 0, L, L);
+    let [x0, y0, x1, y1] = [L, L, 0, 0];
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] < 20) continue;
+      const [x, y] = [((i - 3) / 4) % L, Math.floor((i - 3) / 4 / L)];
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+    const [bx, bw, by1, bh] = [(x0 + x1 + 1) / 2 / L, (x1 - x0 + 1) / L, (y1 + 1) / L, (y1 - y0 + 1) / L];
+
+    let diorama = dioramas.get(turma);
+    if (!diorama) dioramas.set(turma, (diorama = criarDiorama(turma)));
+    // No cenário ele só faz sombra: o corpo vem na outra camada.
+    const sombra = ator.clone();
+    const invisivel = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    sombra.traverse((o) => {
+      if (o instanceof THREE.Mesh) {
+        o.material = invisivel;
+        if (o.userData.contorno) o.visible = false;
+      }
+    });
+
+    /** As duas camadas na mesma vista. A tela é a janela mais o salto, com folga dos lados para a carta grande balançar. */
+    const vista = (qual: 'mao' | 'grande', escala: number, folga: number) => {
+      const { janela, w } = PLANTAS[qual];
+      const [cw, ch] = [janela[2] + folga * 2, janela[3] + janela[1] + SALTO[qual]];
+      const lado = Math.min((janela[2] * 0.98) / bw, (ch - 5) / (bh * (1 - pose.corta)));
+      camera.setViewOffset(lado, lado, bx * lado - cw / 2, by1 * lado - bh * lado * pose.corta - ch, cw, ch);
+      diorama.add(sombra);
+      // Metade dos pontos: o fundo fica levemente fora de foco.
+      const cenario = foto(diorama, camera, cw * escala * 0.6, ch * escala * 0.6);
+      diorama.remove(sombra);
+      return { cenario, boneco: foto(palco, camera, cw * escala, ch * escala), cw, ch, w };
+    };
+
+    const placa = placaDe(turma);
+    const grande = vista('grande', 2, 14);
+    cartas[id] = { ...montarMao(vista('mao', 1, 0), placa.mao), cenario: grande.cenario, boneco: grande.boneco, placa: placa.grande.base, canto: placa.grande.canto };
   }
-  return { cartas, moeda: moeda() };
+  const reta = cameraDaPlaca(104, 104);
+  const cenaMoeda = cenaDaMoeda();
+  const moeda = foto(cenaMoeda, reta, 160, 160).toDataURL();
+  for (const cena of [...dioramas.values(), cenaMoeda]) desmontar(cena);
+  renderer.shadowMap.enabled = tinhaSombra;
+  return { cartas, moeda };
+}
+
+/** Junta as camadas da carta da mão em uma imagem só. */
+function montarMao(
+  { cenario, boneco, cw, ch }: { cenario: HTMLCanvasElement; boneco: HTMLCanvasElement; cw: number; ch: number },
+  placa: { base: HTMLCanvasElement; canto: HTMLCanvasElement },
+) {
+  const { w, h, janela: [jx, jy, jw, jh, jr] } = PLANTAS.mao;
+  const [viva, p] = novaTela(w, h + SALTO.mao, true);
+  p.translate(0, SALTO.mao);
+  p.imageSmoothingQuality = 'high';
+  p.save();
+  p.beginPath();
+  p.roundRect(jx - 1, jy - 1, jw + 2, jh + 2, jr);
+  p.clip();
+  p.drawImage(cenario, jx, jy + jh - ch, cw, ch);
+  // Penumbra nas beiras da janela, como se ela fosse funda.
+  const luz = p.createRadialGradient(w / 2, jy + jh * 0.52, jh * 0.32, w / 2, jy + jh * 0.52, jh * 0.86);
+  luz.addColorStop(0, 'rgb(15 8 20/0)');
+  luz.addColorStop(1, 'rgb(15 8 20/.6)');
+  p.fillStyle = luz;
+  p.fillRect(jx, jy, jw, jh);
+  p.restore();
+  p.drawImage(placa.base, 0, 0);
+  // Os lados e o pé ficam dentro da janela; a cabeça pode sair por cima.
+  p.save();
+  p.beginPath();
+  p.roundRect(jx, -SALTO.mao, jw, SALTO.mao + jy + jh, [0, 0, jr, jr]);
+  p.clip();
+  p.shadowColor = 'rgb(15 6 10/.6)';
+  p.shadowBlur = 7;
+  p.shadowOffsetX = 3;
+  p.shadowOffsetY = 5;
+  p.drawImage(boneco, jx, jy + jh - ch, cw, ch);
+  p.restore();
+  p.drawImage(placa.canto, 0, 0);
+
+  const [cinza, q] = novaTela(viva.width, viva.height);
+  const pontos = p.getImageData(0, 0, viva.width, viva.height);
+  const d = pontos.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const claro = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) * 0.5 + 12;
+    // Sobra um fio da cor original, para não parecer desligada.
+    d[i] = claro * 0.86 + d[i] * 0.07;
+    d[i + 1] = claro * 0.94 + d[i + 1] * 0.07;
+    d[i + 2] = claro + d[i + 2] * 0.07;
+  }
+  q.putImageData(pontos, 0, 0);
+  return { viva, cinza };
 }

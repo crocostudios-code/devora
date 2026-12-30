@@ -12,6 +12,7 @@ import { criarPainelDeAjuste, lembrarAjustes } from './tela/ajuste';
 import { alinhar, criarCamera, encaixar } from './tela/camera';
 import { criarCampo } from './tela/campo';
 import { CRIAR_CROC } from './tela/crocs';
+import { pintarCartas } from './tela/cartas';
 import { ligarDedo, ligarSegurar } from './tela/dedo';
 import { explicarCarta, explicarCrocmas, explicarDevorar, explicarSkill } from './tela/explicacoes';
 import { criarInterface, NIVEIS, el, type Mira } from './tela/interface';
@@ -55,9 +56,9 @@ function iniciar() {
   const canvas = el<HTMLCanvasElement>('arena');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true });
   lembrarAjustes();
-  const retratos = fotografar(renderer);
-  const { fotos } = retratos;
-  const tela = criarInterface(retratos);
+  const fotos = fotografar(renderer);
+  const arte = pintarCartas(renderer);
+  const tela = criarInterface(fotos, arte);
   renderer.shadowMap.enabled = true;
 
   const cena = criarCena();
@@ -426,9 +427,13 @@ function iniciar() {
   });
 }
 
-try {
-  iniciar();
-} catch (erro) {
-  console.error(erro);
-  el('aviso').textContent = 'Este navegador não conseguiu abrir o 3D. Tente em outro.';
-}
+// Espera o aviso de abertura aparecer antes do trabalho pesado, que trava a página por um instante.
+setTimeout(() => {
+  try {
+    iniciar();
+  } catch (erro) {
+    console.error(erro);
+    el('aviso').textContent = 'Este navegador não conseguiu abrir o 3D. Tente em outro.';
+  }
+  el('abrindo').hidden = true;
+}, 60);

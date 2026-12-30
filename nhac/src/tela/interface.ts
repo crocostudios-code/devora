@@ -2,8 +2,7 @@ import { CONFIG, type CartaId, type CrocId, type Nivel } from '../config';
 import { devoraveisDe, type Lado } from '../logica/briga';
 import { adiantarMare, avisoDeMare, mareAos, segundosAteMudar } from '../logica/mare';
 import { mudancas } from '../logica/ajustes';
-import { pintarCartas } from './cartas';
-import type { Fotos } from './retratos';
+import { PLANTAS, SALTO, type ArteDaCarta } from './cartas';
 import type { Explicacao } from './explicacoes';
 import { cartasDe, motivoParaNaoUsar, nivelDaFuria, premioDe, renda, segundosDe, type Partida } from '../logica/partida';
 
@@ -45,8 +44,19 @@ function encher(marcas: HTMLElement[], quanto: number) {
   });
 }
 
-export function criarInterface({ fotos, poses }: Fotos) {
-  const { cartas, moeda } = pintarCartas(poses);
+const semHifen = (nome: string) => nome.replaceAll('\u00AD', '');
+
+export function criarInterface(fotos: Record<string, string>, { cartas, moeda }: { cartas: Record<CartaId, ArteDaCarta>; moeda: string }) {
+  // Cada nome cabe em uma linha só: a letra encolhe o quanto precisar.
+  const medidor = document.createElement('canvas').getContext('2d')!;
+  const letraDoNome = (nome: string, largura: number, maior: number) => {
+    medidor.font = '400 100px "Lilita One", Nunito, sans-serif';
+    return Math.min(maior, (largura / medidor.measureText(nome).width) * 100);
+  };
+  // A letra pode chegar depois do começo do jogo.
+  void document.fonts.load('400 20px "Lilita One"').then(() => {
+    for (const l of lugares) delete l.botao.dataset.tipo;
+  }, () => {});
   document.documentElement.style.setProperty('--moeda', `url(${moeda})`);
   // Os botões da mão são sempre os mesmos: trocar o elemento cortaria um arraste no meio.
   const lugares = Array.from({ length: CONFIG.partida.cartasNaMao }, () => {
@@ -54,15 +64,68 @@ export function criarInterface({ fotos, poses }: Fotos) {
     botao.type = 'button';
     // A arte viva embaixo e a sem cor por cima, que encolhe conforme as crocmas chegam.
     const [viva, cinza] = ['viva', 'cinza'].map((classe) => {
-      const foto = criar('img', classe, botao) as HTMLImageElement;
-      foto.alt = '';
-      foto.draggable = false;
-      return foto;
+      const arte = criar('canvas', classe, botao) as HTMLCanvasElement;
+      arte.width = PLANTAS.mao.w;
+      arte.height = PLANTAS.mao.h + SALTO.mao;
+      return arte;
     });
     return { botao, viva, cinza, custo: criar('i', '', botao), nome: criar('b', '', botao), dano: criar('span', 'dano', botao), vida: criar('span', 'vida', botao) };
   });
   const cargas = Array.from({ length: CONFIG.croc.cargasDaSkill }, () => criar('i', '', el('cargas')));
   const moedas = Array.from({ length: CONFIG.crocmas.maximo }, () => criar('i', '', el('moedas')));
+
+  /** Camadas da carta grande: cenário, placa, personagem (o único que passa da borda) e moeda. */
+  const abrirCartaGrande = (quadro: HTMLElement, id: CartaId, texto: string, turma: string, numeros: [string, string][], viradas: [string, string][]) => {
+    const { w, h, janela: [jx, jy, jw, jh], escuros: [noNome, nosNumeros], claros: [noTexto], moeda: [mx, my, mr] } = PLANTAS.grande;
+    const arte = cartas[id];
+    const lugar = (alvo: HTMLElement, x: number, y: number, lw: number, lh?: number) => {
+      Object.assign(alvo.style, { left: `${x}px`, top: `${y}px`, width: `${lw}px`, height: lh ? `${lh}px` : '' });
+      return alvo;
+    };
+    // Celular pequeno: a carta inteira encolhe junto, sem apertar nada.
+    const escala = Math.min(1, (innerWidth - 24) / w, Math.max(0.8, (innerHeight - 236) / h));
+    const topo = Math.max(SALTO.grande * escala + 6, innerHeight - 186 - h * escala);
+    quadro.style.setProperty('--escala', String(escala));
+    quadro.style.setProperty('--topo', `${topo}px`);
+    const carta = lugar(criar('div', 'corpo', quadro), 0, 0, w, h);
+    const janela = lugar(criar('div', 'janela', carta), jx - 2, jy - 2, jw + 4, jh + 4);
+    // As vistas têm 14 de folga em cada lado, para o balanço.
+    janela.append(lugar(arte.cenario, -12, jh + 2 - (jh + jy + SALTO.grande), jw + 28));
+    criar('div', 'brilho', janela);
+    arte.cenario.className = 'cenario';
+    arte.boneco.className = 'boneco';
+    carta.append(lugar(arte.placa, 0, 0, w));
+    const recorte = lugar(criar('div', 'recorte', carta), jx, -SALTO.grande, jw, jh + jy + SALTO.grande);
+    recorte.append(lugar(arte.boneco, -14, 0, jw + 28));
+    carta.append(lugar(arte.canto, 0, 0, w));
+    lugar(criar('i', '', carta), mx - mr, my - mr, mr * 2, mr * 2).textContent = String(CONFIG.cartas[id].custo);
+    const nome = semHifen(CONFIG.cartas[id].nome);
+    const placaDoNome = lugar(criar('div', 'nome', carta), noNome[0], noNome[1], noNome[2], noNome[3]);
+    const titulo = criar('h3', '', placaDoNome);
+    titulo.textContent = nome;
+    titulo.style.fontSize = `${letraDoNome(nome, noNome[2] - 28, 31)}px`;
+    criar('small', '', placaDoNome).textContent = `Turma: ${turma}`;
+    const [dano, vida, ...resto] = numeros;
+    const linha = lugar(criar('div', 'numeros', carta), nosNumeros[0], nosNumeros[1], nosNumeros[2], nosNumeros[3]);
+    for (const [rotulo, valor] of [dano, vida]) {
+      const n = criar('b', '', linha);
+      n.textContent = valor;
+      n.setAttribute('aria-label', `${valor} de ${rotulo.toLowerCase()}`);
+    }
+    for (const [rotulo, valor] of resto) {
+      const par = criar('span', '', linha);
+      criar('small', '', par).textContent = rotulo;
+      par.append(valor);
+    }
+    const caixa = lugar(criar('div', 'texto', carta), noTexto[0], noTexto[1], noTexto[2], noTexto[3]);
+    criar('p', '', caixa).textContent = texto;
+    for (const [rotulo, valor] of viradas) {
+      const p = criar('p', 'virada', caixa);
+      criar('b', '', p).textContent = rotulo;
+      criar('span', '', p).textContent = valor;
+    }
+    quadro.hidden = false;
+  };
 
   let recado = '';
   let recadoAte = 0;
@@ -71,38 +134,15 @@ export function criarInterface({ fotos, poses }: Fotos) {
     botoesDaMao: lugares.map((l) => l.botao),
 
     /** Quadro que fica aberto enquanto a pessoa segura uma carta ou um botão. */
-    explicar({ titulo, etiqueta, linhas, numeros = [], carta }: Explicacao) {
+    explicar({ titulo, etiqueta, linhas, numeros = [], carta, viradas = [] }: Explicacao) {
       const quadro = el('explicacao');
       quadro.replaceChildren();
       quadro.classList.toggle('grande', !!carta);
-      delete quadro.dataset.turma;
       if (carta) {
-        quadro.dataset.turma = etiqueta;
-        const palco = criar('div', 'palco', quadro);
-        const janela = criar('div', 'janela', palco);
-        for (const camada of ['fundo', 'meio'] as const) (criar('img', camada, janela) as HTMLImageElement).src = cartas[carta][camada];
-        (criar('img', 'boneco', palco) as HTMLImageElement).src = cartas[carta].boneco;
-        criar('div', 'brilho', criar('div', 'vidro', palco));
-        criar('i', '', palco).textContent = String(CONFIG.cartas[carta].custo);
+        abrirCartaGrande(quadro, carta, linhas[0], etiqueta!, numeros, viradas);
+        return;
       }
       criar('h3', '', quadro).textContent = titulo;
-      if (etiqueta) {
-        const turma = criar('small', 'turma', quadro);
-        turma.textContent = `Turma: ${etiqueta}`;
-        turma.dataset.turma = etiqueta;
-      }
-      if (numeros.length) {
-        const lista = criar('dl', '', quadro);
-        for (const [nome, valor] of numeros) {
-          const par = criar('div', '', lista);
-          criar('dt', '', par).textContent = nome;
-          criar('dd', '', par).textContent = valor;
-        }
-      }
-      if (carta) {
-        quadro.querySelector('h3')!.textContent = titulo.replaceAll('\u00AD', '');
-        quadro.querySelector('.turma')!.textContent = etiqueta!;
-      }
       for (const linha of linhas) criar('p', '', quadro).textContent = linha;
       quadro.hidden = false;
     },
@@ -208,18 +248,22 @@ export function criarInterface({ fotos, poses }: Fotos) {
         const ficha = CONFIG.cartas[carta.tipo];
         if (botao.dataset.tipo !== carta.tipo) {
           botao.dataset.tipo = carta.tipo;
-          viva.src = cartas[carta.tipo].viva;
-          cinza.src = cartas[carta.tipo].cinza;
+          for (const [alvo, arte] of [[viva, cartas[carta.tipo].viva], [cinza, cartas[carta.tipo].cinza]]) {
+            const p = alvo.getContext('2d')!;
+            p.clearRect(0, 0, alvo.width, alvo.height);
+            p.drawImage(arte, 0, 0);
+          }
+          // cqw é um centésimo da largura da carta.
+          nome.style.fontSize = `${letraDoNome(semHifen(ficha.nome), 83, 15.5).toFixed(2)}cqw`;
           if (!parado()) {
             botao.animate([{ translate: '0 46px', scale: 0.7, opacity: 0 }, { translate: '0 -7px', scale: 1.05, opacity: 1, offset: 0.7 }, { translate: '0 0', scale: 1 }], { duration: 340, easing: 'ease-out' });
           }
-          botao.dataset.turma = ficha.turma;
         }
         escrever(custo, String(ficha.custo));
-        escrever(nome, ficha.nome);
+        escrever(nome, semHifen(ficha.nome));
         escrever(dano, String(ficha.dano));
         escrever(vida, String(ficha.vida));
-        botao.setAttribute('aria-label', `${ficha.nome.replaceAll('\u00AD', '')}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
+        botao.setAttribute('aria-label', `${semHifen(ficha.nome)}, custa ${ficha.custo}, ${ficha.dano} de dano, ${ficha.vida} de vida`);
         const cara = ficha.custo > eu.crocmas;
         // Acabou de dar para jogar: um pulinho.
         if (!cara && botao.classList.contains('cara') && !parado()) {
