@@ -1,7 +1,7 @@
 import { CONFIG, eCarta, fichaDe, type AliadoId, type Alcance, type Andar, type CartaId } from '../config';
 import type { Mare } from './mare';
 import { aguaMaisPerto, andar, distanciaAndando, empurrar } from './navegacao';
-import { emTerra, levarParaTerra, type Ponto } from './terreno';
+import { emAgua, emTerra, levarParaTerra, type Ponto } from './terreno';
 
 export type Lado = 'jogador' | 'rival';
 
@@ -257,7 +257,11 @@ export function lancarMagia(briga: Briga, lado: Lado, tipo: CartaId, onde: Ponto
 export function atingidosPor(briga: Briga, lado: Lado, tipo: CartaId, onde: Ponto): Lutador[] {
   const m = CONFIG.cartas[tipo].magia!;
   const dentro = briga.lutadores.filter((l) => l.lado !== lado && !l.bote && (m.noFundo || !escondido(l)) && distancia(l, onde) - l.raio <= m.raio);
-  return m.quantos ? dentro.sort((a, b) => b.vida - a.vida || a.id - b.id).slice(0, m.quantos) : dentro;
+  if (m.quantos) dentro.sort((a, b) => b.vida - a.vida || a.id - b.id).splice(m.quantos);
+  if (!m.eletrizaAgua || !emAgua(onde, briga.mare)) return dentro;
+  // A água conduz: todo bicho do mar leva, menos o que está encalhado no seco.
+  const noMar = briga.lutadores.filter((l) => l.lado !== lado && l.nada && l.salto?.fase !== 'encalhado' && !dentro.includes(l));
+  return [...dentro, ...noMar];
 }
 
 function cairMagias(briga: Briga, dt: number): Evento[] {
@@ -388,7 +392,8 @@ function desgrudar(briga: Briga) {
     // A torre não cede: contra ela, a volta desconta também o passo que a pessoa deu.
     let [fx, fz] = [0, 0];
     briga.lutadores.forEach((o, j) => {
-      if (i === j || o.bote || o.nada || o.voa !== l.voa) return;
+      // Quem escolta abre caminho para o líder: se o empurrasse, travaria os dois na ponte.
+      if (i === j || o.bote || o.nada || o.voa !== l.voa || o.lider?.id === l.id) return;
       const minimo = l.raio + o.raio;
       const d = distancia(fotos[i], fotos[j]);
       if (d >= minimo) return;

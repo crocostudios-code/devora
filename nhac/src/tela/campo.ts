@@ -3,7 +3,8 @@ import { CONFIG, type CartaId, type CrocId, type GuardaId } from '../config';
 import { crocDeFolga, escondido, type Briga, type Lado, type Lutador } from '../logica/briga';
 import type { EventoDePartida } from '../logica/partida';
 import { alturaDoChao, type Ponto } from '../logica/terreno';
-import { CRIAR_ALIADO, criarEspinho } from './aliados';
+import { CRIAR_ALIADO } from './aliados';
+import { criarAlcance, criarMagias } from './magias';
 import { CRIAR_CROC } from './crocs';
 import type { Boneco } from './boneco';
 import { criarEscombros, criarGuarita, criarProjetil } from './guarita';
@@ -78,7 +79,6 @@ function escalaDe(tipo: Lutador['tipo'], boneco: Boneco): number {
   if (tipo === 'croc') return LARGURA_DO_CROC / Math.sqrt(m.x * m.y);
   return (LARGURA_DO_CROC / 2 / Math.max(m.x, m.y)) * (PORTE[tipo] ?? 1);
 }
-const COR_DA_MAGIA: Partial<Record<CartaId, number>> = { choque: 0x6fe8ff, espinhos: 0xffa43a, trovoada: 0xffe14a };
 const COR_DA_SKILL: Record<CrocId, number> = { croc: 0x9cff4a, harry: 0xffc22e, mike: 0xff5fc4, tony: 0xffa64a, nina: 0xcfe2f5 };
 /** Quanto a barbatana e as ondinhas ficam acima da água. */
 const ALTURA_DO_RASTRO = 0.02;
@@ -152,7 +152,7 @@ function descartar(objeto: THREE.Object3D) {
       if (o.geometry !== plano && !o.geometry.userData.fixa) o.geometry.dispose();
       if (o.userData.contorno) return;
       const material = o.material as THREE.MeshBasicMaterial;
-      if (material.map) material.map.dispose();
+      if (material.map && !material.map.userData.fixa) material.map.dispose();
       material.dispose();
     } else if (o instanceof THREE.Sprite) o.material.dispose();
   });
@@ -200,27 +200,15 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
   const destaques: THREE.Mesh[] = [];
   grupo.add(metade, marcaDoAlvo);
 
-  /** Círculo que mostra até onde uma magia pega. */
-  function alcanceDaMagia(tipo: CartaId, cor: number) {
-    const raio = CONFIG.cartas[tipo].magia!.raio;
-    const g = new THREE.Group();
-    const camada = (geo: THREE.BufferGeometry, opacity: number) => {
-      const m = new THREE.Mesh(geo.rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity, depthTest: false }));
-      m.renderOrder = 4;
-      g.add(m);
-    };
-    camada(new THREE.CircleGeometry(raio, 48), 0.26);
-    camada(new THREE.RingGeometry(raio - 0.08, raio, 48), 0.95);
-    g.position.y = 0.06;
-    return g;
-  }
+  const magias = criarMagias({ camera, soltar: soltarEfeito, tremer });
+  let alturaDaAgua = 0;
 
   function criarPlano(tipo: CartaId) {
     const objeto = new THREE.Group();
     const boneco = CRIAR_ALIADO[tipo]();
     boneco.grupo.scale.setScalar(escalaDe(tipo, boneco));
     if (CONFIG.cartas[tipo].magia) {
-      objeto.add(alcanceDaMagia(tipo, COR_DA_MAGIA[tipo]!), boneco.grupo);
+      objeto.add(criarAlcance(tipo), boneco.grupo);
       grupo.add(objeto);
       return { objeto, boneco };
     }
@@ -583,31 +571,6 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
     }
   }
 
-  /** Raio de desenho animado do alto até o ponto, com a beirada escura. */
-  function raio(p: THREE.Vector3, cor: number, alto: number, grosso: number, espera = 0) {
-    const g = new THREE.Group();
-    const pontos = [[0, 0], [0.34, 0.36], [0.06, 0.4], [0.5, 1], [-0.12, 0.52], [0.14, 0.47]].map(([x, y]) => new THREE.Vector2(x * grosso, y * alto));
-    const materiais = [0x2a2150, cor, 0xffffff].map((c, i) => {
-      const material = new THREE.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, side: THREE.DoubleSide });
-      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pontos)), material);
-      m.scale.set([1.35, 1, 0.45][i], [1.04, 1, 0.94][i], 1);
-      m.position.x = [-0.03, 0, 0.05][i] * grosso;
-      m.renderOrder = 22 + i;
-      g.add(m);
-      return material;
-    });
-    g.position.copy(p);
-    g.quaternion.copy(camera.quaternion);
-    g.visible = false;
-    const inteira = 0.4 + espera;
-    soltarEfeito(g, inteira, (t) => {
-      const x = (t * inteira - espera) / 0.4;
-      g.visible = x > 0;
-      // Pisca uma vez antes de sumir.
-      for (const m of materiais) m.opacity = x < 0.3 ? 1 : x < 0.4 ? 0.35 : Math.max(0, 1 - (x - 0.4) / 0.6);
-    });
-  }
-
   /** Três arcos de som do Morceco até o alvo. */
   function grito(quem: Ator, alvo: Ator) {
     const de = quem.raiz.position.clone().setY(CHAO + quem.voo * quem.base + 0.35);
@@ -641,66 +604,6 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
       if (o.userData.contorno) o.visible = !some;
       else if (o instanceof THREE.Mesh) o.castShadow = !some;
     });
-  }
-
-  /** Onde a magia vai cair, enquanto ela não cai. */
-  function avisarMagia(tipo: CartaId, onde: Ponto) {
-    const { espera, raio: ate } = CONFIG.cartas[tipo].magia!;
-    const alvo = alcanceDaMagia(tipo, COR_DA_MAGIA[tipo]!);
-    alvo.position.set(onde.x, CHAO + 0.08, onde.z);
-    soltarEfeito(alvo, espera + 0.12, (t) => alvo.scale.setScalar(0.7 + 0.3 * Math.min(1, t * 3)));
-    if (tipo === 'espinhos') {
-      for (let i = 0; i < 26; i++) {
-        const um = criarEspinho().grupo;
-        const longe = Math.sqrt((i + 0.5) / 26) * ate * 0.92;
-        const [x, z] = [onde.x + Math.cos(i * 2.4) * longe, onde.z + Math.sin(i * 2.4) * longe];
-        const chega = espera * (0.72 + (i % 7) * 0.05);
-        um.scale.setScalar(0.72);
-        soltarEfeito(um, espera + 0.45, (t) => {
-          const s = t * (espera + 0.45);
-          // Cai de lado e fica fincado um instante.
-          const falta = Math.max(0, 1 - s / chega);
-          um.position.set(x + falta * 2.4, CHAO + falta * 7, z);
-          um.rotation.z = -0.32;
-          um.scale.setScalar(0.72 * Math.min(1, (espera + 0.45 - s) * 7));
-        });
-      }
-    }
-    if (tipo === 'trovoada') {
-      const nuvem = CRIAR_ALIADO.trovoada().grupo;
-      soltarEfeito(nuvem, espera + 0.7, (t) => {
-        nuvem.position.set(onde.x, CHAO + 1.9, onde.z);
-        nuvem.quaternion.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
-        nuvem.scale.setScalar(1.25 * Math.min(1, t * 7, (1 - t) * 6));
-      });
-    }
-  }
-
-  function cairMagia(tipo: CartaId, onde: Ponto, em: number[]) {
-    const p = new THREE.Vector3(onde.x, CHAO, onde.z);
-    const { raio: ate } = CONFIG.cartas[tipo].magia!;
-    const acertados = em.map((id) => atores.get(id)).filter((a) => !!a);
-    for (const a of acertados) a.dor = 1;
-    if (tipo === 'choque') {
-      raio(p, 0x6fe8ff, 5, 2.2);
-      clarao(p.clone().setY(CHAO + 0.2), 1.1, 0xd8fbff);
-      for (let i = 0; i < 3; i++) onda(p, i % 2 ? 0xffffff : 0x6fe8ff, ate, 0.32, i * 0.07);
-      tremer(0.45);
-    }
-    if (tipo === 'espinhos') {
-      onda(p, 0xffd9a0, ate, 0.4);
-      estouro(p.clone().setY(CHAO + 0.2), 0xe8cf9a, 14, 0.16);
-      tremer(0.5);
-    }
-    if (tipo === 'trovoada') {
-      const lugares = acertados.length ? acertados.map((a) => a.raiz.position.clone()) : [p];
-      lugares.forEach((onde, i) => {
-        raio(onde, 0xffe14a, 6, 2.6, i * 0.07);
-        clarao(onde.clone().setY(CHAO + 0.4), 1.2);
-        onda(onde, 0xffe14a, 1.5, 0.4, i * 0.07);
-      });
-      tremer(0.9);
-    }
   }
 
   /** Água espirrando: bote da Famiranha ou alguém se afogando. */
@@ -790,11 +693,13 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
           continue;
         }
         if (e.tipo === 'lancou') {
-          avisarMagia(e.magia, e.onde);
+          magias.avisar(e.magia, e.onde, briga.mare);
           continue;
         }
         if (e.tipo === 'estourou') {
-          cairMagia(e.magia, e.onde, e.em);
+          const acertados = e.em.flatMap((id) => atores.get(id) ?? []);
+          for (const a of acertados) a.dor = 1;
+          magias.cair(e.magia, e.onde, acertados.map((a) => ({ raiz: a.raiz, croc: a.croc || !!a.guarda, nada: !!a.rastro })), briga.mare, alturaDaAgua);
           continue;
         }
         if (e.tipo === 'ofuscou') {
@@ -931,6 +836,7 @@ export function criarCampo(camera: THREE.Camera, crocDe: (lado: Lado) => CrocId,
 
     /** tamanhos: o quanto cada Croc cresceu. altura: a da água. brilhos: o quanto as luzes de cada Croc acendem. */
     animar(briga: Briga, tempo: number, dt: number, tamanhos: Record<Lado, number>, altura: number, brilhos: Record<Lado, number>) {
+      alturaDaAgua = altura;
       const suave = 1 - Math.exp(-dt * 18);
       tremor = Math.max(0, tremor - dt * 2.2);
       negado = Math.max(0, negado - dt * 2.4);

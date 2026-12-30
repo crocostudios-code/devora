@@ -91,7 +91,7 @@ describe('skills', () => {
 
   it('Repeteco da Famiranha e do Coachmingo dão dano por um tempo', () => {
     for (const [carta, quem, normal, forte, segundos] of [
-      ['famiranha', 'croc', 80, 100, CONFIG.skills.repeteco.famiranhaSegundos],
+      ['famiranha', 'croc', CONFIG.croc.dano, CONFIG.croc.dano + CONFIG.skills.repeteco.famiranhaDano, CONFIG.skills.repeteco.famiranhaSegundos],
       ['coachmingo', 'caranguarda', 20, 25, CONFIG.skills.repeteco.coachmingoSegundos],
     ] as const) {
       const { p } = digerir(carta, (q) => meu(q, 'caranguarda'));

@@ -20,6 +20,8 @@ export interface Magia {
   quantos: number;
   /** Parte do dano que vale contra o Croc e as guaritas. */
   naConstrucao: number;
+  /** Caindo na água, dá choque em todos os bichos do mar do rival, onde estiverem. */
+  eletrizaAgua: boolean;
 }
 
 /** Ficha de quem não tem poder. Cada carta muda só o que é dela. */
@@ -89,7 +91,7 @@ export const CONFIG = {
 
   crocmas: {
     inicio: 4,
-    segundosPorCrocma: 2.5,
+    segundosPorCrocma: 2.8,
     /** Por aliado que cai, seu ou do rival. */
     porQueda: 1,
     /** No máximo limiteDeBonus crocmas por queda a cada janelaDoBonus segundos. */
@@ -178,7 +180,7 @@ export const CONFIG = {
      * caminho, do outro lado da água, fica longe a pé e não é perseguido.
      */
     perseguicao: 5,
-    velocidade: { parado: 0, lento: 1, medio: 1.6, rapido: 2.5 },
+    velocidade: { parado: 0, lento: 0.6, medio: 0.85, rapido: 1.25 },
     /** Contado até a borda do corpo do alvo, porque o Croc é bem maior que os aliados. */
     alcance: { perto: LARGURA_DO_CROC * 0.45, bote: 2, sopro: 1.9, longe: 3.5, trono: 1.7, guarita: 3.6 },
     raioAliado: LARGURA_DO_CROC * 0.225,
@@ -193,8 +195,8 @@ export const CONFIG = {
    * O Croc fica de folga até caírem quedasParaEntrar delas: de folga, não ataca nem pode ser atacado pelos aliados.
    */
   guarita: {
-    vida: 900,
-    dano: 20,
+    vida: 700,
+    dano: 14,
     golpeACada: 1,
     quedasParaEntrar: 2,
     andar: 'parado',
@@ -213,8 +215,8 @@ export const CONFIG = {
   },
 
   croc: {
-    vida: 2000,
-    dano: 80,
+    vida: 1600,
+    dano: 65,
     golpeACada: 1.8,
     /** Ele não sai do trono: só o pescoço alcança quem chega perto. */
     andar: 'parado',
@@ -286,7 +288,7 @@ export const CONFIG = {
     },
     patrulha: {
       ...SEM_PODER, nome: 'Patrulha', tipo: 'Terra', custo: 4, dano: 20, vida: 200, golpeACada: 1.2,
-      andar: 'medio', alcance: 'perto', patinhos: 5, escolta: true,
+      andar: 'lento', alcance: 'perto', patinhos: 5, escolta: true,
     },
     coachmingo: {
       ...SEM_PODER, nome: 'Coach\u00ADmingo', tipo: 'Terra', custo: 4, dano: 10, vida: 200, golpeACada: 1.2,
@@ -310,15 +312,15 @@ export const CONFIG = {
     },
     choque: {
       ...SEM_PODER, nome: 'Choque', tipo: 'Magia', custo: 2, dano: 50, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
-      magia: { raio: 1.5, dano: 50, atordoa: 1, espera: 0.2, noFundo: true, quantos: 0, naConstrucao: 0.4 },
+      magia: { raio: 1.5, dano: 50, atordoa: 1, espera: 0.2, noFundo: true, quantos: 0, naConstrucao: 0.4, eletrizaAgua: false },
     },
-    espinhos: {
-      ...SEM_PODER, nome: 'Chuva de Espinhos', tipo: 'Magia', custo: 3, dano: 110, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
-      magia: { raio: 1.9, dano: 110, atordoa: 0, espera: 0.7, noFundo: false, quantos: 0, naConstrucao: 0.4 },
+    cocos: {
+      ...SEM_PODER, nome: 'Chuva de Cocos', tipo: 'Magia', custo: 3, dano: 110, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
+      magia: { raio: 1.9, dano: 110, atordoa: 0, espera: 0.7, noFundo: false, quantos: 0, naConstrucao: 0.4, eletrizaAgua: false },
     },
     trovoada: {
-      ...SEM_PODER, nome: 'Trovoada', tipo: 'Magia', custo: 5, dano: 300, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
-      magia: { raio: 2, dano: 300, atordoa: 0.5, espera: 0.4, noFundo: true, quantos: 3, naConstrucao: 0.4 },
+      ...SEM_PODER, nome: 'Trovoada', tipo: 'Magia', custo: 6, dano: 300, vida: 0, golpeACada: 0, andar: 'parado', alcance: 'perto',
+      magia: { raio: 2, dano: 300, atordoa: 0.5, espera: 0.6, noFundo: true, quantos: 3, naConstrucao: 0.4, eletrizaAgua: true },
     },
   },
 
@@ -350,7 +352,7 @@ export const CONFIG = {
   /** As cartas liberadas. Cada partida sorteia cartasNoDeck delas para cada um, com magiasNoDeck magias, até existir a montagem de deck. */
   deck: [
     'tatu', 'caranguarda', 'lontrombadinha', 'sanguessuga', 'peligancho', 'famiranha', 'patrulha', 'coachmingo', 'cigarrock',
-    'patinhos', 'vagaflash', 'morceco', 'choque', 'espinhos', 'trovoada',
+    'patinhos', 'vagaflash', 'morceco', 'choque', 'cocos', 'trovoada',
   ],
 
   /** O rival. Para ele ficar mais fácil, aumente o tempo de pensar. */

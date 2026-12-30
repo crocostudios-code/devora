@@ -433,60 +433,109 @@ function desenharBando() {
   return g;
 }
 
-/** Contorno de um raio de desenho animado, da ponta de cima até a de baixo. */
-const RAIO: [number, number][] = [[0.12, 0.8], [-0.34, 0.06], [-0.05, 0.1], [-0.26, -0.72], [0.36, 0.2], [0.05, 0.18], [0.42, 0.8]];
-const raioDe = (mat: THREE.Material, tamanho: number, pos: [number, number, number], giro = 0) => {
-  const m = chapa(mat, RAIO.map(([x, y]) => [x * tamanho, y * tamanho]), 0.2 * tamanho, pos);
-  m.rotation.z = giro;
-  return m;
-};
+/** Contorno de um raio gordo de desenho animado, da ponta de cima até a de baixo. */
+const RAIO: [number, number][] = [[-0.1, 0.9], [-0.42, 0.02], [-0.1, 0.02], [-0.34, -0.9], [0.46, 0.2], [0.12, 0.2], [0.46, 0.9]];
+/** Raio com o miolo mais claro saltando para a frente. */
+function raioDe(cor: THREE.Material, miolo: THREE.Material, tamanho: number, pos: [number, number, number], giro = 0) {
+  const g = new THREE.Group();
+  const forma = (k: number, dx: number, dy: number): [number, number][] => RAIO.map(([x, y]) => [(x * k + dx) * tamanho, (y * k + dy) * tamanho]);
+  g.add(chapa(cor, RAIO.map(([x, y]) => [x * tamanho, y * tamanho]), 0.26 * tamanho), miudo(chapa(miolo, forma(0.56, 0.02, 0.06), 0.34 * tamanho)));
+  g.position.set(...pos);
+  g.rotation.z = giro;
+  return g;
+}
+/** Estrela de pontas, para estouro e faísca. */
+const estrela = (mat: THREE.Material, pontas: number, fora: number, dentro: number, fundo: number, pos: [number, number, number]) =>
+  chapa(mat, Array.from({ length: pontas * 2 }, (_, i) => {
+    const r = i % 2 ? dentro : fora * (i % 4 ? 0.82 : 1);
+    return [Math.sin((i / pontas) * Math.PI) * r, Math.cos((i / pontas) * Math.PI) * r] as [number, number];
+  }), fundo, pos);
 
-/** Choque: um raio gordo no meio de um anel de faíscas. */
+/** Choque: um raio azul gordo na frente de um estouro. */
 function desenharChoque() {
-  const luz = tinta(0xffd92e, { emissive: 0xffa800, emissiveIntensity: 0.35 });
-  const azul = tinta(0x7fefff, { emissive: 0x2fc4f0, emissiveIntensity: 0.7 });
+  const azul = tinta(0x1fb4ff, { emissive: 0x0a7ae0, emissiveIntensity: 0.45 });
+  const claro = tinta(0xe2fbff, { emissive: 0x8fefff, emissiveIntensity: 0.75 });
+  const luz = tinta(0xfff3a6, { emissive: 0xffd23f, emissiveIntensity: 0.6 });
   const g = new THREE.Group();
-  g.add(raioDe(luz, 0.95, [0, 0.85, -0.12]));
-  const anel = argola(azul, 0.72, 0.035, [0, 0.72, 0.05]);
-  anel.rotation.x = 1.2;
-  const outro = argola(azul, 0.6, 0.028, [0, 0.9, 0.05]);
-  outro.rotation.set(1.9, 0.5, 0);
-  g.add(miudo(anel), miudo(outro), raioDe(azul, 0.3, [-0.72, 1.12, 0], 0.5), raioDe(azul, 0.26, [0.74, 0.5, 0], -0.4));
-  for (const [x, y, z] of [[-0.62, 0.36, -0.2], [0.66, 1.25, -0.1], [0.4, 0.12, -0.3], [-0.3, 1.6, 0]]) g.add(esfera(azul, 0.07, [x, y, z]));
+  g.add(estrela(tinta(0x2b57e0, { emissive: 0x1a2fc0, emissiveIntensity: 0.5 }), 10, 1, 0.66, 0.08, [0, 0.95, 0.24]));
+  g.add(miudo(estrela(claro, 10, 0.74, 0.5, 0.08, [0, 0.95, 0.14])));
+  g.add(raioDe(azul, claro, 1.02, [0, 0.95, -0.16], -0.12));
+  for (const [x, y, r] of [[-0.86, 1.62, 0.2], [0.9, 1.5, 0.15], [0.84, 0.3, 0.22]]) g.add(estrela(luz, 4, r, r * 0.4, 0.06, [x, y, -0.2]));
   return g;
 }
 
-/** Um espinho de baiacu, com a ponta para baixo. */
-function desenharEspinho() {
+/** Fibra solta da casca do coco. */
+const fiapos = (mat: THREE.Material, quantos: number) => Array.from({ length: quantos }, (_, i) => {
+  const [a, b] = [i * 2.4, Math.acos(1 - (2 * (i + 0.5)) / quantos)];
+  return espinho(mat, 0.09, 0.26, [Math.sin(b) * Math.cos(a) * 0.98, Math.cos(b) * 0.98, Math.sin(b) * Math.sin(a) * 0.98], [Math.sin(a) * b + 0.5, 0, -Math.cos(a) * b], 0.5, 4);
+});
+
+/** Coco inteiro, de raio 1: casca peluda e os três furinhos, que parecem uma cara. */
+function desenharCoco() {
+  const casca = tinta(0x8a5128);
+  const escura = tinta(0x5a3018);
   const g = new THREE.Group();
-  g.add(espinho(tinta(0xfff0cf), 0.1, 0.72, [0, 0.36, 0], [Math.PI, 0, 0], 1, 8), espinho(tinta(0xff8a2a), 0.062, 0.3, [0, 0.14, 0], [Math.PI, 0, 0], 1, 8), esfera(tinta(0xe0a83a), 0.12, [0, 0.74, 0], [1, 0.6, 1]));
+  g.add(esfera(casca, 1, [0, 0, 0], [1, 1.06, 1]), ...fiapos(escura, 16).map((f) => miudo(f)));
+  g.add(miudo(esfera(tinta(0xa96a38), 0.62, [0, 0.12, -0.5], [1, 0.95, 0.9])));
+  for (const [x, y, r] of [[-0.25, 0.3, 0.15], [0.25, 0.3, 0.15], [0, -0.08, 0.18]]) g.add(miudo(esfera(tinta(0x24120c), r, [x, y, -1.02 + Math.abs(x) * 0.12], [1, 1.1, 0.4])));
   return g;
 }
 
-/** Chuva de Espinhos: cinco caindo juntos, na diagonal. */
-function desenharEspinhos() {
+/** Metade de um coco, de boca para cima: casca, polpa branca e o oco no meio. */
+function desenharMeioCoco() {
   const g = new THREE.Group();
-  for (const [x, y, z, e] of [[0, 0.1, -0.3, 1.5], [-0.52, 0.5, 0, 1.2], [0.5, 0.36, 0, 1.25], [-0.2, 0.95, 0.3, 1], [0.35, 1.1, 0.3, 0.95]]) {
-    const um = desenharEspinho();
-    um.position.set(x, y, z);
-    um.rotation.z = -0.42;
-    um.scale.setScalar(e);
-    g.add(um);
-  }
+  const casca = tinta(0x8a5128);
+  const meia = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), casca);
+  meia.castShadow = true;
+  g.add(meia, argola(tinta(0x5a3018), 0.95, 0.09, [0, 0, 0]), miudo(disco(tinta(0xffffff), 0.93, 0.08, [0, 0, 0])), miudo(disco(tinta(0xd9e6e2), 0.56, 0.06, [0, 0.03, 0])));
   return g;
 }
 
-/** Trovoada: nuvem de cara feia soltando raio. */
+/** Chuva de Cocos: três caindo e um já rachado no chão. */
+function desenharCocos() {
+  const g = new THREE.Group();
+  const por = (o: THREE.Group, x: number, y: number, z: number, e: number, giro: [number, number, number]) => {
+    o.position.set(x, y, z);
+    o.scale.setScalar(e);
+    o.rotation.set(...giro);
+    g.add(o);
+  };
+  por(desenharCoco(), 0.1, 1.08, -0.1, 0.5, [-0.1, 0.1, 0.2]);
+  por(desenharCoco(), -0.78, 1.46, 0.35, 0.3, [0.3, 0.5, -0.4]);
+  por(desenharCoco(), 0.92, 1.5, 0.4, 0.27, [0.2, -0.5, 0.5]);
+  por(desenharMeioCoco(), -0.52, 0.32, -0.45, 0.4, [-0.75, 0, 0.3]);
+  por(desenharMeioCoco(), 0.62, 0.3, -0.4, 0.36, [-0.7, 0, -0.35]);
+  for (const [x, y] of [[-0.98, 0.72], [0.02, 0.36], [1.05, 0.66]]) g.add(miudo(bloco(tinta(0xffffff), [0.12, 0.1, 0.09], [x, y, -0.6], 0.03, [0.4, 0.3, x])));
+  return g;
+}
+
+/** Trovoada: nuvem brava, um raio enorme e a água espirrando onde ele bate. */
 function desenharTrovoada() {
-  const nuvem = tinta(0x6a6f9a);
-  const escura = tinta(0x454a78);
-  const luz = tinta(0xffe14a, { emissive: 0xffb000, emissiveIntensity: 0.5 });
+  const nuvem = tinta(0x565d92);
+  const clara = tinta(0x7f88c0);
+  const escura = tinta(0x363b68);
+  const luz = tinta(0xffc81e, { emissive: 0xffa200, emissiveIntensity: 0.45 });
+  const miolo = tinta(0xfffbd6, { emissive: 0xfff09a, emissiveIntensity: 0.7 });
+  const agua = tinta(0x3fd2e6, { emissive: 0x1290b8, emissiveIntensity: 0.4 });
+  const espuma = tinta(0xf2ffff, { emissive: 0xbff4ff, emissiveIntensity: 0.4 });
   const g = new THREE.Group();
-  for (const [x, y, z, r] of [[0, 1.2, 0, 0.46], [-0.46, 1.06, 0.03, 0.34], [0.48, 1.08, 0.03, 0.35], [-0.22, 1.5, 0.08, 0.32], [0.26, 1.46, 0.1, 0.29]]) g.add(esfera(nuvem, r, [x, y, z]));
-  g.add(rolo(escura, [[-0.6, 0.9, 0, 0.17], [0, 0.86, -0.04, 0.24], [0.62, 0.9, 0, 0.17]]));
-  g.add(...olhos({ x: 0.19, y: 1.22, z: -0.42, raio: 0.12, iris: 0xffc22e, palpebra: escura, bravo: 1 }));
-  g.add(miudo(rolo(tinta(PRETO), [[-0.13, 0.98, -0.42, 0.022], [0, 1.03, -0.45, 0.026], [0.13, 0.98, -0.42, 0.022]], { lados: 6 })));
-  g.add(raioDe(luz, 0.52, [-0.02, 0.4, -0.12]), raioDe(luz, 0.36, [-0.52, 0.52, 0.02], 0.15), raioDe(luz, 0.36, [0.5, 0.5, 0.02], -0.1));
+  for (const [x, y, z, r] of [[0, 1.62, 0, 0.5], [-0.55, 1.5, 0.03, 0.38], [0.57, 1.52, 0.03, 0.38], [-0.9, 1.38, 0.05, 0.25], [0.92, 1.4, 0.05, 0.25]]) g.add(esfera(nuvem, r, [x, y, z]));
+  for (const [x, y, r] of [[-0.28, 1.95, 0.33], [0.3, 1.92, 0.31]]) g.add(esfera(clara, r, [x, y, 0.08]));
+  g.add(rolo(escura, [[-0.88, 1.24, 0.02, 0.17], [0, 1.2, -0.02, 0.25], [0.9, 1.25, 0.02, 0.17]]));
+  g.add(...olhos({ x: 0.21, y: 1.62, z: -0.46, raio: 0.14, iris: 0xffc22e, palpebra: escura, bravo: 1 }));
+  // Boca de quem está rosnando, com dentes.
+  g.add(miudo(bloco(tinta(PRETO), [0.36, 0.13, 0.08], [0, 1.37, -0.46], 0.04)));
+  for (const x of [-0.1, 0, 0.1]) g.add(miudo(bloco(tinta(CREME), [0.075, 0.07, 0.05], [x, 1.385, -0.5], 0.015)));
+  g.add(raioDe(luz, miolo, 0.62, [0.02, 0.62, -0.3], -0.06));
+  // Coroa de água.
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const [x, z, alto] = [Math.sin(a), Math.cos(a), 0.4 + (i % 2) * 0.2];
+    // Língua de água que abre para fora e termina em gota.
+    g.add(rolo(agua, [[x * 0.42, 0, z * 0.3 - 0.1, 0.15], [x * 0.5, alto * 0.55, z * 0.36 - 0.1, 0.095], [x * 0.68, alto, z * 0.5 - 0.1, 0.075]], { lados: 9 }), esfera(espuma, 0.085, [x * 0.69, alto + 0.02, z * 0.5 - 0.1]));
+  }
+  g.add(argola(espuma, 0.62, 0.07, [0, 0.04, -0.1]), miudo(argola(espuma, 0.92, 0.04, [0, 0.02, -0.1])));
+  for (const [x, y] of [[-0.78, 0.52], [0.8, 0.6], [0.62, 0.86]]) g.add(esfera(agua, 0.075, [x, y, -0.25], [1, 1.3, 1]));
   return g;
 }
 
@@ -571,7 +620,7 @@ export const CRIAR_ALIADO: Record<AliadoId, () => Boneco> = {
     p.boca.scale.setScalar(1 + bate(golpe) * 0.9);
   }, G),
   choque: fabrica(desenharChoque, () => {}, G),
-  espinhos: fabrica(desenharEspinhos, () => {}, G),
+  cocos: fabrica(desenharCocos, () => {}, G),
   trovoada: fabrica(desenharTrovoada, () => {}, G),
   coachmingo: fabrica(desenharCoachmingo, (p, tempo, andado, { golpe }) => {
     const passo = Math.sin(andado * 5);
@@ -594,5 +643,6 @@ function moverPato(p: Record<string, THREE.Group>, tempo: number, andado: number
   p.asaD.rotation.x = bate(golpe) * -0.9;
 }
 
-/** Um espinho solto, para a chuva deles na arena. */
-export const criarEspinho = fabrica(desenharEspinho, () => {}, 0.025);
+/** Coco solto e meio coco, para a chuva deles na arena. */
+export const criarCoco = fabrica(desenharCoco, () => {}, 0.08);
+export const criarMeioCoco = fabrica(desenharMeioCoco, () => {}, 0.08);

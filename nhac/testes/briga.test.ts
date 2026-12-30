@@ -24,7 +24,7 @@ describe('andar', () => {
           const a = colocarAliado(b, 'jogador', carta, { x, z: 5 })!;
           a.vida = 99999;
           let bateu = false;
-          rodar(b, 25, (ev) => {
+          rodar(b, 45, (ev) => {
             // Meio quadradinho de tolerância na beirada.
             const perto = [[0, 0], [0.18, 0], [-0.18, 0], [0, 0.18], [0, -0.18]];
             expect(perto.some(([dx, dz]) => emTerra({ x: a.x + dx, z: a.z + dz }, mare))).toBe(true);
@@ -55,8 +55,8 @@ describe('andar', () => {
     const a = colocarAliado(b, 'jogador', 'caranguarda', { x: 0, z: 0 })!;
     const antes = { x: a.x, z: a.z };
     rodar(b, 1);
-    expect(distancia(antes, a)).toBeGreaterThan(0.9);
-    expect(distancia(antes, a)).toBeLessThanOrEqual(1.001);
+    expect(distancia(antes, a)).toBeGreaterThan(a.velocidade * 0.9);
+    expect(distancia(antes, a)).toBeLessThanOrEqual(a.velocidade + 0.001);
   });
 });
 

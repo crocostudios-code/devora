@@ -125,7 +125,7 @@ describe('bot com magia', () => {
   it('só gasta quando pega bastante gente, e mira no bando', () => {
     const jogar = (comBando: boolean) => {
       const p = criarPartida(2);
-      darMao(p, ['espinhos', 'choque', 'espinhos', 'choque']);
+      darMao(p, ['cocos', 'choque', 'cocos', 'choque']);
       p.jogadores.rival.deck = [];
       p.jogadores.rival.crocmas = 9;
       if (comBando) for (const x of [-0.3, 0, 0.3]) Object.assign(colocarAliado(p.briga, 'jogador', 'lontrombadinha', { x: 0, z: 1 })!, { x, z: -1, velocidade: 0, vida: 200, dano: 0 });

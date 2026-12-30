@@ -35,8 +35,8 @@ const POSES: Record<CartaId, Pose> = {
   patinhos: { de: [0.5, 0.5], andado: 0.3, golpe: 0, tomba: 0, gira: 0.25, corta: 0.04 },
   vagaflash: { de: [0.6, 0.2], andado: 0, golpe: 0.3, tomba: 0.08, gira: 0.45, sobe: 0.2, corta: 0.06 },
   morceco: { de: [0.4, 0.15], andado: 0, golpe: 0.5, tomba: -0.08, gira: 0.2, sobe: 0.2, corta: 0.04 },
-  choque: { de: [0.4, 0.15], andado: 0, golpe: 0, tomba: -0.1, gira: 0.2, sobe: 0.1, corta: 0 },
-  espinhos: { de: [0.4, 0.1], andado: 0, golpe: 0, tomba: 0, gira: 0.15, sobe: 0.1, corta: 0 },
+  choque: { de: [0.4, 0.15], andado: 0, golpe: 0, tomba: -0.1, gira: 0.15, sobe: 0.05, corta: 0 },
+  cocos: { de: [0.3, 0.25], andado: 0, golpe: 0, tomba: 0, gira: 0.1, sobe: 0.1, corta: 0 },
   trovoada: { de: [0.3, 0.05], andado: 0, golpe: 0, tomba: 0.05, gira: 0.2, sobe: 0.1, corta: 0 },
   cigarrock: { de: [0.5, 0.3], andado: 0, golpe: 0.2, tomba: 0.08, gira: 0.42, corta: 0.2 },
 };

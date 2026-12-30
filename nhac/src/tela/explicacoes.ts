@@ -33,8 +33,8 @@ const CARTAS = (): Record<CartaId, string> => ({
   vagaflash: 'Voa e cega com o flash: quem leva o golpe dele erra o próximo ataque. Também alcança quem voa.',
   morceco: 'Voa e grita: o som acerta todos em volta do alvo, no chão e no ar. Bom contra bando.',
   choque: `Raio rápido em qualquer lugar da arena. Trava quem pegar por ${seg(CONFIG.cartas.choque.magia.atordoa)}, até quem está no fundo da água.`,
-  espinhos: `Chuva numa área grande, em qualquer lugar da arena. Limpa bando. Demora ${seg(CONFIG.cartas.espinhos.magia.espera)} para cair.`,
-  trovoada: `Cai nos ${CONFIG.cartas.trovoada.magia.quantos} rivais com mais vida dentro da área, em qualquer lugar da arena.`,
+  cocos: `Chove coco numa área grande, em qualquer lugar da arena. Limpa bando. Demora ${seg(CONFIG.cartas.cocos.magia.espera)} para cair.`,
+  trovoada: `Raio nos ${CONFIG.cartas.trovoada.magia.quantos} rivais com mais vida da área. Se cair na água, dá choque em todos os bichos do mar do rival.`,
 });
 
 /** Quem segura cada carta. */
@@ -45,14 +45,14 @@ const CUIDADO: Record<CartaId, string> = {
   sanguessuga: 'sozinha, não cura ninguém',
   peligancho: 'apanha fácil depois de puxar',
   famiranha: 'o Peligancho pesca ela',
-  patrulha: 'a Chuva limpa os patinhos',
+  patrulha: 'a Chuva de Cocos limpa os patos',
   coachmingo: 'cai rápido se chegarem perto',
   cigarrock: 'cai com quem alcança o alto',
   patinhos: 'golpe em área limpa todos',
   vagaflash: 'tem bem pouca vida',
   morceco: 'Peligancho puxa ele do céu',
   choque: 'sozinho, derruba pouca coisa',
-  espinhos: 'quem é rápido escapa dela',
+  cocos: 'quem é rápido escapa dela',
   trovoada: 'cara: desperdício em patinho',
 };
 
@@ -70,7 +70,7 @@ const REPETECO = (): Record<CartaId, string> => ({
   vagaflash: `trava todos os rivais por ${seg(S.repeteco.vagaflashSegundos)}`,
   morceco: `${S.repeteco.morcecoDano} de dano em quem invadiu`,
   choque: 'solta outro onde tem mais rival',
-  espinhos: 'solta outra onde tem mais rival',
+  cocos: 'solta outra onde tem mais rival',
   trovoada: 'solta outra onde tem mais rival',
 });
 

@@ -157,7 +157,7 @@ describe('Patrulha', () => {
     let andou = 0;
     // A guarita atira de longe: aqui só importa a marcha.
     for (const g of guaritasDe(b, 'rival')) g.dano = 0;
-    for (let i = 0; i < 5 * 30; i++) {
+    for (let i = 0; i < 9 * 30; i++) {
       const antes = { x: chefe.x, z: chefe.z };
       avancar(b);
       andou += distancia(antes, chefe);
@@ -196,7 +196,7 @@ describe('Coachmingo', () => {
     const b = criarBriga('baixa');
     const coach = colocarAliado(b, 'jogador', 'coachmingo', { x: 0, z: 5 })!;
     const tatu = colocarAliado(b, 'jogador', 'tatu', { x: 0, z: 4 })!;
-    expect([coach, tatu, crocDe(b, 'jogador')!].map((l) => danoDe(b, l))).toEqual([10, 40, 80]);
+    expect([coach, tatu, crocDe(b, 'jogador')!].map((l) => danoDe(b, l))).toEqual([10, 40, CONFIG.croc.dano]);
     coach.vida = 0;
     avancar(b);
     expect(danoDe(b, tatu)).toBe(30);
@@ -332,11 +332,11 @@ describe('Magia', () => {
     expect(fami.vida).toBe(fami.vidaMaxima - 50);
   });
 
-  it('a Chuva de Espinhos demora: quem sai a tempo escapa', () => {
+  it('a Chuva de Cocos demora: quem sai a tempo escapa', () => {
     const b = criarBriga('baixa');
     for (const g of guaritasDe(b, 'jogador')) g.dano = 0;
     const [fica, sai] = [alvoEm(b, 'caranguarda', 0, 0), alvoEm(b, 'caranguarda', 0.5, 0)];
-    lancarMagia(b, 'jogador', 'espinhos', { x: 0, z: 0 });
+    lancarMagia(b, 'jogador', 'cocos', { x: 0, z: 0 });
     rodar(b, 0.5);
     expect(fica.vida).toBe(fica.vidaMaxima);
     Object.assign(sai, { x: 0, z: 4 });
@@ -351,11 +351,29 @@ describe('Magia', () => {
     expect(atingidosPor(b, 'jogador', 'trovoada', { x: 0, z: 0 }).map((l) => l.id).sort()).toEqual(mais.sort());
   });
 
+  it('a Trovoada na água dá choque em todo bicho do mar do rival, e só nele', () => {
+    const levou = (onde: { x: number; z: number }) => {
+      const b = criarBriga('baixa');
+      const longe = colocarAliado(b, 'rival', 'famiranha', { x: -2.6, z: -5 })!;
+      const meu = colocarAliado(b, 'jogador', 'famiranha', { x: 2.6, z: 4 })!;
+      const noSeco = alvoEm(b, 'caranguarda', 0, -5);
+      lancarMagia(b, 'jogador', 'trovoada', onde);
+      expect(rodar(b, 0.55).some((e) => e.tipo === 'estourou')).toBe(false);
+      const estouro = rodar(b, 0.1).find((e) => e.tipo === 'estourou');
+      const em = estouro?.tipo === 'estourou' ? estouro.em : [];
+      return [longe, meu, noSeco].map((l) => em.includes(l.id));
+    };
+    const agua = [1.6, 1.8, 2, 2.2, 2.4].map((x) => ({ x, z: 1 })).find((p) => emAgua(p, 'baixa'))!;
+    expect(levou(agua)).toEqual([true, false, false]);
+    expect(emAgua({ x: 0, z: 1 }, 'baixa')).toBe(false);
+    expect(levou({ x: 0, z: 1 })).toEqual([false, false, false]);
+  });
+
   it('em guarita vale só uma parte', () => {
     const b = criarBriga('baixa');
     const torre = guaritasDe(b, 'rival')[0];
     lancarMagia(b, 'jogador', 'trovoada', torre);
-    rodar(b, 0.6);
+    rodar(b, 0.7);
     expect(torre.vidaMaxima - torre.vida).toBe(120);
   });
 });
