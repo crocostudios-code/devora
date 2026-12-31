@@ -274,7 +274,7 @@ export const CONFIG = {
   /** tipo diz onde ele luta e qual é o fundo da carta: Terra, Ar, Mar ou Magia. */
   cartas: {
     tatu: {
-      ...SEM_PODER, nome: 'Tatu Rolimã', tipo: 'Terra', custo: 2, dano: 15, vida: 400, golpeACada: 0.7,
+      ...SEM_PODER, nome: 'Tatu Rolimã', tipo: 'Terra', custo: 3, dano: 15, vida: 400, golpeACada: 0.7,
       andar: 'rapido', alcance: 'perto', diretoNoCroc: true, trombada: 400, embalo: { anda: 0.5, gira: 0.6, vezes: 1.4, minimo: 1 },
     },
     caranguarda: {
